@@ -1,0 +1,68 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Title, Paragraph } from '../../atoms/Typography';
+import SearchForm from '../../molecules/SearchForm';
+
+const HeroSection = () => {
+  return (
+    <section className="relative h-screen flex items-center">
+      {/* Video Background */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden">
+        <video
+          className="absolute inset-0 min-w-full min-h-full object-cover"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="none"
+        >
+          <source src="https://videos.pexels.com/video-files/2252797/2252797-uhd_2560_1440_30fps.mp4" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/80" />
+      </div>
+      
+      <div className="relative z-10 container mx-auto px-4">
+        <div className="text-center mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+          >
+            <Title className="text-white mb-6 text-4xl md:text-6xl">
+              Khám phá thế giới cùng <span className="text-blue-400">Vietnam Tickets</span>
+            </Title>
+            <Paragraph className="text-gray-200 max-w-2xl mx-auto mb-8 text-lg">
+              Đặt vé máy bay, khách sạn và tour du lịch với giá tốt nhất. Trải nghiệm dịch vụ đẳng cấp và an tâm trong mọi hành trình.
+            </Paragraph>
+            
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3, duration: 0.5 }}
+            >
+              <div className="flex justify-center space-x-8 mb-10">
+                <div className="text-center">
+                  <div className="text-white text-3xl font-bold mb-1">500+</div>
+                  <div className="text-gray-300 text-sm">Điểm đến</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-white text-3xl font-bold mb-1">150K+</div>
+                  <div className="text-gray-300 text-sm">Khách hàng hài lòng</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-white text-3xl font-bold mb-1">24/7</div>
+                  <div className="text-gray-300 text-sm">Hỗ trợ khách hàng</div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
+        
+        <SearchForm />
+      </div>
+    </section>
+  );
+};
+
+export default HeroSection;

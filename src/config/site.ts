@@ -1,0 +1,266 @@
+// Define types for all config items
+export interface SiteConfig {
+  name: string;
+  description: string;
+  url: string;
+  ogImage: string;
+  logo: string;
+  colors: {
+    primary: ColorPalette;
+    secondary: ColorPalette;
+  };
+  contact: {
+    phone: string;
+    email: string;
+    address: string;
+  };
+  social: {
+    facebook: string;
+    twitter: string;
+    instagram: string;
+  };
+}
+
+interface ColorPalette {
+  50: string;
+  100: string;
+  200: string;
+  300: string;
+  400: string;
+  500: string;
+  600: string;
+  700: string;
+  800: string;
+  900: string;
+}
+
+export interface NavItemSubmenu {
+  title: string;
+  items: NavItemSubmenuItem[];
+}
+
+export interface NavItemSubmenuItem {
+  title: string;
+  href: string;
+}
+
+export interface NavItem {
+  title: string;
+  href: string;
+  submenu?: NavItemSubmenu[];
+}
+
+export interface Airline {
+  id: string;
+  name: string;
+  logo: string;
+}
+
+export interface Airport {
+  code: string;
+  name: string;
+  city: string;
+  country: string;
+}
+
+export const siteConfig: SiteConfig = {
+  name: "Vietnam Tickets",
+  description: "Hệ thống đặt vé máy bay, khách sạn và tour du lịch hàng đầu Việt Nam.",
+  url: "https://vietnamtickets.com",
+  ogImage: "https://picsum.photos/1200/630?random=1",
+  logo: "/images/vietnam-tickets-logo.webp",
+  
+  // Cấu hình màu sắc chủ đạo dựa trên logo
+  colors: {
+    primary: { // Blue
+      50: '#e6f0fd',
+      100: '#cce0fb',
+      200: '#99c1f7',
+      300: '#66a3f3',
+      400: '#3384ef',
+      500: '#0066eb',
+      600: '#0052bc',
+      700: '#003d8d',
+      800: '#00295e',
+      900: '#00142f',
+    },
+    secondary: { // Orange
+      50: '#fff3e0',
+      100: '#ffe0b2',
+      200: '#ffcc80',
+      300: '#ffb74d',
+      400: '#ffa726',
+      500: '#ff9800',
+      600: '#fb8c00',
+      700: '#f57c00',
+      800: '#ef6c00',
+      900: '#e65100',
+    },
+  },
+  
+  // Cấu hình liên hệ
+  contact: {
+    phone: "(+84) 123 456 789",
+    email: "contact@vietnamtickets.com",
+    address: "123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh",
+  },
+  
+  // Cấu hình mạng xã hội
+  social: {
+    facebook: "https://facebook.com/vietnamtickets",
+    twitter: "https://twitter.com/vietnamtickets",
+    instagram: "https://instagram.com/vietnamtickets",
+  },
+};
+
+// Cấu hình menu đa cấp
+export const mainNavItems: NavItem[] = [
+  {
+    title: "Đặt vé quốc tế",
+    href: "/flights/international",
+    submenu: [
+      {
+        title: "Châu Á",
+        items: [
+          { title: "Singapore", href: "/flights/international/singapore" },
+          { title: "Thái Lan", href: "/flights/international/thailand" },
+          { title: "Nhật Bản", href: "/flights/international/japan" },
+          { title: "Hàn Quốc", href: "/flights/international/korea" },
+          { title: "Trung Quốc", href: "/flights/international/china" },
+        ],
+      },
+      {
+        title: "Châu Âu",
+        items: [
+          { title: "Pháp", href: "/flights/international/france" },
+          { title: "Đức", href: "/flights/international/germany" },
+          { title: "Anh", href: "/flights/international/uk" },
+          { title: "Ý", href: "/flights/international/italy" },
+          { title: "Hà Lan", href: "/flights/international/netherlands" },
+        ],
+      },
+      {
+        title: "Châu Mỹ",
+        items: [
+          { title: "Mỹ", href: "/flights/international/usa" },
+          { title: "Canada", href: "/flights/international/canada" },
+          { title: "Brazil", href: "/flights/international/brazil" },
+          { title: "Mexico", href: "/flights/international/mexico" },
+        ],
+      },
+      {
+        title: "Châu Úc",
+        items: [
+          { title: "Úc", href: "/flights/international/australia" },
+          { title: "New Zealand", href: "/flights/international/new-zealand" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Đặt vé nội địa",
+    href: "/flights/domestic",
+    submenu: [
+      {
+        title: "Miền Bắc",
+        items: [
+          { title: "Hà Nội", href: "/flights/domestic/hanoi" },
+          { title: "Hải Phòng", href: "/flights/domestic/hai-phong" },
+          { title: "Điện Biên", href: "/flights/domestic/dien-bien" },
+        ],
+      },
+      {
+        title: "Miền Trung",
+        items: [
+          { title: "Đà Nẵng", href: "/flights/domestic/da-nang" },
+          { title: "Huế", href: "/flights/domestic/hue" },
+          { title: "Nha Trang", href: "/flights/domestic/nha-trang" },
+          { title: "Quy Nhơn", href: "/flights/domestic/quy-nhon" },
+        ],
+      },
+      {
+        title: "Miền Nam",
+        items: [
+          { title: "TP. Hồ Chí Minh", href: "/flights/domestic/ho-chi-minh" },
+          { title: "Cần Thơ", href: "/flights/domestic/can-tho" },
+          { title: "Phú Quốc", href: "/flights/domestic/phu-quoc" },
+          { title: "Côn Đảo", href: "/flights/domestic/con-dao" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Khuyến mãi",
+    href: "/promotions",
+  },
+  {
+    title: "Tour du lịch",
+    href: "/tours",
+    submenu: [
+      {
+        title: "Tour trong nước",
+        items: [
+          { title: "Miền Bắc", href: "/tours/domestic/north" },
+          { title: "Miền Trung", href: "/tours/domestic/central" },
+          { title: "Miền Nam", href: "/tours/domestic/south" },
+        ],
+      },
+      {
+        title: "Tour quốc tế",
+        items: [
+          { title: "Châu Á", href: "/tours/international/asia" },
+          { title: "Châu Âu", href: "/tours/international/europe" },
+          { title: "Châu Mỹ", href: "/tours/international/america" },
+          { title: "Châu Úc", href: "/tours/international/australia" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Khách sạn",
+    href: "/hotels",
+  },
+  {
+    title: "Tin tức",
+    href: "/news",
+  },
+];
+
+// Dữ liệu hãng hàng không
+export const airlines: Airline[] = [
+  { id: "VN", name: "Vietnam Airlines", logo: "/images/airlines/vietnam-airlines.png" },
+  { id: "VJ", name: "Vietjet Air", logo: "/images/airlines/vietjet.png" },
+  { id: "QH", name: "Bamboo Airways", logo: "/images/airlines/bamboo.png" },
+  { id: "BL", name: "Pacific Airlines", logo: "/images/airlines/pacific.png" },
+  { id: "VU", name: "Vietravel Airlines", logo: "/images/airlines/vietravel.png" },
+  { id: "SQ", name: "Singapore Airlines", logo: "/images/airlines/singapore.png" },
+  { id: "TG", name: "Thai Airways", logo: "/images/airlines/thai.png" },
+  { id: "JL", name: "Japan Airlines", logo: "/images/airlines/japan.png" },
+  { id: "KE", name: "Korean Air", logo: "/images/airlines/korean.png" },
+];
+
+// Dữ liệu các sân bay phổ biến
+export const airports: Airport[] = [
+  // Sân bay nội địa
+  { code: "HAN", name: "Sân bay Nội Bài", city: "Hà Nội", country: "Việt Nam" },
+  { code: "SGN", name: "Sân bay Tân Sơn Nhất", city: "TP. Hồ Chí Minh", country: "Việt Nam" },
+  { code: "DAD", name: "Sân bay Đà Nẵng", city: "Đà Nẵng", country: "Việt Nam" },
+  { code: "CXR", name: "Sân bay Cam Ranh", city: "Nha Trang", country: "Việt Nam" },
+  { code: "PQC", name: "Sân bay Phú Quốc", city: "Phú Quốc", country: "Việt Nam" },
+  { code: "HPH", name: "Sân bay Cát Bi", city: "Hải Phòng", country: "Việt Nam" },
+  { code: "HUI", name: "Sân bay Phú Bài", city: "Huế", country: "Việt Nam" },
+  { code: "UIH", name: "Sân bay Phù Cát", city: "Quy Nhơn", country: "Việt Nam" },
+  { code: "VCA", name: "Sân bay Cần Thơ", city: "Cần Thơ", country: "Việt Nam" },
+  { code: "VCS", name: "Sân bay Côn Đảo", city: "Côn Đảo", country: "Việt Nam" },
+  
+  // Sân bay quốc tế
+  { code: "SIN", name: "Sân bay Changi", city: "Singapore", country: "Singapore" },
+  { code: "BKK", name: "Sân bay Suvarnabhumi", city: "Bangkok", country: "Thái Lan" },
+  { code: "ICN", name: "Sân bay Incheon", city: "Seoul", country: "Hàn Quốc" },
+  { code: "HND", name: "Sân bay Haneda", city: "Tokyo", country: "Nhật Bản" },
+  { code: "PEK", name: "Sân bay Quốc tế Bắc Kinh", city: "Bắc Kinh", country: "Trung Quốc" },
+  { code: "LAX", name: "Sân bay Quốc tế Los Angeles", city: "Los Angeles", country: "Mỹ" },
+  { code: "CDG", name: "Sân bay Charles de Gaulle", city: "Paris", country: "Pháp" },
+  { code: "LHR", name: "Sân bay Heathrow", city: "London", country: "Anh" },
+  { code: "SYD", name: "Sân bay Kingsford Smith", city: "Sydney", country: "Úc" },
+];

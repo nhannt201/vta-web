@@ -1,0 +1,38 @@
+import React from 'react';
+import type { AppProps } from 'next/app';
+import Head from 'next/head';
+import { useRouter } from 'next/router';
+import { siteConfig } from '@/config/site';
+import '../app/globals.css';
+
+function MyApp({ Component, pageProps }: AppProps) {
+  const router = useRouter();
+  
+  // Simple analytics tracking (would be replaced with real analytics)
+  React.useEffect(() => {
+    const handleRouteChange = (url: string) => {
+      console.log(`App navigated to: ${url}`);
+      // Analytics tracking code would go here
+    };
+    
+    router.events.on('routeChangeComplete', handleRouteChange);
+    return () => {
+      router.events.off('routeChangeComplete', handleRouteChange);
+    };
+  }, [router.events]);
+
+  return (
+    <>
+      <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content={siteConfig.description} />
+        <link rel="icon" href="/favicon.ico" />
+        <title>{siteConfig.name}</title>
+      </Head>
+      
+      <Component {...pageProps} />
+    </>
+  );
+}
+
+export default MyApp;
