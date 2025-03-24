@@ -4,17 +4,13 @@ import { motion } from 'framer-motion';
 import { format, addDays } from 'date-fns';
 import DateRangePicker from '../DateRangePicker';
 import { 
-  ArrowPathIcon, 
   PaperAirplaneIcon, 
   BuildingOfficeIcon, 
   GlobeAsiaAustraliaIcon,
   UserGroupIcon,
   MagnifyingGlassIcon,
   ChevronDownIcon,
-  MapPinIcon,
-  CalendarDaysIcon,
-  HomeModernIcon,
-  UsersIcon
+  MapPinIcon
 } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
 import { airports, Airport } from '@/config/site';
@@ -30,36 +26,21 @@ interface SearchFormProps {
   showTripType?: boolean;
 }
 
-// Interface for search data
-interface SearchData {
-  searchType: 'flight' | 'hotel' | 'tour';
-  tripType: 'roundtrip' | 'oneway';
-  origin: string;
-  destination: string;
-  departDate: string;
-  returnDate?: string;
-  passengers: Passengers;
-}
-
 // Component chính SearchForm
 const SearchForm = ({ showTripType = false }: SearchFormProps) => {
   const router = useRouter();
   const [searchType, setSearchType] = useState<'flight' | 'hotel' | 'tour'>('flight');
+  // Default states
   const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
-  // Default origin and destination (HCM -> HN)
   const [origin, setOrigin] = useState<string>('TP. Hồ Chí Minh (SGN)');
   const [destination, setDestination] = useState<string>('Hà Nội (HAN)');
   const [departDate, setDepartDate] = useState<Date>(new Date());
-  const [returnDate, setReturnDate] = useState<Date>(addDays(new Date(), 1));
+  const [returnDate, setReturnDate] = useState<Date>(addDays(new Date(), 7));
   const [passengers, setPassengers] = useState<Passengers>({
     adults: 1,
     children: 0,
     infants: 0
   });
-  const [showOriginSuggestions, setShowOriginSuggestions] = useState<boolean>(false);
-  const [showDestinationSuggestions, setShowDestinationSuggestions] = useState<boolean>(false);
-  const [originSearchTerm, setOriginSearchTerm] = useState<string>('');
-  const [destinationSearchTerm, setDestinationSearchTerm] = useState<string>('');
   
   // Hotel search states
   const [hotelLocation, setHotelLocation] = useState<string>('');
@@ -67,29 +48,38 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
   const [checkOutDate, setCheckOutDate] = useState<Date>(addDays(new Date(), 2));
   const [rooms, setRooms] = useState<number>(1);
   const [guests, setGuests] = useState<number>(2);
-  const [showHotelLocationSuggestions, setShowHotelLocationSuggestions] = useState<boolean>(false);
-  const [hotelSearchTerm, setHotelSearchTerm] = useState<string>('');
   
   // Tour search states
   const [tourDestination, setTourDestination] = useState<string>('');
   const [tourStartDate, setTourStartDate] = useState<Date>(new Date());
   const [tourEndDate, setTourEndDate] = useState<Date>(addDays(new Date(), 5));
   const [tourTravelers, setTourTravelers] = useState<number>(2);
-  const [showTourDestinationSuggestions, setShowTourDestinationSuggestions] = useState<boolean>(false);
-  const [tourSearchTerm, setTourSearchTerm] = useState<string>('');
   
+  // Visibility states
+  const [showOriginSuggestions, setShowOriginSuggestions] = useState<boolean>(false);
+  const [showDestinationSuggestions, setShowDestinationSuggestions] = useState<boolean>(false);
+  const [showHotelLocationSuggestions, setShowHotelLocationSuggestions] = useState<boolean>(false);
+  const [showTourDestinationSuggestions, setShowTourDestinationSuggestions] = useState<boolean>(false);
+  
+  // Refs for popover positioning
   const originRef = useRef<HTMLDivElement>(null);
   const destinationRef = useRef<HTMLDivElement>(null);
   const flightPassengersRef = useRef<HTMLDivElement>(null);
-  const hotelPassengersRef = useRef<HTMLDivElement>(null);
-  const tourPassengersRef = useRef<HTMLDivElement>(null);
   const hotelLocationRef = useRef<HTMLDivElement>(null);
+  const hotelPassengersRef = useRef<HTMLDivElement>(null);
   const tourDestinationRef = useRef<HTMLDivElement>(null);
+  const tourPassengersRef = useRef<HTMLDivElement>(null);
+  
+  // Search terms for search inputs
+  const [originSearchTerm, setOriginSearchTerm] = useState<string>('');
+  const [destinationSearchTerm, setDestinationSearchTerm] = useState<string>('');
+  const [hotelSearchTerm, setHotelSearchTerm] = useState<string>('');
+  const [tourSearchTerm, setTourSearchTerm] = useState<string>('');
 
   // Combined state for all passengers dropdowns
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
-  // Fix for handleOriginSearch function
+  // Handle search input changes
   const handleOriginSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setOrigin(value);
@@ -104,7 +94,6 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     setShowDestinationSuggestions(true);
   };
   
-  // Hotel location search handler
   const handleHotelLocationSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setHotelLocation(value);
@@ -112,7 +101,6 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     setShowHotelLocationSuggestions(true);
   };
   
-  // Tour destination search handler
   const handleTourDestinationSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setTourDestination(value);
@@ -120,14 +108,12 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     setShowTourDestinationSuggestions(true);
   };
 
-  // Modified to ensure origin input is always in the dropdown and highlighted when selected
+  // Filter functions for suggestions
   const getFilteredOriginResults = (): Airport[] => {
-    // If search term is empty but we have a selection, show all results with the selection
     if (!originSearchTerm.trim() || originSearchTerm === origin) {
       return airports;
     }
     
-    // Filter based on search term
     return airports.filter(airport => 
       airport.city.toLowerCase().includes(originSearchTerm.toLowerCase()) || 
       airport.name.toLowerCase().includes(originSearchTerm.toLowerCase()) ||
@@ -135,14 +121,11 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     );
   };
 
-  // Same modification for destination
   const getFilteredDestinationResults = (): Airport[] => {
-    // If search term is empty but we have a selection, show all results with the selection
     if (!destinationSearchTerm.trim() || destinationSearchTerm === destination) {
       return airports;
     }
     
-    // Filter based on search term
     return airports.filter(airport => 
       airport.city.toLowerCase().includes(destinationSearchTerm.toLowerCase()) || 
       airport.name.toLowerCase().includes(destinationSearchTerm.toLowerCase()) ||
@@ -150,9 +133,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     );
   };
 
-  // Filter for hotel locations (use airports as sample locations)
   const getFilteredHotelLocations = (): Airport[] => {
-    // If search term is empty but we have a selection, show all results
     if (!hotelSearchTerm.trim() || hotelSearchTerm === hotelLocation) {
       return airports;
     }
@@ -163,9 +144,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     );
   };
   
-  // Filter for tour destinations (use airports as sample destinations)
   const getFilteredTourDestinations = (): Airport[] => {
-    // If search term is empty but we have a selection, show all results
     if (!tourSearchTerm.trim() || tourSearchTerm === tourDestination) {
       return airports;
     }
@@ -176,7 +155,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     );
   };
 
-  // Helper to check if an airport is selected
+  // Helper functions to check selected items
   const isOriginSelected = (airport: Airport): boolean => {
     const code = airport.code;
     const pattern = new RegExp(`\\(${code}\\)$`);
@@ -197,38 +176,29 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     return tourDestination === `${airport.city}, ${airport.country}`;
   };
 
-  // Xử lý chọn sân bay từ gợi ý
+  // Selection handlers
   const selectOriginAirport = (airport: Airport): void => {
     setOrigin(`${airport.city} (${airport.code})`);
-    setOriginSearchTerm(''); // Clear search term after selection
+    setOriginSearchTerm('');
     setShowOriginSuggestions(false);
   };
 
   const selectDestinationAirport = (airport: Airport): void => {
     setDestination(`${airport.city} (${airport.code})`);
-    setDestinationSearchTerm(''); // Clear search term after selection
+    setDestinationSearchTerm('');
     setShowDestinationSuggestions(false);
   };
   
-  // Select hotel location
   const selectHotelLocation = (airport: Airport): void => {
     setHotelLocation(airport.city + ', ' + airport.country);
-    setHotelSearchTerm(''); // Clear search term after selection
+    setHotelSearchTerm('');
     setShowHotelLocationSuggestions(false);
   };
   
-  // Select tour destination
   const selectTourDestination = (airport: Airport): void => {
     setTourDestination(airport.city + ', ' + airport.country);
-    setTourSearchTerm(''); // Clear search term after selection
+    setTourSearchTerm('');
     setShowTourDestinationSuggestions(false);
-  };
-
-  // Xử lý đổi chỗ sân bay đi/đến
-  const swapAirports = (): void => {
-    const temp = origin;
-    setOrigin(destination);
-    setDestination(temp);
   };
 
   // Handler for opening specific dropdown
@@ -240,7 +210,68 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     }
   };
 
-  // Handle outside clicks for dropdowns
+  // Handle date changes
+  const handleDateChange = (start: Date, end?: Date) => {
+    setDepartDate(start);
+    if (end) {
+      setReturnDate(end);
+    }
+  };
+  
+  const handleHotelDateChange = (checkIn: Date, checkOut?: Date) => {
+    setCheckInDate(checkIn);
+    if (checkOut) {
+      setCheckOutDate(checkOut);
+    }
+  };
+  
+  const handleTourDateChange = (startDate: Date, endDate?: Date) => {
+    setTourStartDate(startDate);
+    if (endDate) {
+      setTourEndDate(endDate);
+    }
+  };
+
+  // Passenger management
+  const handlePassengerChange = (type: keyof Passengers, value: number): void => {
+    const total = passengers.adults + passengers.children + passengers.infants;
+    
+    // Validation
+    if (value < 0) return;
+    if (type === 'adults' && value === 0) return; // At least 1 adult
+    if (total + value - passengers[type] > 9) return; // Max 9 total passengers
+    if (type === 'infants' && value > passengers.adults) return; // Infants <= adults
+    
+    setPassengers({
+      ...passengers,
+      [type]: value
+    });
+  };
+  
+  // Room and guest handlers
+  const handleRoomChange = (change: number) => {
+    const newValue = rooms + change;
+    if (newValue > 0 && newValue <= 5) {
+      setRooms(newValue);
+    }
+  };
+  
+  const handleGuestChange = (change: number) => {
+    const newValue = guests + change;
+    if (newValue > 0 && newValue <= 10) {
+      setGuests(newValue);
+    }
+  };
+  
+  // Travelers handler
+  const handleTravelersChange = (change: number) => {
+    const newValue = tourTravelers + change;
+    if (newValue > 0 && newValue <= 20) {
+      setTourTravelers(newValue);
+    }
+  };
+
+  // Handle outside clicks
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent): void => {
       // Flight section
@@ -281,78 +312,13 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     };
   }, [openDropdown]);
 
-  // Tăng/giảm số lượng hành khách
-  const handlePassengerChange = (type: keyof Passengers, value: number): void => {
-    const total = passengers.adults + passengers.children + passengers.infants;
-    
-    // Kiểm tra giới hạn
-    if (value < 0) return;
-    if (type === 'adults' && value === 0) return; // Yêu cầu ít nhất 1 người lớn
-    if (total + value - passengers[type] > 9) return; // Tổng số hành khách không quá 9
-    
-    // Trẻ sơ sinh không quá số người lớn
-    if (type === 'infants' && value > passengers.adults) return;
-    
-    setPassengers({
-      ...passengers,
-      [type]: value
-    });
-  };
-  
-  // Room and guest handlers for hotel search
-  const handleRoomChange = (change: number) => {
-    const newValue = rooms + change;
-    if (newValue > 0 && newValue <= 5) {
-      setRooms(newValue);
-    }
-  };
-  
-  const handleGuestChange = (change: number) => {
-    const newValue = guests + change;
-    if (newValue > 0 && newValue <= 10) {
-      setGuests(newValue);
-    }
-  };
-  
-  // Travelers handler for tour search
-  const handleTravelersChange = (change: number) => {
-    const newValue = tourTravelers + change;
-    if (newValue > 0 && newValue <= 20) {
-      setTourTravelers(newValue);
-    }
-  };
-
-  // Handle date changes for flights
-  const handleDateChange = (start: Date, end?: Date) => {
-    setDepartDate(start);
-    if (end) {
-      setReturnDate(end);
-    }
-  };
-  
-  // Handle date changes for hotels
-  const handleHotelDateChange = (checkIn: Date, checkOut?: Date) => {
-    setCheckInDate(checkIn);
-    if (checkOut) {
-      setCheckOutDate(checkOut);
-    }
-  };
-  
-  // Handle date changes for tours
-  const handleTourDateChange = (startDate: Date, endDate?: Date) => {
-    setTourStartDate(startDate);
-    if (endDate) {
-      setTourEndDate(endDate);
-    }
-  };
-
-  // Xử lý submit form tìm kiếm
+  // Form submit handler
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
     
     if (searchType === 'flight') {
-      // Dữ liệu để chuyển sang trang kết quả
-      const searchData: SearchData = {
+      // Prepare flight search data
+      const searchData = {
         searchType, 
         tripType,
         origin, 
@@ -362,13 +328,12 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
         passengers
       };
       
-      // Chuyển đến trang kết quả tìm kiếm
       router.push(`/flights/search-results?data=${encodeURIComponent(JSON.stringify(searchData))}`);
     } else if (searchType === 'hotel') {
-      // Hotel search handler
+      // Hotel search
       router.push(`/hotels/search-results?location=${encodeURIComponent(hotelLocation)}&checkIn=${format(checkInDate, 'yyyy-MM-dd')}&checkOut=${format(checkOutDate, 'yyyy-MM-dd')}&rooms=${rooms}&guests=${guests}`);
     } else if (searchType === 'tour') {
-      // Tour search handler
+      // Tour search
       router.push(`/tours/search-results?destination=${encodeURIComponent(tourDestination)}&startDate=${format(tourStartDate, 'yyyy-MM-dd')}&endDate=${format(tourEndDate, 'yyyy-MM-dd')}&travelers=${tourTravelers}`);
     }
   };
@@ -378,6 +343,9 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     const total = adults + children + infants;
     return `${total} hành khách`;
   };
+
+  // Calculate a fixed height based on the tallest form
+  const formContainerHeight = "min-h-[120px]"; 
 
   return (
     <motion.div 
@@ -417,111 +385,105 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
         </button>
       </div>
       
-      {searchType === 'flight' && (
-        <form onSubmit={handleSearch}>
-          {/* Trip Type Selection - only show if needed */}
-          {showTripType && (
-            <div className="mb-4">
-              <div className="flex space-x-4">
-                <label className="flex items-center">
-                  <input
-                    type="radio"
-                    name="tripType"
-                    value="roundtrip"
-                    checked={tripType === 'roundtrip'}
-                    onChange={() => setTripType('roundtrip')}
-                    className="form-radio h-4 w-4 text-blue-600"
-                  />
-                  <span className="ml-2 text-sm text-gray-700">Khứ hồi</span>
-                </label>
-                <label className="flex items-center">
-                  <input
-                    type="radio"
-                    name="tripType"
-                    value="oneway"
-                    checked={tripType === 'oneway'}
-                    onChange={() => setTripType('oneway')}
-                    className="form-radio h-4 w-4 text-blue-600"
-                  />
-                  <span className="ml-2 text-sm text-gray-700">Một chiều</span>
-                </label>
-              </div>
-            </div>
-          )}
-
-          {/* Origin and Destination */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* Origin */}
-            <div className="relative" ref={originRef}>
-              <div className="relative">
-                <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                <input
-                  type="text"
-                  className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  placeholder="Điểm đi"
-                  value={origin}
-                  onChange={handleOriginSearch}
-                  onClick={() => setShowOriginSuggestions(true)}
-                  autoComplete="off"
-                />
-              </div>
-              {showOriginSuggestions && (
-                <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                  {getFilteredOriginResults().map((airport) => (
-                    <div
-                      key={airport.code}
-                      className={`p-3 hover:bg-gray-100 cursor-pointer ${isOriginSelected(airport) ? 'bg-blue-50' : ''}`}
-                      onClick={() => selectOriginAirport(airport)}
-                    >
-                      <div className="font-medium">{airport.city} ({airport.code})</div>
-                      <div className="text-xs text-gray-500">{airport.name}, {airport.country}</div>
-                    </div>
-                  ))}
+      <div className={formContainerHeight}>
+        {searchType === 'flight' && (
+          <form onSubmit={handleSearch}>
+            {/* Trip Type Selection - only if needed */}
+            {showTripType && (
+              <div className="mb-4">
+                <div className="flex space-x-4">
+                  <label className="flex items-center">
+                    <input
+                      type="radio"
+                      name="tripType"
+                      value="roundtrip"
+                      checked={tripType === 'roundtrip'}
+                      onChange={() => setTripType('roundtrip')}
+                      className="form-radio h-4 w-4 text-blue-600"
+                    />
+                    <span className="ml-2 text-sm text-gray-700">Khứ hồi</span>
+                  </label>
+                  <label className="flex items-center">
+                    <input
+                      type="radio"
+                      name="tripType"
+                      value="oneway"
+                      checked={tripType === 'oneway'}
+                      onChange={() => setTripType('oneway')}
+                      className="form-radio h-4 w-4 text-blue-600"
+                    />
+                    <span className="ml-2 text-sm text-gray-700">Một chiều</span>
+                  </label>
                 </div>
-              )}
-            </div>
-
-            {/* Destination */}
-            <div className="relative" ref={destinationRef}>
-              <div className="relative">
-                <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                <input
-                  type="text"
-                  className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  placeholder="Điểm đến"
-                  value={destination}
-                  onChange={handleDestinationSearch}
-                  onClick={() => setShowDestinationSuggestions(true)}
-                  autoComplete="off"
-                />
-                <button
-                  type="button"
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-blue-500 hover:text-blue-700"
-                  onClick={swapAirports}
-                >
-                  <ArrowPathIcon className="h-5 w-5" />
-                </button>
               </div>
-              {showDestinationSuggestions && (
-                <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                  {getFilteredDestinationResults().map((airport) => (
-                    <div
-                      key={airport.code}
-                      className={`p-3 hover:bg-gray-100 cursor-pointer ${isDestinationSelected(airport) ? 'bg-blue-50' : ''}`}
-                      onClick={() => selectDestinationAirport(airport)}
-                    >
-                      <div className="font-medium">{airport.city} ({airport.code})</div>
-                      <div className="text-xs text-gray-500">{airport.name}, {airport.country}</div>
-                    </div>
-                  ))}
+            )}
+
+            {/* Origin and Destination */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              {/* Origin */}
+              <div className="relative" ref={originRef}>
+                <div className="relative">
+                  <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                  <input
+                    type="text"
+                    className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    placeholder="Điểm đi"
+                    value={origin}
+                    onChange={handleOriginSearch}
+                    onClick={() => setShowOriginSuggestions(true)}
+                    autoComplete="off"
+                  />
                 </div>
-              )}
+                {showOriginSuggestions && (
+                  <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                    {getFilteredOriginResults().map((airport) => (
+                      <div
+                        key={airport.code}
+                        className={`p-3 hover:bg-gray-100 cursor-pointer ${isOriginSelected(airport) ? 'bg-blue-50' : ''}`}
+                        onClick={() => selectOriginAirport(airport)}
+                      >
+                        <div className="font-medium">{airport.city} ({airport.code})</div>
+                        <div className="text-xs text-gray-500">{airport.name}, {airport.country}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Destination */}
+              <div className="relative" ref={destinationRef}>
+                <div className="relative">
+                  <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                  <input
+                    type="text"
+                    className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    placeholder="Điểm đến"
+                    value={destination}
+                    onChange={handleDestinationSearch}
+                    onClick={() => setShowDestinationSuggestions(true)}
+                    autoComplete="off"
+                  />
+                </div>
+                {showDestinationSuggestions && (
+                  <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                    {getFilteredDestinationResults().map((airport) => (
+                      <div
+                        key={airport.code}
+                        className={`p-3 hover:bg-gray-100 cursor-pointer ${isDestinationSelected(airport) ? 'bg-blue-50' : ''}`}
+                        onClick={() => selectDestinationAirport(airport)}
+                      >
+                        <div className="font-medium">{airport.city} ({airport.code})</div>
+                        <div className="text-xs text-gray-500">{airport.name}, {airport.country}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-          
-          {/* Dates & Passengers */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-            <div className="md:col-span-2">
+            
+            {/* Dates & Passengers */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              {/* Date Range Picker */}
               <DateRangePicker 
                 mode={tripType === 'oneway' ? 'single' : 'range'}
                 startDate={departDate}
@@ -531,164 +493,152 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
                 startPlaceholder="Ngày đi"
                 endPlaceholder="Ngày về"
               />
+              
+              {/* Flight Passengers dropdown */}
+              <div className="relative" ref={flightPassengersRef}>
+                <div
+                  className="w-full pl-10 pr-4 py-3 border rounded-lg cursor-pointer flex justify-between items-center"
+                  onClick={() => toggleDropdown('flightPassengers')}
+                >
+                  <div className="flex items-center">
+                    <UserGroupIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                    <span>{getTotalPassengers()}</span>
+                  </div>
+                  <ChevronDownIcon className={`h-4 w-4 transition-transform ${openDropdown === 'flightPassengers' ? 'rotate-180' : ''}`} />
+                </div>
+                
+                {/* Passengers dropdown */}
+                {openDropdown === 'flightPassengers' && (
+                  <div className="absolute z-30 w-full mt-1 right-0 bg-white border border-gray-200 rounded-md shadow-lg p-4">
+                    {/* Adults */}
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <div className="font-medium">Người lớn</div>
+                        <div className="text-xs text-gray-500">Từ 12 tuổi trở lên</div>
+                      </div>
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.adults <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handlePassengerChange('adults', passengers.adults - 1)}
+                          disabled={passengers.adults <= 1}
+                        >
+                          -
+                        </button>
+                        <span className="w-8 text-center">{passengers.adults}</span>
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.adults + passengers.children + passengers.infants >= 9 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handlePassengerChange('adults', passengers.adults + 1)}
+                          disabled={passengers.adults + passengers.children + passengers.infants >= 9}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                    
+                    {/* Children */}
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <div className="font-medium">Trẻ em</div>
+                        <div className="text-xs text-gray-500">Từ 2 - 11 tuổi</div>
+                      </div>
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.children <= 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handlePassengerChange('children', passengers.children - 1)}
+                          disabled={passengers.children <= 0}
+                        >
+                          -
+                        </button>
+                        <span className="w-8 text-center">{passengers.children}</span>
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.adults + passengers.children + passengers.infants >= 9 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handlePassengerChange('children', passengers.children + 1)}
+                          disabled={passengers.adults + passengers.children + passengers.infants >= 9}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                    
+                    {/* Infants */}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="font-medium">Em bé</div>
+                        <div className="text-xs text-gray-500">Dưới 2 tuổi</div>
+                      </div>
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.infants <= 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handlePassengerChange('infants', passengers.infants - 1)}
+                          disabled={passengers.infants <= 0}
+                        >
+                          -
+                        </button>
+                        <span className="w-8 text-center">{passengers.infants}</span>
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.infants >= passengers.adults || passengers.adults + passengers.children + passengers.infants >= 9 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handlePassengerChange('infants', passengers.infants + 1)}
+                          disabled={passengers.infants >= passengers.adults || passengers.adults + passengers.children + passengers.infants >= 9}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
             
-            {/* Flight Passengers dropdown */}
-            <div className="relative" ref={flightPassengersRef}>
-              <div
-                className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer flex justify-between items-center"
-                onClick={() => toggleDropdown('flightPassengers')}
-              >
-                <div className="flex items-center">
-                  <UserGroupIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                  <span>{getTotalPassengers()}</span>
-                </div>
-                <ChevronDownIcon className={`h-4 w-4 transition-transform ${openDropdown === 'flightPassengers' ? 'rotate-180' : ''}`} />
+            {/* Search Button */}
+            <div className="flex justify-center">
+              <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-full shadow-md hover:shadow-lg transition-all w-44">
+                <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
+                Tìm kiếm
+              </Button>
+            </div>
+          </form>
+        )}
+        
+        {/* Hotel search form */}
+        {searchType === 'hotel' && (
+          <form onSubmit={handleSearch}>
+            {/* Hotel location input */}
+            <div className="mb-4" ref={hotelLocationRef}>
+              <div className="relative">
+                <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                <input
+                  type="text"
+                  className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                  placeholder="Thành phố, địa điểm hoặc tên khách sạn"
+                  value={hotelLocation}
+                  onChange={handleHotelLocationSearch}
+                  onClick={() => setShowHotelLocationSuggestions(true)}
+                  autoComplete="off"
+                />
               </div>
-              
-              {/* Passengers dropdown */}
-              {openDropdown === 'flightPassengers' && (
-                <div className="absolute z-30 w-72 mt-1 right-0 bg-white border border-gray-200 rounded-md shadow-lg p-4">
-                  {/* Adults */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <div className="font-medium">Người lớn</div>
-                      <div className="text-xs text-gray-500">Từ 12 tuổi trở lên</div>
-                    </div>
-                    <div className="flex items-center">
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.adults <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handlePassengerChange('adults', passengers.adults - 1)}
-                        disabled={passengers.adults <= 1}
-                      >
-                        -
-                      </button>
-                      <span className="w-8 text-center">{passengers.adults}</span>
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.adults + passengers.children + passengers.infants >= 9 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handlePassengerChange('adults', passengers.adults + 1)}
-                        disabled={passengers.adults + passengers.children + passengers.infants >= 9}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  
-                  {/* Children */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <div className="font-medium">Trẻ em</div>
-                      <div className="text-xs text-gray-500">Từ 2 - 11 tuổi</div>
-                    </div>
-                    <div className="flex items-center">
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.children <= 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handlePassengerChange('children', passengers.children - 1)}
-                        disabled={passengers.children <= 0}
-                      >
-                        -
-                      </button>
-                      <span className="w-8 text-center">{passengers.children}</span>
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.adults + passengers.children + passengers.infants >= 9 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handlePassengerChange('children', passengers.children + 1)}
-                        disabled={passengers.adults + passengers.children + passengers.infants >= 9}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  
-                  {/* Infants */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-medium">Em bé</div>
-                      <div className="text-xs text-gray-500">Dưới 2 tuổi</div>
-                    </div>
-                    <div className="flex items-center">
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.infants <= 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handlePassengerChange('infants', passengers.infants - 1)}
-                        disabled={passengers.infants <= 0}
-                      >
-                        -
-                      </button>
-                      <span className="w-8 text-center">{passengers.infants}</span>
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${passengers.infants >= passengers.adults || passengers.adults + passengers.children + passengers.infants >= 9 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handlePassengerChange('infants', passengers.infants + 1)}
-                        disabled={passengers.infants >= passengers.adults || passengers.adults + passengers.children + passengers.infants >= 9}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <button
-                      type="button"
-                      className="w-full py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
-                      onClick={() => setOpenDropdown(null)}
+              {showHotelLocationSuggestions && (
+                <div className="absolute z-30 w-full md:w-[calc(100%-1rem)] mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                  {getFilteredHotelLocations().map((location) => (
+                    <div
+                      key={location.code}
+                      className={`p-3 hover:bg-gray-100 cursor-pointer ${isHotelLocationSelected(location) ? 'bg-blue-50' : ''}`}
+                      onClick={() => selectHotelLocation(location)}
                     >
-                      Xác nhận
-                    </button>
-                  </div>
+                      <div className="font-medium">{location.city}, {location.country}</div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
-          </div>
-          
-          {/* Search Button */}
-          <div className="flex justify-center">
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-full shadow-md hover:shadow-lg transition-all">
-              <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
-              Tìm chuyến bay
-            </Button>
-          </div>
-        </form>
-      )}
-      
-      {/* Hotel search form */}
-      {searchType === 'hotel' && (
-        <form onSubmit={handleSearch}>
-          {/* Hotel location input */}
-          <div className="mb-4" ref={hotelLocationRef}>
-            <div className="relative">
-              <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
-              <input
-                type="text"
-                className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                placeholder="Thành phố, địa điểm hoặc tên khách sạn"
-                value={hotelLocation}
-                onChange={handleHotelLocationSearch}
-                onClick={() => setShowHotelLocationSuggestions(true)}
-                autoComplete="off"
-              />
-            </div>
-            {showHotelLocationSuggestions && (
-              <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                {getFilteredHotelLocations().map((location) => (
-                  <div
-                    key={location.code}
-                    className={`p-3 hover:bg-gray-100 cursor-pointer ${isHotelLocationSelected(location) ? 'bg-blue-50' : ''}`}
-                    onClick={() => selectHotelLocation(location)}
-                  >
-                    <div className="font-medium">{location.city}, {location.country}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* Check-in/check-out dates */}
-            <div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              {/* Check-in/check-out dates */}
               <DateRangePicker 
                 mode="range"
                 startDate={checkInDate}
@@ -698,134 +648,122 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
                 startPlaceholder="Nhận phòng"
                 endPlaceholder="Trả phòng"
               />
+              
+              {/* Rooms & Guests */}
+              <div className="relative" ref={hotelPassengersRef}>
+                <div
+                  className="w-full pl-10 pr-4 py-3 border rounded-lg cursor-pointer flex justify-between items-center"
+                  onClick={() => toggleDropdown('hotelPassengers')}
+                >
+                  <div className="flex items-center">
+                    <UserGroupIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                    <span>{`${rooms} phòng, ${guests} khách`}</span>
+                  </div>
+                  <ChevronDownIcon className={`h-4 w-4 transition-transform ${openDropdown === 'hotelPassengers' ? 'rotate-180' : ''}`} />
+                </div>
+                
+                {openDropdown === 'hotelPassengers' && (
+                  <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg p-4">
+                    {/* Rooms */}
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <div className="font-medium">Phòng</div>
+                      </div>
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${rooms <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handleRoomChange(-1)}
+                          disabled={rooms <= 1}
+                        >
+                          -
+                        </button>
+                        <span className="w-8 text-center">{rooms}</span>
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${rooms >= 5 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handleRoomChange(1)}
+                          disabled={rooms >= 5}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                    
+                    {/* Guests */}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="font-medium">Số khách</div>
+                      </div>
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${guests <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handleGuestChange(-1)}
+                          disabled={guests <= 1}
+                        >
+                          -
+                        </button>
+                        <span className="w-8 text-center">{guests}</span>
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${guests >= 10 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handleGuestChange(1)}
+                          disabled={guests >= 10}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
             
-            {/* Rooms & Guests */}
-            <div className="relative" ref={hotelPassengersRef}>
-              <div
-                className="w-full pl-10 pr-4 py-3 border rounded-lg cursor-pointer flex justify-between items-center"
-                onClick={() => toggleDropdown('hotelPassengers')}
-              >
-                <div className="flex items-center">
-                  <UsersIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                  <span>{`${rooms} phòng, ${guests} khách`}</span>
-                </div>
-                <ChevronDownIcon className={`h-4 w-4 transition-transform ${openDropdown === 'hotelPassengers' ? 'rotate-180' : ''}`} />
+            {/* Search button */}
+            <div className="flex justify-center">
+              <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-full shadow-md hover:shadow-lg transition-all w-44">
+                <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
+                Tìm kiếm
+              </Button>
+            </div>
+          </form>
+        )}
+        
+        {/* Tour search form */}
+        {searchType === 'tour' && (
+          <form onSubmit={handleSearch}>
+            {/* Tour destination input */}
+            <div className="mb-4" ref={tourDestinationRef}>
+              <div className="relative">
+                <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                <input
+                  type="text"
+                  className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                  placeholder="Bạn muốn du lịch đến đâu?"
+                  value={tourDestination}
+                  onChange={handleTourDestinationSearch}
+                  onClick={() => setShowTourDestinationSuggestions(true)}
+                  autoComplete="off"
+                />
               </div>
-              
-              {openDropdown === 'hotelPassengers' && (
-                <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg p-4">
-                  {/* Rooms */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <div className="font-medium">Phòng</div>
-                    </div>
-                    <div className="flex items-center">
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${rooms <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handleRoomChange(-1)}
-                        disabled={rooms <= 1}
-                      >
-                        -
-                      </button>
-                      <span className="w-8 text-center">{rooms}</span>
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${rooms >= 5 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handleRoomChange(1)}
-                        disabled={rooms >= 5}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  
-                  {/* Guests */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-medium">Số khách</div>
-                    </div>
-                    <div className="flex items-center">
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${guests <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handleGuestChange(-1)}
-                        disabled={guests <= 1}
-                      >
-                        -
-                      </button>
-                      <span className="w-8 text-center">{guests}</span>
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${guests >= 10 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handleGuestChange(1)}
-                        disabled={guests >= 10}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <button
-                      type="button"
-                      className="w-full py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
-                      onClick={() => setOpenDropdown(null)}
+              {showTourDestinationSuggestions && (
+                <div className="absolute z-30 w-full md:w-[calc(100%-1rem)] mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                  {getFilteredTourDestinations().map((destination) => (
+                    <div
+                      key={destination.code}
+                      className={`p-3 hover:bg-gray-100 cursor-pointer ${isTourDestinationSelected(destination) ? 'bg-blue-50' : ''}`}
+                      onClick={() => selectTourDestination(destination)}
                     >
-                      Xác nhận
-                    </button>
-                  </div>
+                      <div className="font-medium">{destination.city}, {destination.country}</div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
-          </div>
-          
-          {/* Search button */}
-          <div className="flex justify-center">
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-full shadow-md hover:shadow-lg transition-all">
-              <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
-              Tìm khách sạn
-            </Button>
-          </div>
-        </form>
-      )}
-      
-      {/* Tour search form */}
-      {searchType === 'tour' && (
-        <form onSubmit={handleSearch}>
-          {/* Tour destination input */}
-          <div className="mb-4" ref={tourDestinationRef}>
-            <div className="relative">
-              <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
-              <input
-                type="text"
-                className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                placeholder="Bạn muốn du lịch đến đâu?"
-                value={tourDestination}
-                onChange={handleTourDestinationSearch}
-                onClick={() => setShowTourDestinationSuggestions(true)}
-                autoComplete="off"
-              />
-            </div>
-            {showTourDestinationSuggestions && (
-              <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                {getFilteredTourDestinations().map((destination) => (
-                  <div
-                    key={destination.code}
-                    className={`p-3 hover:bg-gray-100 cursor-pointer ${isTourDestinationSelected(destination) ? 'bg-blue-50' : ''}`}
-                    onClick={() => selectTourDestination(destination)}
-                  >
-                    <div className="font-medium">{destination.city}, {destination.country}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* Tour dates */}
-            <div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              {/* Tour dates */}
               <DateRangePicker 
                 mode="range"
                 startDate={tourStartDate}
@@ -835,71 +773,61 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
                 startPlaceholder="Ngày bắt đầu"
                 endPlaceholder="Ngày kết thúc"
               />
+              
+              {/* Travelers */}
+              <div className="relative" ref={tourPassengersRef}>
+                <div
+                  className="w-full pl-10 pr-4 py-3 border rounded-lg cursor-pointer flex justify-between items-center"
+                  onClick={() => toggleDropdown('tourPassengers')}
+                >
+                  <div className="flex items-center">
+                    <UserGroupIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                    <span>{`${tourTravelers} du khách`}</span>
+                  </div>
+                  <ChevronDownIcon className={`h-4 w-4 transition-transform ${openDropdown === 'tourPassengers' ? 'rotate-180' : ''}`} />
+                </div>
+                
+                {openDropdown === 'tourPassengers' && (
+                  <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="font-medium">Du khách</div>
+                      </div>
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${tourTravelers <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handleTravelersChange(-1)}
+                          disabled={tourTravelers <= 1}
+                        >
+                          -
+                        </button>
+                        <span className="w-8 text-center">{tourTravelers}</span>
+                        <button
+                          type="button"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${tourTravelers >= 20 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                          onClick={() => handleTravelersChange(1)}
+                          disabled={tourTravelers >= 20}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
             
-            {/* Travelers */}
-            <div className="relative" ref={tourPassengersRef}>
-              <div
-                className="w-full pl-10 pr-4 py-3 border rounded-lg cursor-pointer flex justify-between items-center"
-                onClick={() => toggleDropdown('tourPassengers')}
-              >
-                <div className="flex items-center">
-                  <UserGroupIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                  <span>{`${tourTravelers} du khách`}</span>
-                </div>
-                <ChevronDownIcon className={`h-4 w-4 transition-transform ${openDropdown === 'tourPassengers' ? 'rotate-180' : ''}`} />
-              </div>
-              
-              {openDropdown === 'tourPassengers' && (
-                <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-medium">Du khách</div>
-                    </div>
-                    <div className="flex items-center">
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${tourTravelers <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handleTravelersChange(-1)}
-                        disabled={tourTravelers <= 1}
-                      >
-                        -
-                      </button>
-                      <span className="w-8 text-center">{tourTravelers}</span>
-                      <button
-                        type="button"
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${tourTravelers >= 20 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
-                        onClick={() => handleTravelersChange(1)}
-                        disabled={tourTravelers >= 20}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <button
-                      type="button"
-                      className="w-full py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
-                      onClick={() => setOpenDropdown(null)}
-                    >
-                      Xác nhận
-                    </button>
-                  </div>
-                </div>
-              )}
+            {/* Search button */}
+            <div className="flex justify-center">
+              <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-full shadow-md hover:shadow-lg transition-all w-44">
+                <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
+                Tìm kiếm
+              </Button>
             </div>
-          </div>
-          
-          {/* Search button */}
-          <div className="flex justify-center">
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-full shadow-md hover:shadow-lg transition-all">
-              <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
-              Tìm tour
-            </Button>
-          </div>
-        </form>
-      )}
+          </form>
+        )}
+      </div>
     </motion.div>
   );
 };

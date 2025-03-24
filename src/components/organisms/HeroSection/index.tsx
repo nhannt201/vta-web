@@ -14,9 +14,9 @@ const HeroSection = () => {
           loop
           muted
           playsInline
-          preload="none"
+          preload="true"
         >
-          <source src="https://videos.pexels.com/video-files/2252797/2252797-uhd_2560_1440_30fps.mp4" type="video/mp4" />
+          <source src="https://videos.pexels.com/video-files/2658998/2658998-hd_1920_1080_30fps.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/80" />

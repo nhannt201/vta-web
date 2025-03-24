@@ -71,7 +71,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const [currentYear, setCurrentYear] = useState(getYear(new Date()));
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
   const [selectionState, setSelectionState] = useState<'start' | 'end' | null>(null);
-  // Track the order of selection when in range mode
+  // Track the first selected date for comparison
   const [firstSelectedDate, setFirstSelectedDate] = useState<Date | null>(null);
   
   const ref = useRef<HTMLDivElement>(null);
@@ -170,19 +170,16 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     
     // For range selection
     if (!firstSelectedDate) {
-      // This is the first selection
+      // First date selection
       setFirstSelectedDate(date);
       onChange(date, undefined);
       setSelectionState('end');
     } else {
-      // This is the second selection - sort dates
-      const isFirstEarlier = isBefore(firstSelectedDate, date);
-      
-      // Always make earlier date the start date and later date the end date
-      if (isFirstEarlier) {
-        onChange(firstSelectedDate, date);
-      } else {
+      // Second date selection - sort dates to ensure earlier date is startDate
+      if (isBefore(date, firstSelectedDate)) {
         onChange(date, firstSelectedDate);
+      } else {
+        onChange(firstSelectedDate, date);
       }
       
       // Reset selection state
@@ -229,7 +226,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   
   return (
     <div ref={ref} className={`relative ${className}`}>
-      {/* Custom input fields based on mode */}
+      {/* Custom input field */}
       <div 
         className="relative cursor-pointer"
         onClick={() => setIsOpen(!isOpen)}

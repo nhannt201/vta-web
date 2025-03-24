@@ -1,10 +1,26 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Title, Paragraph } from '../../atoms/Typography';
-import { ClockIcon } from '@heroicons/react/24/outline';
+import { ClockIcon, LanguageIcon } from '@heroicons/react/24/outline';
 
 const Footer = () => {
+  const [language, setLanguage] = useState<'vi' | 'en'>('vi');
+  
+  // Initialize language from localStorage on component mount
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem('language');
+    if (savedLanguage === 'en' || savedLanguage === 'vi') {
+      setLanguage(savedLanguage);
+    }
+  }, []);
+  
+  // Save language selection to localStorage
+  const changeLanguage = (lang: 'vi' | 'en') => {
+    setLanguage(lang);
+    localStorage.setItem('language', lang);
+  };
+  
   return (
     <footer className="bg-gray-900 text-white pt-16 pb-8">
       {/* Regular Footer Content */}
@@ -30,12 +46,12 @@ const Footer = () => {
               <ClockIcon className="w-5 h-5 text-gray-400 mr-3 mt-1 flex-shrink-0" />
               <div>
                 <div className="text-gray-300 font-medium">Thời gian làm việc:</div>
-                <span className="text-gray-400">8:00 - 22:00 (tất cả các ngày)</span>
+                <span className="text-gray-400">8:00 - 22:00 (T2-T7)</span>
               </div>
             </div>
             
             {/* Payment Methods - Integrated with company info */}
-            <div className="mb-4">
+            {/* <div className="mb-4">
               <div className="text-gray-300 font-medium mb-2">Thanh toán:</div>
               <div className="relative h-[34px] w-[287px]">
                 <Image 
@@ -45,7 +61,7 @@ const Footer = () => {
                   className="object-contain object-left"
                 />
               </div>
-            </div>
+            </div> */}
             
             <div className="flex space-x-4">
               <a href="#" className="text-gray-400 hover:text-white transition-colors">
@@ -177,25 +193,63 @@ const Footer = () => {
           </div>
         </div>
         
-        {/* Legal Links - Adding Terms and Privacy */}
-        <div className="border-t border-gray-800 pt-8 pb-4">
-          <div className="flex flex-wrap justify-center gap-6 mb-4 text-sm">
-            <Link href="/terms" className="text-gray-400 hover:text-white transition-colors">
-              Điều khoản dịch vụ
-            </Link>
-            <Link href="/privacy" className="text-gray-400 hover:text-white transition-colors">
-              Chính sách quyền riêng tư
-            </Link>
-            <Link href="/payment-policy" className="text-gray-400 hover:text-white transition-colors">
-              Chính sách thanh toán
-            </Link>
-            <Link href="/refund-policy" className="text-gray-400 hover:text-white transition-colors">
-              Chính sách hoàn tiền
-            </Link>
+        {/* Legal Links - Modified to align left with language selector on right */}
+        <div className="border-t border-gray-800 pt-6 pb-4">
+          <div className="flex flex-col md:flex-row justify-between items-center">
+            <div className="flex flex-wrap md:flex-nowrap items-center gap-4 mb-4 md:mb-0">
+              <p className="text-gray-400 text-sm">
+                © {new Date().getFullYear()} Vietnam Tickets. Tất cả các quyền được bảo lưu.
+              </p>
+              <div className="flex flex-wrap gap-4 text-sm">
+                <Link href="/terms" className="text-gray-400 hover:text-white transition-colors">
+                  Điều khoản dịch vụ
+                </Link>
+                <Link href="/privacy" className="text-gray-400 hover:text-white transition-colors">
+                  Chính sách quyền riêng tư
+                </Link>
+                <Link href="/payment-policy" className="text-gray-400 hover:text-white transition-colors">
+                  Chính sách thanh toán
+                </Link>
+                <Link href="/refund-policy" className="text-gray-400 hover:text-white transition-colors">
+                  Chính sách hoàn tiền
+                </Link>
+              </div>
+            </div>
+            
+            {/* Language selector */}
+            <div className="flex items-center">
+              <div className="inline-flex rounded-md shadow-sm" role="group">
+                <button
+                  type="button"
+                  className={`px-4 py-2 text-sm font-medium rounded-l-lg border border-r-0 border-gray-700 ${
+                    language === 'vi' 
+                      ? 'bg-blue-700 text-white' 
+                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                  }`}
+                  onClick={() => changeLanguage('vi')}
+                >
+                  <span className="flex items-center">
+                    <LanguageIcon className="h-4 w-4 mr-1" />
+                    Tiếng Việt
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={`px-4 py-2 text-sm font-medium rounded-r-lg border border-gray-700 ${
+                    language === 'en' 
+                      ? 'bg-blue-700 text-white' 
+                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                  }`}
+                  onClick={() => changeLanguage('en')}
+                >
+                  <span className="flex items-center">
+                    <LanguageIcon className="h-4 w-4 mr-1" />
+                    English
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
-          <p className="text-gray-400 text-sm text-center">
-            © {new Date().getFullYear()} Vietnam Tickets. Tất cả các quyền được bảo lưu.
-          </p>
         </div>
       </div>
     </footer>
