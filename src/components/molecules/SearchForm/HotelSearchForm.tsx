@@ -141,7 +141,7 @@ const HotelSearchForm: React.FC = () => {
           />
         </div>
         {showHotelLocationSuggestions && (
-          <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto w-full">
+          <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-hidden w-full">
             <div className="hotel-location-suggestions-container max-h-60 overflow-y-auto">
               {getFilteredHotelLocations().map((location) => (
                 <div
