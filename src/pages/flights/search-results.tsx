@@ -13,7 +13,7 @@ import {
 } from '@heroicons/react/24/outline';
 import Header from '@/components/organisms/Header';
 import Footer from '@/components/organisms/Footer';
-
+import BackToTop from '@/components/atoms/BackToTop';
 import Button from '@/components/atoms/Button';
 import { airlines } from '@/config/site';
 import SearchForm from '@/components/molecules/SearchForm';
@@ -750,6 +750,7 @@ const SearchResultsPage: NextPage = () => {
       </main>
       
       <Footer />
+      <BackToTop />
     </div>
   );
 };

@@ -3,13 +3,14 @@ import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Image from 'next/image';
+import Link from 'next/link';
 import Header from '@/components/organisms/Header';
 import Footer from '@/components/organisms/Footer';
-import Newsletter from '@/components/organisms/Newsletter';
-import { Title, Subtitle, Paragraph } from '@/components/atoms/Typography';
+import { Title, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { siteConfig } from '@/config/site';
+import BackToTop from '@/components/atoms/BackToTop';
 
 // Mock data for search results
 const mockFlights = [
@@ -114,7 +115,7 @@ const SearchPage: NextPage = () => {
     const results = allMockData.filter(item => 
       item.title.toLowerCase().includes(lowerQuery) || 
       item.description.toLowerCase().includes(lowerQuery)
-    );
+    ) as SearchResultItem[]; // Type assertion to fix the error
     
     setSearchResults(results);
   }, [query]);
@@ -174,7 +175,7 @@ const SearchPage: NextPage = () => {
           {query ? (
             <>
               <div className="mb-8">
-                <Title className="mb-2">Kết quả tìm kiếm cho "{query}"</Title>
+                <Title className="mb-2">Kết quả tìm kiếm cho &quot;{query}&quot;</Title>
                 <Paragraph className="text-gray-600">
                   Tìm thấy {filteredResults.length} kết quả
                 </Paragraph>
@@ -245,14 +246,14 @@ const SearchPage: NextPage = () => {
                   </div>
                   <h3 className="text-lg font-medium text-gray-700 mb-2">Không tìm thấy kết quả</h3>
                   <p className="text-gray-500 mb-4">
-                    Không có kết quả phù hợp với từ khóa "{query}". Vui lòng thử lại với từ khóa khác.
+                    Không có kết quả phù hợp với từ khóa &quot;{query}&quot;. Vui lòng thử lại với từ khóa khác.
                   </p>
                   <div className="mt-4">
                     <Title variant="h3" className="text-lg mb-2">Gợi ý tìm kiếm:</Title>
                     <ul className="text-blue-600 space-y-1">
-                      <li><a href="/search?q=Hà Nội" className="hover:underline">Vé máy bay đi Hà Nội</a></li>
-                      <li><a href="/search?q=Đà Nẵng" className="hover:underline">Khách sạn tại Đà Nẵng</a></li>
-                      <li><a href="/search?q=Phú Quốc" className="hover:underline">Tour Phú Quốc</a></li>
+                      <li><Link href="/search?q=Hà Nội" className="hover:underline">Vé máy bay đi Hà Nội</Link></li>
+                      <li><Link href="/search?q=Đà Nẵng" className="hover:underline">Khách sạn tại Đà Nẵng</Link></li>
+                      <li><Link href="/search?q=Phú Quốc" className="hover:underline">Tour Phú Quốc</Link></li>
                     </ul>
                   </div>
                 </div>
@@ -274,7 +275,7 @@ const SearchPage: NextPage = () => {
         </div>
       </main>
       
-      <Newsletter />
+        <BackToTop />
       <Footer />
     </div>
   );

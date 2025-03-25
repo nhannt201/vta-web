@@ -4,9 +4,9 @@ import { NextPage } from 'next';
 import Head from 'next/head';
 import Header from '@/components/organisms/Header';
 import Footer from '@/components/organisms/Footer';
-import Newsletter from '@/components/organisms/Newsletter';
 import { Title, Paragraph } from '@/components/atoms/Typography';
 import { siteConfig } from '@/config/site';
+import BackToTop from '@/components/atoms/BackToTop';
 // Removed Breadcrumb import
 import { 
   DocumentTextIcon, 
@@ -301,9 +301,9 @@ const TermsPage: NextPage = () => {
           </div>
         </div>
       </main>
-      
-      <Newsletter />
+
       <Footer />
+      <BackToTop />
     </div>
   );
 };

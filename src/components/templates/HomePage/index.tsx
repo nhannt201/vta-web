@@ -12,6 +12,7 @@ import TravelInspirationSection from '../../organisms/TravelInspirationSection';
 import Testimonials from '../../organisms/Testimonials';
 import NewsSection from '../../organisms/NewsSection';
 import Footer from '../../organisms/Footer';
+import BackToTop from '../../atoms/BackToTop';
 
 const HomePage = () => {
   return (
@@ -29,6 +30,7 @@ const HomePage = () => {
       <NewsSection />
       <PaymentPartnersSection />
       <Footer />
+      <BackToTop />
     </div>
   );
 };
