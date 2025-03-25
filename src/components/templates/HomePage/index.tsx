@@ -3,18 +3,28 @@ import Header from '../../organisms/Header';
 import HeroSection from '../../organisms/HeroSection';
 import PromotionsSection from '../../organisms/PromotionsSection';
 import DestinationsSection from '../../organisms/DestinationsSection';
-import NewsSection from '../../organisms/NewsSection';
-import Footer from '../../organisms/Footer';
+import FeaturedStaysSection from '../../organisms/FeaturedStaysSection';
+import ExploreStaysSection from '../../organisms/ExploreStaysSection';
+import SuggestionsSection from '../../organisms/SuggestionsSection';
+import AirlinePartnersSection from '../../organisms/AirlinePartnersSection';
+import TravelInspirationSection from '../../organisms/TravelInspirationSection';
 import Testimonials from '../../organisms/Testimonials';
+import NewsSection from '../../organisms/NewsSection';
 import Newsletter from '../../organisms/Newsletter';
+import Footer from '../../organisms/Footer';
 
 const HomePage = () => {
   return (
     <div className="min-h-screen">
       <Header />
       <HeroSection />
+      <AirlinePartnersSection />
       <PromotionsSection />
       <DestinationsSection />
+      <SuggestionsSection />
+      <FeaturedStaysSection />
+      <ExploreStaysSection />
+      <TravelInspirationSection />
       <Testimonials />
       <NewsSection />
       <Newsletter />
