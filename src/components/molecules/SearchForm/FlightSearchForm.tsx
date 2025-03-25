@@ -450,7 +450,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
       
       {/* Search Button */}
       <div className="flex justify-center">
-        <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-full shadow-md hover:shadow-lg transition-all w-44">
+        <Button type="submit" className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-full shadow-md hover:shadow-lg transition-all w-44">
           <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
           Tìm kiếm
         </Button>

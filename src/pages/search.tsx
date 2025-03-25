@@ -164,9 +164,8 @@ const SearchPage: NextPage = () => {
                   required
                 />
               </div>
-              <Button type="submit" variant="primary" className="rounded-l-none">
-                <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
-                Tìm kiếm
+              <Button type="submit" variant="primary" className="rounded-l-none rounded-r-lg bg-blue-600 px-4 hover:bg-blue-700 transition-colors">
+                <MagnifyingGlassIcon className="h-5 w-5 text-white" />
               </Button>
             </form>
           </div>
