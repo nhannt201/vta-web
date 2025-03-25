@@ -24,7 +24,7 @@ const HeroSection = () => {
             playsInline
             preload="none"
           >
-            <source src="/videos/plane-background.mp4" type="video/mp4" />
+            <source src="https://videos.pexels.com/video-files/856486/856486-hd_1920_1080_30fps.mp4" type="video/mp4" />
             Your browser does not support the video tag.
           </video>
         ) : (
