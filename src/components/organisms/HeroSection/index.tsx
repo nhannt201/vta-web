@@ -127,7 +127,7 @@ const HeroSection = () => {
   }, [isDragging]);
 
   return (
-    <section className="relative h-screen overflow-hidden">
+    <section className="relative h-screen">
       {/* Banner Carousel */}
       <div 
         ref={bannerContainerRef}
