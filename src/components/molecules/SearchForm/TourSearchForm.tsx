@@ -127,7 +127,7 @@ const TourSearchForm: React.FC = () => {
   return (
     <form onSubmit={handleSearch}>
       {/* Tour destination input */}
-      <div className="mb-4" ref={tourDestinationRef}>
+      <div className="mb-4 relative" ref={tourDestinationRef}>
         <div className="relative">
           <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
           <input
@@ -144,7 +144,7 @@ const TourSearchForm: React.FC = () => {
           />
         </div>
         {showTourDestinationSuggestions && (
-          <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+          <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto w-full">
             {getFilteredTourDestinations().map((destination) => (
               <div
                 key={destination.code}

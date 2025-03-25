@@ -135,7 +135,7 @@ const HotelSearchForm: React.FC = () => {
   return (
     <form onSubmit={handleSearch}>
       {/* Hotel location input */}
-      <div className="mb-4" ref={hotelLocationRef}>
+      <div className="mb-4 relative" ref={hotelLocationRef}>
         <div className="relative">
           <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
           <input
@@ -152,7 +152,7 @@ const HotelSearchForm: React.FC = () => {
           />
         </div>
         {showHotelLocationSuggestions && (
-          <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+          <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto w-full">
             {getFilteredHotelLocations().map((location) => (
               <div
                 key={location.code}

@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
-// Removed unused imports: useRouter, useEffect
+
 import { motion } from 'framer-motion';
 import { 
   PaperAirplaneIcon, 
   BuildingOfficeIcon, 
   GlobeAsiaAustraliaIcon,
 } from '@heroicons/react/24/outline';
-// Removed unused import: ChevronDownIcon
-import Button from '../../atoms/Button';
+import { SearchFormContextProvider } from './SearchFormContext';
+
 import FlightSearchForm from './FlightSearchForm';
 import HotelSearchForm from './HotelSearchForm';
 import TourSearchForm from './TourSearchForm';
-import { SearchFormContextProvider } from './SearchFormContext';
 
 interface SearchFormProps {
   showTripType?: boolean;
