@@ -8,7 +8,7 @@ import {
   MapPinIcon
 } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
-import DateRangePicker from '../DateRangePicker';
+import DateRangePicker from '../../molecules/DateRangePicker';
 import { useSearchForm, scrollIntoViewWithinContainer } from './SearchFormContext';
 import { airports, Airport } from '@/config/site';
 
@@ -122,14 +122,14 @@ const HotelSearchForm: React.FC = () => {
   };
   
   return (
-    <form onSubmit={handleSearch}>
+    <form onSubmit={handleSearch} className="flex flex-col">
       {/* Hotel location input */}
-      <div className="mb-4 relative" ref={hotelLocationRef}>
+      <div className="mb-2 sm:mb-4 relative" ref={hotelLocationRef}>
         <div className="relative">
-          <MapPinIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+          <MapPinIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2" />
           <input
             type="text"
-            className="w-full pl-10 pr-10 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+            className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
             placeholder="Thành phố, địa điểm hoặc tên khách sạn"
             value={hotelLocation}
             onChange={handleHotelLocationSearch}
@@ -137,19 +137,19 @@ const HotelSearchForm: React.FC = () => {
             autoComplete="off"
           />
           <ChevronDownIcon 
-            className={`h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 transition-transform ${showHotelLocationSuggestions ? 'rotate-180' : ''}`} 
+            className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${showHotelLocationSuggestions ? 'rotate-180' : ''}`} 
           />
         </div>
         {showHotelLocationSuggestions && (
-          <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-hidden w-full">
-            <div className="hotel-location-suggestions-container max-h-60 overflow-y-auto">
+          <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 sm:max-h-60 overflow-hidden w-full">
+            <div className="hotel-location-suggestions-container max-h-48 sm:max-h-60 overflow-y-auto">
               {getFilteredHotelLocations().map((location) => (
                 <div
                   key={location.code}
-                  className={`hotel-location-item p-3 hover:bg-gray-100 cursor-pointer ${isHotelLocationSelected(location) ? 'bg-blue-50' : ''}`}
+                  className={`hotel-location-item p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${isHotelLocationSelected(location) ? 'bg-blue-50' : ''}`}
                   onClick={() => selectHotelLocation(location)}
                 >
-                  <div className="font-medium">{location.city}, {location.country}</div>
+                  <div className="font-medium text-xs sm:text-sm">{location.city}, {location.country}</div>
                 </div>
               ))}
             </div>
@@ -157,7 +157,7 @@ const HotelSearchForm: React.FC = () => {
         )}
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 mb-3 sm:mb-6">
         {/* Check-in/check-out dates */}
         <DateRangePicker 
           mode="range"
@@ -172,38 +172,38 @@ const HotelSearchForm: React.FC = () => {
         {/* Rooms & Guests */}
         <div className="relative" ref={hotelPassengersRef}>
           <div
-            className="w-full pl-10 pr-10 py-3 border rounded-lg cursor-pointer flex items-center"
+            className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border rounded-lg cursor-pointer flex items-center"
             onClick={() => toggleDropdown('hotelPassengers')}
           >
-            <UserGroupIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+            <UserGroupIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2" />
             <span>{`${rooms} phòng, ${guests} khách`}</span>
-            <ChevronDownIcon className={`h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 transition-transform ${openDropdown === 'hotelPassengers' ? 'rotate-180' : ''}`} />
+            <ChevronDownIcon className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${openDropdown === 'hotelPassengers' ? 'rotate-180' : ''}`} />
           </div>
           
           {openDropdown === 'hotelPassengers' && (
-            <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg p-4">
+            <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg p-3 sm:p-4">
               {/* Rooms */}
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <div>
-                  <div className="font-medium">Phòng</div>
+                  <div className="font-medium text-xs sm:text-sm">Phòng</div>
                 </div>
                 <div className="flex items-center">
                   <button
                     type="button"
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${rooms <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${rooms <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
                     onClick={() => handleRoomChange(-1)}
                     disabled={rooms <= 1}
                   >
-                    -
+                    <span className="text-xs sm:text-sm">-</span>
                   </button>
-                  <span className="w-8 text-center">{rooms}</span>
+                  <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">{rooms}</span>
                   <button
                     type="button"
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${rooms >= 5 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${rooms >= 5 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
                     onClick={() => handleRoomChange(1)}
                     disabled={rooms >= 5}
                   >
-                    +
+                    <span className="text-xs sm:text-sm">+</span>
                   </button>
                 </div>
               </div>
@@ -211,25 +211,25 @@ const HotelSearchForm: React.FC = () => {
               {/* Guests */}
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="font-medium">Số khách</div>
+                  <div className="font-medium text-xs sm:text-sm">Số khách</div>
                 </div>
                 <div className="flex items-center">
                   <button
                     type="button"
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${guests <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${guests <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
                     onClick={() => handleGuestChange(-1)}
                     disabled={guests <= 1}
                   >
-                    -
+                    <span className="text-xs sm:text-sm">-</span>
                   </button>
-                  <span className="w-8 text-center">{guests}</span>
+                  <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">{guests}</span>
                   <button
                     type="button"
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${guests >= 10 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${guests >= 10 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
                     onClick={() => handleGuestChange(1)}
                     disabled={guests >= 10}
                   >
-                    +
+                    <span className="text-xs sm:text-sm">+</span>
                   </button>
                 </div>
               </div>
@@ -240,8 +240,11 @@ const HotelSearchForm: React.FC = () => {
       
       {/* Search button */}
       <div className="flex justify-center">
-        <Button type="submit" className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-full shadow-md hover:shadow-lg transition-all w-44">
-          <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
+        <Button 
+          type="submit" 
+          className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white py-2 sm:py-3 px-4 sm:px-8 text-sm sm:text-base rounded-full shadow-md hover:shadow-lg transition-all w-full sm:w-auto sm:min-w-32 md:w-44"
+        >
+          <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
           Tìm kiếm
         </Button>
       </div>

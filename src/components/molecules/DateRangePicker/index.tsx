@@ -3,6 +3,7 @@ import { format, addDays, isAfter, isBefore, isSameDay, startOfDay, getYear, get
 import { vi } from 'date-fns/locale';
 import { ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon } from '@heroicons/react/24/outline';
 
+
 type DateSelectionMode = 'single' | 'range';
 
 interface DateRangePickerProps {
@@ -232,10 +233,10 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="relative flex items-center">
-          <CalendarDaysIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+          <CalendarDaysIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2" />
           <input
             type="text"
-            className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+            className="w-full pl-8 sm:pl-10 pr-4 sm:pr-8 py-2 sm:py-3 text-xs sm:text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
             placeholder={mode === 'single' ? placeholder : `${startPlaceholder} - ${endPlaceholder}`}
             value={getInputDisplayText()}
             readOnly
@@ -245,10 +246,10 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
       
       {/* Calendar dropdown */}
       {isOpen && (
-        <div className="absolute z-40 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 p-4 left-0 w-[320px]">
+        <div className="absolute z-40 mt-1 sm:mt-2 bg-white rounded-lg shadow-lg border border-gray-200 p-2 sm:p-4 left-0 w-[300px] sm:w-[320px] date-range-dropdown">
           {/* Selection status */}
           {mode === 'range' && (
-            <div className="text-sm text-gray-500 mb-2 text-center">
+            <div className="text-xs sm:text-sm text-gray-500 mb-1 sm:mb-2 text-center">
               {!firstSelectedDate 
                 ? 'Chọn ngày đi' 
                 : 'Chọn ngày về'}
@@ -257,15 +258,15 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
           
           <div>
             {/* Calendar header */}
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-2 sm:mb-4">
               <button 
                 onClick={goToPreviousMonth}
                 className="p-1 hover:bg-gray-100 rounded-full"
                 type="button"
               >
-                <ChevronLeftIcon className="h-5 w-5 text-gray-500" />
+                <ChevronLeftIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
               </button>
-              <div className="font-semibold">
+              <div className="text-xs sm:text-sm font-semibold">
                 {MONTHS[currentMonth]} {currentYear}
               </div>
               <button 
@@ -273,14 +274,14 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 className="p-1 hover:bg-gray-100 rounded-full"
                 type="button"
               >
-                <ChevronRightIcon className="h-5 w-5 text-gray-500" />
+                <ChevronRightIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
               </button>
             </div>
             
             {/* Weekday headers */}
-            <div className="grid grid-cols-7 mb-2">
+            <div className="grid grid-cols-7 mb-1 sm:mb-2">
               {WEEKDAYS.map((day, index) => (
-                <div key={index} className="text-center text-sm font-medium text-gray-500">
+                <div key={index} className="text-center text-xs sm:text-sm font-medium text-gray-500">
                   {day}
                 </div>
               ))}
@@ -297,7 +298,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 const isPrev = isPreview(date);
                 
                 // Determine classes based on state
-                let cellClass = "relative h-10 flex items-center justify-center text-sm rounded-md ";
+                let cellClass = "relative h-7 sm:h-10 flex items-center justify-center text-xs sm:text-sm rounded-md calendar-day ";
                 
                 if (!isCurrentMonth) {
                   cellClass += "text-gray-300 ";
@@ -329,14 +330,14 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
           </div>
           
           {/* Footer with helpful buttons */}
-          <div className="mt-4 flex justify-between">
+          <div className="mt-2 sm:mt-4 flex justify-between">
             <button
               type="button"
               onClick={() => {
                 onChange(new Date());
                 if (mode === 'single') setIsOpen(false);
               }}
-              className="text-sm text-blue-600 hover:text-blue-800"
+              className="text-xs sm:text-sm text-blue-600 hover:text-blue-800"
             >
               Hôm nay
             </button>
@@ -350,7 +351,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   onChange(today, tomorrow);
                   setIsOpen(false);
                 }}
-                className="text-sm text-blue-600 hover:text-blue-800"
+                className="text-xs sm:text-sm text-blue-600 hover:text-blue-800"
               >
                 Hôm nay - Ngày mai
               </button>
@@ -359,7 +360,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-sm text-gray-600 hover:text-gray-800"
+              className="text-xs sm:text-sm text-gray-600 hover:text-gray-800"
             >
               Đóng
             </button>

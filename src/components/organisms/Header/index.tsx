@@ -94,16 +94,6 @@ const Header = () => {
     }
   };
 
-  const toggleSearchVisibility = () => {
-    setIsSearchVisible(!isSearchVisible);
-    // Focus the search input when made visible
-    if (!isSearchVisible) {
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 100);
-    }
-  };
-
   const handleSearchMouseEnter = () => {
     setIsSearchHovered(true);
   };
