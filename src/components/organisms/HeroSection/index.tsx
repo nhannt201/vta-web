@@ -6,9 +6,17 @@ import SearchForm from '../../molecules/SearchForm';
 
 const HeroSection = () => {
   const [isMounted, setIsMounted] = useState(false);
+  const [randomVideo, setRandomVideo] = useState('');
+
+  // Function to randomly select a video
+  const selectRandomVideo = () => {
+    const videoNumber = Math.floor(Math.random() * 4) + 1;
+    return `/videos/plane-background-${videoNumber}.mp4`;
+  };
 
   useEffect(() => {
     setIsMounted(true);
+    setRandomVideo(selectRandomVideo());
   }, []);
 
   return (
@@ -24,7 +32,7 @@ const HeroSection = () => {
             playsInline
             preload="none"
           >
-            <source src="https://videos.pexels.com/video-files/856486/856486-hd_1920_1080_30fps.mp4" type="video/mp4" />
+            <source src={randomVideo} type="video/mp4" />
             Your browser does not support the video tag.
           </video>
         ) : (
