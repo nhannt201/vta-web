@@ -165,11 +165,12 @@ const Header = () => {
   };
 
   // Determine if header should be transparent
-  // Always show background on mobile/small screens, when search is active or hovered
+  // Always show background on mobile/small screens, tablet screens, when search is active or hovered
   const isHeaderTransparent = isHomePage && 
                             !isScrolled && 
                             !activeSubmenu && 
                             !isMobileView && 
+                            !isTabletView && 
                             !isSearchVisible && 
                             !isSearchHovered;
 
