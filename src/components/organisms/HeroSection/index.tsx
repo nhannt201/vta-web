@@ -1,111 +1,269 @@
 'use client'
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Title, Paragraph } from '../../atoms/Typography';
 import SearchForm from '../../molecules/SearchForm';
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+
+// Banner data for the carousel with picsum.photos mock images
+const bannerData = [
+  {
+    id: 1,
+    image: 'https://picsum.photos/1920/1080?random=1',
+    title: 'Khám phá thế giới cùng Vietnam Tickets',
+    subtitle: 'Đặt vé máy bay, khách sạn và tour du lịch với giá tốt nhất.'
+  },
+  {
+    id: 2,
+    image: 'https://picsum.photos/1920/1080?random=2',
+    title: 'Điểm đến hấp dẫn đang chờ đón bạn',
+    subtitle: 'Những địa điểm du lịch tuyệt vời với mức giá không thể tốt hơn.'
+  },
+  {
+    id: 3,
+    image: 'https://picsum.photos/1920/1080?random=3',
+    title: 'An toàn và thoải mái trong mọi chuyến đi',
+    subtitle: 'Trải nghiệm dịch vụ đẳng cấp hàng đầu Việt Nam.'
+  },
+  {
+    id: 4,
+    image: 'https://picsum.photos/1920/1080?random=4',
+    title: 'Đồng hành cùng 150,000+ khách hàng',
+    subtitle: 'Chúng tôi luôn sẵn sàng phục vụ bạn mọi lúc, mọi nơi.'
+  }
+];
 
 const HeroSection = () => {
+  const [currentBanner, setCurrentBanner] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
-  const [randomVideo, setRandomVideo] = useState('');
-
-  // Function to randomly select a video
-  const selectRandomVideo = () => {
-    const videoNumber = Math.floor(Math.random() * 4) + 1;
-    return `/videos/plane-background-${videoNumber}.mp4`;
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStartX, setDragStartX] = useState(0);
+  const [dragOffset, setDragOffset] = useState(0);
+  const bannerContainerRef = useRef<HTMLDivElement>(null);
+  
+  // Switch to next banner
+  const nextBanner = () => {
+    setCurrentBanner((prev) => (prev === bannerData.length - 1 ? 0 : prev + 1));
   };
-
+  
+  // Switch to previous banner
+  const prevBanner = () => {
+    setCurrentBanner((prev) => (prev === 0 ? bannerData.length - 1 : prev - 1));
+  };
+  
+  // Mouse drag handlers for desktop
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setDragStartX(e.clientX);
+    setDragOffset(0);
+  };
+  
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    const offset = e.clientX - dragStartX;
+    setDragOffset(offset);
+  };
+  
+  const handleMouseUp = () => {
+    if (!isDragging) return;
+    
+    // If dragged far enough, change slide
+    if (dragOffset > 100) {
+      prevBanner();
+    } else if (dragOffset < -100) {
+      nextBanner();
+    }
+    
+    setIsDragging(false);
+    setDragOffset(0);
+  };
+  
+  const handleMouseLeave = () => {
+    if (isDragging) {
+      setIsDragging(false);
+      setDragOffset(0);
+    }
+  };
+  
+  // Touch handlers for mobile
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setIsDragging(true);
+    setDragStartX(e.touches[0].clientX);
+    setDragOffset(0);
+  };
+  
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging) return;
+    const offset = e.touches[0].clientX - dragStartX;
+    setDragOffset(offset);
+  };
+  
+  const handleTouchEnd = () => {
+    if (!isDragging) return;
+    
+    // If dragged far enough, change slide
+    if (dragOffset > 100) {
+      prevBanner();
+    } else if (dragOffset < -100) {
+      nextBanner();
+    }
+    
+    setIsDragging(false);
+    setDragOffset(0);
+  };
+  
+  // Auto-advance banners and initialize
   useEffect(() => {
     setIsMounted(true);
-    setRandomVideo(selectRandomVideo());
-  }, []);
+    
+    const interval = setInterval(() => {
+      if (!isDragging) {
+        nextBanner();
+      }
+    }, 7000);
+    
+    return () => clearInterval(interval);
+  }, [isDragging]);
 
   return (
-    <section className="relative h-screen flex items-center">
-      {/* Video Background */}
-      <div className="absolute inset-0 w-full h-full overflow-hidden">
-        {isMounted ? (
-          <video
-            className="absolute inset-0 min-w-full min-h-full object-cover"
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="none"
+    <section className="relative h-screen overflow-hidden">
+      {/* Banner Carousel */}
+      <div 
+        ref={bannerContainerRef}
+        className="relative w-full h-full"
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseLeave}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+      >
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={currentBanner}
+            initial={{ opacity: 0 }}
+            animate={{ 
+              opacity: 1,
+              x: isDragging ? dragOffset : 0 
+            }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: isDragging ? 0 : 0.7 }}
+            className="absolute inset-0 w-full h-full"
           >
-            <source src={randomVideo} type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-b from-blue-900 via-gray-900 to-black">
-            <div className="absolute inset-0 bg-[url('/images/world-map-dots.png')] bg-center bg-no-repeat bg-contain opacity-20"></div>
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: [0.4, 0.8, 0.4] }}
-                transition={{ 
-                  repeat: Infinity, 
-                  duration: 2.5,
-                  ease: "easeInOut" 
-                }}
-                className="w-40 h-40 rounded-full bg-blue-500/20 flex items-center justify-center"
+            {isMounted && (
+              <div className="relative h-full w-full">
+                <Image
+                  src={bannerData[currentBanner].image}
+                  alt={bannerData[currentBanner].title}
+                  fill
+                  className="object-cover"
+                  priority
+                  unoptimized // Add this for external images from picsum.photos
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent" />
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+        
+        {/* Banner Navigation Dots */}
+        <div className="absolute bottom-12 left-0 right-0 flex justify-center space-x-3 z-20">
+          {bannerData.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentBanner(index)}
+              className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                currentBanner === index ? 'bg-blue-500 scale-125' : 'bg-white/50'
+              }`}
+              aria-label={`Go to slide ${index + 1}`}
+            />
+          ))}
+        </div>
+        
+        {/* Navigation Arrows */}
+        <button
+          className="absolute left-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-3 rounded-full hover:bg-black/50 transition-all z-20"
+          onClick={prevBanner}
+          aria-label="Previous banner"
+        >
+          <ChevronLeftIcon className="h-6 w-6" />
+        </button>
+        
+        <button
+          className="absolute right-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-3 rounded-full hover:bg-black/50 transition-all z-20"
+          onClick={nextBanner}
+          aria-label="Next banner"
+        >
+          <ChevronRightIcon className="h-6 w-6" />
+        </button>
+      </div>
+      
+      {/* Content */}
+      <div className="absolute inset-0 z-10 flex items-center">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
+            <div className="lg:w-5/12">
+              <motion.div
+                key={currentBanner}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7 }}
+                className="text-left"
               >
-                <motion.div 
-                  initial={{ scale: 0.8 }}
-                  animate={{ scale: [0.8, 1.1, 0.8] }}
-                  transition={{ 
-                    repeat: Infinity, 
-                    duration: 3,
-                    ease: "easeInOut" 
-                  }}
-                  className="text-blue-400 text-6xl"
-                >
-                  ✈️
-                </motion.div>
+                <span className="inline-block mb-4 bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-medium">Vietnam Tickets</span>
+                <Title className="text-white mb-6 text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+                  {bannerData[currentBanner].title}
+                </Title>
+                <Paragraph className="text-gray-200 mb-8 text-lg">
+                  {bannerData[currentBanner].subtitle}
+                </Paragraph>
+                
+                <div className="flex flex-wrap gap-6 mb-10">
+                  <motion.div 
+                    className="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10"
+                    whileHover={{ y: -5 }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
+                    <div className="text-blue-400 text-3xl font-bold mb-1">500+</div>
+                    <div className="text-gray-300 text-sm">Điểm đến</div>
+                  </motion.div>
+                  
+                  <motion.div 
+                    className="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10"
+                    whileHover={{ y: -5 }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
+                    <div className="text-blue-400 text-3xl font-bold mb-1">150K+</div>
+                    <div className="text-gray-300 text-sm">Khách hàng</div>
+                  </motion.div>
+                  
+                  <motion.div 
+                    className="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10"
+                    whileHover={{ y: -5 }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
+                    <div className="text-blue-400 text-3xl font-bold mb-1">24/7</div>
+                    <div className="text-gray-300 text-sm">Hỗ trợ</div>
+                  </motion.div>
+                </div>
+              </motion.div>
+            </div>
+            
+            <div className="lg:w-6/12">
+              <motion.div
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.3 }}
+                className="bg-white/10 backdrop-blur-sm p-6 rounded-xl border border-white/10 shadow-lg"
+              >
+                <SearchForm />
               </motion.div>
             </div>
           </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/80" />
-      </div>
-      
-      <div className="relative z-10 container mx-auto px-4">
-        <div className="text-center mb-8">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
-            <Title className="text-white mb-6 text-4xl md:text-6xl">
-              Khám phá thế giới cùng <span className="text-blue-400">Vietnam Tickets</span>
-            </Title>
-            <Paragraph className="text-gray-200 max-w-2xl mx-auto mb-8 text-lg">
-              Đặt vé máy bay, khách sạn và tour du lịch với giá tốt nhất. Trải nghiệm dịch vụ đẳng cấp và an tâm trong mọi hành trình.
-            </Paragraph>
-            
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-            >
-              <div className="flex justify-center space-x-8 mb-10">
-                <div className="text-center">
-                  <div className="text-white text-3xl font-bold mb-1">500+</div>
-                  <div className="text-gray-300 text-sm">Điểm đến</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-white text-3xl font-bold mb-1">150K+</div>
-                  <div className="text-gray-300 text-sm">Khách hàng hài lòng</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-white text-3xl font-bold mb-1">24/7</div>
-                  <div className="text-gray-300 text-sm">Hỗ trợ khách hàng</div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
         </div>
-        
-        <SearchForm />
       </div>
     </section>
   );
