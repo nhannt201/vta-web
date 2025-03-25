@@ -145,3 +145,9 @@ body {
 .prose strong {
   font-weight: 600;
 }
+
+/* Mobile menu search bar styling */
+.mobile-menu-search {
+  background-color: rgba(55, 65, 81, 0.9);
+  border-bottom: 1px solid rgba(75, 85, 99, 0.5);
+}

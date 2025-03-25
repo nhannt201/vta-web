@@ -271,7 +271,7 @@ const Header = () => {
             {/* Only show correct search UI when we know we're on client side */}
             {isClient && (
               <>
-                {/* Desktop Search Form - Always visible on large screens */}
+                {/* Desktop Search Form - Only visible on large screens */}
                 {!isMobileView && !isTabletView && (
                   <form 
                     ref={searchFormRef}
@@ -295,80 +295,6 @@ const Header = () => {
                     </button>
                   </form>
                 )}
-                
-                {/* Tablet Search Toggle Button */}
-                {isTabletView && (
-                  <div className="relative">
-                    <button
-                      className="text-white items-center justify-center h-10 w-10 rounded-full hover:bg-gray-800 transition-colors flex"
-                      onClick={toggleSearchVisibility}
-                      aria-label="Toggle search"
-                    >
-                      {isSearchVisible ? (
-                        <XMarkIcon className="h-5 w-5" />
-                      ) : (
-                        <MagnifyingGlassIcon className="h-5 w-5" />
-                      )}
-                    </button>
-                    
-                    {/* Tablet Search Form - Appears when toggled */}
-                    <AnimatePresence>
-                      {isSearchVisible && (
-                        <motion.div 
-                          className="absolute right-0 top-12 z-20"
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -10 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          {/* Fixed position backdrop for medium screens */}
-                          <div className="fixed inset-0 bg-transparent" onClick={() => setIsSearchVisible(false)} />
-                          
-                          <div className="relative">
-                            <form 
-                              ref={searchFormRef}
-                              onSubmit={handleSearch}
-                              className="bg-gray-900 shadow-xl rounded-lg p-1"
-                            >
-                              <div className="flex items-stretch">
-                                <input
-                                  ref={searchInputRef}
-                                  type="text"
-                                  placeholder="Tìm kiếm..."
-                                  className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-4 h-10 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm w-40 md:w-48"
-                                  value={searchQuery}
-                                  onChange={(e) => setSearchQuery(e.target.value)}
-                                  autoFocus
-                                />
-                                <button 
-                                  type="submit" 
-                                  className="bg-blue-600 text-white px-3 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-10"
-                                >
-                                  <MagnifyingGlassIcon className="h-5 w-5" />
-                                </button>
-                              </div>
-                            </form>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                )}
-                
-                {/* Mobile Search Toggle Button */}
-                {isMobileView && (
-                  <button
-                    className="text-white flex items-center justify-center h-10 w-10 rounded-full hover:bg-gray-800 transition-colors"
-                    onClick={toggleSearchVisibility}
-                    aria-label="Toggle mobile search"
-                  >
-                    {isSearchVisible ? (
-                      <XMarkIcon className="h-5 w-5" />
-                    ) : (
-                      <MagnifyingGlassIcon className="h-5 w-5" />
-                    )}
-                  </button>
-                )}
               </>
             )}
             
@@ -387,41 +313,6 @@ const Header = () => {
           </div>
         </div>
         
-        {/* Mobile search (full width) when toggled */}
-        {isClient && isMobileView && (
-          <AnimatePresence>
-            {isSearchVisible && (
-              <motion.form
-                ref={searchFormRef}
-                onSubmit={handleSearch}
-                className="w-full px-2 pb-4"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <div className="flex items-stretch w-full">
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    placeholder="Tìm kiếm..."
-                    className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-4 h-10 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm flex-grow"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    autoFocus
-                  />
-                  <button
-                    type="submit"
-                    className="bg-blue-600 text-white px-4 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-10"
-                  >
-                    <MagnifyingGlassIcon className="h-5 w-5" />
-                  </button>
-                </div>
-              </motion.form>
-            )}
-          </AnimatePresence>
-        )}
-        
         {/* Mobile menu */}
         <AnimatePresence>
           {isMobileMenuOpen && (
@@ -431,8 +322,34 @@ const Header = () => {
               exit={{ opacity: 0, height: 0 }}
               className="lg:hidden bg-gray-800 rounded-lg mt-2 mb-4 overflow-hidden shadow-lg"
             >
+              {/* Search form inside mobile menu */}
+              <div className="p-3 border-b border-gray-700">
+                <form
+                  ref={searchFormRef}
+                  onSubmit={handleSearch}
+                  className="w-full"
+                >
+                  <div className="flex items-stretch w-full">
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      placeholder="Tìm kiếm..."
+                      className="bg-gray-700 border-none text-white placeholder-gray-400 rounded-l-lg px-4 h-10 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm flex-grow"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                    <button
+                      type="submit"
+                      className="bg-blue-600 text-white px-4 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-10"
+                    >
+                      <MagnifyingGlassIcon className="h-5 w-5" />
+                    </button>
+                  </div>
+                </form>
+              </div>
+
               <nav className="py-3">
-                <ul className="flex flex-col max-h-[calc(100vh-10rem)] overflow-y-auto">
+                <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto">
                   {mainNavItems.map((item) => (
                     <MobileMenuItem key={item.title} item={item} />
                   ))}
