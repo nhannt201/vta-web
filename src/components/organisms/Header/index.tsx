@@ -97,36 +97,53 @@ const Header = () => {
                       )}
                     </Link>
                     
-                    {/* Dropdown Menu - Adjusted width */}
-                    {item.submenu && activeSubmenu === item.title && (
-                      <div 
-                        className="absolute left-0 mt-2 bg-white rounded-md shadow-lg py-2 z-40 grid gap-4 p-4"
-                        style={{ 
-                          gridTemplateColumns: `repeat(${getSubmenuColumnCount(item.submenu)}, minmax(180px, 1fr))`,
-                          width: `${getSubmenuColumnCount(item.submenu) * 200}px`
-                        }}
-                        onMouseEnter={() => handleMouseEnter(item.title)}
-                        onMouseLeave={handleMouseLeave}
-                      >
-                        {item.submenu.map((submenu) => (
-                          <div key={submenu.title} className="px-4">
-                            <h4 className="text-sm font-bold text-gray-900 mb-2">{submenu.title}</h4>
-                            <ul className="space-y-1">
-                              {submenu.items.map((subItem) => (
-                                <li key={subItem.title}>
-                                  <Link
-                                    href={subItem.href}
-                                    className="block px-2 py-1 text-sm text-gray-700 hover:bg-gray-100 rounded"
-                                  >
-                                    {subItem.title}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
+                    {/* Dropdown Menu - Enhanced with animations and better styling */}
+                    <AnimatePresence>
+                      {item.submenu && activeSubmenu === item.title && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -5 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -5 }}
+                          transition={{ duration: 0.15 }}
+                          className="absolute left-0 mt-2 bg-white rounded-lg shadow-xl py-4 z-40 overflow-hidden border border-gray-100"
+                          style={{ 
+                            gridTemplateColumns: `repeat(${getSubmenuColumnCount(item.submenu)}, minmax(180px, 1fr))`,
+                            width: `${getSubmenuColumnCount(item.submenu) * 200}px`
+                          }}
+                          onMouseEnter={() => handleMouseEnter(item.title)}
+                          onMouseLeave={handleMouseLeave}
+                        >
+                          {/* Decorative arrow pointing to parent menu item */}
+                          <div className="absolute top-0 left-6 transform -translate-y-full">
+                            <div className="border-8 border-transparent border-b-white" />
                           </div>
-                        ))}
-                      </div>
-                    )}
+                          
+                          <div className="grid gap-4 p-4" style={{ 
+                            gridTemplateColumns: `repeat(${getSubmenuColumnCount(item.submenu)}, minmax(180px, 1fr))`
+                          }}>
+                            {item.submenu.map((submenu) => (
+                              <div key={submenu.title} className="px-2">
+                                <h4 className="text-sm font-bold text-gray-800 mb-2 pb-1 border-b border-gray-100">
+                                  {submenu.title}
+                                </h4>
+                                <ul className="space-y-1">
+                                  {submenu.items.map((subItem) => (
+                                    <li key={subItem.title}>
+                                      <Link
+                                        href={subItem.href}
+                                        className="block px-3 py-1.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 rounded-md transition-colors"
+                                      >
+                                        {subItem.title}
+                                      </Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </li>
                 ))}
               </ul>
