@@ -10,25 +10,25 @@ import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 const bannerData = [
   {
     id: 1,
-    image: 'https://picsum.photos/1920/1080?random=1',
+    image: 'https://images.pexels.com/photos/12542838/pexels-photo-12542838.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
     title: 'Khám phá thế giới cùng Vietnam Tickets',
     subtitle: 'Đặt vé máy bay, khách sạn và tour du lịch với giá tốt nhất.'
   },
   {
     id: 2,
-    image: 'https://picsum.photos/1920/1080?random=2',
+    image: 'https://images.pexels.com/photos/2974614/pexels-photo-2974614.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
     title: 'Điểm đến hấp dẫn đang chờ đón bạn',
     subtitle: 'Những địa điểm du lịch tuyệt vời với mức giá không thể tốt hơn.'
   },
   {
     id: 3,
-    image: 'https://picsum.photos/1920/1080?random=3',
+    image: 'https://images.pexels.com/photos/1031659/pexels-photo-1031659.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
     title: 'An toàn và thoải mái trong mọi chuyến đi',
     subtitle: 'Trải nghiệm dịch vụ đẳng cấp hàng đầu Việt Nam.'
   },
   {
     id: 4,
-    image: 'https://picsum.photos/1920/1080?random=4',
+    image: 'https://images.pexels.com/photos/15480503/pexels-photo-15480503/free-photo-of-anh-sang-thanh-ph-dem-n-c.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
     title: 'Đồng hành cùng 150,000+ khách hàng',
     subtitle: 'Chúng tôi luôn sẵn sàng phục vụ bạn mọi lúc, mọi nơi.'
   }

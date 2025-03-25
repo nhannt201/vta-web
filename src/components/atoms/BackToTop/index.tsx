@@ -52,14 +52,14 @@ const BackToTop: React.FC<BackToTopProps> = ({
         <motion.button
           aria-label="Về đầu trang"
           onClick={scrollToTop}
-          className={`fixed bottom-6 ${positionClasses} z-50 flex items-center justify-center rounded-full bg-blue-600 p-3 text-white shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all ${className}`}
+          className={`cursor-pointer fixed bottom-6 ${positionClasses} z-50 flex items-center justify-center rounded-full bg-blue-600 p-3 text-white shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all ${className}`}
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.5 }}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.95 }}
         >
-          <ChevronUpIcon className="h-6 w-6" />
+          <ChevronUpIcon className="h-4 w-4" />
           {showLabel && <span className="ml-2 font-medium">Lên đầu trang</span>}
         </motion.button>
       )}

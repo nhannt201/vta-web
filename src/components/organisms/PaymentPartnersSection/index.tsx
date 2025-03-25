@@ -84,21 +84,6 @@ const PaymentPartnersSection: React.FC = () => {
           ))}
         </div>
         
-        <div className="mt-16 bg-blue-50 rounded-2xl p-8 max-w-4xl mx-auto">
-          <div className="flex flex-col md:flex-row items-center justify-between">
-            <div className="mb-6 md:mb-0 md:mr-8">
-              <h3 className="text-xl font-semibold text-gray-800 mb-2">Thanh toán an toàn 100%</h3>
-              <p className="text-sm text-gray-600">
-                Tất cả các phương thức thanh toán đều được mã hóa SSL để bảo vệ thông tin cá nhân và giao dịch của bạn.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 justify-center">
-              <span className="bg-white px-4 py-2 rounded-full text-xs font-medium text-gray-700 shadow-sm">Hoàn tiền dễ dàng</span>
-              <span className="bg-white px-4 py-2 rounded-full text-xs font-medium text-gray-700 shadow-sm">Mã hóa SSL</span>
-              <span className="bg-white px-4 py-2 rounded-full text-xs font-medium text-gray-700 shadow-sm">Bảo mật thông tin</span>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );

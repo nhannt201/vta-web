@@ -5,7 +5,6 @@ import PromotionsSection from '../../organisms/PromotionsSection';
 import DestinationsSection from '../../organisms/DestinationsSection';
 import FeaturedStaysSection from '../../organisms/FeaturedStaysSection';
 import ExploreStaysSection from '../../organisms/ExploreStaysSection';
-import SuggestionsSection from '../../organisms/SuggestionsSection';
 import AirlinePartnersSection from '../../organisms/AirlinePartnersSection';
 import PaymentPartnersSection from '../../organisms/PaymentPartnersSection';
 import TravelInspirationSection from '../../organisms/TravelInspirationSection';
@@ -22,7 +21,6 @@ const HomePage = () => {
       <AirlinePartnersSection />
       <PromotionsSection />
       <DestinationsSection />
-      <SuggestionsSection />
       <FeaturedStaysSection />
       <ExploreStaysSection />
       <TravelInspirationSection />
