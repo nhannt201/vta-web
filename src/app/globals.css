@@ -47,6 +47,84 @@ body {
   overflow: hidden;
 }
 
+/* Mobile submenu scrolling */
+@media (max-width: 767px) {
+  .mobile-submenu {
+    max-height: 80vh;
+    overflow-y: auto;
+    padding-bottom: 2rem;
+  }
+}
+
+/* Responsive header menu positioning */
+@media (max-width: 1023px) {
+  .header-menu-container {
+    width: 100%;
+    left: 0;
+    right: 0;
+    top: 100%;
+  }
+}
+
+/* Transition for menu elements */
+.header-transition {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Fix search positioning and mobile menu scrolling */
+@media (max-width: 1023px) {
+  .search-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+  }
+  
+  .mobile-menu-container {
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
+  }
+}
+
+/* Fix tablet search dropdown positioning */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tablet-search-dropdown {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 0.5rem;
+    width: auto;
+    max-width: calc(100vw - 2rem);
+    z-index: 50;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: rgba(31, 41, 55, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .tablet-search-container {
+    position: static !important;
+  }
+  
+  .tablet-search-input {
+    width: 230px !important;
+  }
+}
+
+/* Search interactions */
+.search-area:hover,
+.search-area:focus-within {
+  background-color: var(--bg-header, #1f2937);
+}
+
+.search-input:focus {
+  background-color: rgba(31, 41, 55, 0.95);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
 /* Prose styles for rich text */
 .prose {
   max-width: 65ch;
