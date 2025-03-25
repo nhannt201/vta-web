@@ -1,24 +1,62 @@
-import React from 'react';
+'use client'
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Title, Paragraph } from '../../atoms/Typography';
 import SearchForm from '../../molecules/SearchForm';
 
 const HeroSection = () => {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   return (
     <section className="relative h-screen flex items-center">
       {/* Video Background */}
       <div className="absolute inset-0 w-full h-full overflow-hidden">
-        <video
-          className="absolute inset-0 min-w-full min-h-full object-cover"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="true"
-        >
-          <source src="https://videos.pexels.com/video-files/2658998/2658998-hd_1920_1080_30fps.mp4" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
+        {isMounted ? (
+          <video
+            className="absolute inset-0 min-w-full min-h-full object-cover"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="none"
+          >
+            <source src="/videos/plane-background.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-b from-blue-900 via-gray-900 to-black">
+            <div className="absolute inset-0 bg-[url('/images/world-map-dots.png')] bg-center bg-no-repeat bg-contain opacity-20"></div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0.4, 0.8, 0.4] }}
+                transition={{ 
+                  repeat: Infinity, 
+                  duration: 2.5,
+                  ease: "easeInOut" 
+                }}
+                className="w-40 h-40 rounded-full bg-blue-500/20 flex items-center justify-center"
+              >
+                <motion.div 
+                  initial={{ scale: 0.8 }}
+                  animate={{ scale: [0.8, 1.1, 0.8] }}
+                  transition={{ 
+                    repeat: Infinity, 
+                    duration: 3,
+                    ease: "easeInOut" 
+                  }}
+                  className="text-blue-400 text-6xl"
+                >
+                  ✈️
+                </motion.div>
+              </motion.div>
+            </div>
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/80" />
       </div>
       

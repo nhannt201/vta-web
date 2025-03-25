@@ -207,46 +207,27 @@ const Footer = () => {
                 <Link href="/privacy" className="text-gray-400 hover:text-white transition-colors">
                   Chính sách quyền riêng tư
                 </Link>
-                <Link href="/payment-policy" className="text-gray-400 hover:text-white transition-colors">
-                  Chính sách thanh toán
-                </Link>
-                <Link href="/refund-policy" className="text-gray-400 hover:text-white transition-colors">
-                  Chính sách hoàn tiền
-                </Link>
               </div>
             </div>
             
-            {/* Language selector */}
+            {/* Language selector - changed to dropdown */}
             <div className="flex items-center">
-              <div className="inline-flex rounded-md shadow-sm" role="group">
-                <button
-                  type="button"
-                  className={`px-4 py-2 text-sm font-medium rounded-l-lg border border-r-0 border-gray-700 ${
-                    language === 'vi' 
-                      ? 'bg-blue-700 text-white' 
-                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                  }`}
-                  onClick={() => changeLanguage('vi')}
+              <div className="relative inline-flex items-center">
+                <LanguageIcon className="h-5 w-5 text-gray-400 absolute left-3 pointer-events-none" />
+                <select
+                  value={language}
+                  onChange={(e) => changeLanguage(e.target.value as 'vi' | 'en')}
+                  className="appearance-none bg-gray-800 border border-gray-700 text-gray-300 py-2 pl-10 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-medium"
                 >
-                  <span className="flex items-center">
-                    <LanguageIcon className="h-4 w-4 mr-1" />
-                    Tiếng Việt
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className={`px-4 py-2 text-sm font-medium rounded-r-lg border border-gray-700 ${
-                    language === 'en' 
-                      ? 'bg-blue-700 text-white' 
-                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                  }`}
-                  onClick={() => changeLanguage('en')}
-                >
-                  <span className="flex items-center">
-                    <LanguageIcon className="h-4 w-4 mr-1" />
-                    English
-                  </span>
-                </button>
+                  <option value="vi">Tiếng Việt</option>
+                  <option value="en">English</option>
+                  {/* More languages can be added here in the future */}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
+                  <svg className="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                    <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" fillRule="evenodd"></path>
+                  </svg>
+                </div>
               </div>
             </div>
           </div>

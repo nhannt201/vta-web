@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { 
   ChevronDownIcon, 
   Bars3Icon, 
@@ -18,6 +19,8 @@ const Header = () => {
   const submenuTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchFormRef = useRef<HTMLFormElement>(null);
+  const pathname = usePathname();
+  const isHomePage = pathname === '/';
   
   useEffect(() => {
     const handleScroll = () => {
@@ -59,7 +62,7 @@ const Header = () => {
   return (
     <header 
       className={`fixed w-full top-0 z-50 transition-all duration-300 ${
-        isScrolled || activeSubmenu ? 'bg-gray-900 shadow-lg' : 'bg-transparent'
+        (isHomePage && !isScrolled && !activeSubmenu) ? 'bg-transparent' : 'bg-gray-900 shadow-lg'
       }`}
     >
       <div className="container mx-auto px-4">
@@ -135,19 +138,19 @@ const Header = () => {
             <form 
               ref={searchFormRef}
               onSubmit={handleSearch} 
-              className="relative flex items-center"
+              className="relative flex items-stretch"
             >
               <input
                 ref={searchInputRef}
                 type="text"
                 placeholder="Tìm kiếm..."
-                className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg py-2 px-4 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-4 h-10 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
               <button 
                 type="submit" 
-                className="bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center h-full"
+                className="bg-blue-600 text-white px-4 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-10"
               >
                 <MagnifyingGlassIcon className="h-5 w-5" />
               </button>
