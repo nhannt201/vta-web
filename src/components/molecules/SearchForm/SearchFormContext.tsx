@@ -138,3 +138,21 @@ export const SearchFormContextProvider: React.FC<{ children: ReactNode }> = ({ c
     </SearchFormContext.Provider>
   );
 };
+
+// Add this helper function
+export const scrollIntoViewWithinContainer = (selectedItem: Element | null, container: Element | null) => {
+  if (!selectedItem || !container) return;
+  
+  const containerRect = container.getBoundingClientRect();
+  const selectedItemRect = selectedItem.getBoundingClientRect();
+  
+  // Check if the item is outside the visible area of the container
+  if (selectedItemRect.top < containerRect.top || selectedItemRect.bottom > containerRect.bottom) {
+    // Calculate the scroll position that centers the item
+    const scrollTop = selectedItem.scrollTop + (selectedItemRect.top - containerRect.top) - 
+                     (containerRect.height / 2 - selectedItemRect.height / 2);
+    
+    // Smoothly scroll to the position within the container only
+    container.scrollTo({ top: scrollTop, behavior: 'smooth' });
+  }
+};

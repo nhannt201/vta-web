@@ -9,7 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
 import DateRangePicker from '../DateRangePicker';
-import { useSearchForm } from './SearchFormContext';
+import { useSearchForm, scrollIntoViewWithinContainer } from './SearchFormContext';
 import { airports, Airport } from '@/config/site';
 
 const TourSearchForm: React.FC = () => {
@@ -97,23 +97,12 @@ const TourSearchForm: React.FC = () => {
     };
   }, [openDropdown, toggleDropdown]);
   
-  // Ensure selected items are scrolled into view
-  useEffect(() => {
-    setTimeout(() => {
-      if (showTourDestinationSuggestions) {
-        const selectedItem = document.querySelector('.tour-destination-item.bg-blue-50');
-        selectedItem?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }
-    }, 100);
-  }, [showTourDestinationSuggestions]);
-
-  // Ensure selected items are immediately scrolled into view without animation
+  // Update the scrolling behavior for tour destinations
   useEffect(() => {
     if (showTourDestinationSuggestions) {
       const selectedItem = document.querySelector('.tour-destination-item.bg-blue-50');
-      if (selectedItem) {
-        selectedItem.scrollIntoView({ block: 'center', behavior: 'auto' });
-      }
+      const container = document.querySelector('.tour-destination-suggestions-container');
+      scrollIntoViewWithinContainer(selectedItem, container);
     }
   }, [showTourDestinationSuggestions]);
   
@@ -144,16 +133,18 @@ const TourSearchForm: React.FC = () => {
           />
         </div>
         {showTourDestinationSuggestions && (
-          <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto w-full">
-            {getFilteredTourDestinations().map((destination) => (
-              <div
-                key={destination.code}
-                className={`tour-destination-item p-3 hover:bg-gray-100 cursor-pointer ${isTourDestinationSelected(destination) ? 'bg-blue-50' : ''}`}
-                onClick={() => selectTourDestination(destination)}
-              >
-                <div className="font-medium">{destination.city}, {destination.country}</div>
-              </div>
-            ))}
+          <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg w-full">
+            <div className="tour-destination-suggestions-container max-h-60 overflow-y-auto">
+              {getFilteredTourDestinations().map((destination) => (
+                <div
+                  key={destination.code}
+                  className={`tour-destination-item p-3 hover:bg-gray-100 cursor-pointer ${isTourDestinationSelected(destination) ? 'bg-blue-50' : ''}`}
+                  onClick={() => selectTourDestination(destination)}
+                >
+                  <div className="font-medium">{destination.city}, {destination.country}</div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

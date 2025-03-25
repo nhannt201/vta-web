@@ -9,7 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
 import DateRangePicker from '../DateRangePicker';
-import { useSearchForm } from './SearchFormContext';
+import { useSearchForm, scrollIntoViewWithinContainer } from './SearchFormContext';
 import { airports, Airport } from '@/config/site';
 
 const HotelSearchForm: React.FC = () => {
@@ -105,23 +105,12 @@ const HotelSearchForm: React.FC = () => {
     };
   }, [openDropdown, toggleDropdown]);
   
-  // Ensure selected items are scrolled into view
-  useEffect(() => {
-    setTimeout(() => {
-      if (showHotelLocationSuggestions) {
-        const selectedItem = document.querySelector('.hotel-location-item.bg-blue-50');
-        selectedItem?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }
-    }, 100);
-  }, [showHotelLocationSuggestions]);
-
-  // Ensure selected items are immediately scrolled into view without animation
+  // Update the scrolling behavior for hotel locations
   useEffect(() => {
     if (showHotelLocationSuggestions) {
       const selectedItem = document.querySelector('.hotel-location-item.bg-blue-50');
-      if (selectedItem) {
-        selectedItem.scrollIntoView({ block: 'center', behavior: 'auto' });
-      }
+      const container = document.querySelector('.hotel-location-suggestions-container');
+      scrollIntoViewWithinContainer(selectedItem, container);
     }
   }, [showHotelLocationSuggestions]);
   
@@ -153,15 +142,17 @@ const HotelSearchForm: React.FC = () => {
         </div>
         {showHotelLocationSuggestions && (
           <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto w-full">
-            {getFilteredHotelLocations().map((location) => (
-              <div
-                key={location.code}
-                className={`hotel-location-item p-3 hover:bg-gray-100 cursor-pointer ${isHotelLocationSelected(location) ? 'bg-blue-50' : ''}`}
-                onClick={() => selectHotelLocation(location)}
-              >
-                <div className="font-medium">{location.city}, {location.country}</div>
-              </div>
-            ))}
+            <div className="hotel-location-suggestions-container max-h-60 overflow-y-auto">
+              {getFilteredHotelLocations().map((location) => (
+                <div
+                  key={location.code}
+                  className={`hotel-location-item p-3 hover:bg-gray-100 cursor-pointer ${isHotelLocationSelected(location) ? 'bg-blue-50' : ''}`}
+                  onClick={() => selectHotelLocation(location)}
+                >
+                  <div className="font-medium">{location.city}, {location.country}</div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

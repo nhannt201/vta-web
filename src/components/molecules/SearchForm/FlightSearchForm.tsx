@@ -9,7 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
 import DateRangePicker from '../DateRangePicker';
-import { useSearchForm } from './SearchFormContext';
+import { useSearchForm, scrollIntoViewWithinContainer } from './SearchFormContext';
 import { airports, Airport } from '@/config/site';
 
 interface FlightSearchFormProps {
@@ -201,21 +201,20 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
   
   // Ensure selected items are immediately scrolled into view without animation
   useEffect(() => {
-    // No setTimeout needed for immediate scroll
     if (showOriginSuggestions) {
       const selectedItem = document.querySelector('.origin-item.bg-blue-50');
-      if (selectedItem) {
-        selectedItem.scrollIntoView({ block: 'center', behavior: 'auto' });
-      }
+      const container = document.querySelector('.origin-suggestions-container');
+      scrollIntoViewWithinContainer(selectedItem, container);
     }
-    
+  }, [showOriginSuggestions]);
+
+  useEffect(() => {
     if (showDestinationSuggestions) {
       const selectedItem = document.querySelector('.destination-item.bg-blue-50');
-      if (selectedItem) {
-        selectedItem.scrollIntoView({ block: 'center', behavior: 'auto' });
-      }
+      const container = document.querySelector('.destination-suggestions-container');
+      scrollIntoViewWithinContainer(selectedItem, container);
     }
-  }, [showOriginSuggestions, showDestinationSuggestions]);
+  }, [showDestinationSuggestions]);
   
   // Form submit handler
   const handleSearch = (e: React.FormEvent): void => {
@@ -287,7 +286,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
             />
           </div>
           {showOriginSuggestions && (
-            <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+            <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto origin-suggestions-container">
               {getFilteredOriginResults().map((airport) => (
                 <div
                   key={airport.code}
@@ -320,7 +319,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
             />
           </div>
           {showDestinationSuggestions && (
-            <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+            <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto destination-suggestions-container">
               {getFilteredDestinationResults().map((airport) => (
                 <div
                   key={airport.code}

@@ -23,6 +23,12 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
   // Remove fixed height to make it adapt to content
   const formContainerHeight = ""; 
 
+  // Add this function to prevent default scrolling behavior when dropdowns are toggled
+  const handleDropdownClick = (e: React.MouseEvent) => {
+    // Prevent event from bubbling up which might cause unwanted page scrolls
+    e.stopPropagation();
+  };
+
   return (
     <SearchFormContextProvider>
       <motion.div 
@@ -30,6 +36,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
         initial={{ y: 50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
+        onClick={handleDropdownClick}
       >
         {/* Search Type Tabs */}
         <div className="flex border-b mb-6">
@@ -62,7 +69,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           </button>
         </div>
         
-        <div className={formContainerHeight}>
+        <div className={`${formContainerHeight} relative`}>
           {searchType === 'flight' && <FlightSearchForm showTripType={showTripType} />}
           {searchType === 'hotel' && <HotelSearchForm />}
           {searchType === 'tour' && <TourSearchForm />}
