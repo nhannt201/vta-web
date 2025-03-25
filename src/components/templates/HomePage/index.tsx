@@ -7,10 +7,10 @@ import FeaturedStaysSection from '../../organisms/FeaturedStaysSection';
 import ExploreStaysSection from '../../organisms/ExploreStaysSection';
 import SuggestionsSection from '../../organisms/SuggestionsSection';
 import AirlinePartnersSection from '../../organisms/AirlinePartnersSection';
+import PaymentPartnersSection from '../../organisms/PaymentPartnersSection';
 import TravelInspirationSection from '../../organisms/TravelInspirationSection';
 import Testimonials from '../../organisms/Testimonials';
 import NewsSection from '../../organisms/NewsSection';
-import Newsletter from '../../organisms/Newsletter';
 import Footer from '../../organisms/Footer';
 
 const HomePage = () => {
@@ -27,7 +27,7 @@ const HomePage = () => {
       <TravelInspirationSection />
       <Testimonials />
       <NewsSection />
-      <Newsletter />
+      <PaymentPartnersSection />
       <Footer />
     </div>
   );

@@ -36,7 +36,7 @@ const Testimonials = () => {
           <Subtitle className="text-blue-600 mb-2">Đánh giá từ khách hàng</Subtitle>
           <Title variant="h2" className="mb-4">Mọi người nói gì về chúng tôi</Title>
           <Paragraph className="max-w-2xl mx-auto text-gray-600">
-            Hàng ngàn khách hàng hài lòng với dịch vụ của VietName Tickets. Dưới đây là một số chia sẻ từ họ.
+            Hàng ngàn khách hàng hài lòng với dịch vụ của VietNam Tickets. Dưới đây là một số chia sẻ từ họ.
           </Paragraph>
         </div>
         

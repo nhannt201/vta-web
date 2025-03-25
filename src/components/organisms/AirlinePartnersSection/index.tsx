@@ -1,7 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { Subtitle, Title } from '../../atoms/Typography';
 import { airlines } from '@/config/site';
 
 const AirlinePartnersSection = () => {
@@ -34,21 +33,8 @@ const AirlinePartnersSection = () => {
       animationId = requestAnimationFrame(scroll);
     }
     
-    // Pause animation on hover
-    const handleMouseEnter = () => cancelAnimationFrame(animationId);
-    const handleMouseLeave = () => {
-      animationId = requestAnimationFrame(scroll);
-    };
-    
-    scrollContainer.addEventListener('mouseenter', handleMouseEnter);
-    scrollContainer.addEventListener('mouseleave', handleMouseLeave);
-    
     return () => {
       cancelAnimationFrame(animationId);
-      if (scrollContainer) {
-        scrollContainer.removeEventListener('mouseenter', handleMouseEnter);
-        scrollContainer.removeEventListener('mouseleave', handleMouseLeave);
-      }
     };
   }, []);
   
@@ -58,9 +44,7 @@ const AirlinePartnersSection = () => {
   return (
     <section className="py-8 bg-gray-50">
       <div className="container mx-auto px-4">
-        <Subtitle className="text-blue-600 mb-2 text-center">Đối tác hàng không</Subtitle>
-        <Title variant="h3" className="mb-6 text-center">Bay cùng những hãng hàng không tốt nhất</Title>
-        
+
         <div 
           ref={scrollRef}
           className="overflow-x-auto hide-scrollbar"
