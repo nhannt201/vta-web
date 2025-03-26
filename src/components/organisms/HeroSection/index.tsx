@@ -163,7 +163,7 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative" style={getSectionStyle()}>
+    <section className="relative overflow-x-hidden" style={getSectionStyle()}>
       {/* Banner Carousel */}
       <div 
         ref={bannerContainerRef}
@@ -247,7 +247,7 @@ const HeroSection = () => {
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7 }}
-                className="w-full max-w-md bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10 shadow-lg"
+                className="w-full max-w-md bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10 shadow-lg relative"
               >
                 <SearchForm />
               </motion.div>
@@ -257,12 +257,14 @@ const HeroSection = () => {
             <div className={`flex flex-col ${isMediumScreen ? 'gap-6' : 'lg:flex-row items-center gap-12'}`}>
               {/* Text content */}
               <div className={isMediumScreen ? "w-full mb-4" : "lg:w-5/12"}>
+                {/* Removed the flying airplane and clouds animation - moved to SearchForm */}
+                
                 <motion.div
                   key={currentBanner}
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7 }}
-                  className="text-left"
+                  className="text-left relative"
                 >
                   <span className="inline-block mb-2 sm:mb-4 bg-blue-500 text-white px-2 py-0.5 sm:px-4 sm:py-1 rounded-full text-xs sm:text-sm font-medium">Vietnam Tickets</span>
                   <Title className="text-white mb-2 sm:mb-4 lg:mb-6 text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
@@ -312,7 +314,7 @@ const HeroSection = () => {
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7, delay: 0.3 }}
-                  className="bg-white/10 backdrop-blur-sm p-4 sm:p-5 lg:p-6 rounded-xl border border-white/10 shadow-lg"
+                  className="bg-white/10 backdrop-blur-sm p-4 sm:p-5 lg:p-6 rounded-xl border border-white/10 shadow-lg relative"
                 >
                   <SearchForm />
                 </motion.div>
@@ -321,6 +323,39 @@ const HeroSection = () => {
           )}
         </div>
       </div>
+
+      {/* Removed Flying Mask Animation from here - moved to SearchForm */}
+      
+      {/* Banner Navigation Dots - Only visible on desktop screens */}
+      <div className="absolute bottom-4 sm:bottom-8 md:bottom-12 left-0 right-0 hidden lg:flex justify-center space-x-2 sm:space-x-3 z-20">
+        {bannerData.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentBanner(index)}
+            className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-300 ${
+              currentBanner === index ? 'bg-blue-500 scale-125' : 'bg-white/50'
+            }`}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        ))}
+      </div>
+      
+      {/* Navigation Arrows - Only visible on desktop */}
+      <button
+        className="absolute left-2 sm:left-4 md:left-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20 hidden lg:block"
+        onClick={prevBanner}
+        aria-label="Previous banner"
+      >
+        <ChevronLeftIcon className="h-4 w-4 sm:h-6 sm:w-6" />
+      </button>
+      
+      <button
+        className="absolute right-2 sm:right-4 md:right-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20 hidden lg:block"
+        onClick={nextBanner}
+        aria-label="Next banner"
+      >
+        <ChevronRightIcon className="h-4 w-4 sm:h-6 sm:w-6" />
+      </button>
     </section>
   );
 };
