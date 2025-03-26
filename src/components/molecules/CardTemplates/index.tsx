@@ -2,38 +2,11 @@ import React, { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Button from '../../atoms/Button';
-import { ClockIcon, UserGroupIcon, MapPinIcon } from '@heroicons/react/24/solid';
-
-export interface BaseCardProps {
-  id: string | number;
-  image: string;
-  title: string;
-  description: string;
-  index: number;
-  actionLink: string;
-  actionText?: string;
-  className?: string;
-  imageHeight?: string;
-  contentHeight?: string;
-  cardHeight?: string;
-  priority?: boolean;
-}
-
-export interface IconContentProps {
-  icon: ReactNode;
-  text: string;
-}
-
-export interface ContentRowProps {
-  children: ReactNode;
-  className?: string;
-  fixedHeight?: string;
-  lineClamp?: number;
-}
+import {  MapPinIcon, PlusIcon } from '@heroicons/react/24/solid';
+import { BaseCardProps, ContentRowProps, IconContentProps } from '@/types/components';
 
 // Base card container that handles animations and layout
 export const BaseCard = ({ 
-  id, 
   image, 
   title, 
   description, 
@@ -129,10 +102,31 @@ export const BaseCard = ({
         </div>
         
         {/* Default button if actionLink is provided and no custom action button */}
-        {actionLink && actionText && !contentElements.some(elem => 
-          React.isValidElement(elem) && 
-          (elem.type === PriceDisplay || React.isValidElement(elem.props.children) && elem.props.children.type === Button)
-        ) && (
+        {actionLink && actionText && !contentElements.some(elem => {
+          // Check if elem is PriceDisplay or contains a Button
+          if (React.isValidElement(elem)) {
+            if (elem.type === PriceDisplay) return true;
+            
+            // Safely check for children in props using type assertion
+            const props = elem.props as Record<string, unknown>;
+            if (props && props.children !== undefined) {
+              const children = props.children;
+              
+              // Check if children is a single element that is a Button
+              if (React.isValidElement(children) && children.type === Button) {
+                return true;
+              }
+              
+              // Check if children is an array and any element is a Button
+              if (Array.isArray(children) && children.some(child => 
+                React.isValidElement(child) && child.type === Button
+              )) {
+                return true;
+              }
+            }
+          }
+          return false;
+        }) && (
           <div className="mt-3 sm:mt-4 lg:mt-5">
             <Button 
               variant="primary" 
@@ -155,7 +149,7 @@ export const ContentRow = ({
   fixedHeight = "",
   lineClamp = 0 
 }: ContentRowProps) => {
-  let lineClampClass = lineClamp > 0 ? `line-clamp-${lineClamp}` : "";
+  const lineClampClass = lineClamp > 0 ? `line-clamp-${lineClamp}` : "";
   
   return (
     <div className={`${fixedHeight} ${className}`}>
@@ -254,7 +248,7 @@ export const PriceDisplay = ({
   );
 };
 
-// Tags/activities display
+// Tags/activities display with improved overflow handling
 export const TagsRow = ({ 
   tags, 
   maxTags = 3,
@@ -263,15 +257,30 @@ export const TagsRow = ({
   tags: string[], 
   maxTags?: number,
   className?: string 
-}) => (
-  <div className={`flex flex-wrap gap-1 min-h-[1.5rem] sm:min-h-[1.75rem] ${className}`}>
-    {tags.slice(0, maxTags).map((tag, i) => (
-      <span key={i} className="px-1.5 sm:px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] sm:text-xs rounded-full truncate max-w-[80px] sm:max-w-[100px]">
-        {tag}
-      </span>
-    ))}
-  </div>
-);
+}) => {
+  // Calculate if we have additional tags to show
+  const hasMoreTags = tags.length > maxTags;
+  const visibleTags = tags.slice(0, maxTags);
+  const remainingCount = tags.length - maxTags;
+  
+  return (
+    <div className={`flex flex-wrap gap-1 min-h-[1.5rem] sm:min-h-[1.75rem] ${className}`}>
+      {visibleTags.map((tag, i) => (
+        <span key={i} className="inline-flex items-center px-1.5 sm:px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] sm:text-xs rounded-full truncate max-w-[80px] sm:max-w-[100px] flex-shrink-0">
+          {tag}
+        </span>
+      ))}
+      
+      {/* More activities indicator with count */}
+      {hasMoreTags && (
+        <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 bg-gray-50 text-gray-700 text-[10px] sm:text-xs rounded-full gap-0.5 flex-shrink-0">
+          <PlusIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+          <span>{remainingCount}</span>
+        </span>
+      )}
+    </div>
+  );
+};
 
 // Location row helper
 export const LocationRow = ({ location, icon = <MapPinIcon className="h-4 w-4 text-gray-500" /> }: { location: string, icon?: ReactNode }) => (
@@ -283,20 +292,30 @@ export const LocationRow = ({ location, icon = <MapPinIcon className="h-4 w-4 te
   </ContentRow>
 );
 
-// Amenities row helper
-export const AmenitiesRow = ({ amenities, maxItems = 3 }: { amenities: string[], maxItems?: number }) => (
-  <ContentRow fixedHeight="min-h-[1.5rem] sm:min-h-[1.75rem]">
-    <div className="flex flex-wrap gap-1">
-      {amenities.slice(0, maxItems).map((amenity, i) => (
-        <span key={i} className="px-1.5 py-0.5 bg-gray-100 text-gray-700 text-[10px] rounded-full truncate max-w-[80px]">
-          {amenity}
-        </span>
-      ))}
-      {amenities.length > maxItems && (
-        <span className="px-1.5 py-0.5 bg-gray-100 text-gray-700 text-[10px] rounded-full">
-          +{amenities.length - maxItems}
-        </span>
-      )}
-    </div>
-  </ContentRow>
-);
+// Amenities row helper with fixed styling
+export const AmenitiesRow = ({ amenities, maxItems = 3 }: { amenities: string[], maxItems?: number }) => {
+  // Calculate if we have additional amenities to show
+  const hasMoreItems = amenities.length > maxItems;
+  const visibleItems = amenities.slice(0, maxItems);
+  const remainingCount = amenities.length - maxItems;
+  
+  return (
+    <ContentRow fixedHeight="min-h-[1.5rem] sm:min-h-[1.75rem]">
+      <div className="flex flex-wrap gap-1">
+        {visibleItems.map((amenity, i) => (
+          <span key={i} className="inline-flex items-center px-1.5 py-0.5 bg-gray-100 text-gray-700 text-[10px] sm:text-xs rounded-full truncate max-w-[80px] sm:max-w-[100px] flex-shrink-0">
+            {amenity}
+          </span>
+        ))}
+        
+        {/* More amenities indicator with count */}
+        {hasMoreItems && (
+          <span className="inline-flex items-center px-1.5 py-0.5 bg-gray-200 text-gray-700 text-[10px] sm:text-xs rounded-full gap-0.5 flex-shrink-0">
+            <PlusIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+            <span>{remainingCount}</span>
+          </span>
+        )}
+      </div>
+    </ContentRow>
+  );
+};

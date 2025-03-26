@@ -14,9 +14,10 @@ import {
   BottomImageBar,
   IconContent
 } from '../../molecules/CardTemplates';
+import { PromotionCardData } from '@/types/components';
 
 // Enhanced mock data with additional info
-const promotions = [
+const promotions: PromotionCardData[] = [
   {
     id: 1,
     image: 'https://picsum.photos/800/400?random=10',
@@ -97,7 +98,7 @@ const SalesAnimationIcon = () => {
   );
 };
 
-const PromotionCard = ({ promo, index }: { promo: any, index: number }) => {
+const PromotionCard = ({ promo, index }: { promo: PromotionCardData, index: number }) => {
   return (
     <BaseCard
       id={promo.id}
@@ -118,11 +119,11 @@ const PromotionCard = ({ promo, index }: { promo: any, index: number }) => {
       {/* Duration and guests info */}
       <BottomImageBar>
         <IconContent 
-          icon={<ClockIcon className="h-3 w-3 sm:h-4 sm:h-4 flex-shrink-0" />}
+          icon={<ClockIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />}
           text={promo.duration}
         />
         <IconContent 
-          icon={<UserGroupIcon className="h-3 w-3 sm:h-4 sm:h-4 flex-shrink-0" />}
+          icon={<UserGroupIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />}
           text={promo.guests}
         />
       </BottomImageBar>
@@ -156,7 +157,7 @@ const PromotionsSection = () => {
       items={promotions}
       renderItem={(promo, index) => <PromotionCard promo={promo} index={index} />}
       animatedIcon={<SalesAnimationIcon />}
-      backgroundStyle="bg-gradient-to-br from-red-50 to-orange-50"
+      backgroundStyle="bg-transparent" // Make transparent to let parent container handle background
       decorativeStyle="promo"
     />
   );

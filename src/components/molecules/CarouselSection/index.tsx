@@ -5,22 +5,18 @@ import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import Button from '../../atoms/Button';
 import CarouselNavigation from '../CarouselNavigation';
 import { DecorativeBackground } from './DecorativeElements';
+import { SectionProps } from '@/types/components';
 
-export interface CarouselSectionProps {
-  id?: string;
-  title: string;
-  subtitle: string;
-  description: string;
+interface CarouselSectionProps<T> extends SectionProps {
   viewAllLink: string;
   viewAllText: string;
-  items: any[];
-  renderItem: (item: any, index: number) => ReactNode;
+  items: T[];
+  renderItem: (item: T, index: number) => ReactNode;
   animatedIcon?: ReactNode;
-  backgroundStyle?: string;
   decorativeStyle?: 'dots' | 'circles' | 'mixed' | 'promo' | 'luxury' | 'travel';
 }
 
-const CarouselSection = ({
+function CarouselSection<T>({
   id,
   title,
   subtitle,
@@ -32,7 +28,7 @@ const CarouselSection = ({
   animatedIcon,
   backgroundStyle = "bg-gradient-to-br from-white to-blue-50",
   decorativeStyle = 'mixed'
-}: CarouselSectionProps) => {
+}: CarouselSectionProps<T>) {
   const carouselRef = useRef<HTMLDivElement>(null);
   
   const scrollLeft = () => {
@@ -159,6 +155,6 @@ const CarouselSection = ({
       `}</style>
     </section>
   );
-};
+}
 
 export default CarouselSection;

@@ -4,19 +4,20 @@ import { HomeModernIcon, SparklesIcon } from '@heroicons/react/24/solid';
 import { ClockIcon, UserGroupIcon } from '@heroicons/react/24/solid';
 import Button from '../../atoms/Button';
 import CarouselSection from '../../molecules/CarouselSection';
+import { siteConfig } from '@/config/site';
 import {
   BaseCard,
   ContentRow,
   RatingDisplay,
-  PriceDisplay,
   FeatureBadge,
   DiscountBadge,
   BottomImageBar,
   IconContent
 } from '../../molecules/CardTemplates';
+import { StayCardData } from '@/types/components';
 
 // Expanded mock data for featured stays
-const featuredStays = [
+const featuredStays: StayCardData[] = [
   {
     id: 'hotel-1',
     name: 'Vinpearl Resort & Spa Ha Long',
@@ -157,7 +158,7 @@ const AnimatedLuxuryIcon = () => {
   );
 };
 
-const FeaturedStayCard = ({ stay, index }: { stay: any, index: number }) => {
+const FeaturedStayCard = ({ stay, index }: { stay: StayCardData, index: number }) => {
   return (
     <BaseCard
       id={stay.id}
@@ -179,11 +180,11 @@ const FeaturedStayCard = ({ stay, index }: { stay: any, index: number }) => {
       {/* Bottom info bar */}
       <BottomImageBar>
         <IconContent 
-          icon={<ClockIcon className="h-3 w-3 sm:h-4 sm:h-4 flex-shrink-0" />}
+          icon={<ClockIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />}
           text={stay.duration}
         />
         <IconContent 
-          icon={<UserGroupIcon className="h-3 w-3 sm:h-4 sm:h-4 flex-shrink-0" />}
+          icon={<UserGroupIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />}
           text={stay.guests}
         />
       </BottomImageBar>
@@ -227,7 +228,7 @@ const FeaturedStaysSection = () => {
       items={featuredStays}
       renderItem={(stay, index) => <FeaturedStayCard stay={stay} index={index} />}
       animatedIcon={<AnimatedLuxuryIcon />}
-      backgroundStyle="bg-gradient-to-br from-purple-50 to-indigo-50"
+      backgroundStyle={`bg-gradient-to-br from-[${siteConfig.colors.primary[50]}] to-[${siteConfig.colors.primary[100]}]`}
       decorativeStyle="luxury"
     />
   );

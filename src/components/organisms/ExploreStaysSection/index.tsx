@@ -5,9 +5,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { BuildingOfficeIcon, BuildingStorefrontIcon } from '@heroicons/react/24/solid';
 import CarouselSection from '../../molecules/CarouselSection';
+import { siteConfig } from '@/config/site';
+import { StayTypeData } from '@/types/components';
 
 // Types of accommodations
-const stayTypes = [
+const stayTypes: StayTypeData[] = [
   {
     id: 'resort',
     title: 'Khu nghỉ dưỡng',
@@ -124,10 +126,10 @@ const AnimatedBuildingIcon = () => {
   );
 };
 
-const StayTypeCard = ({ type, index }: { type: any, index: number }) => {
+const StayTypeCard = ({ type, index }: { type: StayTypeData, index: number }) => {
   return (
     <motion.div
-      className={`flex-shrink-0 w-[260px] xs:w-[300px] sm:w-72 md:w-80 h-[220px] sm:h-64 rounded-xl overflow-hidden relative shadow-lg`}
+      className={`flex-shrink-0 w-[260px] xs:w-[300px] sm:w-72 md:w-80 lg:w-[340px] h-[220px] sm:h-64 lg:h-72 rounded-xl overflow-hidden relative shadow-lg`}
       initial={{ opacity: 0, x: 50 }}
       whileInView={{ 
         opacity: 1, 
@@ -152,7 +154,7 @@ const StayTypeCard = ({ type, index }: { type: any, index: number }) => {
         alt={type.title}
         fill
         className="object-cover transition-transform duration-700 group-hover:scale-110"
-        sizes="(max-width: 400px) 260px, (max-width: 640px) 300px, (max-width: 768px) 288px, 320px"
+        sizes="(max-width: 400px) 260px, (max-width: 640px) 300px, (max-width: 768px) 288px, (max-width: 1024px) 320px, 340px"
         priority={index < 2}
       />
       
@@ -161,7 +163,7 @@ const StayTypeCard = ({ type, index }: { type: any, index: number }) => {
       
       {/* Content */}
       <div className="absolute inset-0 p-4 sm:p-6 flex flex-col justify-end z-10">
-        <h3 className="text-lg sm:text-xl font-bold text-white mb-1 truncate">{type.title}</h3>
+        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-white mb-1 truncate">{type.title}</h3>
         <p className="text-white text-xs sm:text-sm opacity-90 mb-2 line-clamp-2">{type.description}</p>
         <div className="flex justify-between items-center">
           <p className="text-white text-xs sm:text-sm">{type.count} chỗ ở</p>
@@ -200,7 +202,7 @@ const ExploreStaysSection = () => {
       items={stayTypes}
       renderItem={(type, index) => <StayTypeCard type={type} index={index} />}
       animatedIcon={<AnimatedBuildingIcon />}
-      backgroundStyle="bg-gradient-to-br from-blue-50 to-indigo-50" 
+      backgroundStyle={`bg-gradient-to-br from-[${siteConfig.colors.primary[100]}] to-[${siteConfig.colors.primary[50]}]`}
       decorativeStyle="mixed"
     />
   );

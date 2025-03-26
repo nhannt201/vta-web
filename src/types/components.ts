@@ -79,13 +79,13 @@ export interface SectionProps {
   children?: ReactNode;
 }
 
-export interface CarouselSectionProps extends SectionProps {
+export interface CarouselSectionProps<T> extends SectionProps {
   viewAllLink: string;
   viewAllText: string;
-  items: any[];
-  renderItem: (item: any, index: number) => ReactNode;
+  items: T[];
+  renderItem: (item: T, index: number) => ReactNode;
   animatedIcon?: ReactNode;
-  decorativeStyle?: 'dots' | 'circles' | 'mixed';
+  decorativeStyle?: 'dots' | 'circles' | 'mixed' | 'promo' | 'luxury' | 'travel';
 }
 
 // Utility component props

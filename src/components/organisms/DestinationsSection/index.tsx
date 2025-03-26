@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { MapPinIcon, GlobeAsiaAustraliaIcon } from '@heroicons/react/24/solid';
 import CarouselSection from '../../molecules/CarouselSection';
 import Button from '../../atoms/Button';
+import { siteConfig } from '@/config/site';
 import { 
   BaseCard, 
   ContentRow, 
@@ -12,11 +13,11 @@ import {
   FeatureBadge,
   BottomImageBar,
   IconContent,
-  PriceDisplay
 } from '../../molecules/CardTemplates';
+import { DestinationCardData } from '@/types/components';
 
 // Enhanced mock data for destinations
-const destinations = [
+const destinations: DestinationCardData[] = [
   {
     id: 1,
     image: 'https://picsum.photos/800/600?random=20',
@@ -24,7 +25,7 @@ const destinations = [
     location: 'Quảng Ninh, Việt Nam',
     description: 'Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới, nổi tiếng với hàng nghìn hòn đảo đá vôi và vùng biển xanh trong.',
     rating: 4.8,
-    activities: ['Thăm động', 'Chèo thuyền', 'Lặn biển'],
+    activities: ['Thăm động', 'Chèo thuyền', 'Lặn biển', 'Câu cá', 'Leo núi'],
     featured: true,
   },
   {
@@ -137,7 +138,7 @@ const AnimatedLocationIcon = () => {
   );
 };
 
-const DestinationCard = ({ destination, index }: { destination: any, index: number }) => {
+const DestinationCard = ({ destination, index }: { destination: DestinationCardData, index: number }) => {
   return (
     <BaseCard
       id={destination.id}
@@ -164,8 +165,13 @@ const DestinationCard = ({ destination, index }: { destination: any, index: numb
         <RatingDisplay rating={destination.rating} />
       </ContentRow>
       
+      {/* Activities with improved overflow handling */}
       <ContentRow className="mb-3">
-        <TagsRow tags={destination.activities} />
+        <TagsRow 
+          tags={destination.activities} 
+          maxTags={3}
+          className="flex-wrap"
+        />
       </ContentRow>
       
       {/* Button with proper spacing for all screen sizes */}
@@ -194,7 +200,7 @@ const DestinationsSection = () => {
       items={destinations}
       renderItem={(destination, index) => <DestinationCard destination={destination} index={index} />}
       animatedIcon={<AnimatedLocationIcon />}
-      backgroundStyle="bg-gradient-to-br from-cyan-50 to-blue-50"
+      backgroundStyle={`bg-gradient-to-br from-[${siteConfig.colors.primary[200]}] to-[${siteConfig.colors.primary[100]}]`}
       decorativeStyle="travel"
     />
   );
