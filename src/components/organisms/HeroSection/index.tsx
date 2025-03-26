@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Title, Paragraph } from '../../atoms/Typography';
@@ -36,83 +36,13 @@ const bannerData = [
 const HeroSection = () => {
   const [currentBanner, setCurrentBanner] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStartX, setDragStartX] = useState(0);
-  const [dragOffset, setDragOffset] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [isMediumScreen, setIsMediumScreen] = useState(false);
-  const bannerContainerRef = useRef<HTMLDivElement>(null);
   
   // Switch to next banner
   const nextBanner = () => {
     setCurrentBanner((prev) => (prev === bannerData.length - 1 ? 0 : prev + 1));
-  };
-  
-  // Switch to previous banner
-  const prevBanner = () => {
-    setCurrentBanner((prev) => (prev === 0 ? bannerData.length - 1 : prev - 1));
-  };
-  
-  // Mouse drag handlers for desktop
-  const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true);
-    setDragStartX(e.clientX);
-    setDragOffset(0);
-  };
-  
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-    const offset = e.clientX - dragStartX;
-    setDragOffset(offset);
-  };
-  
-  const handleMouseUp = () => {
-    if (!isDragging) return;
-    
-    // If dragged far enough, change slide
-    if (dragOffset > 100) {
-      prevBanner();
-    } else if (dragOffset < -100) {
-      nextBanner();
-    }
-    
-    setIsDragging(false);
-    setDragOffset(0);
-  };
-  
-  const handleMouseLeave = () => {
-    if (isDragging) {
-      setIsDragging(false);
-      setDragOffset(0);
-    }
-  };
-  
-  // Touch handlers for mobile
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setIsDragging(true);
-    setDragStartX(e.touches[0].clientX);
-    setDragOffset(0);
-  };
-  
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging) return;
-    const offset = e.touches[0].clientX - dragStartX;
-    setDragOffset(offset);
-  };
-  
-  const handleTouchEnd = () => {
-    if (!isDragging) return;
-    
-    // If dragged far enough, change slide
-    if (dragOffset > 100) {
-      prevBanner();
-    } else if (dragOffset < -100) {
-      nextBanner();
-    }
-    
-    setIsDragging(false);
-    setDragOffset(0);
   };
   
   // Auto-advance banners and initialize
@@ -120,9 +50,7 @@ const HeroSection = () => {
     setIsMounted(true);
     
     const interval = setInterval(() => {
-      if (!isDragging) {
-        nextBanner();
-      }
+      nextBanner();
     }, 7000);
     
     // Get header height and set screen size flags
@@ -148,7 +76,7 @@ const HeroSection = () => {
         window.removeEventListener('resize', updateDimensions);
       }
     };
-  }, [isDragging]);
+  }, []);
 
   // Determine section style based on screen size
   const getSectionStyle = () => {
@@ -164,28 +92,14 @@ const HeroSection = () => {
   return (
     <section className="relative" style={getSectionStyle()}>
       {/* Banner Carousel */}
-      <div 
-        ref={bannerContainerRef}
-        className="relative w-full h-full"
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseLeave}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
-      >
+      <div className="relative w-full h-full">
         <AnimatePresence initial={false}>
           <motion.div
             key={currentBanner}
             initial={{ opacity: 0 }}
-            animate={{ 
-              opacity: 1,
-              x: isDragging ? dragOffset : 0 
-            }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: isDragging ? 0 : 0.7 }}
+            transition={{ duration: 0.7 }}
             className="absolute inset-0 w-full h-full"
           >
             {isMounted && (
@@ -238,9 +152,7 @@ const HeroSection = () => {
             // Medium to large screen layout
             <div className={`flex flex-col ${isMediumScreen ? 'gap-6' : 'lg:flex-row items-center gap-12'}`}>
               {/* Text content */}
-              <div className={isMediumScreen ? "w-full mb-4" : "lg:w-5/12"}>
-                {/* Removed the flying airplane and clouds animation - moved to SearchForm */}
-                
+              <div className={isMediumScreen ? "w-full mb-4" : "lg:w-5/12"}>                
                 <motion.div
                   key={currentBanner}
                   initial={{ opacity: 0, y: 30 }}
@@ -305,10 +217,6 @@ const HeroSection = () => {
           )}
         </div>
       </div>
-
-      {/* Removed Flying Mask Animation from here - moved to SearchForm */}
-      
-      {/* Removed duplicate Banner Navigation Dots and Navigation Arrows */}
     </section>
   );
 };
