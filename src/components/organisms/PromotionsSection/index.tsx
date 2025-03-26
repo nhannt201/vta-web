@@ -4,7 +4,6 @@ import Lottie from "lottie-react";
 import salesAnimation from "@/app/animations/sales.json";
 import { ClockIcon, UserGroupIcon } from '@heroicons/react/24/solid';
 import CarouselSection from '../../molecules/CarouselSection';
-import SectionDivider from '@/components/atoms/SectionDivider';
 import {
   BaseCard,
   ContentRow,
@@ -147,10 +146,10 @@ const PromotionCard = ({ promo, index }: { promo: PromotionCardData, index: numb
 };
 
 const PromotionsSection = () => {
-  const lightOrange = "rgba(255, 243, 230, 0.85)";
+  const lightBlue = "rgba(230, 240, 255, 0.85)";
   
   return (
-    <div className="relative" style={{ backgroundColor: lightOrange }}>
+    <div className="relative" style={{ backgroundColor: lightBlue }}>
       <CarouselSection
         id="promotions"
         title="Khuyến mãi đang diễn ra"
@@ -159,17 +158,10 @@ const PromotionsSection = () => {
         viewAllLink="/promotions"
         viewAllText="Xem tất cả khuyến mãi"
         items={promotions}
-        renderItem={(promo, index) => <PromotionCard promo={promo} index={index} />}
+        renderItem={(promo, index) => <PromotionCard promo={promo as PromotionCardData} index={index} />}
         animatedIcon={<SalesAnimationIcon />}
         backgroundStyle="bg-transparent" // Make transparent to let parent container handle background
         decorativeStyle="promo"
-      />
-      
-      <SectionDivider 
-        topColor={lightOrange} 
-        bottomColor="white" 
-        type="mountains" 
-        height={80}
       />
     </div>
   );

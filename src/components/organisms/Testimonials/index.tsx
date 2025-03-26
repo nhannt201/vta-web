@@ -2,7 +2,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
-import SectionDivider from '@/components/atoms/SectionDivider';
 
 // Mock data cho testimonials
 const testimonials = [
@@ -30,8 +29,6 @@ const testimonials = [
 ];
 
 const Testimonials = () => {
-  const lightBlue = "rgba(230, 245, 255, 0.85)";
-
   return (
     <div className="relative bg-white">
       <section className="py-16">
@@ -88,13 +85,6 @@ const Testimonials = () => {
           </div>
         </div>
       </section>
-      
-      <SectionDivider 
-        topColor="white"
-        bottomColor={lightBlue}
-        type="zigzag" 
-        height={50}
-      />
     </div>
   );
 };

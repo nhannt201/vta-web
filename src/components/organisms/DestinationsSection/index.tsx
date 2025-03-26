@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { MapPinIcon, GlobeAsiaAustraliaIcon } from '@heroicons/react/24/solid';
 import CarouselSection from '../../molecules/CarouselSection';
 import Button from '../../atoms/Button';
-import SectionDivider from '@/components/atoms/SectionDivider';
 import { 
   BaseCard, 
   ContentRow, 
@@ -188,9 +187,7 @@ const DestinationCard = ({ destination, index }: { destination: DestinationCardD
   );
 };
 
-const DestinationsSection = () => {
-  const lightBlue = "rgba(230, 245, 255, 0.85)";
-  
+const DestinationsSection = () => {  
   return (
     <div className="relative bg-white">
       <CarouselSection
@@ -205,13 +202,6 @@ const DestinationsSection = () => {
         animatedIcon={<AnimatedLocationIcon />}
         backgroundStyle="bg-white"
         decorativeStyle="travel"
-      />
-      
-      <SectionDivider 
-        topColor="white"
-        bottomColor={lightBlue}
-        type="wave" 
-        height={60}
       />
     </div>
   );

@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { BuildingOfficeIcon, BuildingStorefrontIcon } from '@heroicons/react/24/solid';
 import CarouselSection from '../../molecules/CarouselSection';
-import SectionDivider from '@/components/atoms/SectionDivider';
 import { StayTypeData } from '@/types/components';
 
 // Types of accommodations
@@ -190,7 +189,7 @@ const StayTypeCard = ({ type, index }: { type: StayTypeData, index: number }) =>
   );
 };
 
-const ExploreStaysSection = () => {
+const ExploreStaysSection = () => {  
   return (
     <div className="relative bg-white">
       <CarouselSection
@@ -205,13 +204,6 @@ const ExploreStaysSection = () => {
         animatedIcon={<AnimatedBuildingIcon />}
         backgroundStyle="bg-white"
         decorativeStyle="mixed"
-      />
-      
-      <SectionDivider 
-        topColor="white"
-        bottomColor="rgba(255, 243, 230, 0.85)" // Light orange background for next section
-        type="bubbles" 
-        height={80}
       />
     </div>
   );

@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import Button from '../../atoms/Button';
-import SectionDivider from '@/components/atoms/SectionDivider';
 
 // Travel inspirations data
 const inspirations = [
@@ -45,12 +44,12 @@ const inspirations = [
 ];
 
 const TravelInspirationSection = () => {
-  const lightOrange = "rgba(255, 243, 230, 0.85)";
+  const lightBlue = "rgba(230, 245, 255, 0.85)";
   const [activeIndex, setActiveIndex] = useState(0);
   const activeInspiration = inspirations[activeIndex];
   
   return (
-    <div className="relative" style={{ backgroundColor: lightOrange }}>
+    <div className="relative" style={{ backgroundColor: lightBlue }}>
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
@@ -133,13 +132,6 @@ const TravelInspirationSection = () => {
           </div>
         </div>
       </section>
-      
-      <SectionDivider 
-        topColor={lightOrange}
-        bottomColor="white"
-        type="curve" 
-        height={60}
-      />
     </div>
   );
 };

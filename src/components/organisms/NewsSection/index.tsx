@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import Button from '../../atoms/Button';
-import SectionDivider from '@/components/atoms/SectionDivider';
 
 // Mock data cho news
 const newsItems = [
@@ -105,14 +104,6 @@ const NewsSection = () => {
           </div>
         </div>
       </section>
-      
-      <SectionDivider 
-        topColor={lightBlue}
-        bottomColor="white"
-        type="clouds" 
-        height={70}
-        reversed
-      />
     </div>
   );
 };

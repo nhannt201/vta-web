@@ -4,7 +4,6 @@ import { HomeModernIcon, SparklesIcon } from '@heroicons/react/24/solid';
 import { ClockIcon, UserGroupIcon } from '@heroicons/react/24/solid';
 import Button from '../../atoms/Button';
 import CarouselSection from '../../molecules/CarouselSection';
-import SectionDivider from '@/components/atoms/SectionDivider';
 import {
   BaseCard,
   ContentRow,
@@ -233,13 +232,6 @@ const FeaturedStaysSection = () => {
         animatedIcon={<AnimatedLuxuryIcon />}
         backgroundStyle="bg-transparent"
         decorativeStyle="luxury"
-      />
-      
-      <SectionDivider 
-        topColor={lightBlue}
-        bottomColor="white"
-        type="arches" 
-        height={70}
       />
     </div>
   );

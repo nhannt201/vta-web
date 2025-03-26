@@ -1,5 +1,11 @@
 import { ReactNode } from 'react';
 
+// Base item interface with index signature for carousel items
+export interface ItemWithOptionalId {
+  id: string | number;
+  [key: string]: unknown; // This allows accessing any property with string index
+}
+
 // Base shared properties for cards
 export interface BaseCardProps {
   id: string | number;
@@ -17,8 +23,7 @@ export interface BaseCardProps {
 }
 
 // Types for different card content types
-export interface DestinationCardData {
-  id: number;
+export interface DestinationCardData extends ItemWithOptionalId {
   image: string;
   title: string;
   location: string;
@@ -28,8 +33,7 @@ export interface DestinationCardData {
   featured?: boolean;
 }
 
-export interface StayCardData {
-  id: string;
+export interface StayCardData extends ItemWithOptionalId {
   name: string;
   location: string;
   description: string;
@@ -44,13 +48,12 @@ export interface StayCardData {
   featured?: boolean;
 }
 
-export interface PromotionCardData {
-  id: number;
+export interface PromotionCardData extends ItemWithOptionalId {
   image: string;
   title: string;
   description: string;
   price: string;
-  originalPrice: string;
+  originalPrice?: string;
   discount: string;
   link: string;
   featured?: boolean;
@@ -59,8 +62,7 @@ export interface PromotionCardData {
   rating: number;
 }
 
-export interface StayTypeData {
-  id: string;
+export interface StayTypeData extends ItemWithOptionalId {
   title: string;
   description: string;
   image: string;

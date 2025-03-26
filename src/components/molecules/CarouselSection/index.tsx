@@ -4,10 +4,16 @@ import { motion } from 'framer-motion';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import Button from '../../atoms/Button';
 import CarouselNavigation from '../CarouselNavigation';
-import { DecorativeBackground } from './DecorativeElements';
 import { SectionProps } from '@/types/components';
+import { DecorativeBackground } from './DecorativeElements';
 
-interface CarouselSectionProps<T> extends SectionProps {
+// Extend generic type T to include an optional id property
+interface ItemWithOptionalId {
+  id?: string | number;
+  [key: string]: unknown;
+}
+
+interface CarouselSectionProps<T extends ItemWithOptionalId> extends SectionProps {
   viewAllLink: string;
   viewAllText: string;
   items: T[];
@@ -16,7 +22,7 @@ interface CarouselSectionProps<T> extends SectionProps {
   decorativeStyle?: 'dots' | 'circles' | 'mixed' | 'promo' | 'luxury' | 'travel';
 }
 
-function CarouselSection<T>({
+const CarouselSection = <T extends ItemWithOptionalId>({
   id,
   title,
   subtitle,
@@ -28,7 +34,7 @@ function CarouselSection<T>({
   animatedIcon,
   backgroundStyle = "bg-gradient-to-br from-white to-blue-50",
   decorativeStyle = 'mixed'
-}: CarouselSectionProps<T>) {
+}: CarouselSectionProps<T>) => {
   const carouselRef = useRef<HTMLDivElement>(null);
   
   const scrollLeft = () => {
@@ -130,7 +136,7 @@ function CarouselSection<T>({
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {items.map((item, index) => (
-            <div key={typeof item.id !== 'undefined' ? item.id : index} className="snap-start">
+            <div key={item.id ?? index} className="snap-start">
               {renderItem(item, index)}
             </div>
           ))}

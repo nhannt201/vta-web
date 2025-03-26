@@ -2,7 +2,6 @@ import React, { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { airlines } from '@/config/site';
-import SectionDivider from '@/components/atoms/SectionDivider';
 
 const AirlinePartnersSection = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -83,14 +82,6 @@ const AirlinePartnersSection = () => {
           `}</style>
         </div>
       </section>
-      
-      {/* Fixed position divider at the bottom of the section */}
-      <SectionDivider 
-        topColor="white" 
-        bottomColor="rgba(255, 243, 230, 0.85)" 
-        type="clouds" 
-        height={70}
-      />
     </div>
   );
 };
