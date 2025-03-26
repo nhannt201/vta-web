@@ -178,11 +178,13 @@ const PromotionCard = ({ promo, index }: PromotionCardProps) => {
       
       {/* Content section */}
       <div className="p-3 sm:p-5 flex flex-col h-[calc(100%-10rem)] sm:h-[calc(100%-12rem)]">
-        <h3 className="text-base sm:text-xl font-bold text-gray-800 mb-1 sm:mb-2 overflow-hidden">
-          <span className="line-clamp-2">{promo.title}</span>
-        </h3>
-        <div className="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-4 flex-grow overflow-hidden">
-          <p className="line-clamp-3">{promo.description}</p>
+        <div className="flex-grow overflow-hidden">
+          <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-1 sm:mb-2 line-clamp-1">
+            {promo.title}
+          </h3>
+          <div className="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-4">
+            <p className="line-clamp-3">{promo.description}</p>
+          </div>
         </div>
         
         <div className="mt-auto">
@@ -322,7 +324,7 @@ const PromotionsSection = () => {
             </div>
           </div>
           
-          {/* View All button moved to header section */}
+          {/* View All button and navigation */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -338,12 +340,12 @@ const PromotionsSection = () => {
               Xem tất cả khuyến mãi
             </Button>
             
-            {/* Use the new CarouselNavigation component */}
+            {/* Updated navigation buttons */}
             <CarouselNavigation 
               onScrollLeft={scrollLeft}
               onScrollRight={scrollRight}
-              className="flex items-center gap-1 sm:gap-2"
-              buttonClassName="p-1.5 sm:p-2 rounded-full bg-white text-blue-600 hover:bg-blue-50 transition-colors"
+              className="flex items-center gap-1 xs:gap-1.5 sm:gap-2"
+              buttonClassName="bg-white text-blue-600 hover:bg-blue-50 transition-colors p-0"
             />
           </motion.div>
         </div>

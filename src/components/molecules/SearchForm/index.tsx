@@ -50,7 +50,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
       {isDesktop && (
         <>
           {/* Cloud 1 - Behind the plane */}
-          <div className="absolute -top-50 -left-30 z-[1]" style={{ pointerEvents: 'none' }}>
+          <div className="absolute -top-50 -left-50 z-[1]" style={{ pointerEvents: 'none' }}>
             <FlyingMask 
               imagePath="/images/herosection/top-cloud.png"
               width={250}
@@ -59,42 +59,57 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
                 x: ['0%', '5%', '10%', '5%', '0%'],
                 y: ['0%', '2%', '0%', '-2%', '0%'],
                 rotate: [0, 1, 0, -1, 0],
-                duration: 25
+                duration: 50
               }}
             />
           </div>
           
           {/* Airplane animation - in the middle layer */}
-          <div className="absolute -top-60 -left-10 z-[2]" style={{ pointerEvents: 'none' }}>
+          <div className="absolute -top-65 -left-10 z-[2]" style={{ pointerEvents: 'none' }}>
             <FlyingMask 
               imagePath="/images/herosection/plane.png"
               direction="right"
               width={230}
               height={320}
               customAnimation={{
-                x: ['0%', '10%', '20%', '10%', '0%'],
+                x: ['0%', '10%', '20%', '25%', '20%', '10%', '0%'],
                 y: ['0%', '-2%', '0%', '2%', '0%'],
                 rotate: [-2, 0, 2, 0, -2],
-                duration: 15
+                duration: 60
               }}
             />
           </div>
           
           {/* Cloud 2 - In front but positioned to not fully cover the plane */}
-          <div className="absolute -top-20 -left-5 z-[3]" style={{ pointerEvents: 'none' }}>
+          <div className="absolute -top-25 left-45 z-[3]" style={{ pointerEvents: 'none' }}>
             <FlyingMask 
               imagePath="/images/herosection/bottom-cloud.png"
               width={130}
               height={90}
               customAnimation={{
                 x: ['0%', '10%', '15%', '8%', '0%'],
-                y: ['0%', '-3%', '0%', '15%', '0%'],
+                y: ['0%', '-3%', '0%', '15%', '25%', '0%'],
                 rotate: [0, -8, 0, 1, 0],
-                duration: 18
+                duration: 75
               }}
-            />
+            />  
           </div>
 
+
+            {/* Cloud 3 */}
+            <div className="absolute -top-25 -left-20 z-[3]" style={{ pointerEvents: 'none' }}>
+                  <FlyingMask 
+                    imagePath="/images/herosection/bottom-cloud.png"
+                    width={140}
+                    height={90}
+                    customAnimation={{
+                      x: ['0%', '10%', '15%', '8%', '0%'],
+                      y: ['0%', '-3%', '0%', '15%', '0%'],
+                      rotate: [-15, -8, 0, 1, 0],
+                      duration: 65
+                    }}
+                  />
+                </div>
            
         </>
       )}

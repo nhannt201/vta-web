@@ -22,13 +22,13 @@ const bannerData = [
   },
   {
     id: 3,
-    image: 'https://images.pexels.com/photos/1031659/pexels-photo-1031659.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+    image: 'https://images.pexels.com/photos/3689863/pexels-photo-3689863.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
     title: 'An toàn và thoải mái trong mọi chuyến đi',
     subtitle: 'Trải nghiệm dịch vụ đẳng cấp hàng đầu Việt Nam.'
   },
   {
     id: 4,
-    image: 'https://images.pexels.com/photos/15480503/pexels-photo-15480503/free-photo-of-anh-sang-thanh-ph-dem-n-c.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+    image: 'https://images.pexels.com/photos/164646/pexels-photo-164646.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
     title: 'Đồng hành cùng 150,000+ khách hàng',
     subtitle: 'Chúng tôi luôn sẵn sàng phục vụ bạn mọi lúc, mọi nơi.'
   }
@@ -163,7 +163,7 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative overflow-x-hidden" style={getSectionStyle()}>
+    <section className="relative" style={getSectionStyle()}>
       {/* Banner Carousel */}
       <div 
         ref={bannerContainerRef}
@@ -206,7 +206,7 @@ const HeroSection = () => {
         </AnimatePresence>
         
         {/* Banner Navigation Dots - Only visible on desktop screens */}
-        <div className="absolute bottom-4 sm:bottom-8 md:bottom-12 left-0 right-0 hidden lg:flex justify-center space-x-2 sm:space-x-3 z-20">
+        {/* <div className="absolute bottom-4 sm:bottom-8 md:bottom-12 left-0 right-0 hidden lg:flex justify-center space-x-2 sm:space-x-3 z-20">
           {bannerData.map((_, index) => (
             <button
               key={index}
@@ -217,7 +217,7 @@ const HeroSection = () => {
               aria-label={`Go to slide ${index + 1}`}
             />
           ))}
-        </div>
+        </div> */}
         
         {/* Navigation Arrows - Only visible on desktop */}
         <button

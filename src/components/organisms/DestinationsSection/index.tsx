@@ -170,7 +170,7 @@ const FloatingDot = ({ x, y, size, delay, duration }: {
 const DestinationCard = ({ destination, index }: DestinationCardProps) => {
   return (
     <motion.div 
-      className="flex-shrink-0 w-[260px] xs:w-[300px] sm:w-72 md:w-80 h-[360px] sm:h-[420px] rounded-xl overflow-hidden shadow-lg bg-white"
+      className="flex-shrink-0 w-[260px] xs:w-[300px] sm:w-72 md:w-80 h-[400px] sm:h-[460px] rounded-xl overflow-hidden shadow-lg bg-white"
       initial={{ opacity: 0, x: 50 }}
       whileInView={{ 
         opacity: 1, 
@@ -217,23 +217,22 @@ const DestinationCard = ({ destination, index }: DestinationCardProps) => {
         </div>
       </div>
       
-      {/* Content section */}
-      <div className="p-3 sm:p-5 flex flex-col h-[calc(100%-10rem)] sm:h-[calc(100%-12rem)]">
-        {/* Fixed title with Vietnamese characters */}
-        <div className="mb-1 sm:mb-2">
-          <h3 className="text-base sm:text-xl font-bold text-gray-800 line-clamp-2">
-            {destination.title}
-          </h3>
+      {/* Content section with improved spacing */}
+      <div className="p-3 sm:p-5 flex flex-col h-[calc(100%-10rem)] sm:h-[calc(100%-12rem)] space-y-4 sm:space-y-5">
+        {/* Title area - more space */}
+        <h3 className="text-base sm:text-lg font-bold text-gray-800 line-clamp-1 min-h-[1.25rem] sm:min-h-[1.5rem]">
+          {destination.title}
+        </h3>
+        
+        {/* Description area - more space with explicit margins */}
+        <div className="min-h-[2.75rem] sm:min-h-[3rem]">
+          <p className="text-xs sm:text-sm text-gray-600 line-clamp-3">{destination.description}</p>
         </div>
         
-        {/* Description */}
-        <div className="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-4 flex-grow overflow-hidden">
-          <p className="line-clamp-3">{destination.description}</p>
-        </div>
-        
-        <div className="mt-auto">
-          {/* Rating - Updated to use stars like in PromotionsSection */}
-          <div className="flex items-center mb-2 sm:mb-3">
+        {/* Bottom content with better spacing */}
+        <div className="mt-auto space-y-3 sm:space-y-4">
+          {/* Rating with better spacing */}
+          <div className="flex items-center min-h-[1.25rem] sm:min-h-[1.5rem]">
             {[...Array(5)].map((_, i) => (
               <svg key={i} className={`w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0 ${i < Math.floor(destination.rating) ? 'text-yellow-400' : 'text-gray-300'}`} fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118l-2.799-2.034c-.784-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -242,8 +241,8 @@ const DestinationCard = ({ destination, index }: DestinationCardProps) => {
             <span className="ml-1 text-gray-600 text-xs sm:text-sm">{destination.rating}</span>
           </div>
           
-          {/* Activities */}
-          <div className="flex flex-wrap gap-1 mb-2 sm:mb-3">
+          {/* Activities with increased spacing */}
+          <div className="flex flex-wrap gap-1 min-h-[1.5rem] sm:min-h-[1.75rem]">
             {destination.activities.slice(0, 3).map((activity, i) => (
               <span key={i} className="px-1.5 sm:px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] sm:text-xs rounded-full truncate max-w-[80px] sm:max-w-[100px]">
                 {activity}
@@ -251,7 +250,7 @@ const DestinationCard = ({ destination, index }: DestinationCardProps) => {
             ))}
           </div>
           
-          {/* Button - Updated to match the primary style in PromotionsSection */}
+          {/* Button with proper spacing */}
           <Button 
             variant="primary" 
             href={`/destinations/${destination.id}`}
@@ -447,12 +446,12 @@ const DestinationsSection = () => {
               Xem tất cả điểm đến
             </Button>
             
-            {/* Use the new CarouselNavigation component */}
+            {/* Updated navigation buttons */}
             <CarouselNavigation 
               onScrollLeft={scrollLeft}
               onScrollRight={scrollRight}
-              className="flex items-center gap-1 sm:gap-2"
-              buttonClassName="p-1.5 sm:p-2 rounded-full bg-white text-blue-600 hover:bg-blue-50 transition-colors"
+              className="flex items-center gap-1 xs:gap-1.5 sm:gap-2"
+              buttonClassName="bg-white text-blue-600 hover:bg-blue-50 transition-colors p-0"
             />
           </motion.div>
         </div>
