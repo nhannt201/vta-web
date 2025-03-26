@@ -1,0 +1,117 @@
+import { ReactNode } from 'react';
+
+// Base shared properties for cards
+export interface BaseCardProps {
+  id: string | number;
+  image: string;
+  title: string;
+  description: string;
+  index: number;
+  actionLink: string;
+  actionText?: string;
+  className?: string;
+  imageHeight?: string;
+  contentHeight?: string;
+  cardHeight?: string;
+  priority?: boolean;
+}
+
+// Types for different card content types
+export interface DestinationCardData {
+  id: number;
+  image: string;
+  title: string;
+  location: string;
+  description: string;
+  rating: number;
+  activities: string[];
+  featured?: boolean;
+}
+
+export interface StayCardData {
+  id: string;
+  name: string;
+  location: string;
+  description: string;
+  price: string;
+  originalPrice?: string;
+  rating: number;
+  amenities: string[];
+  image: string;
+  discount?: string;
+  duration: string;
+  guests: string;
+  featured?: boolean;
+}
+
+export interface PromotionCardData {
+  id: number;
+  image: string;
+  title: string;
+  description: string;
+  price: string;
+  originalPrice: string;
+  discount: string;
+  link: string;
+  featured?: boolean;
+  duration: string;
+  guests: string;
+  rating: number;
+}
+
+export interface StayTypeData {
+  id: string;
+  title: string;
+  description: string;
+  image: string;
+  count: number;
+  color: string;
+}
+
+// Section props
+export interface SectionProps {
+  id?: string;
+  className?: string;
+  backgroundStyle?: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  children?: ReactNode;
+}
+
+export interface CarouselSectionProps extends SectionProps {
+  viewAllLink: string;
+  viewAllText: string;
+  items: any[];
+  renderItem: (item: any, index: number) => ReactNode;
+  animatedIcon?: ReactNode;
+  decorativeStyle?: 'dots' | 'circles' | 'mixed';
+}
+
+// Utility component props
+export interface ContentRowProps {
+  children: ReactNode;
+  className?: string;
+  fixedHeight?: string;
+  lineClamp?: number;
+}
+
+export interface IconContentProps {
+  icon: ReactNode;
+  text: string;
+}
+
+export interface BadgeProps {
+  text?: string;
+  color?: string;
+  className?: string;
+}
+
+// Navigation props
+export interface NavigationProps {
+  onScrollLeft?: () => void;
+  onScrollRight?: () => void;
+  carouselRef?: React.RefObject<HTMLDivElement>;
+  className?: string;
+  buttonClassName?: string;
+}
