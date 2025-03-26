@@ -213,11 +213,19 @@ body {
 
 /* Improve tap targets for mobile */
 @media (max-width: 640px) {
-  button, 
-  [role="button"],
+  button:not(.submenu-toggle), 
+  [role="button"]:not(.submenu-toggle),
   .calendar-day {
     min-height: 44px;
     min-width: 44px;
+  }
+  
+  /* Smaller submenu toggle buttons */
+  .submenu-toggle {
+    min-height: 28px;
+    min-width: 28px;
+    height: auto;
+    width: auto;
   }
 }
 

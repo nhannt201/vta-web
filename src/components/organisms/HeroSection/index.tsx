@@ -205,8 +205,8 @@ const HeroSection = () => {
           </motion.div>
         </AnimatePresence>
         
-        {/* Banner Navigation Dots - Repositioned for small screens */}
-        <div className="absolute bottom-4 sm:bottom-8 md:bottom-12 left-0 right-0 flex justify-center space-x-2 sm:space-x-3 z-20">
+        {/* Banner Navigation Dots - Only visible on desktop screens */}
+        <div className="absolute bottom-4 sm:bottom-8 md:bottom-12 left-0 right-0 hidden lg:flex justify-center space-x-2 sm:space-x-3 z-20">
           {bannerData.map((_, index) => (
             <button
               key={index}
@@ -219,9 +219,9 @@ const HeroSection = () => {
           ))}
         </div>
         
-        {/* Navigation Arrows - Adjusted size for small screens */}
+        {/* Navigation Arrows - Only visible on desktop */}
         <button
-          className="absolute left-2 sm:left-4 md:left-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20"
+          className="absolute left-2 sm:left-4 md:left-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20 hidden lg:block"
           onClick={prevBanner}
           aria-label="Previous banner"
         >
@@ -229,7 +229,7 @@ const HeroSection = () => {
         </button>
         
         <button
-          className="absolute right-2 sm:right-4 md:right-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20"
+          className="absolute right-2 sm:right-4 md:right-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20 hidden lg:block"
           onClick={nextBanner}
           aria-label="Next banner"
         >

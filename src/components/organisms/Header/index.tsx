@@ -191,7 +191,7 @@ const Header = () => {
                   >
                     <Link 
                       href={item.href}
-                      className={`px-2 xl:px-3 py-2 flex items-center text-sm font-medium rounded-md transition-colors relative ${
+                      className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${
                         activeSubmenu === item.title
                           ? 'text-white' 
                           : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -199,7 +199,7 @@ const Header = () => {
                     >
                       {item.title}
                       {item.submenu && (
-                        <ChevronDownIcon className="h-4 w-4 ml-1" />
+                        <ChevronDownIcon className="h-3 w-3 sm:h-4 sm:w-4 ml-0.5 sm:ml-1" />
                       )}
                     </Link>
                     
@@ -226,7 +226,7 @@ const Header = () => {
                           }}>
                             {item.submenu.map((submenu) => (
                               <div key={submenu.title} className="px-2">
-                                <h4 className="text-sm font-bold text-gray-800 mb-2 pb-1 border-b border-gray-100">
+                                <h4 className="text-xs sm:text-sm font-bold text-gray-800 mb-1 sm:mb-2 pb-1 border-b border-gray-100">
                                   {submenu.title}
                                 </h4>
                                 <ul className="space-y-1">
@@ -234,7 +234,7 @@ const Header = () => {
                                     <li key={subItem.title}>
                                       <Link
                                         href={subItem.href}
-                                        className="block px-3 py-1.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 rounded-md transition-colors"
+                                        className="block px-1.5 sm:px-2 py-0.5 sm:py-1 text-xs sm:text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 rounded-md transition-colors"
                                       >
                                         {subItem.title}
                                       </Link>
@@ -272,7 +272,7 @@ const Header = () => {
                     <input
                       type="text"
                       placeholder="Tìm kiếm..."
-                      className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-4 h-10 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm w-40 xl:w-56"
+                      className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-3 sm:px-4 h-11 sm:h-10 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none w-40 xl:w-56"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onFocus={() => setIsSearchVisible(true)}
@@ -280,9 +280,9 @@ const Header = () => {
                     />
                     <button 
                       type="submit" 
-                      className="bg-blue-600 text-white px-3 sm:px-4 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-10"
+                      className="bg-blue-600 text-white px-2 sm:px-3 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-9 sm:h-10"
                     >
-                      <MagnifyingGlassIcon className="h-5 w-5" />
+                      <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </button>
                   </form>
                 )}
@@ -325,24 +325,29 @@ const Header = () => {
                       ref={searchInputRef}
                       type="text"
                       placeholder="Tìm kiếm..."
-                      className="bg-gray-700 border-none text-white placeholder-gray-400 rounded-l-lg px-4 h-10 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm flex-grow"
+                      className="bg-gray-700 border-none text-white placeholder-gray-400 rounded-l-lg px-3 sm:px-4 h-11 sm:h-10 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none flex-grow"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
                     <button
                       type="submit"
-                      className="bg-blue-600 text-white px-4 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-10"
+                      className="bg-blue-600 text-white px-2 sm:px-4 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-9 sm:h-10"
                     >
-                      <MagnifyingGlassIcon className="h-5 w-5" />
+                      <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </button>
                   </div>
                 </form>
               </div>
 
-              <nav className="py-3">
+              <nav className="pt-0 pb-3">
                 <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto">
-                  {mainNavItems.map((item) => (
-                    <MobileMenuItem key={item.title} item={item} />
+                  {mainNavItems.map((item, index) => (
+                    <MobileMenuItem 
+                      key={item.title} 
+                      item={item} 
+                      isFirst={index === 0}
+                      isLast={index === mainNavItems.length - 1}
+                    />
                   ))}
                 </ul>
               </nav>
@@ -355,23 +360,31 @@ const Header = () => {
 };
 
 // Component MenuItem cho mobile
-const MobileMenuItem = ({ item }: { item: typeof mainNavItems[0] }) => {
+const MobileMenuItem = ({ 
+  item, 
+  isFirst = false, 
+  isLast = false 
+}: { 
+  item: typeof mainNavItems[0];
+  isFirst?: boolean;
+  isLast?: boolean;
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   
   return (
-    <li className="border-b border-gray-700 last:border-b-0">
-      <div className="flex items-center justify-between px-4 py-3 text-gray-300">
-        <Link href={item.href} className="flex-grow hover:text-white font-medium">
+    <li className={`border-b border-gray-700 last:border-b-0 ${isFirst ? 'pt-0' : ''} ${isLast ? 'pb-0' : ''}`}>
+      <div className="flex items-center justify-between px-3 sm:px-4 py-1 sm:py-1.5 h-9 sm:h-10 text-gray-300">
+        <Link href={item.href} className="flex-grow hover:text-white font-medium text-xs sm:text-sm">
           {item.title}
         </Link>
         {item.submenu && (
           <button 
             onClick={() => setIsOpen(!isOpen)}
-            className="ml-2 p-1.5 rounded hover:bg-gray-700"
+            className="ml-1 sm:ml-2 p-0 flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 rounded hover:bg-gray-700 submenu-toggle"
             aria-label={isOpen ? "Close submenu" : "Open submenu"}
           >
             <ChevronDownIcon 
-              className={`h-5 w-5 transform transition-transform ${isOpen ? 'rotate-180' : ''}`} 
+              className={`h-4 w-4 sm:h-5 sm:w-5 transform transition-transform ${isOpen ? 'rotate-180' : ''}`} 
             />
           </button>
         )}
@@ -387,7 +400,7 @@ const MobileMenuItem = ({ item }: { item: typeof mainNavItems[0] }) => {
                   <li key={subItem.title}>
                     <Link
                       href={subItem.href}
-                      className="block px-2 py-1.5 text-sm text-gray-400 hover:text-white"
+                      className="block px-1.5 sm:px-2 py-0.5 sm:py-1 text-xs sm:text-sm text-gray-400 hover:text-white"
                     >
                       {subItem.title}
                     </Link>
