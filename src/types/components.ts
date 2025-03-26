@@ -70,6 +70,18 @@ export interface StayTypeData extends ItemWithOptionalId {
   color: string;
 }
 
+export interface NewsCardData {
+  id: number;
+  image: string;
+  title: string;
+  excerpt: string;
+  date: string;
+  category: string;
+  url: string;
+  author: string;
+  readTime: string;
+}
+
 // Section props
 export interface SectionProps {
   id?: string;

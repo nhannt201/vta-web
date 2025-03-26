@@ -5,9 +5,9 @@ import PromotionsSection from '../../organisms/PromotionsSection';
 import DestinationsSection from '../../organisms/DestinationsSection';
 import FeaturedStaysSection from '../../organisms/FeaturedStaysSection';
 import ExploreStaysSection from '../../organisms/ExploreStaysSection';
+import TravelInspirationSection from '../../organisms/TravelInspirationSection';
 import AirlinePartnersSection from '../../organisms/AirlinePartnersSection';
 import PaymentPartnersSection from '../../organisms/PaymentPartnersSection';
-import TravelInspirationSection from '../../organisms/TravelInspirationSection';
 import Testimonials from '../../organisms/Testimonials';
 import NewsSection from '../../organisms/NewsSection';
 import Footer from '../../organisms/Footer';
@@ -23,10 +23,10 @@ const HomePage = () => {
       <FeaturedStaysSection />
       <ExploreStaysSection />
       <TravelInspirationSection />
+      <AirlinePartnersSection />
+      <PaymentPartnersSection />
       <Testimonials />
       <NewsSection />
-      <PaymentPartnersSection />
-      <AirlinePartnersSection />
       <Footer />
       <BackToTop />
     </div>
