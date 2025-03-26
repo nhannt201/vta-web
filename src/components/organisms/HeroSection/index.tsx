@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Title, Paragraph } from '../../atoms/Typography';
 import SearchForm from '../../molecules/SearchForm';
-import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
 // Banner data for the carousel with picsum.photos mock images
 const bannerData = [
@@ -205,8 +204,8 @@ const HeroSection = () => {
           </motion.div>
         </AnimatePresence>
         
-        {/* Banner Navigation Dots - Only visible on desktop screens */}
-        {/* <div className="absolute bottom-4 sm:bottom-8 md:bottom-12 left-0 right-0 hidden lg:flex justify-center space-x-2 sm:space-x-3 z-20">
+        {/* Banner Navigation Dots - Repositioned to right side vertical layout, only visible on desktop */}
+        <div className="absolute top-1/2 right-4 sm:right-6 md:right-8 transform -translate-y-1/2 hidden lg:flex flex-col space-y-2 sm:space-y-3 z-20">
           {bannerData.map((_, index) => (
             <button
               key={index}
@@ -217,24 +216,7 @@ const HeroSection = () => {
               aria-label={`Go to slide ${index + 1}`}
             />
           ))}
-        </div> */}
-        
-        {/* Navigation Arrows - Only visible on desktop */}
-        <button
-          className="absolute left-2 sm:left-4 md:left-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20 hidden lg:block"
-          onClick={prevBanner}
-          aria-label="Previous banner"
-        >
-          <ChevronLeftIcon className="h-4 w-4 sm:h-6 sm:w-6" />
-        </button>
-        
-        <button
-          className="absolute right-2 sm:right-4 md:right-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20 hidden lg:block"
-          onClick={nextBanner}
-          aria-label="Next banner"
-        >
-          <ChevronRightIcon className="h-4 w-4 sm:h-6 sm:w-6" />
-        </button>
+        </div>
       </div>
       
       {/* Content */}
@@ -326,36 +308,7 @@ const HeroSection = () => {
 
       {/* Removed Flying Mask Animation from here - moved to SearchForm */}
       
-      {/* Banner Navigation Dots - Only visible on desktop screens */}
-      <div className="absolute bottom-4 sm:bottom-8 md:bottom-12 left-0 right-0 hidden lg:flex justify-center space-x-2 sm:space-x-3 z-20">
-        {bannerData.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentBanner(index)}
-            className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-300 ${
-              currentBanner === index ? 'bg-blue-500 scale-125' : 'bg-white/50'
-            }`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
-      </div>
-      
-      {/* Navigation Arrows - Only visible on desktop */}
-      <button
-        className="absolute left-2 sm:left-4 md:left-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20 hidden lg:block"
-        onClick={prevBanner}
-        aria-label="Previous banner"
-      >
-        <ChevronLeftIcon className="h-4 w-4 sm:h-6 sm:w-6" />
-      </button>
-      
-      <button
-        className="absolute right-2 sm:right-4 md:right-6 top-1/2 transform -translate-y-1/2 bg-black/30 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-black/50 transition-all z-20 hidden lg:block"
-        onClick={nextBanner}
-        aria-label="Next banner"
-      >
-        <ChevronRightIcon className="h-4 w-4 sm:h-6 sm:w-6" />
-      </button>
+      {/* Removed duplicate Banner Navigation Dots and Navigation Arrows */}
     </section>
   );
 };
