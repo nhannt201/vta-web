@@ -4,6 +4,7 @@ import Lottie from "lottie-react";
 import salesAnimation from "@/app/animations/sales.json";
 import { ClockIcon, UserGroupIcon } from '@heroicons/react/24/solid';
 import CarouselSection from '../../molecules/CarouselSection';
+import SectionDivider from '@/components/atoms/SectionDivider';
 import {
   BaseCard,
   ContentRow,
@@ -146,20 +147,31 @@ const PromotionCard = ({ promo, index }: { promo: PromotionCardData, index: numb
 };
 
 const PromotionsSection = () => {
+  const lightOrange = "rgba(255, 243, 230, 0.85)";
+  
   return (
-    <CarouselSection
-      id="promotions"
-      title="Khuyến mãi đang diễn ra"
-      subtitle="Ưu đãi đặc biệt"
-      description="Săn ngay những ưu đãi tốt nhất để có chuyến đi tiết kiệm với giá không thể tốt hơn."
-      viewAllLink="/promotions"
-      viewAllText="Xem tất cả khuyến mãi"
-      items={promotions}
-      renderItem={(promo, index) => <PromotionCard promo={promo} index={index} />}
-      animatedIcon={<SalesAnimationIcon />}
-      backgroundStyle="bg-transparent" // Make transparent to let parent container handle background
-      decorativeStyle="promo"
-    />
+    <div className="relative" style={{ backgroundColor: lightOrange }}>
+      <CarouselSection
+        id="promotions"
+        title="Khuyến mãi đang diễn ra"
+        subtitle="Ưu đãi đặc biệt"
+        description="Săn ngay những ưu đãi tốt nhất để có chuyến đi tiết kiệm với giá không thể tốt hơn."
+        viewAllLink="/promotions"
+        viewAllText="Xem tất cả khuyến mãi"
+        items={promotions}
+        renderItem={(promo, index) => <PromotionCard promo={promo} index={index} />}
+        animatedIcon={<SalesAnimationIcon />}
+        backgroundStyle="bg-transparent" // Make transparent to let parent container handle background
+        decorativeStyle="promo"
+      />
+      
+      <SectionDivider 
+        topColor={lightOrange} 
+        bottomColor="white" 
+        type="mountains" 
+        height={80}
+      />
+    </div>
   );
 };
 

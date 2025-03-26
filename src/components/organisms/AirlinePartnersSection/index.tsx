@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { airlines } from '@/config/site';
+import SectionDivider from '@/components/atoms/SectionDivider';
 
 const AirlinePartnersSection = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -42,45 +43,55 @@ const AirlinePartnersSection = () => {
   const extendedAirlines = [...airlines, ...airlines];
   
   return (
-    <section className="py-8 bg-gray-50">
-      <div className="container mx-auto px-4">
+    <div className="relative bg-white">
+      <section className="py-8">
+        <div className="container mx-auto px-4">
 
-        <div 
-          ref={scrollRef}
-          className="overflow-x-auto hide-scrollbar"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
-          <div className="flex items-center space-x-12 py-6 min-w-max">
-            {extendedAirlines.map((airline, index) => (
-              <motion.div
-                key={`${airline.id}-${index}`}
-                className="flex items-center justify-center bg-white p-4 rounded-lg shadow-sm h-20 min-w-36"
-                whileHover={{ 
-                  scale: 1.05,
-                  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
-                }}
-                transition={{ duration: 0.2 }}
-              >
-                <div className="relative h-12 w-32">
-                  <Image
-                    src={airline.logo}
-                    alt={airline.name}
-                    fill
-                    className="object-contain"
-                  />
-                </div>
-              </motion.div>
-            ))}
+          <div 
+            ref={scrollRef}
+            className="overflow-x-auto hide-scrollbar"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            <div className="flex items-center space-x-12 py-6 min-w-max">
+              {extendedAirlines.map((airline, index) => (
+                <motion.div
+                  key={`${airline.id}-${index}`}
+                  className="flex items-center justify-center bg-white p-4 rounded-lg shadow-sm h-20 min-w-36"
+                  whileHover={{ 
+                    scale: 1.05,
+                    boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
+                  }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="relative h-12 w-32">
+                    <Image
+                      src={airline.logo}
+                      alt={airline.name}
+                      fill
+                      className="object-contain"
+                    />
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           </div>
+          
+          <style jsx>{`
+            .hide-scrollbar::-webkit-scrollbar {
+              display: none;
+            }
+          `}</style>
         </div>
-        
-        <style jsx>{`
-          .hide-scrollbar::-webkit-scrollbar {
-            display: none;
-          }
-        `}</style>
-      </div>
-    </section>
+      </section>
+      
+      {/* Fixed position divider at the bottom of the section */}
+      <SectionDivider 
+        topColor="white" 
+        bottomColor="rgba(255, 243, 230, 0.85)" 
+        type="clouds" 
+        height={70}
+      />
+    </div>
   );
 };
 

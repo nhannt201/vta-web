@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { BuildingOfficeIcon, BuildingStorefrontIcon } from '@heroicons/react/24/solid';
 import CarouselSection from '../../molecules/CarouselSection';
-import { siteConfig } from '@/config/site';
+import SectionDivider from '@/components/atoms/SectionDivider';
 import { StayTypeData } from '@/types/components';
 
 // Types of accommodations
@@ -192,19 +192,28 @@ const StayTypeCard = ({ type, index }: { type: StayTypeData, index: number }) =>
 
 const ExploreStaysSection = () => {
   return (
-    <CarouselSection
-      id="stay-types"
-      title="Tìm theo loại hình lưu trú"
-      subtitle="Khám phá chỗ ở"
-      description="Từ khu nghỉ dưỡng sang trọng đến homestay mang đậm bản sắc văn hóa địa phương, khám phá đa dạng các loại hình lưu trú phù hợp với phong cách của bạn"
-      viewAllLink="/hotels/types"
-      viewAllText="Xem tất cả loại hình"
-      items={stayTypes}
-      renderItem={(type, index) => <StayTypeCard type={type} index={index} />}
-      animatedIcon={<AnimatedBuildingIcon />}
-      backgroundStyle={`bg-gradient-to-br from-[${siteConfig.colors.primary[100]}] to-[${siteConfig.colors.primary[50]}]`}
-      decorativeStyle="mixed"
-    />
+    <div className="relative bg-white">
+      <CarouselSection
+        id="stay-types"
+        title="Tìm theo loại hình lưu trú"
+        subtitle="Khám phá chỗ ở"
+        description="Từ khu nghỉ dưỡng sang trọng đến homestay mang đậm bản sắc văn hóa địa phương, khám phá đa dạng các loại hình lưu trú phù hợp với phong cách của bạn"
+        viewAllLink="/hotels/types"
+        viewAllText="Xem tất cả loại hình"
+        items={stayTypes}
+        renderItem={(type, index) => <StayTypeCard type={type} index={index} />}
+        animatedIcon={<AnimatedBuildingIcon />}
+        backgroundStyle="bg-white"
+        decorativeStyle="mixed"
+      />
+      
+      <SectionDivider 
+        topColor="white"
+        bottomColor="rgba(255, 243, 230, 0.85)" // Light orange background for next section
+        type="bubbles" 
+        height={80}
+      />
+    </div>
   );
 };
 

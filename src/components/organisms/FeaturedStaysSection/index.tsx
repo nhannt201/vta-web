@@ -4,7 +4,7 @@ import { HomeModernIcon, SparklesIcon } from '@heroicons/react/24/solid';
 import { ClockIcon, UserGroupIcon } from '@heroicons/react/24/solid';
 import Button from '../../atoms/Button';
 import CarouselSection from '../../molecules/CarouselSection';
-import { siteConfig } from '@/config/site';
+import SectionDivider from '@/components/atoms/SectionDivider';
 import {
   BaseCard,
   ContentRow,
@@ -217,20 +217,31 @@ const FeaturedStayCard = ({ stay, index }: { stay: StayCardData, index: number }
 };
 
 const FeaturedStaysSection = () => {
+  const lightBlue = "rgba(230, 245, 255, 0.85)";
+  
   return (
-    <CarouselSection
-      id="featured-stays"
-      title="Khu nghỉ dưỡng cao cấp"
-      subtitle="Chỗ ở nổi bật"
-      description="Trải nghiệm dịch vụ 5 sao đẳng cấp thế giới với những khu nghỉ dưỡng sang trọng nhất tại Việt Nam"
-      viewAllLink="/hotels"
-      viewAllText="Xem tất cả chỗ ở"
-      items={featuredStays}
-      renderItem={(stay, index) => <FeaturedStayCard stay={stay} index={index} />}
-      animatedIcon={<AnimatedLuxuryIcon />}
-      backgroundStyle={`bg-gradient-to-br from-[${siteConfig.colors.primary[50]}] to-[${siteConfig.colors.primary[100]}]`}
-      decorativeStyle="luxury"
-    />
+    <div className="relative" style={{ backgroundColor: lightBlue }}>
+      <CarouselSection
+        id="featured-stays"
+        title="Khu nghỉ dưỡng cao cấp"
+        subtitle="Chỗ ở nổi bật"
+        description="Trải nghiệm dịch vụ 5 sao đẳng cấp thế giới với những khu nghỉ dưỡng sang trọng nhất tại Việt Nam"
+        viewAllLink="/hotels"
+        viewAllText="Xem tất cả chỗ ở"
+        items={featuredStays}
+        renderItem={(stay, index) => <FeaturedStayCard stay={stay} index={index} />}
+        animatedIcon={<AnimatedLuxuryIcon />}
+        backgroundStyle="bg-transparent"
+        decorativeStyle="luxury"
+      />
+      
+      <SectionDivider 
+        topColor={lightBlue}
+        bottomColor="white"
+        type="arches" 
+        height={70}
+      />
+    </div>
   );
 };
 

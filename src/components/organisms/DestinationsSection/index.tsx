@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { MapPinIcon, GlobeAsiaAustraliaIcon } from '@heroicons/react/24/solid';
 import CarouselSection from '../../molecules/CarouselSection';
 import Button from '../../atoms/Button';
-import { siteConfig } from '@/config/site';
+import SectionDivider from '@/components/atoms/SectionDivider';
 import { 
   BaseCard, 
   ContentRow, 
@@ -189,20 +189,31 @@ const DestinationCard = ({ destination, index }: { destination: DestinationCardD
 };
 
 const DestinationsSection = () => {
+  const lightBlue = "rgba(230, 245, 255, 0.85)";
+  
   return (
-    <CarouselSection
-      id="destinations"
-      title="Khám phá Việt Nam"
-      subtitle="Điểm đến nổi bật"
-      description="Việt Nam với vẻ đẹp thiên nhiên đa dạng, văn hóa phong phú và ẩm thực đặc sắc. Hãy khám phá những điểm đến tuyệt vời nhất tại đây."
-      viewAllLink="/destinations"
-      viewAllText="Xem tất cả điểm đến"
-      items={destinations}
-      renderItem={(destination, index) => <DestinationCard destination={destination} index={index} />}
-      animatedIcon={<AnimatedLocationIcon />}
-      backgroundStyle={`bg-gradient-to-br from-[${siteConfig.colors.primary[200]}] to-[${siteConfig.colors.primary[100]}]`}
-      decorativeStyle="travel"
-    />
+    <div className="relative bg-white">
+      <CarouselSection
+        id="destinations"
+        title="Khám phá Việt Nam"
+        subtitle="Điểm đến nổi bật"
+        description="Việt Nam với vẻ đẹp thiên nhiên đa dạng, văn hóa phong phú và ẩm thực đặc sắc. Hãy khám phá những điểm đến tuyệt vời nhất tại đây."
+        viewAllLink="/destinations"
+        viewAllText="Xem tất cả điểm đến"
+        items={destinations}
+        renderItem={(destination, index) => <DestinationCard destination={destination} index={index} />}
+        animatedIcon={<AnimatedLocationIcon />}
+        backgroundStyle="bg-white"
+        decorativeStyle="travel"
+      />
+      
+      <SectionDivider 
+        topColor="white"
+        bottomColor={lightBlue}
+        type="wave" 
+        height={60}
+      />
+    </div>
   );
 };
 
