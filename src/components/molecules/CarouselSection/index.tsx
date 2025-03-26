@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, ReactNode } from 'react';
+import React, { useRef, ReactNode, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import Button from '../../atoms/Button';
@@ -36,6 +36,7 @@ const CarouselSection = <T extends ItemWithOptionalId>({
   decorativeStyle = 'mixed'
 }: CarouselSectionProps<T>) => {
   const carouselRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
   
   const scrollLeft = () => {
     if (carouselRef.current) {
@@ -54,6 +55,38 @@ const CarouselSection = <T extends ItemWithOptionalId>({
       carouselRef.current.scrollBy({ left: scrollDistance, behavior: 'smooth' });
     }
   };
+
+  // Function to update active index based on scroll position
+  const updateActiveIndex = () => {
+    if (!carouselRef.current) return;
+    
+    const carousel = carouselRef.current;
+    const scrollPosition = carousel.scrollLeft;
+    const containerWidth = carousel.clientWidth;
+    const scrollWidth = carousel.scrollWidth;
+    
+    // Check if we're at the end of the carousel (with a small buffer for rounding errors)
+    if (scrollPosition + containerWidth >= scrollWidth - 20) {
+      // If at the end, activate the last indicator
+      setActiveIndex(Math.min(5, items.length) - 1);
+      return;
+    }
+    
+    // Calculate active index based on scroll position
+    const itemWidth = carousel.scrollWidth / items.length;
+    const index = Math.round(scrollPosition / itemWidth);
+    
+    setActiveIndex(Math.min(index, items.length - 1));
+  };
+
+  // Add scroll event listener
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (carousel) {
+      carousel.addEventListener('scroll', updateActiveIndex);
+      return () => carousel.removeEventListener('scroll', updateActiveIndex);
+    }
+  }, []);
   
   return (
     <section id={id} className={`py-8 xs:py-10 sm:py-16 relative overflow-hidden ${backgroundStyle}`}>
@@ -144,10 +177,12 @@ const CarouselSection = <T extends ItemWithOptionalId>({
         
         {/* Mobile scrolling indicator */}
         <div className="flex justify-center space-x-1 sm:space-x-2 mt-2 sm:mt-4 md:hidden">
-          {items.slice(0, 5).map((_, i) => (
+          {items.slice(0, Math.min(5, items.length)).map((_, i) => (
             <div 
               key={i} 
-              className={`h-1 sm:h-1.5 rounded-full ${i === 0 ? 'w-4 sm:w-6 bg-blue-600' : 'w-2 sm:w-3 bg-gray-300'}`}
+              className={`h-1 sm:h-1.5 rounded-full transition-all duration-300 ${
+                i === activeIndex ? 'w-4 sm:w-6 bg-blue-600' : 'w-2 sm:w-3 bg-gray-300'
+              }`}
             />
           ))}
         </div>
