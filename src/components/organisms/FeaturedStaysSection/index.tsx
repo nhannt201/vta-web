@@ -216,10 +216,8 @@ const FeaturedStayCard = ({ stay, index }: { stay: StayCardData, index: number }
 };
 
 const FeaturedStaysSection = () => {
-  const lightBlue = "rgba(230, 245, 255, 0.85)";
-  
   return (
-    <div className="relative" style={{ backgroundColor: lightBlue }}>
+    <div className="relative">
       <CarouselSection
         id="featured-stays"
         title="Khu nghỉ dưỡng cao cấp"
@@ -230,7 +228,7 @@ const FeaturedStaysSection = () => {
         items={featuredStays}
         renderItem={(stay, index) => <FeaturedStayCard stay={stay} index={index} />}
         animatedIcon={<AnimatedLuxuryIcon />}
-        backgroundStyle="bg-transparent"
+        backgroundStyle="bg-gradient-to-b from-blue-50 to-indigo-50"
         decorativeStyle="luxury"
       />
     </div>

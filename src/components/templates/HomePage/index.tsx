@@ -18,7 +18,6 @@ const HomePage = () => {
     <div className="min-h-screen">
       <Header />
       <HeroSection />
-      <AirlinePartnersSection />
       <PromotionsSection />
       <DestinationsSection />
       <FeaturedStaysSection />
@@ -27,6 +26,7 @@ const HomePage = () => {
       <Testimonials />
       <NewsSection />
       <PaymentPartnersSection />
+      <AirlinePartnersSection />
       <Footer />
       <BackToTop />
     </div>

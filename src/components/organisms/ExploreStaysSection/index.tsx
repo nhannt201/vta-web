@@ -202,7 +202,7 @@ const ExploreStaysSection = () => {
         items={stayTypes}
         renderItem={(type, index) => <StayTypeCard type={type} index={index} />}
         animatedIcon={<AnimatedBuildingIcon />}
-        backgroundStyle="bg-white"
+        backgroundStyle="bg-gradient-to-b from-white to-blue-50"
         decorativeStyle="mixed"
       />
     </div>

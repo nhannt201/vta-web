@@ -163,28 +163,28 @@ export const DecorativeBackground = ({ style = 'mixed' }: { style?: 'dots' | 'ci
   const patterns = {
     mixed: (
       <motion.div 
-        className="absolute top-[5%] right-[5%] w-40 h-40 border-4 border-dashed border-blue-200 rounded-full opacity-20"
+        className="absolute top-[5%] right-[5%] w-40 h-40 border-4 border-dashed border-blue-300 rounded-full opacity-20"
         animate={{ rotate: 360 }}
         transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
       />
     ),
     promo: (
       <motion.div 
-        className="absolute top-[3%] right-[7%] w-32 h-32 border-4 border-dashed border-orange-200 rounded-full opacity-20"
+        className="absolute top-[3%] right-[7%] w-32 h-32 border-4 border-dashed border-purple-300 rounded-full opacity-20"
         animate={{ rotate: 360 }}
         transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
       />
     ),
     luxury: (
       <motion.div 
-        className="absolute top-[4%] right-[6%] w-40 h-40 border-2 border-indigo-200 rounded-full opacity-20"
+        className="absolute top-[4%] right-[6%] w-40 h-40 border-2 border-indigo-300 rounded-full opacity-20"
         animate={{ scale: [1, 1.1, 1], opacity: [0.1, 0.2, 0.1] }}
         transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
       />
     ),
     travel: (
       <motion.div 
-        className="absolute top-[3%] right-[6%] w-20 h-20 border-4 border-teal-200 rounded-lg transform rotate-15 opacity-20"
+        className="absolute top-[3%] right-[6%] w-20 h-20 border-4 border-teal-300 rounded-lg transform rotate-15 opacity-20"
         animate={{ rotate: [15, 30, 15], scale: [1, 1.05, 1] }}
         transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
       />

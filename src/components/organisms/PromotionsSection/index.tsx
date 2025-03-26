@@ -146,10 +146,9 @@ const PromotionCard = ({ promo, index }: { promo: PromotionCardData, index: numb
 };
 
 const PromotionsSection = () => {
-  const lightBlue = "rgba(230, 240, 255, 0.85)";
   
   return (
-    <div className="relative" style={{ backgroundColor: lightBlue }}>
+    <div className="relative">
       <CarouselSection
         id="promotions"
         title="Khuyến mãi đang diễn ra"
@@ -160,7 +159,7 @@ const PromotionsSection = () => {
         items={promotions}
         renderItem={(promo, index) => <PromotionCard promo={promo as PromotionCardData} index={index} />}
         animatedIcon={<SalesAnimationIcon />}
-        backgroundStyle="bg-transparent" // Make transparent to let parent container handle background
+        backgroundStyle="bg-gradient-to-r from-blue-50 to-cyan-50"
         decorativeStyle="promo"
       />
     </div>

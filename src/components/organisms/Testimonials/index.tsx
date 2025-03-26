@@ -30,8 +30,34 @@ const testimonials = [
 
 const Testimonials = () => {
   return (
-    <div className="relative bg-white">
-      <section className="py-16">
+    <div className="relative bg-gradient-to-b from-blue-50 to-indigo-50">
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Decorative circles */}
+        <motion.div
+          className="absolute w-40 h-40 rounded-full bg-blue-100 opacity-30 blur-xl"
+          style={{ top: '10%', left: '5%' }}
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1 }}
+        />
+        <motion.div
+          className="absolute w-56 h-56 rounded-full bg-blue-200 opacity-20 blur-xl"
+          style={{ bottom: '15%', right: '8%' }}
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1, delay: 0.3 }}
+        />
+        
+        {/* Decorative pattern */}
+        <motion.div 
+          className="absolute w-32 h-32 border-2 border-dashed border-blue-300 rounded-full opacity-20"
+          style={{ top: '15%', right: '10%' }}
+          animate={{ rotate: 360 }}
+          transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+        />
+      </div>
+      
+      <section className="py-16 relative z-10">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <Subtitle className="text-blue-600 mb-2">Đánh giá từ khách hàng</Subtitle>

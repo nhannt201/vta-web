@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import Button from '../../atoms/Button';
+import { NewsBackground } from './NewsBackground';
 
 // Mock data cho news
 const newsItems = [
@@ -36,11 +37,10 @@ const newsItems = [
 ];
 
 const NewsSection = () => {
-  const lightBlue = "rgba(230, 245, 255, 0.85)";
-
   return (
-    <div className="relative" style={{ backgroundColor: lightBlue }}>
-      <section id="news" className="py-16">
+    <div className="relative overflow-hidden">
+      <NewsBackground />
+      <section id="news" className="py-16 relative z-10">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <Subtitle className="text-blue-600 mb-2">Tin tức & Cập nhật</Subtitle>
@@ -54,7 +54,7 @@ const NewsSection = () => {
             {newsItems.map((item, index) => (
               <motion.article 
                 key={item.id} 
-                className="bg-white rounded-xl overflow-hidden shadow-md"
+                className="bg-white rounded-xl overflow-hidden shadow-md relative z-10"
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}

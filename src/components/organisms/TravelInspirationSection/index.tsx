@@ -44,12 +44,11 @@ const inspirations = [
 ];
 
 const TravelInspirationSection = () => {
-  const lightBlue = "rgba(230, 245, 255, 0.85)";
   const [activeIndex, setActiveIndex] = useState(0);
   const activeInspiration = inspirations[activeIndex];
   
   return (
-    <div className="relative" style={{ backgroundColor: lightBlue }}>
+    <div className="relative">
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
