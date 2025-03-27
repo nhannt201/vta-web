@@ -10,7 +10,7 @@ import ExploreStaysSection from '../../organisms/ExploreStaysSection';
 import Testimonials from '../../organisms/Testimonials';
 import PartnersSections from '../../organisms/PartnersSections';
 import NewsSection from '../../organisms/NewsSection';
-import ContactSection from '../../organisms/Contact';
+import ContactSection from '../../organisms/ContactSection';
 import Footer from '../../organisms/Footer';
 import BackToTop from '../../atoms/BackToTop';
 
