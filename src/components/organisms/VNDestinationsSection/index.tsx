@@ -87,9 +87,10 @@ const topDestinations = [
     description: 'Thị trấn miền núi nổi tiếng với ruộng bậc thang.',
     rating: 4.6,
     activities: ['Trekking', 'Homestay'],
-    mapPosition: { top: '8%', left: '18%' }, // Position on map
+    mapPosition: { top: '7%', left: '15%' }, // Position on map
     boxPosition: 'top-left', // Box position relative to map
     color: 'bg-yellow-500',
+    image: '/images/destinations/sapa.png', // Mock image path
   },
   {
     id: 2,
@@ -98,9 +99,10 @@ const topDestinations = [
     description: 'Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới.',
     rating: 4.8,
     activities: ['Thăm động', 'Chèo thuyền'],
-    mapPosition: { top: '17%', left: '48%' }, // Position on map
+    mapPosition: { top: '16%', left: '36%' }, // Position on map
     boxPosition: 'top-right', // Box position relative to map
     color: 'bg-blue-500',
+    image: '/images/destinations/halong.jpg', // Mock image path
   },
   {
     id: 3,
@@ -109,9 +111,10 @@ const topDestinations = [
     description: 'Hòn đảo thiên đường với bãi biển cát trắng.',
     rating: 4.7,
     activities: ['Tắm biển', 'Lặn ngắm san hô'],
-    mapPosition: { top: '88%', left: '15%' }, // Position on map
+    mapPosition: { top: '81%', left: '17%' }, // Position on map
     boxPosition: 'bottom-left', // Box position relative to map  
     color: 'bg-green-500',
+    image: '/images/destinations/phuquoc.jpg', // Mock image path
   },
   {
     id: 4,
@@ -120,9 +123,10 @@ const topDestinations = [
     description: 'Thành phố cổ Hội An là điểm đến được UNESCO công nhận.',
     rating: 4.9,
     activities: ['Phố cổ', 'Đèn lồng'],
-    mapPosition: { top: '55%', left: '69%' }, // Position on map
+    mapPosition: { top: '45%', left: '42%' }, // Position on map
     boxPosition: 'bottom-right', // Box position relative to 
     color: 'bg-red-500',
+    image: '/images/destinations/hoian.jpg', // Mock image path
   },
 ];
 
@@ -271,8 +275,8 @@ const VNDestinationsSection = () => {
         // Calculate dot exact center position and radius
         const dotX = parseInt(dest.mapPosition.left.replace('%', ''));
         const dotY = parseInt(dest.mapPosition.top.replace('%', ''));
-        const dotCenterX = mapCenter - 371/2 + (dotX * 371 / 100);
-        const dotCenterY = (dotY * 600 / 100);
+        const dotCenterX = mapCenter - 800/2 + (dotX * 800 / 100);
+        const dotCenterY = (dotY * 800 / 100);
         
         // Card position based on its location
         let cardX, cardY;
@@ -409,16 +413,16 @@ const VNDestinationsSection = () => {
             {/* Center Vietnam Map */}
             <motion.div 
               className="absolute left-1/2 transform -translate-x-1/2" 
-              style={{ width: '371px', height: '600px' }}
+              style={{ width: '800px', height: '800px' }}
               initial={{ opacity: 0, scale: 0.9 }}
               animate={mapInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
               <Image 
-                src="/images/vietnam-map.png"
+                src="/images/maps/vietnam.png"
                 alt="Vietnam Map"
-                width={371}
-                height={600}
+                width={800}
+                height={800}
                 className="object-contain"
               />
               
@@ -516,26 +520,38 @@ const VNDestinationsSection = () => {
                   }}
                 >
                   {/* All boxes have consistent white background styling */}
-                  <div className="bg-white rounded-lg shadow-lg p-4 hover:shadow-xl transition-shadow duration-300">
-                    <div className={`h-1 w-12 ${destination.color} mb-3 rounded-full`}></div>
-                    <h3 className="font-bold text-lg mb-1">{destination.title}</h3>
-                    <p className="text-sm text-gray-600 flex items-center mb-2">
-                      <MapPinIcon className="w-4 h-4 mr-1 text-blue-500" />
-                      {destination.location}
-                    </p>
-                    <div className="flex flex-wrap gap-1 mb-3">
-                      {destination.activities.map((activity, idx) => (
-                        <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-600 rounded-full text-xs">
-                          {activity}
-                        </span>
-                      ))}
+                  <div className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                    {/* Image at the top of the box */}
+                    <div className="relative h-32 w-full">
+                      <Image 
+                        src={destination.image || "https://picsum.photos/400/200?random=" + destination.id}
+                        alt={destination.title}
+                        fill
+                        className="object-cover"
+                      />
+                      <div className={`absolute top-0 left-0 h-full w-full bg-gradient-to-b from-transparent to-black/40`}></div>
+                      {/* <div className={`absolute top-2 left-2 h-2 w-12 ${destination.color} rounded-full`}></div> */}
                     </div>
-                    <Link href={`/destinations/${destination.id}`}>
-                      <span className="text-blue-600 text-xs font-medium hover:underline flex items-center">
-                        Khám phá 
-                        <ArrowRightIcon className="ml-1 h-3 w-3" />
-                      </span>
-                    </Link>
+                    <div className="p-4">
+                      <h3 className="font-bold text-lg mb-1">{destination.title}</h3>
+                      <p className="text-sm text-gray-600 flex items-center mb-2">
+                        <MapPinIcon className="w-4 h-4 mr-1 text-blue-500" />
+                        {destination.location}
+                      </p>
+                      <div className="flex flex-wrap gap-1 mb-3">
+                        {destination.activities.map((activity, idx) => (
+                          <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-600 rounded-full text-xs">
+                            {activity}
+                          </span>
+                        ))}
+                      </div>
+                      <Link href={`/destinations/${destination.id}`}>
+                        <span className="text-blue-600 text-xs font-medium hover:underline flex items-center">
+                          Khám phá 
+                          <ArrowRightIcon className="ml-1 h-3 w-3" />
+                        </span>
+                      </Link>
+                    </div>
                   </div>
                 </motion.div>
               );
@@ -547,26 +563,38 @@ const VNDestinationsSection = () => {
         <div className="md:hidden mb-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {topDestinations.map((destination) => (
-              <div key={destination.id} className="bg-white rounded-lg shadow-lg p-4">
-                <div className={`h-1 w-12 ${destination.color} mb-3 rounded-full`}></div>
-                <h3 className="font-bold text-lg mb-1">{destination.title}</h3>
-                <p className="text-sm text-gray-600 flex items-center mb-2">
-                  <MapPinIcon className="w-4 h-4 mr-1 text-blue-500" />
-                  {destination.location}
-                </p>
-                <div className="flex flex-wrap gap-1 mb-3">
-                  {destination.activities.map((activity, idx) => (
-                    <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-600 rounded-full text-xs">
-                      {activity}
-                    </span>
-                  ))}
+              <div key={destination.id} className="bg-white rounded-lg shadow-lg overflow-hidden">
+                {/* Image at the top of the box for mobile view */}
+                <div className="relative h-40 w-full">
+                  <Image 
+                    src={destination.image || "https://picsum.photos/400/200?random=" + destination.id}
+                    alt={destination.title}
+                    fill
+                    className="object-cover"
+                  />
+                  <div className={`absolute top-0 left-0 h-full w-full bg-gradient-to-b from-transparent to-black/40`}></div>
+                  <div className={`absolute top-2 left-2 h-2 w-12 ${destination.color} rounded-full`}></div>
                 </div>
-                <Link href={`/destinations/${destination.id}`}>
-                  <span className="text-blue-600 text-xs font-medium hover:underline flex items-center">
-                    Khám phá 
-                    <ArrowRightIcon className="ml-1 h-3 w-3" />
-                  </span>
-                </Link>
+                <div className="p-4">
+                  <h3 className="font-bold text-lg mb-1">{destination.title}</h3>
+                  <p className="text-sm text-gray-600 flex items-center mb-2">
+                    <MapPinIcon className="w-4 h-4 mr-1 text-blue-500" />
+                    {destination.location}
+                  </p>
+                  <div className="flex flex-wrap gap-1 mb-3">
+                    {destination.activities.map((activity, idx) => (
+                      <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-600 rounded-full text-xs">
+                        {activity}
+                      </span>
+                    ))}
+                  </div>
+                  <Link href={`/destinations/${destination.id}`}>
+                    <span className="text-blue-600 text-xs font-medium hover:underline flex items-center">
+                      Khám phá 
+                      <ArrowRightIcon className="ml-1 h-3 w-3" />
+                    </span>
+                  </Link>
+                </div>
               </div>
             ))}
           </div>

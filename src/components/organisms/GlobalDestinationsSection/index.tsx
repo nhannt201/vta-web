@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Button from '../../atoms/Button';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
-import { MapPinIcon, ArrowRightIcon, GlobeAltIcon, BuildingOfficeIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, BuildingOfficeIcon } from '@heroicons/react/24/outline';
+import { MapPinIcon } from '@heroicons/react/24/solid';
 
 // Featured destinations with hotel info
 const featuredDestinations = [
@@ -38,138 +39,94 @@ const featuredDestinations = [
   },
 ];
 
-// Enhanced airplane animation with just location icons - keeping plane in original orientation
+// Simplified animation with only location pins
 const AnimatedWorldMap = () => {
+  const [mapInView, setMapInView] = useState(false);
+  const mapRef = useRef<HTMLDivElement>(null);
+  
+  // Locations for the pins
+  const locations = [
+    { id: 1, top: '80px', left: '50px' },
+    { id: 2, top: '150px', left: '170px' },
+    { id: 3, top: '250px', left: '250px' },
+    { id: 4, top: '200px', left: '350px' },
+    { id: 5, top: '150px', left: '500px' },
+    { id: 6, top: '280px', left: '570px' },
+  ];
+
+  // Set up intersection observer to detect when map is in view
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry.isIntersecting) {
+          setMapInView(true);
+        }
+      },
+      { threshold: 0.3 } // Trigger when 30% of the element is visible
+    );
+    
+    if (mapRef.current) {
+      observer.observe(mapRef.current);
+    }
+    
+    return () => {
+      if (mapRef.current) observer.unobserve(mapRef.current);
+    };
+  }, []);
+  
   return (
-    <div className="relative w-full h-full overflow-hidden">
-      {/* Base map image */}
-      <div className="relative w-full h-full">
+    <div ref={mapRef} className="relative w-full h-full overflow-hidden">
+      {/* Base map image - only shown when in view */}
+      <motion.div 
+        className="relative w-full h-full"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: mapInView ? 1 : 0 }}
+        transition={{ duration: 0.8 }}
+      >
         <Image
-          src="/images/world-map-dots.png"
+          src="/images/maps/global-dots.png"
           alt="World Map"
           fill
           className="object-contain"
           priority
         />
-      </div>
-      
-      {/* Path for plane to follow with location markers */}
-      <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 600 400" fill="none">
-        <motion.path
-          d="M50,200 C150,150 300,250 550,180"
-          stroke="rgba(59, 130, 246, 0.5)"
-          strokeWidth="3"
-          strokeDasharray="5,5"
-          initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 3, repeat: Infinity, repeatType: "loop", repeatDelay: 1 }}
-        />
-      </svg>
-      
-      {/* Location icons */}
-      <motion.div className="absolute" style={{ top: '200px', left: '50px' }}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.5, duration: 0.5 }}
-      >
-        <MapPinIcon className="h-7 w-7 text-blue-500" />
       </motion.div>
       
-      <motion.div className="absolute" style={{ top: '150px', left: '170px' }}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 1, duration: 0.5 }}
-      >
-        <MapPinIcon className="h-7 w-7 text-blue-500" />
-      </motion.div>
-      
-      <motion.div className="absolute" style={{ top: '250px', left: '300px' }}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 1.5, duration: 0.5 }}
-      >
-        <MapPinIcon className="h-7 w-7 text-blue-500" />
-      </motion.div>
-      
-      <motion.div className="absolute" style={{ top: '200px', left: '450px' }}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 2, duration: 0.5 }}
-      >
-        <MapPinIcon className="h-7 w-7 text-blue-500" />
-      </motion.div>
-      
-      <motion.div className="absolute" style={{ top: '180px', left: '550px' }}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 2.5, duration: 0.5 }}
-      >
-        <MapPinIcon className="h-7 w-7 text-blue-500" />
-      </motion.div>
-      
-      {/* White cloud animations */}
-      <motion.div
-        className="absolute top-1/6 right-1/4 w-24 h-16"
-        animate={{ 
-          y: [0, -15, 0],
-          x: [0, 10, 0],
-        }}
-        transition={{ 
-          duration: 8, 
-          repeat: Infinity,
-          ease: "easeInOut" 
-        }}
-      >
-        <Image
-          src="/images/cloud-vector.png"
-          alt="Cloud"
-          fill
-          className="object-contain opacity-70"
-        />
-      </motion.div>
-      
-      <motion.div
-        className="absolute bottom-1/3 left-1/5 w-32 h-20"
-        animate={{ 
-          y: [0, 10, 0],
-          x: [0, -15, 0],
-        }}
-        transition={{ 
-          duration: 10, 
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 2
-        }}
-      >
-        <Image
-          src="/images/cloud-vector.png"
-          alt="Cloud"
-          fill
-          className="object-contain opacity-80"
-        />
-      </motion.div>
-      
-      {/* Airplane animation with correct orientation */}
-      <motion.div
-        className="absolute w-16 h-16 z-10"
-        animate={{ 
-          x: [0, 400],
-          y: [0, -50, 0, 50, 0],
-        }}
-        transition={{
-          duration: 15,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-        style={{ top: '200px', left: '50px' }}
-      >
-        <Image
-          src="/images/herosection/plane.png"
-          alt="Airplane"
-          fill
-          className="object-contain"
-        />
-      </motion.div>
+      {/* Location icons with staggered appearance */}
+      {locations.map((location, index) => (
+        <AnimatePresence key={location.id}>
+          {mapInView && (
+            <motion.div 
+              className="absolute" 
+              style={{ top: location.top, left: location.left }}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ 
+                scale: 1,
+                opacity: 1
+              }}
+              transition={{ 
+                type: "spring",
+                stiffness: 260,
+                damping: 20,
+                delay: 0.2 + index * 0.1
+              }}
+            >
+              <motion.div
+                animate={{ scale: [1, 1.3, 1] }}
+                transition={{
+                  duration: 0.5,
+                  type: "tween",
+                  ease: "easeInOut",
+                  delay: 0.2 + index * 0.1
+                }}
+              >
+                <MapPinIcon className="h-7 w-7 text-blue-600" />
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      ))}
     </div>
   );
 };
@@ -288,25 +245,15 @@ const GlobalDestinationsSection = () => {
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
           {/* Left column - Map takes 50% of screen width - without plane animation */}
-          <div className="lg:col-span-1 aspect-square relative overflow-hidden">
+          <div className="lg:col-span-1 aspect-square relative overflow-hidden px-8 md:px-14">
             <div className="relative h-full w-full">
               <Image
-                src="/images/map.png"
+                src="/images/maps/global-map.png"
                 alt="World Map"
                 fill
-                className="object-cover"
+                className="object-contain"
                 priority
               />
-              
-              {/* Dotted vector line overlay */}
-              <div className="absolute inset-0 z-10">
-                <Image
-                  src="/images/vector-line.png"
-                  alt="Travel Routes"
-                  fill
-                  className="object-contain opacity-40"
-                />
-              </div>
               
               {/* Animated elements on the map */}
               <motion.div 
@@ -365,72 +312,7 @@ const GlobalDestinationsSection = () => {
                 </div>
               </motion.div>
               
-              {/* Moving blue plane over the map */}
-              <motion.div
-                className="absolute z-20 w-12 h-12"
-                animate={{
-                  x: [0, 300, 0],
-                  y: [50, 150, 250, 150, 50],
-                  rotate: [0, 15, 0, -15, 0]
-                }}
-                transition={{
-                  duration: 25,
-                  repeat: Infinity,
-                  ease: "linear"
-                }}
-                style={{ left: '10%', top: '10%' }}
-              >
-                <Image
-                  src="/images/herosection/plane.png"
-                  alt="Airplane"
-                  fill
-                  className="object-contain"
-                />
-              </motion.div>
-              
-              {/* Cloud elements */}
-              <motion.div
-                className="absolute top-[15%] right-[20%]"
-                animate={{
-                  y: [0, -20, 0],
-                  x: [0, 10, 0]
-                }}
-                transition={{
-                  duration: 10,
-                  repeat: Infinity,
-                  ease: "easeInOut"
-                }}
-              >
-                <Image
-                  src="/images/cloud-vector.png"
-                  alt="Cloud"
-                  width={70}
-                  height={40}
-                  className="opacity-60"
-                />
-              </motion.div>
-              
-              <motion.div
-                className="absolute bottom-[25%] left-[15%]"
-                animate={{
-                  y: [0, 15, 0],
-                  x: [0, -10, 0]
-                }}
-                transition={{
-                  duration: 8,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: 2
-                }}
-              >
-                <Image
-                  src="/images/cloud-vector.png"
-                  alt="Cloud"
-                  width={90}
-                  height={50}
-                  className="opacity-60"
-                />
-              </motion.div>
+        
             </div>
           </div>
           
