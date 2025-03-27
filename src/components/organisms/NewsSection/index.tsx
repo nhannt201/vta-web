@@ -185,12 +185,11 @@ const NewsCard = ({ news }: { news: typeof newsItems[0] }) => {
 
 const NewsSection = () => {
   const [activeCategory, setActiveCategory] = useState('Tất cả');
-  const featuredNews = newsItems.find(item => item.isFeatured) || newsItems[0];
   
-  // Filter news items by category
+  // Filter news items by category and limit to a maximum of 4 items
   const filteredNews = activeCategory === 'Tất cả' 
-    ? newsItems.filter(item => item.id !== featuredNews.id)
-    : newsItems.filter(item => item.category === activeCategory && item.id !== featuredNews.id);
+    ? newsItems.slice(0, 4)
+    : newsItems.filter(item => item.category === activeCategory).slice(0, 4);
   
   return (
     <div className="relative bg-gradient-to-b from-blue-50 to-white py-16">
@@ -234,32 +233,19 @@ const NewsSection = () => {
           ))}
         </div>
         
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-          {/* Featured news article - takes up 5 columns on large screens */}
-          <motion.div 
-            className="lg:col-span-5"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-          >
-            <FeaturedNewsArticle news={featuredNews} />
-          </motion.div>
-          
-          {/* News grid - takes up 7 columns on large screens */}
-          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-6">
-            {filteredNews.map((news, index) => (
-              <motion.div
-                key={news.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
-              >
-                <NewsCard news={news} />
-              </motion.div>
-            ))}
-          </div>
+        {/* News grid in a single row with max 4 items */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {filteredNews.map((news, index) => (
+            <motion.div
+              key={news.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              viewport={{ once: true }}
+            >
+              <NewsCard news={news} />
+            </motion.div>
+          ))}
         </div>
       </section>
     </div>
