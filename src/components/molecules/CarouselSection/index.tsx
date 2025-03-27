@@ -19,7 +19,9 @@ interface CarouselSectionProps<T extends ItemWithOptionalId> extends SectionProp
   items: T[];
   renderItem: (item: T, index: number) => ReactNode;
   animatedIcon?: ReactNode;
-  decorativeStyle?: 'dots' | 'circles' | 'mixed' | 'promo' | 'luxury' | 'travel';
+  backgroundStyle?: string;
+  decorativeStyle?: string;
+  hideTitle?: boolean; // New prop to hide title section
 }
 
 const CarouselSection = <T extends ItemWithOptionalId>({
@@ -28,12 +30,13 @@ const CarouselSection = <T extends ItemWithOptionalId>({
   subtitle,
   description,
   viewAllLink,
-  viewAllText,
+  viewAllText = "View All",
   items,
   renderItem,
   animatedIcon,
   backgroundStyle = "bg-gradient-to-br from-white to-blue-50",
-  decorativeStyle = 'mixed'
+  decorativeStyle = 'mixed',
+  hideTitle = false // Default to showing title
 }: CarouselSectionProps<T>) => {
   const carouselRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -97,70 +100,73 @@ const CarouselSection = <T extends ItemWithOptionalId>({
       
       {/* Main content */}
       <div className="container mx-auto px-3 sm:px-4 relative z-10">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-8 mb-4 sm:mb-6 lg:mb-10">
-          {/* Header section */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
-            {/* Animated icon for desktop */}
-            {animatedIcon && (
-              <div className="hidden lg:block">
-                {animatedIcon}
-              </div>
-            )}
-            
-            <motion.div 
-              className="text-center lg:text-left"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-              viewport={{ once: true }}
-            >
-              <Subtitle className="text-blue-600 font-medium tracking-wide mb-1 sm:mb-2 text-sm sm:text-base">
-                {subtitle}
-              </Subtitle>
-              <Title 
-                variant="h2" 
-                className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-1 sm:mb-2"
+        {/* Section header - only shown if hideTitle is false */}
+        {!hideTitle && (
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-8 mb-4 sm:mb-6 lg:mb-10">
+            {/* Header section */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
+              {/* Animated icon for desktop */}
+              {animatedIcon && (
+                <div className="hidden lg:block">
+                  {animatedIcon}
+                </div>
+              )}
+              
+              <motion.div 
+                className="text-center lg:text-left"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7 }}
+                viewport={{ once: true }}
               >
-                {title}
-              </Title>
-              <Paragraph className="text-gray-600 text-xs xs:text-sm sm:text-base max-w-lg">
-                {description}
-              </Paragraph>
-            </motion.div>
+                <Subtitle className="text-blue-600 font-medium tracking-wide mb-1 sm:mb-2 text-sm sm:text-base">
+                  {subtitle}
+                </Subtitle>
+                <Title 
+                  variant="h2" 
+                  className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-1 sm:mb-2"
+                >
+                  {title}
+                </Title>
+                <Paragraph className="text-gray-600 text-xs xs:text-sm sm:text-base max-w-lg">
+                  {description}
+                </Paragraph>
+              </motion.div>
+              
+              {/* Animated icon for mobile */}
+              {animatedIcon && (
+                <div className="block lg:hidden w-16 h-16 mb-2">
+                  {animatedIcon}
+                </div>
+              )}
+            </div>
             
-            {/* Animated icon for mobile */}
-            {animatedIcon && (
-              <div className="block lg:hidden w-16 h-16 mb-2">
-                {animatedIcon}
-              </div>
-            )}
-          </div>
-          
-          {/* View All button and navigation */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            viewport={{ once: true }}
-            className="flex items-center gap-2 xs:gap-3 sm:gap-4"
-          >
-            <Button 
-              variant="outline" 
-              href={viewAllLink}
-              className="bg-white bg-opacity-80 hover:bg-opacity-100 border-blue-400 text-blue-700 whitespace-nowrap text-xs sm:text-sm py-1.5 sm:py-2 px-2 sm:px-3"
+            {/* View All button and navigation */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              viewport={{ once: true }}
+              className="flex items-center gap-2 xs:gap-3 sm:gap-4"
             >
-              {viewAllText}
-            </Button>
-            
-            {/* Navigation buttons */}
-            <CarouselNavigation 
-              onScrollLeft={scrollLeft}
-              onScrollRight={scrollRight}
-              className="flex items-center gap-1 xs:gap-1.5 sm:gap-2"
-              buttonClassName="bg-white text-blue-600 hover:bg-blue-50 transition-colors p-0"
-            />
-          </motion.div>
-        </div>
+              <Button 
+                variant="outline" 
+                href={viewAllLink}
+                className="bg-white bg-opacity-80 hover:bg-opacity-100 border-blue-400 text-blue-700 whitespace-nowrap text-xs sm:text-sm py-1.5 sm:py-2 px-2 sm:px-3"
+              >
+                {viewAllText}
+              </Button>
+              
+              {/* Navigation buttons */}
+              <CarouselNavigation 
+                onScrollLeft={scrollLeft}
+                onScrollRight={scrollRight}
+                className="flex items-center gap-1 xs:gap-1.5 sm:gap-2"
+                buttonClassName="bg-white text-blue-600 hover:bg-blue-50 transition-colors p-0"
+              />
+            </motion.div>
+          </div>
+        )}
         
         {/* Horizontal scrolling carousel */}
         <div 

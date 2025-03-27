@@ -1,0 +1,539 @@
+"use client";
+import React from 'react';
+import { motion } from 'framer-motion';
+import { MapPinIcon, GlobeAsiaAustraliaIcon, ArrowRightIcon } from '@heroicons/react/24/solid';
+import CarouselSection from '../../molecules/CarouselSection';
+import Button from '../../atoms/Button';
+import { 
+  BaseCard, 
+  ContentRow, 
+  RatingDisplay, 
+  TagsRow, 
+  FeatureBadge,
+  BottomImageBar,
+  IconContent,
+} from '../../molecules/CardTemplates';
+import { DestinationCardData } from '@/types/components';
+import Link from 'next/link';
+import { Paragraph, Subtitle, Title } from '@/components/atoms/Typography';
+import Image from 'next/image';
+
+// Enhanced mock data for destinations
+const destinations: DestinationCardData[] = [
+  {
+    id: 1,
+    image: 'https://picsum.photos/800/600?random=20',
+    title: 'Hạ Long Bay',
+    location: 'Quảng Ninh, Việt Nam',
+    description: 'Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới, nổi tiếng với hàng nghìn hòn đảo đá vôi và vùng biển xanh trong.',
+    rating: 4.8,
+    activities: ['Thăm động', 'Chèo thuyền', 'Lặn biển', 'Câu cá', 'Leo núi'],
+    featured: true,
+  },
+  {
+    id: 2,
+    image: 'https://picsum.photos/800/600?random=21',
+    title: 'Hội An',
+    location: 'Quảng Nam, Việt Nam',
+    description: 'Thành phố cổ Hội An là điểm đến được UNESCO công nhận với kiến trúc độc đáo và không khí yên bình đầy mê hoặc.',
+    rating: 4.9,
+    activities: ['Phố cổ', 'Đèn lồng', 'Ẩm thực'],
+    featured: true,
+  },
+  {
+    id: 3,
+    image: 'https://picsum.photos/800/600?random=22',
+    title: 'Phú Quốc',
+    location: 'Kiên Giang, Việt Nam',
+    description: 'Hòn đảo thiên đường với bãi biển cát trắng, nước biển trong xanh và ẩm thực hải sản phong phú.',
+    rating: 4.7,
+    activities: ['Tắm biển', 'Lặn ngắm san hô', 'Tour đảo'],
+  },
+  {
+    id: 4,
+    image: 'https://picsum.photos/800/600?random=23',
+    title: 'Sapa',
+    location: 'Lào Cai, Việt Nam',
+    description: 'Thị trấn miền núi nổi tiếng với ruộng bậc thang, bản làng dân tộc thiểu số và cảnh quan hùng vĩ.',
+    rating: 4.6,
+    activities: ['Trekking', 'Homestay', 'Thăm bản'],
+  },
+  {
+    id: 5,
+    image: 'https://picsum.photos/800/600?random=24',
+    title: 'Đà Lạt',
+    location: 'Lâm Đồng, Việt Nam',
+    description: 'Thành phố ngàn hoa với khí hậu mát mẻ quanh năm, đồi thông, hồ nước và kiến trúc Pháp cổ điển.',
+    rating: 4.8,
+    activities: ['Vườn hoa', 'Chèo thuyền', 'Cắm trại'],
+  },
+  {
+    id: 6,
+    image: 'https://picsum.photos/800/600?random=25',
+    title: 'Ninh Bình',
+    location: 'Ninh Bình, Việt Nam',
+    description: 'Được mệnh danh là "Hạ Long trên cạn" với những danh lam thắng cảnh nổi tiếng như Tam Cốc - Bích Động, Tràng An.',
+    rating: 4.7,
+    activities: ['Đi thuyền', 'Leo núi', 'Khám phá đền'],
+  },
+];
+
+// Top destinations to be displayed around the map
+const topDestinations = [
+  {
+    id: 1,
+    title: 'Sapa',
+    location: 'Lào Cai, Việt Nam',
+    description: 'Thị trấn miền núi nổi tiếng với ruộng bậc thang.',
+    rating: 4.6,
+    activities: ['Trekking', 'Homestay'],
+    mapPosition: { top: '8%', left: '18%' }, // Position on map
+    boxPosition: 'top-left', // Box position relative to map
+    color: 'bg-yellow-500',
+  },
+  {
+    id: 2,
+    title: 'Hạ Long Bay',
+    location: 'Quảng Ninh, Việt Nam',
+    description: 'Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới.',
+    rating: 4.8,
+    activities: ['Thăm động', 'Chèo thuyền'],
+    mapPosition: { top: '17%', left: '48%' }, // Position on map
+    boxPosition: 'top-right', // Box position relative to map
+    color: 'bg-blue-500',
+  },
+  {
+    id: 3,
+    title: 'Phú Quốc',
+    location: 'Kiên Giang, Việt Nam',
+    description: 'Hòn đảo thiên đường với bãi biển cát trắng.',
+    rating: 4.7,
+    activities: ['Tắm biển', 'Lặn ngắm san hô'],
+    mapPosition: { top: '88%', left: '15%' }, // Position on map
+    boxPosition: 'bottom-left', // Box position relative to map  
+    color: 'bg-green-500',
+  },
+  {
+    id: 4,
+    title: 'Hội An',
+    location: 'Quảng Nam, Việt Nam',
+    description: 'Thành phố cổ Hội An là điểm đến được UNESCO công nhận.',
+    rating: 4.9,
+    activities: ['Phố cổ', 'Đèn lồng'],
+    mapPosition: { top: '55%', left: '69%' }, // Position on map
+    boxPosition: 'bottom-right', // Box position relative to 
+    color: 'bg-red-500',
+  },
+];
+
+// Create an animated location icon component
+const AnimatedLocationIcon = () => {
+  return (
+    <div className="relative w-24 h-24 flex items-center justify-center">
+      {/* Pulsing circle background */}
+      <motion.div
+        className="absolute w-16 h-16 bg-blue-100 rounded-full"
+        animate={{ 
+          scale: [1, 1.2, 1],
+          opacity: [0.7, 0.5, 0.7]
+        }}
+        transition={{ 
+          duration: 2,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+      />
+      
+      {/* Smaller pulsing circle */}
+      <motion.div
+        className="absolute w-12 h-12 bg-blue-200 rounded-full"
+        animate={{ 
+          scale: [1, 1.3, 1],
+          opacity: [0.5, 0.8, 0.5]
+        }}
+        transition={{ 
+          duration: 2.5,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 0.3
+        }}
+      />
+      
+      {/* Globe icon with rotation */}
+      <motion.div
+        className="relative z-10"
+        animate={{ rotate: [0, 10, -10, 0] }}
+        transition={{ 
+          duration: 4,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+      >
+        <GlobeAsiaAustraliaIcon className="h-10 w-10 text-blue-600" />
+      </motion.div>
+      
+      {/* Bouncing pin */}
+      <motion.div
+        className="absolute bottom-2 right-2"
+        animate={{ y: [0, -5, 0] }}
+        transition={{ 
+          duration: 1.5,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+      >
+        <MapPinIcon className="h-8 w-8 text-red-500" />
+      </motion.div>
+    </div>
+  );
+};
+
+const DestinationCard = ({ destination, index }: { destination: DestinationCardData, index: number }) => {
+  return (
+    <BaseCard
+      id={destination.id}
+      image={destination.image}
+      title={destination.title}
+      description={destination.description}
+      index={index}
+      actionLink=""
+      actionText=""
+      cardHeight="h-[420px] sm:h-[480px] lg:h-[500px]"
+    >
+      {/* Featured badge */}
+      {destination.featured && <FeatureBadge />}
+      
+      {/* Location info */}
+      <BottomImageBar>
+        <IconContent 
+          icon={<MapPinIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />}
+          text={destination.location}
+        />
+      </BottomImageBar>
+      
+      <ContentRow fixedHeight="min-h-[1.5rem] sm:min-h-[1.75rem]" className="mb-2">
+        <RatingDisplay rating={destination.rating} />
+      </ContentRow>
+      
+      {/* Activities with improved overflow handling */}
+      <ContentRow className="mb-3">
+        <TagsRow 
+          tags={destination.activities} 
+          maxTags={3}
+          className="flex-wrap"
+        />
+      </ContentRow>
+      
+      {/* Button with proper spacing for all screen sizes */}
+      <ContentRow className="mt-auto pb-2 sm:pb-3 lg:pb-4">
+        <Button 
+          variant="primary" 
+          href={`/destinations/${destination.id}`}
+          className="w-full text-center justify-center text-xs sm:text-sm py-1.5 sm:py-2 lg:py-2.5"
+        >
+          Khám phá ngay
+        </Button>
+      </ContentRow>
+    </BaseCard>
+  );
+};
+
+const VNDestinationsSection = () => {  
+  // Calculate arrow paths on component mount and window resize
+  const [arrowPaths, setArrowPaths] = React.useState<Record<string, string>>({});
+  const [isMapVisible, setIsMapVisible] = React.useState(true);
+
+  React.useEffect(() => {
+    // Function to calculate paths and check if map should be visible
+    const calculatePaths = () => {
+      // Hide map on small screens (under 768px)
+      if (window.innerWidth < 768) {
+        setIsMapVisible(false);
+        return;
+      } else {
+        setIsMapVisible(true);
+      }
+      
+      const pathsObj: Record<string, string> = {};
+      
+      topDestinations.forEach((dest) => {
+        // Get responsive container dimensions
+        const container = document.querySelector('.container');
+        if (!container) return;
+        
+        const containerRect = container.getBoundingClientRect();
+        const mapCenter = containerRect.width / 2;
+        
+        // Calculate dot exact center position and radius
+        const dotX = parseInt(dest.mapPosition.left.replace('%', ''));
+        const dotY = parseInt(dest.mapPosition.top.replace('%', ''));
+        const dotCenterX = mapCenter - 371/2 + (dotX * 371 / 100);
+        const dotCenterY = (dotY * 600 / 100);
+        
+        // Card position based on its location
+        let cardX, cardY;
+        const cardWidth = 256; // Width of destination card (w-64)
+        
+        switch(dest.boxPosition) {
+          case 'top-left':
+            // Right edge of the card
+            cardX = cardWidth + 40;
+            cardY = 100;
+            break;
+          case 'top-right':
+            // Left edge of the card
+            cardX = containerRect.width - 100;
+            cardY = 100;
+            break;
+          case 'bottom-left':
+            // Right edge of the card
+            cardX = cardWidth + 40;
+            cardY = 550;
+            break;
+          case 'bottom-right':
+            // Left edge of the card
+            cardX = containerRect.width - 170;
+            cardY = 550;
+            break;
+          default:
+            cardX = 0;
+            cardY = 0;
+        }
+        
+        // Adjust dot radius based on direction to fix arrow endings
+        let dotRadius = 6; // Base size for dot hit area
+        
+        // For right side arrows (which currently don't touch the dots), use a smaller radius
+        if (dest.boxPosition === 'top-right') {
+          dotRadius = -8; // Smaller value to extend the arrow closer to dot center
+        }
+        
+        // Special adjustment for Hội An (bottom-right) to make arrow end lower
+        if (dest.boxPosition === 'bottom-right') {
+          dotRadius = -10; // More negative value to make the arrow go further down
+        }
+        
+        // For left side arrows (which go through the dots), use a larger radius
+        if (dest.boxPosition === 'top-left' || dest.boxPosition === 'bottom-left') {
+          dotRadius = 22; // Larger value to stop the arrow earlier
+        }
+        
+        // Calculate the angle to determine where the arrow should stop at the dot's edge
+        const angle = Math.atan2(dotCenterY - cardY, dotCenterX - cardX);
+        const stopX = dotCenterX - Math.cos(angle) * dotRadius;
+        const stopY = dotCenterY - Math.sin(angle) * dotRadius;
+        
+        // Create SVG path from card to dot's edge (not center)
+        pathsObj[dest.id] = `M${cardX},${cardY} L${stopX},${stopY}`;
+      });
+      
+      setArrowPaths(pathsObj);
+    };
+    
+    // Calculate initial paths
+    calculatePaths();
+    
+    // Recalculate on resize
+    window.addEventListener('resize', calculatePaths);
+    
+    return () => {
+      window.removeEventListener('resize', calculatePaths);
+    };
+  }, []);
+
+  return (
+    <div className="relative bg-white py-16">
+      <div className="container mx-auto px-4">
+        <div className="text-center mb-12">
+          <Subtitle className="text-blue-600 mb-2">Điểm đến nổi bật</Subtitle>
+          <Title variant="h2" className="mb-4">Khám phá Việt Nam</Title>
+          <Paragraph className="text-gray-600 mb-6 max-w-2xl mx-auto">
+            Việt Nam với vẻ đẹp thiên nhiên đa dạng, văn hóa phong phú và ẩm thực đặc sắc. 
+            Hãy khám phá những điểm đến tuyệt vời nhất tại đây.
+          </Paragraph>
+          
+          <div className="flex justify-center gap-4 mb-6">
+            <motion.div 
+              className="w-2.5 h-2.5 rounded-full bg-blue-600"
+              animate={{ scale: [1, 1.5, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            />
+            <motion.div 
+              className="w-2.5 h-2.5 rounded-full bg-red-500"
+              animate={{ scale: [1, 1.5, 1] }}
+              transition={{ duration: 2, repeat: Infinity, delay: 0.3 }}
+            />
+            <motion.div 
+              className="w-2.5 h-2.5 rounded-full bg-green-500"
+              animate={{ scale: [1, 1.5, 1] }}
+              transition={{ duration: 2, repeat: Infinity, delay: 0.6 }}
+            />
+          </div>
+        </div>
+        
+        {/* Map with destinations section - hidden on small screens */}
+        {isMapVisible && (
+          <div className="relative mb-20 hidden md:block" style={{ height: '700px' }}>
+            {/* Center Vietnam Map */}
+            <div className="absolute left-1/2 transform -translate-x-1/2" style={{ width: '371px', height: '600px' }}>
+              <Image 
+                src="/images/vietnam-map.png"
+                alt="Vietnam Map"
+                width={371}
+                height={600}
+                className="object-contain"
+              />
+              
+              {/* Location dots on map */}
+              {topDestinations.map((destination) => (
+                <motion.div 
+                  key={destination.id}
+                  className={`absolute h-5 w-5 rounded-full ${destination.color} z-10 flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2`}
+                  style={{ ...destination.mapPosition }}
+                  animate={{ scale: [1, 1.4, 1], opacity: [0.7, 1, 0.7] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  <div className="w-2 h-2 bg-white rounded-full" />
+                </motion.div>
+              ))}
+            </div>
+            
+            {/* SVG layer for connection arrows - with dynamic paths */}
+            <svg className="absolute inset-0 w-full h-full" style={{ pointerEvents: 'none' }}>
+              {/* Use calculated paths for each destination */}
+              {topDestinations.map((destination) => {
+                const pathColor = destination.color.replace('bg-', '');
+                const strokeColor = {
+                  'red-500': '#ef4444',
+                  'blue-500': '#3b82f6',
+                  'green-500': '#22c55e',
+                  'yellow-500': '#eab308'
+                }[pathColor] || '#3b82f6';
+                
+                return (
+                  <motion.path 
+                    key={destination.id}
+                    d={arrowPaths[destination.id] || ''}
+                    stroke={strokeColor}
+                    strokeWidth="2"
+                    strokeDasharray="5,5"
+                    fill="none"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 0.8 }}
+                    transition={{ duration: 1, delay: 0.3 + topDestinations.indexOf(destination) * 0.3 }}
+                  />
+                );
+              })}
+            </svg>
+            
+            {/* Destination boxes around the map - consistent white styling */}
+            {topDestinations.map((destination, index) => {
+              // Define positions for each box
+              let positionClass = "";
+              
+              switch(destination.boxPosition) {
+                case 'top-left':
+                  positionClass = "absolute top-10 left-10 w-64";
+                  break;
+                case 'top-right':
+                  positionClass = "absolute top-10 right-10 w-64";
+                  break;
+                case 'bottom-left':
+                  positionClass = "absolute bottom-10 left-10 w-64";
+                  break;
+                case 'bottom-right':
+                  positionClass = "absolute bottom-10 right-10 w-64";
+                  break;
+              }
+              
+              return (
+                <motion.div 
+                  key={destination.id} 
+                  className={positionClass}
+                  initial={{ opacity: 0, x: index % 2 === 0 ? -30 : 30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.3 + index * 0.2 }}
+                >
+                  {/* All boxes have consistent white background styling */}
+                  <div className="bg-white rounded-lg shadow-lg p-4 hover:shadow-xl transition-shadow duration-300">
+                    <div className={`h-1 w-12 ${destination.color} mb-3 rounded-full`}></div>
+                    <h3 className="font-bold text-lg mb-1">{destination.title}</h3>
+                    <p className="text-sm text-gray-600 flex items-center mb-2">
+                      <MapPinIcon className="w-4 h-4 mr-1 text-blue-500" />
+                      {destination.location}
+                    </p>
+                    <div className="flex flex-wrap gap-1 mb-3">
+                      {destination.activities.map((activity, idx) => (
+                        <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-600 rounded-full text-xs">
+                          {activity}
+                        </span>
+                      ))}
+                    </div>
+                    <Link href={`/destinations/${destination.id}`}>
+                      <span className="text-blue-600 text-xs font-medium hover:underline flex items-center">
+                        Khám phá 
+                        <ArrowRightIcon className="ml-1 h-3 w-3" />
+                      </span>
+                    </Link>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+        
+        {/* Mobile version (simplified card layout without map) */}
+        <div className="md:hidden mb-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {topDestinations.map((destination) => (
+              <div key={destination.id} className="bg-white rounded-lg shadow-lg p-4">
+                <div className={`h-1 w-12 ${destination.color} mb-3 rounded-full`}></div>
+                <h3 className="font-bold text-lg mb-1">{destination.title}</h3>
+                <p className="text-sm text-gray-600 flex items-center mb-2">
+                  <MapPinIcon className="w-4 h-4 mr-1 text-blue-500" />
+                  {destination.location}
+                </p>
+                <div className="flex flex-wrap gap-1 mb-3">
+                  {destination.activities.map((activity, idx) => (
+                    <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-600 rounded-full text-xs">
+                      {activity}
+                    </span>
+                  ))}
+                </div>
+                <Link href={`/destinations/${destination.id}`}>
+                  <span className="text-blue-600 text-xs font-medium hover:underline flex items-center">
+                    Khám phá 
+                    <ArrowRightIcon className="ml-1 h-3 w-3" />
+                  </span>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+        
+        {/* All destinations carousel */}
+        <CarouselSection
+          id="vietnam-destinations"
+          title="Tất cả điểm đến Việt Nam"
+          subtitle="Đa dạng điểm tham quan"
+          description="Từ những bãi biển tuyệt đẹp đến những ngọn núi hùng vĩ, khám phá vẻ đẹp đa dạng của Việt Nam."
+          viewAllLink="/destinations/vietnam"
+          viewAllText="Xem tất cả điểm đến"
+          items={destinations}
+          renderItem={(destination, index) => (
+            <DestinationCard
+              key={destination.id}
+              destination={destination as DestinationCardData}
+              index={index}
+            />
+          )}
+          animatedIcon={<AnimatedLocationIcon />}
+          backgroundStyle="bg-white"
+          decorativeStyle="location"
+        />
+      </div>
+    </div>
+  );
+};
+
+export default VNDestinationsSection;

@@ -1,15 +1,16 @@
 import React from 'react';
 import Header from '../../organisms/Header';
 import HeroSection from '../../organisms/HeroSection';
+import TrustSection from '../../organisms/TrustSection';
 import PromotionsSection from '../../organisms/PromotionsSection';
-import DestinationsSection from '../../organisms/DestinationsSection';
+import VNDestinationsSection from '../../organisms/VNDestinationsSection';
+import GlobalDestinationsSection from '../../organisms/GlobalDestinationsSection';
 import FeaturedStaysSection from '../../organisms/FeaturedStaysSection';
 import ExploreStaysSection from '../../organisms/ExploreStaysSection';
-import TravelInspirationSection from '../../organisms/TravelInspirationSection';
-import AirlinePartnersSection from '../../organisms/AirlinePartnersSection';
-import PaymentPartnersSection from '../../organisms/PaymentPartnersSection';
 import Testimonials from '../../organisms/Testimonials';
+import PartnersSections from '../../organisms/PartnersSections';
 import NewsSection from '../../organisms/NewsSection';
+import ContactSection from '../../organisms/Contact';
 import Footer from '../../organisms/Footer';
 import BackToTop from '../../atoms/BackToTop';
 
@@ -18,15 +19,16 @@ const HomePage = () => {
     <div className="min-h-screen">
       <Header />
       <HeroSection />
+      <TrustSection />
+      <GlobalDestinationsSection />
       <PromotionsSection />
-      <DestinationsSection />
+      <VNDestinationsSection />
       <FeaturedStaysSection />
       <ExploreStaysSection />
-      <TravelInspirationSection />
-      <AirlinePartnersSection />
-      <PaymentPartnersSection />
       <Testimonials />
       <NewsSection />
+      <ContactSection />
+      <PartnersSections />
       <Footer />
       <BackToTop />
     </div>

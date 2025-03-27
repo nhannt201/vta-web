@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
+import "../styles/animations.css"; // Import custom animations
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "VietName Tickets - Đặt vé máy bay, tour và khách sạn",
-  description: "Hệ thống đặt vé máy bay, khách sạn và tour du lịch hàng đầu Việt Nam. Tìm và đặt vé với giá tốt nhất.",
+  title: "Vietnam Tickets - Đặt vé máy bay, khách sạn và tour du lịch",
+  description: "Nền tảng đặt vé máy bay, khách sạn và tour du lịch hàng đầu Việt Nam. Đặt vé nhanh chóng, giá tốt, dịch vụ chuyên nghiệp.",
   keywords: "đặt vé máy bay, đặt phòng khách sạn, tour du lịch, vietnam tickets, vé máy bay giá rẻ",
   authors: [{ name: "VietName Tickets Team" }],
   openGraph: {
@@ -46,7 +46,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <main>
+          {children}
+        </main>
       </body>
     </html>
   );

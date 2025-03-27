@@ -9,25 +9,25 @@ import SearchForm from '../../molecules/SearchForm';
 const bannerData = [
   {
     id: 1,
-    image: 'https://images.pexels.com/photos/12542838/pexels-photo-12542838.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+    image: '/images/herosection/banner1.jpeg',
     title: 'Khám phá thế giới cùng Vietnam Tickets',
     subtitle: 'Đặt vé máy bay, khách sạn và tour du lịch với giá tốt nhất.'
   },
   {
     id: 2,
-    image: 'https://images.pexels.com/photos/2974614/pexels-photo-2974614.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+    image: '/images/herosection/banner2.jpeg',
     title: 'Điểm đến hấp dẫn đang chờ đón bạn',
     subtitle: 'Những địa điểm du lịch tuyệt vời với mức giá không thể tốt hơn.'
   },
   {
     id: 3,
-    image: 'https://images.pexels.com/photos/3689863/pexels-photo-3689863.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+    image: '/images/herosection/banner3.jpeg',
     title: 'An toàn và thoải mái trong mọi chuyến đi',
     subtitle: 'Trải nghiệm dịch vụ đẳng cấp hàng đầu Việt Nam.'
   },
   {
     id: 4,
-    image: 'https://images.pexels.com/photos/164646/pexels-photo-164646.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+    image: '/images/herosection/banner4.webp',
     title: 'Đồng hành cùng 150,000+ khách hàng',
     subtitle: 'Chúng tôi luôn sẵn sàng phục vụ bạn mọi lúc, mọi nơi.'
   }

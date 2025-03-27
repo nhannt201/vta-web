@@ -2,74 +2,79 @@ import React from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 
-// Define a more specific type for animation values
-type AnimationValue = string | number | Array<string | number>;
-
 interface FlyingMaskProps {
-  direction?: 'left' | 'right';
-  position?: 'left' | 'right' | 'center';
-  width?: number;
-  height?: number;
   imagePath: string;
-  alt?: string;
+  width: number;
+  height: number;
+  direction?: 'left' | 'right';
   customAnimation?: {
-    x?: AnimationValue;
-    y?: AnimationValue;
-    rotate?: AnimationValue;
+    x?: any[];
+    y?: any[];
+    rotate?: any[];
+    scale?: any[];
+    opacity?: any[];
     duration?: number;
   };
 }
 
+/**
+ * FlyingMask component for animated imagery like clouds and planes
+ * Can be used across various sections of the site
+ */
 const FlyingMask: React.FC<FlyingMaskProps> = ({
-  direction = 'right',
-  position = 'center',
-  width = 166,
-  height = 463,
   imagePath,
-  alt = 'Flying Mask',
+  width,
+  height,
+  direction = 'left',
   customAnimation,
 }) => {
-  // Use custom animation if provided, otherwise use defaults
-  const animation = customAnimation || {
-    x: direction === 'right' ? ['45%', '55%', '45%', '55%', '45%'] : ['55%', '45%', '55%', '45%', '55%'],
-    y: ['15%', '18%', '20%', '18%', '15%'],
-    rotate: direction === 'right' ? [-5, 5, -5, 5, -5] : [5, -5, 5, -5, 5],
-    duration: 20
-  };
+  // Default animation based on direction
+  const defaultAnimation = direction === 'left'
+    ? {
+        x: [0, '-100%'],
+        duration: 30,
+      }
+    : {
+        x: [0, '100%'],
+        duration: 30,
+      };
 
-  // Default initial position
-  const initialX = position === 'left' ? '15%' : position === 'right' ? '85%' : '50%';
-  const initialY = position === 'right' ? '22%' : '15%';
+  // Animation values (use custom if provided, otherwise default)
+  const animationX = customAnimation?.x || defaultAnimation.x;
+  const animationY = customAnimation?.y || [0, 0];
+  const animationRotate = customAnimation?.rotate || [0, 0];
+  const animationScale = customAnimation?.scale || [1, 1];
+  const animationOpacity = customAnimation?.opacity || [1, 1];
+  const duration = customAnimation?.duration || defaultAnimation.duration;
 
   return (
     <motion.div
-      className="absolute z-[5] pointer-events-none"
-      initial={{ 
-        x: initialX, 
-        y: initialY, 
-        rotate: direction === 'right' ? -5 : 5
+      className="pointer-events-none"
+      style={{
+        width: `${width}px`,
+        height: `${height}px`,
+        position: 'relative',
       }}
       animate={{
-        x: animation.x,
-        y: animation.y,
-        rotate: animation.rotate,
+        x: animationX,
+        y: animationY,
+        rotate: animationRotate,
+        scale: animationScale,
+        opacity: animationOpacity,
       }}
       transition={{
-        duration: animation.duration,
+        duration,
         repeat: Infinity,
-        ease: "easeInOut"
-      }}
-      style={{
-        width,
-        height
+        repeatType: "loop",
+        ease: "linear",
       }}
     >
-      <Image 
+      <Image
         src={imagePath}
-        alt={alt}
-        width={width}
-        height={height}
-        className={`w-full h-full object-contain ${direction === 'left' ? 'scale-x-[-1]' : ''}`}
+        alt="Flying element"
+        fill
+        className="object-contain"
+        sizes={`${width}px`}
       />
     </motion.div>
   );
