@@ -242,6 +242,10 @@ const VNDestinationsSection = () => {
   // Calculate arrow paths on component mount and window resize
   const [arrowPaths, setArrowPaths] = React.useState<Record<string, string>>({});
   const [isMapVisible, setIsMapVisible] = React.useState(true);
+  const [mapInView, setMapInView] = React.useState(false);
+  
+  // Animation sequence control
+  const mapRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     // Function to calculate paths and check if map should be visible
@@ -336,15 +340,35 @@ const VNDestinationsSection = () => {
     // Recalculate on resize
     window.addEventListener('resize', calculatePaths);
     
+    // Set up intersection observer to detect when map is in view
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        setMapInView(entry.isIntersecting);
+      },
+      { threshold: 0.3 } // Trigger when 30% of the element is visible
+    );
+    
+    if (mapRef.current) {
+      observer.observe(mapRef.current);
+    }
+    
     return () => {
       window.removeEventListener('resize', calculatePaths);
+      if (mapRef.current) observer.unobserve(mapRef.current);
     };
   }, []);
 
   return (
     <div className="relative bg-white py-16">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
+        <motion.div 
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+          viewport={{ once: true, margin: "-100px" }}
+        >
           <Subtitle className="text-blue-600 mb-2">Điểm đến nổi bật</Subtitle>
           <Title variant="h2" className="mb-4">Khám phá Việt Nam</Title>
           <Paragraph className="text-gray-600 mb-6 max-w-2xl mx-auto">
@@ -369,13 +393,27 @@ const VNDestinationsSection = () => {
               transition={{ duration: 2, repeat: Infinity, delay: 0.6 }}
             />
           </div>
-        </div>
+        </motion.div>
         
         {/* Map with destinations section - hidden on small screens */}
         {isMapVisible && (
-          <div className="relative mb-20 hidden md:block" style={{ height: '700px' }}>
+          <motion.div 
+            ref={mapRef}
+            className="relative mb-20 hidden md:block" 
+            style={{ height: '700px' }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+          >
             {/* Center Vietnam Map */}
-            <div className="absolute left-1/2 transform -translate-x-1/2" style={{ width: '371px', height: '600px' }}>
+            <motion.div 
+              className="absolute left-1/2 transform -translate-x-1/2" 
+              style={{ width: '371px', height: '600px' }}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={mapInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
               <Image 
                 src="/images/vietnam-map.png"
                 alt="Vietnam Map"
@@ -384,24 +422,35 @@ const VNDestinationsSection = () => {
                 className="object-contain"
               />
               
-              {/* Location dots on map */}
-              {topDestinations.map((destination) => (
+              {/* Location dots on map with staggered animation */}
+              {topDestinations.map((destination, index) => (
                 <motion.div 
                   key={destination.id}
                   className={`absolute h-5 w-5 rounded-full ${destination.color} z-10 flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2`}
                   style={{ ...destination.mapPosition }}
-                  animate={{ scale: [1, 1.4, 1], opacity: [0.7, 1, 0.7] }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={mapInView ? 
+                    { opacity: 1, scale: 1 } : 
+                    { opacity: 0, scale: 0 }
+                  }
+                  transition={{ 
+                    duration: 0.5, 
+                    delay: mapInView ? 0.8 + (index * 0.2) : 0
+                  }}
                 >
-                  <div className="w-2 h-2 bg-white rounded-full" />
+                  <motion.div 
+                    className="w-2 h-2 bg-white rounded-full"
+                    animate={{ scale: [1, 1.4, 1], opacity: [0.7, 1, 0.7] }}
+                    transition={{ duration: 2, repeat: Infinity, delay: index * 0.3 }}
+                  />
                 </motion.div>
               ))}
-            </div>
+            </motion.div>
             
             {/* SVG layer for connection arrows - with dynamic paths */}
             <svg className="absolute inset-0 w-full h-full" style={{ pointerEvents: 'none' }}>
               {/* Use calculated paths for each destination */}
-              {topDestinations.map((destination) => {
+              {topDestinations.map((destination, index) => {
                 const pathColor = destination.color.replace('bg-', '');
                 const strokeColor = {
                   'red-500': '#ef4444',
@@ -419,14 +468,20 @@ const VNDestinationsSection = () => {
                     strokeDasharray="5,5"
                     fill="none"
                     initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 0.8 }}
-                    transition={{ duration: 1, delay: 0.3 + topDestinations.indexOf(destination) * 0.3 }}
+                    animate={mapInView ? 
+                      { pathLength: 1, opacity: 0.8 } : 
+                      { pathLength: 0, opacity: 0 }
+                    }
+                    transition={{ 
+                      duration: 1, 
+                      delay: mapInView ? 1.6 + (index * 0.3) : 0
+                    }}
                   />
                 );
               })}
             </svg>
             
-            {/* Destination boxes around the map - consistent white styling */}
+            {/* Destination boxes around the map - staggered animation */}
             {topDestinations.map((destination, index) => {
               // Define positions for each box
               let positionClass = "";
@@ -451,8 +506,14 @@ const VNDestinationsSection = () => {
                   key={destination.id} 
                   className={positionClass}
                   initial={{ opacity: 0, x: index % 2 === 0 ? -30 : 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: 0.3 + index * 0.2 }}
+                  animate={mapInView ? 
+                    { opacity: 1, x: 0 } : 
+                    { opacity: 0, x: index % 2 === 0 ? -30 : 30 }
+                  }
+                  transition={{ 
+                    duration: 0.5, 
+                    delay: mapInView ? 1.2 + (index * 0.2) : 0
+                  }}
                 >
                   {/* All boxes have consistent white background styling */}
                   <div className="bg-white rounded-lg shadow-lg p-4 hover:shadow-xl transition-shadow duration-300">
@@ -479,7 +540,7 @@ const VNDestinationsSection = () => {
                 </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         )}
         
         {/* Mobile version (simplified card layout without map) */}
