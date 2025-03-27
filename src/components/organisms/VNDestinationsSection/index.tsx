@@ -380,23 +380,6 @@ const VNDestinationsSection = () => {
             Hãy khám phá những điểm đến tuyệt vời nhất tại đây.
           </Paragraph>
           
-          <div className="flex justify-center gap-4 mb-6">
-            <motion.div 
-              className="w-2.5 h-2.5 rounded-full bg-blue-600"
-              animate={{ scale: [1, 1.5, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            />
-            <motion.div 
-              className="w-2.5 h-2.5 rounded-full bg-red-500"
-              animate={{ scale: [1, 1.5, 1] }}
-              transition={{ duration: 2, repeat: Infinity, delay: 0.3 }}
-            />
-            <motion.div 
-              className="w-2.5 h-2.5 rounded-full bg-green-500"
-              animate={{ scale: [1, 1.5, 1] }}
-              transition={{ duration: 2, repeat: Infinity, delay: 0.6 }}
-            />
-          </div>
         </motion.div>
         
         {/* Map with destinations section - hidden on small screens */}
@@ -545,12 +528,14 @@ const VNDestinationsSection = () => {
                           </span>
                         ))}
                       </div>
-                      <Link href={`/destinations/${destination.id}`}>
-                        <span className="text-blue-600 text-xs font-medium hover:underline flex items-center">
-                          Khám phá 
-                          <ArrowRightIcon className="ml-1 h-3 w-3" />
-                        </span>
-                      </Link>
+                      <div className="flex justify-end">
+                        <Link href={`/destinations/${destination.id}`}>
+                          <span className={`bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded-full hover:shadow-md transition-all flex items-center`}>
+                            Khám phá 
+                            <ArrowRightIcon className="ml-1 h-3 w-3" />
+                          </span>
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -588,12 +573,14 @@ const VNDestinationsSection = () => {
                       </span>
                     ))}
                   </div>
-                  <Link href={`/destinations/${destination.id}`}>
-                    <span className="text-blue-600 text-xs font-medium hover:underline flex items-center">
-                      Khám phá 
-                      <ArrowRightIcon className="ml-1 h-3 w-3" />
-                    </span>
-                  </Link>
+                  <div className="flex justify-end">
+                    <Link href={`/destinations/${destination.id}`}>
+                      <span className={`bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded-full hover:shadow-md transition-all flex items-center`}>
+                        Khám phá 
+                        <ArrowRightIcon className="ml-1 h-3 w-3" />
+                      </span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}

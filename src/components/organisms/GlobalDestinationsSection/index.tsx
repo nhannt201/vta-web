@@ -187,21 +187,52 @@ const GlobalDestinationsSection = () => {
       {/* Top Section with Hero Content */}
       <div className="container mx-auto px-4 mb-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-          <div>
-            <Subtitle className="text-blue-600 mb-2">Khám phá thế giới</Subtitle>
-            <div className="mb-6">
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+            >
+              <Subtitle className="text-blue-600 mb-2">Khám phá thế giới</Subtitle>
+            </motion.div>
+            <motion.div 
+              className="mb-6"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+            >
               <h2 className="text-4xl sm:text-5xl font-bold mb-4">
                 <span className="block">KHÁM PHÁ</span>
                 <span className="block">THẾ GIỚI CÙNG</span>
                 <span className="text-blue-600">VIETNAM TICKETS</span>
               </h2>
-            </div>
+            </motion.div>
             
-            <Paragraph className="mb-8 text-gray-600">
-              Với hơn 500 điểm đến hấp dẫn trên toàn thế giới, Vietnam Tickets mang đến cho bạn trải nghiệm du lịch tuyệt vời với mức giá không thể tốt hơn.
-            </Paragraph>
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, delay: 0.7 }}
+            >
+              <Paragraph className="mb-8 text-gray-600">
+                Với hơn 500 điểm đến hấp dẫn trên toàn thế giới, Vietnam Tickets mang đến cho bạn trải nghiệm du lịch tuyệt vời với mức giá không thể tốt hơn.
+              </Paragraph>
+            </motion.div>
             
-            <div className="flex flex-wrap gap-4">
+            <motion.div 
+              className="flex flex-wrap gap-4"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.9 }}
+            >
               <Button 
                 variant="primary" 
                 href="/flights" 
@@ -217,18 +248,36 @@ const GlobalDestinationsSection = () => {
               >
                 Khám phá điểm đến
               </Button>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
           
-          <div className="h-[400px] relative">
+          <motion.div 
+            className="h-[400px] relative"
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
             <AnimatedWorldMap />
-          </div>
+          </motion.div>
         </div>
       </div>
       
       {/* Enhanced Popular Destinations Section with 50/50 split and centered map */}
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
+      <motion.div 
+        className="container mx-auto px-4"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8 }}
+      >
+        <motion.div 
+          className="flex items-center justify-between mb-8"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
           <div>
             <Subtitle className="text-blue-600 mb-1">Điểm đến phổ biến</Subtitle>
             <Title variant="h2" className="text-2xl sm:text-3xl">Những điểm đến hấp dẫn</Title>
@@ -241,83 +290,161 @@ const GlobalDestinationsSection = () => {
             Xem tất cả
             <ArrowRightIcon className="w-4 h-4 ml-2" />
           </Link>
-        </div>
+        </motion.div>
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
           {/* Left column - Map takes 50% of screen width - without plane animation */}
-          <div className="lg:col-span-1 aspect-square relative overflow-hidden px-8 md:px-14">
+          <motion.div 
+            className="lg:col-span-1 aspect-square relative overflow-hidden px-8 md:px-14"
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.8 }}
+          >
             <div className="relative h-full w-full">
-              <Image
-                src="/images/maps/global-map.png"
-                alt="World Map"
-                fill
-                className="object-contain"
-                priority
-              />
+         
+              <div className="relative w-full h-full overflow-hidden">
+                      <Image
+                    src="/images/maps/global-map.png"
+                    alt="World Map"
+                    fill
+                    className="object-contain"
+                    priority
+                  />
+              </div>
               
-              {/* Animated elements on the map */}
+              {/* Animated dots on the map - Start with a delay after the map begins to appear */}
               <motion.div 
                 className="absolute"
-                style={{ top: '30%', left: '40%' }}
-                animate={{ 
-                  scale: [1, 1.3, 1],
-                  opacity: [0.7, 1, 0.7]
-                }}
+                style={{ top: '37%', left: '7.5%' }}
+                initial={{ scale: 0, opacity: 0 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
                 transition={{ 
-                  duration: 3, 
-                  repeat: Infinity,
-                  repeatType: "reverse"
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 20, 
+                  delay: 1.2, 
                 }}
               >
-                <div className="w-5 h-5 bg-red-500 rounded-full shadow-lg shadow-red-200 flex items-center justify-center">
+                <motion.div
+                  animate={{ 
+                    scale: [1, 1.5, 1],
+                    opacity: [0.7, 1, 0.7] 
+                  }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    repeatType: "reverse",
+                    ease: "easeInOut"
+                  }}
+                  className="w-5 h-5 bg-blue-500 rounded-full shadow-lg shadow-blue-200 flex items-center justify-center"
+                >
                   <div className="w-2 h-2 bg-white rounded-full" />
-                </div>
+                </motion.div>
+              </motion.div>
+              
+              {/* Remaining dot animations with increased delays */}
+              <motion.div 
+                className="absolute"
+                style={{ top: '27%', left: '55%' }}
+                initial={{ scale: 0, opacity: 0 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ 
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 20,
+                  delay: 1.5, 
+                }}
+              >
+                <motion.div
+                  animate={{ 
+                    scale: [1, 1.5, 1],
+                    opacity: [0.7, 1, 0.7] 
+                  }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    repeatType: "reverse",
+                    ease: "easeInOut"
+                  }}
+                  className="w-5 h-5 bg-orange-500 rounded-full shadow-lg shadow-orange-200 flex items-center justify-center"
+                >
+                  <div className="w-2 h-2 bg-white rounded-full" />
+                </motion.div>
               </motion.div>
               
               <motion.div 
                 className="absolute"
-                style={{ top: '40%', left: '70%' }}
-                animate={{ 
-                  scale: [1, 1.3, 1],
-                  opacity: [0.7, 1, 0.7]
-                }}
+                style={{ top: '57.5%', left: '50%' }}
+                initial={{ scale: 0, opacity: 0 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
                 transition={{ 
-                  duration: 3, 
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                  delay: 0.8
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 20,
+                  delay: 1.8, 
                 }}
               >
-                <div className="w-5 h-5 bg-blue-500 rounded-full shadow-lg shadow-blue-200 flex items-center justify-center">
+                <motion.div
+                  animate={{ 
+                    scale: [1, 1.5, 1],
+                    opacity: [0.7, 1, 0.7] 
+                  }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    repeatType: "reverse",
+                    ease: "easeInOut"
+                  }}
+                  className="w-5 h-5 bg-blue-500 rounded-full shadow-lg shadow-blue-200 flex items-center justify-center"
+                >
                   <div className="w-2 h-2 bg-white rounded-full" />
-                </div>
+                </motion.div>
               </motion.div>
               
               <motion.div 
                 className="absolute"
-                style={{ top: '60%', left: '30%' }}
-                animate={{ 
-                  scale: [1, 1.3, 1],
-                  opacity: [0.7, 1, 0.7]
-                }}
+                style={{ top: '48%', left: '74%' }}
+                initial={{ scale: 0, opacity: 0 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
                 transition={{ 
-                  duration: 3, 
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                  delay: 1.6
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 20,
+                  delay: 2.1, 
                 }}
               >
-                <div className="w-5 h-5 bg-green-500 rounded-full shadow-lg shadow-green-200 flex items-center justify-center">
+                <motion.div
+                  animate={{ 
+                    scale: [1, 1.5, 1],
+                    opacity: [0.7, 1, 0.7] 
+                  }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    repeatType: "reverse",
+                    ease: "easeInOut"
+                  }}
+                  className="w-5 h-5 bg-orange-500 rounded-full shadow-lg shadow-orange-200 flex items-center justify-center"
+                >
                   <div className="w-2 h-2 bg-white rounded-full" />
-                </div>
+                </motion.div>
               </motion.div>
-              
-        
             </div>
-          </div>
+          </motion.div>
           
           {/* Right column - Grid of destination cards with hotel info */}
-          <div className="lg:col-span-1">
+          <motion.div 
+            className="lg:col-span-1"
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.8 }}
+          >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {featuredDestinations.map((destination, index) => (
                 <DestinationCard 
@@ -329,7 +456,13 @@ const GlobalDestinationsSection = () => {
             </div>
             
             {/* Mobile view "See all" button */}
-            <div className="mt-6 text-center md:hidden">
+            <motion.div 
+              className="mt-6 text-center md:hidden"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+            >
               <Button
                 variant="primary"
                 href="/destinations"
@@ -338,10 +471,10 @@ const GlobalDestinationsSection = () => {
                 Xem tất cả điểm đến
                 <ArrowRightIcon className="ml-2 h-4 w-4" />
               </Button>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 };
