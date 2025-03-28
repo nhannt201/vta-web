@@ -20,7 +20,7 @@ interface CarouselSectionProps<T extends ItemWithOptionalId> extends SectionProp
   renderItem: (item: T, index: number) => ReactNode;
   animatedIcon?: ReactNode;
   backgroundStyle?: string;
-  decorativeStyle?: "mixed" | "dots" | "circles" | "promo" | "luxury" | "travel"; // Updated type
+  decorativeStyle?: "mixed" | "dots" | "circles" | "promo" | "luxury" | "travel" | "location"; // Added "location"
   hideTitle?: boolean; // New prop to hide title section
 }
 

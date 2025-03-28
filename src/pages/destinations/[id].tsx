@@ -7,8 +7,30 @@ import Footer from '@/components/organisms/Footer';
 import { Title, Subtitle, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
 
+// Define the destination interface
+interface Destination {
+  id: number;
+  title: string;
+  location: string;
+  mainImage: string;
+  gallery: string[];
+  description: string;
+  longDescription: string;
+  rating: number;
+  priceRange: string;
+  activities: string[];
+  bestTimeToVisit: string;
+  howToGetThere: string;
+  nearbyAttractions: string[];
+}
+
+// Define destinations data type with numeric indices
+interface DestinationsData {
+  [key: number]: Destination;
+}
+
 // Mock data
-const destinationsData = {
+const destinationsData: DestinationsData = {
   1: {
     id: 1,
     title: 'Hạ Long Bay',
@@ -47,8 +69,9 @@ const DestinationDetailPage: NextPage = () => {
     return <div className="min-h-screen pt-24 flex items-center justify-center">Đang tải...</div>;
   }
   
-  // Lấy dữ liệu dựa trên id
-  const destination = destinationsData[Number(id)];
+  // Lấy dữ liệu dựa trên id (fix typing)
+  const numericId = Number(id);
+  const destination = destinationsData[numericId];
   
   // Xử lý khi không tìm thấy dữ liệu
   if (!destination) {

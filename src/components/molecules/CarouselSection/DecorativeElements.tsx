@@ -45,6 +45,14 @@ const squareElements = [
   { id: 4, size: 60, ...safePositions.bottomLeft, delay: 0.5, color: 'bg-cyan-200', rotation: -20 },
 ];
 
+// Add location-specific elements
+const locationElements = [
+  { id: 1, size: 55, ...safePositions.topLeft, delay: 0.1, color: 'bg-blue-200' },
+  { id: 2, size: 75, ...safePositions.topRight, delay: 0.4, color: 'bg-sky-200' },
+  { id: 3, size: 45, ...safePositions.bottomRight, delay: 0.2, color: 'bg-cyan-200' },
+  { id: 4, size: 95, ...safePositions.bottomLeft, delay: 0.6, color: 'bg-indigo-200' },
+];
+
 interface CircleElementProps {
   size: number;
   x: string;
@@ -149,14 +157,15 @@ export const DecorativeSquare = ({ size, x, y, delay, color, rotation }: {
   />
 );
 
-export const DecorativeBackground = ({ style = 'mixed' }: { style?: 'dots' | 'circles' | 'mixed' | 'promo' | 'luxury' | 'travel' }) => {
+export const DecorativeBackground = ({ style = 'mixed' }: { style?: 'dots' | 'circles' | 'mixed' | 'promo' | 'luxury' | 'travel' | 'location' }) => {
   // Lookup for which elements to render based on style
   const elementsMap = {
     circles: circleElements,
     mixed: circleElements,
     promo: promoCircleElements,
     luxury: luxuryCircleElements,
-    travel: squareElements
+    travel: squareElements,
+    location: locationElements
   };
 
   // Pattern elements based on style
@@ -188,13 +197,20 @@ export const DecorativeBackground = ({ style = 'mixed' }: { style?: 'dots' | 'ci
         animate={{ rotate: [15, 30, 15], scale: [1, 1.05, 1] }}
         transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
       />
+    ),
+    location: (
+      <motion.div 
+        className="absolute top-[4%] right-[5%] w-36 h-36 border-4 border-blue-300 rounded-full opacity-20"
+        animate={{ rotate: 360, scale: [1, 1.05, 1] }}
+        transition={{ duration: 35, repeat: Infinity, ease: "linear" }}
+      />
     )
   };
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden">
       {/* Render appropriate circles/squares based on style */}
-      {['circles', 'mixed', 'promo', 'luxury'].includes(style) && 
+      {['circles', 'mixed', 'promo', 'luxury', 'location'].includes(style) && 
         elementsMap[style as keyof typeof elementsMap].map((elem) => (
           <DecorativeCircle 
             key={elem.id}
