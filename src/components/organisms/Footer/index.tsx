@@ -75,7 +75,7 @@ const Footer = () => {
                 alt="Vietnam Tickets"
                 width={300}
                 height={70}
-                style={{ width: 'auto', height: 'auto' }} // Fix aspect ratio by setting both to auto
+                style={{ width: '320px', height: 'auto' }} 
               />
             </div>
             <h2 className="text-lg font-bold uppercase mb-3">CÔNG TY CỔ PHẦN VIỆT NAM TICKETS</h2>

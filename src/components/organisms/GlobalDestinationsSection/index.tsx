@@ -177,6 +177,7 @@ const AnimatedWorldMap = () => {
                     alt={location.name}
                     fill
                     className="object-cover"
+                    sizes="(max-width: 768px) 40px, 48px"
                   />
                   {/* Pulsing effect */}
                   <motion.div 

@@ -90,6 +90,7 @@ const ContactSection = () => {
                   alt={branch.name}
                   className="object-cover transition-transform duration-500 hover:scale-105"
                   fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
                 />
                 <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-4">
                   <h3 className="text-white text-lg font-bold">{branch.name}</h3>
