@@ -244,3 +244,66 @@ body {
     font-size: 0.875rem; /* 14px for sm breakpoint and up */
   }
 }
+
+/* Responsive mobile menu adjustments */
+@media (max-width: 390px) {
+  .mobile-menu-search input {
+    font-size: 0.7rem;
+  }
+  
+  .mobile-menu-search button {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  
+  .submenu-toggle {
+    min-height: 24px;
+    min-width: 24px;
+  }
+}
+
+/* Improve tap targets for mobile menu items */
+@media (max-width: 640px) {
+  .mobile-menu-item {
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
+  
+  .mobile-submenu-item {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+}
+
+/* Enhanced focus indicators for mobile search */
+.mobile-search:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+
+/* Mobile search button override to fix minimum size */
+@media (max-width: 640px) {
+  button[type="submit"].search-button {
+    min-height: auto !important;
+    min-width: auto !important;
+  }
+  
+  /* Additional mobile search field adjustments */
+  .mobile-search-field {
+    height: 32px;
+  }
+  
+  .mobile-search-button {
+    height: 32px;
+    width: auto;
+    min-width: 32px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* Override default min-height/min-width for search buttons */
+button.search-button {
+  min-height: unset;
+  min-width: unset;
+}

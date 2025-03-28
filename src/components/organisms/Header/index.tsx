@@ -272,7 +272,7 @@ const Header = () => {
                     <input
                       type="text"
                       placeholder="Tìm kiếm..."
-                      className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-3 sm:px-4 h-11 sm:h-10 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none w-40 xl:w-56"
+                      className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-3 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none w-40 xl:w-56"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onFocus={() => setIsSearchVisible(true)}
@@ -280,9 +280,9 @@ const Header = () => {
                     />
                     <button 
                       type="submit" 
-                      className="bg-blue-600 text-white px-2 sm:px-3 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-9 sm:h-10"
+                      className="bg-blue-600 text-white px-1.5 sm:px-3 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-9 sm:h-10 search-button"
                     >
-                      <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <MagnifyingGlassIcon className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
                     </button>
                   </form>
                 )}
@@ -291,14 +291,14 @@ const Header = () => {
             
             {/* Mobile menu button */}
             <button 
-              className="lg:hidden text-white p-2 ml-2"
+              className="lg:hidden text-white p-1.5 sm:p-2 ml-1 sm:ml-2 rounded-md hover:bg-gray-800"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle mobile menu"
             >
               {isMobileMenuOpen ? (
-                <XMarkIcon className="h-6 w-6" />
+                <XMarkIcon className="h-5 w-5 sm:h-6 sm:w-6" />
               ) : (
-                <Bars3Icon className="h-6 w-6" />
+                <Bars3Icon className="h-5 w-5 sm:h-6 sm:w-6" />
               )}
             </button>
           </div>
@@ -314,7 +314,7 @@ const Header = () => {
               className="lg:hidden bg-gray-800 rounded-lg mt-2 mb-4 overflow-hidden shadow-lg"
             >
               {/* Search form inside mobile menu */}
-              <div className="p-3 border-b border-gray-700">
+              <div className="p-2 sm:p-3 border-b border-gray-700">
                 <form
                   ref={searchFormRef}
                   onSubmit={handleSearch}
@@ -325,15 +325,15 @@ const Header = () => {
                       ref={searchInputRef}
                       type="text"
                       placeholder="Tìm kiếm..."
-                      className="bg-gray-700 border-none text-white placeholder-gray-400 rounded-l-lg px-3 sm:px-4 h-11 sm:h-10 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none flex-grow"
+                      className="bg-gray-700 border-none text-white placeholder-gray-400 rounded-l-lg px-2 sm:px-3 py-1.5 sm:py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none flex-grow h-8 sm:h-10"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
                     <button
                       type="submit"
-                      className="bg-blue-600 text-white px-2 sm:px-4 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-9 sm:h-10"
+                      className="bg-blue-600 text-white px-1 sm:px-3 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-8 sm:h-10 min-w-[32px] sm:min-w-[40px] search-button mobile-search-button"
                     >
-                      <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <MagnifyingGlassIcon className="h-3 w-3 sm:h-4 sm:w-4" />
                     </button>
                   </div>
                 </form>
@@ -373,34 +373,34 @@ const MobileMenuItem = ({
   
   return (
     <li className={`border-b border-gray-700 last:border-b-0 ${isFirst ? 'pt-0' : ''} ${isLast ? 'pb-0' : ''}`}>
-      <div className="flex items-center justify-between px-3 sm:px-4 py-1 sm:py-1.5 h-9 sm:h-10 text-gray-300">
-        <Link href={item.href} className="flex-grow hover:text-white font-medium text-xs sm:text-sm">
+      <div className="flex items-center justify-between px-3 py-1.5 h-auto text-gray-300">
+        <Link href={item.href} className="flex-grow hover:text-white font-medium text-xs sm:text-sm py-1">
           {item.title}
         </Link>
         {item.submenu && (
           <button 
             onClick={() => setIsOpen(!isOpen)}
-            className="ml-1 sm:ml-2 p-0 flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 rounded hover:bg-gray-700 submenu-toggle"
+            className="ml-1 sm:ml-2 p-1 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 rounded hover:bg-gray-700 submenu-toggle"
             aria-label={isOpen ? "Close submenu" : "Open submenu"}
           >
             <ChevronDownIcon 
-              className={`h-4 w-4 sm:h-5 sm:w-5 transform transition-transform ${isOpen ? 'rotate-180' : ''}`} 
+              className={`h-3.5 w-3.5 sm:h-4 sm:w-4 transform transition-transform ${isOpen ? 'rotate-180' : ''}`} 
             />
           </button>
         )}
       </div>
       
       {item.submenu && isOpen && (
-        <div className="px-4 pb-3 pt-1 max-h-96 overflow-y-auto">
+        <div className="px-4 pb-2 pt-1 max-h-96 overflow-y-auto">
           {item.submenu.map((submenu) => (
-            <div key={submenu.title} className="mb-3">
-              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">{submenu.title}</h4>
-              <ul className="space-y-1 pl-3 border-l border-gray-700">
+            <div key={submenu.title} className="mb-2">
+              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">{submenu.title}</h4>
+              <ul className="space-y-1 pl-2 border-l border-gray-700">
                 {submenu.items.map((subItem) => (
                   <li key={subItem.title}>
                     <Link
                       href={subItem.href}
-                      className="block px-1.5 sm:px-2 py-0.5 sm:py-1 text-xs sm:text-sm text-gray-400 hover:text-white"
+                      className="block px-1.5 py-1 text-xs sm:text-sm text-gray-400 hover:text-white"
                     >
                       {subItem.title}
                     </Link>

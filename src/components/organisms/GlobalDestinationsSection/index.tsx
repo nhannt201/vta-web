@@ -48,51 +48,50 @@ const AnimatedWorldMap = () => {
   const [mapInView, setMapInView] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
   
-  // Locations for the map with coordinates, names and images
+  // Locations for the map with relative positioning (percentages), names and images
   const locations = [
     { 
       id: 1, 
-      top: '100px', 
-      left: '80px', 
+      top: '30%', 
+      left: '12%', 
       name: 'Vancouver',
       image: 'https://images.pexels.com/photos/2382868/pexels-photo-2382868.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
     { 
       id: 2, 
-      top: '130px', 
-      left: '190px', 
+      top: '35%', 
+      left: '25%', 
       name: 'New York',
       image: 'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
     { 
       id: 3, 
-      top: '90px', 
-      left: '310px', 
+      top: '25%', 
+      left: '42%', 
       name: 'London',
       image: 'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
     { 
       id: 4, 
-      top: '160px', 
-      left: '420px', 
+      top: '38%', 
+      left: '55%', 
       name: 'Dubai',
       image: 'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
     { 
       id: 5, 
-      top: '280px', 
-      left: '570px', 
+      top: '70%', 
+      left: '78%', 
       name: 'Sydney',
       image: 'https://images.pexels.com/photos/1878293/pexels-photo-1878293.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
     { 
       id: 6, 
-      top: '150px', 
-      left: '600px', 
+      top: '32%', 
+      left: '82%', 
       name: 'Tokyo',
       image: 'https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
-    
   ];
 
   // Set up intersection observer to detect when map is in view
@@ -143,7 +142,12 @@ const AnimatedWorldMap = () => {
           {mapInView && (
             <motion.div 
               className="absolute" 
-              style={{ top: location.top, left: location.left }}
+              style={{ 
+                top: location.top, 
+                left: location.left,
+                // Ensure the location marker doesn't get cut off at the edges
+                transform: 'translate(-50%, -50%)',
+              }}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ 
                 scale: 1,
@@ -167,7 +171,7 @@ const AnimatedWorldMap = () => {
                 }}
               >
                 {/* Circular image */}
-                <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-white shadow-lg mb-1">
+                <div className="relative h-10 w-10 md:h-12 md:w-12 rounded-full overflow-hidden border-2 border-white shadow-lg mb-1">
                   <Image
                     src={location.image}
                     alt={location.name}
@@ -190,7 +194,7 @@ const AnimatedWorldMap = () => {
                 
                 {/* Location name */}
                 <motion.div 
-                  className="bg-white/80 backdrop-blur-sm px-2 py-0.5 rounded-full text-xs font-medium shadow-md"
+                  className="bg-white/80 backdrop-blur-sm px-2 py-0.5 rounded-full text-xs font-medium shadow-md whitespace-nowrap"
                   initial={{ opacity: 0, y: -5 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + index * 0.1, duration: 0.3 }}
@@ -206,11 +210,11 @@ const AnimatedWorldMap = () => {
   );
 };
 
-// Destination card with hotel info added
+// Destination card with hotel info added and responsive improvements
 const DestinationCard = ({ destination, index }: { destination: typeof featuredDestinations[0], index: number }) => {
   return (
     <motion.div 
-      className="bg-white rounded-xl shadow-lg overflow-hidden h-full group hover:shadow-xl transition-all duration-300"
+      className="bg-white rounded-xl shadow-lg overflow-hidden h-full group hover:shadow-xl transition-all duration-300 flex flex-col"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -218,13 +222,13 @@ const DestinationCard = ({ destination, index }: { destination: typeof featuredD
       whileHover={{ y: -5, boxShadow: "0 25px 30px -12px rgba(0, 0, 0, 0.2)" }}
     >
       <div className="p-2">
-        <div className="relative h-72 rounded-lg overflow-hidden">
+        <div className="relative aspect-[4/3] rounded-lg overflow-hidden">
           <Image
             src={destination.image}
             alt={destination.name}
             fill
             className="object-cover transition-transform duration-700 group-hover:scale-110"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
             quality={90}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-30 group-hover:opacity-60 transition-opacity duration-300"></div>
@@ -236,28 +240,30 @@ const DestinationCard = ({ destination, index }: { destination: typeof featuredD
         </div>
       </div>
       
-      <div className="p-4">
+      <div className="p-4 flex flex-col flex-grow">
         <h3 className="font-bold text-lg group-hover:text-blue-600 transition-colors mb-1">{destination.name}</h3>
         <div className="flex flex-col gap-1 mb-4">
           <p className="text-gray-600 flex items-center text-sm">
-            <MapPinIcon className="w-4 h-4 mr-1 text-blue-500" />
-            {destination.country}
+            <MapPinIcon className="w-4 h-4 mr-1 text-blue-500 flex-shrink-0" />
+            <span className="truncate">{destination.country}</span>
           </p>
           <p className="text-gray-600 flex items-center text-sm">
-            <BuildingOfficeIcon className="w-4 h-4 mr-1 text-blue-500" />
-            {destination.hotel}
+            <BuildingOfficeIcon className="w-4 h-4 mr-1 text-blue-500 flex-shrink-0" />
+            <span className="truncate">{destination.hotel}</span>
           </p>
         </div>
         
-        <Link href={`/destinations/${destination.id}`}>
-          <Button
-            variant="primary"
-            className="w-full py-2 text-sm justify-center"
-          >
-            Khám phá
-            <ArrowRightIcon className="ml-1 h-4 w-4" />
-          </Button>
-        </Link>
+        <div className="mt-auto">
+          <Link href={`/destinations/${destination.id}`}>
+            <Button
+              variant="primary"
+              className="w-full py-2 text-sm justify-center"
+            >
+              Khám phá
+              <ArrowRightIcon className="ml-1 h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
       </div>
     </motion.div>
   );
