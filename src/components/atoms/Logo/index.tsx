@@ -17,7 +17,7 @@ const Logo = ({ className = '' }: LogoProps) => {
         width={221}
         height={50}
         priority
-        style={{ width: 'auto', height: 'auto' }} // Fix aspect ratio by setting both to auto
+        style={{ height: 'auto' }} // Only set height to auto, keep width fixed
       />
     </Link>
   );

@@ -5,12 +5,14 @@ import {
   UserGroupIcon,
   MagnifyingGlassIcon,
   ChevronDownIcon,
-  MapPinIcon
+  ArrowsRightLeftIcon,
+  ArrowLongRightIcon,
 } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
 import DateRangePicker from '../../molecules/DateRangePicker';
 import { useSearchForm, scrollIntoViewWithinContainer } from './SearchFormContext';
 import { airports, Airport } from '@/config/site';
+import { formStyles, counterButtonStyles } from '@/styles/formStyles';
 
 interface FlightSearchFormProps {
   showTripType?: boolean;
@@ -43,6 +45,26 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
   const destinationRef = useRef<HTMLDivElement>(null);
   const flightPassengersRef = useRef<HTMLDivElement>(null);
   
+  // Add state for origin/destination swap animation
+  const [isSwapping, setIsSwapping] = useState(false);
+    
+  // Function to swap origin and destination
+  const swapOriginDestination = () => {
+    setIsSwapping(true);
+    setTimeout(() => {
+      const tempOrigin = origin;
+      const tempOriginAirport = selectedOriginAirport;
+      
+      setOrigin(destination);
+      setSelectedOriginAirport(selectedDestinationAirport);
+      
+      setDestination(tempOrigin);
+      setSelectedDestinationAirport(tempOriginAirport);
+      
+      setIsSwapping(false);
+    }, 300);
+  };
+
   // Handle search input changes
   const handleOriginSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -266,15 +288,17 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
         </div>
       )}
 
-      {/* Origin and Destination */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 mb-2 sm:mb-4">
+      {/* Origin and Destination with standardized borders */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 mb-2 sm:mb-4 relative">
         {/* Origin */}
         <div className="relative" ref={originRef}>
           <div className="relative">
-            <MapPinIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2" />
+            <div className={formStyles.iconContainer}>
+              <span className="text-blue-700 text-[8px] sm:text-[10px] font-bold">A</span>
+            </div>
             <input
               type="text"
-              className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className={formStyles.input}
               placeholder="Điểm đi"
               value={origin}
               onChange={handleOriginSearch}
@@ -286,28 +310,42 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
             />
           </div>
           {showOriginSuggestions && (
-            <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 sm:max-h-60 overflow-y-auto origin-suggestions-container">
-              {getFilteredOriginResults().map((airport) => (
-                <div
-                  key={airport.code}
-                  className={`origin-item p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${isOriginSelected(airport) ? 'bg-blue-50' : ''}`}
-                  onClick={() => selectOriginAirport(airport)}
-                >
-                  <div className="font-medium text-xs sm:text-sm">{airport.city} ({airport.code})</div>
-                  <div className="text-xxs sm:text-xs text-gray-500">{airport.name}, {airport.country}</div>
-                </div>
-              ))}
+            <div className={`${formStyles.dropdownContainer} origin-suggestions-container`} style={{ maxHeight: '250px' }}>
+              <div className="overflow-y-auto" style={{ maxHeight: '250px' }}>
+                {getFilteredOriginResults().map((airport) => (
+                  <div
+                    key={airport.code}
+                    className={`origin-item p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${isOriginSelected(airport) ? 'bg-blue-50' : ''}`}
+                    onClick={() => selectOriginAirport(airport)}
+                  >
+                    <div className="font-medium text-xs sm:text-sm">{airport.city} ({airport.code})</div>
+                    <div className="text-xxs sm:text-xs text-gray-500">{airport.name}, {airport.country}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
 
+        {/* Swap button - added for better UX */}
+        <button 
+          type="button"
+          onClick={swapOriginDestination}
+          className="absolute left-1/2 top-1/2 hidden sm:flex -translate-x-1/2 -translate-y-1/2 w-7 h-7 bg-white rounded-full border border-gray-200 shadow-sm items-center justify-center hover:bg-gray-50 hover:shadow transition-all z-10"
+          aria-label="Đổi điểm đi - điểm đến"
+        >
+          <ArrowsRightLeftIcon className={`h-3.5 w-3.5 text-blue-600 transition-transform duration-300 ${isSwapping ? 'rotate-180' : ''}`} />
+        </button>
+
         {/* Destination */}
         <div className="relative" ref={destinationRef}>
           <div className="relative">
-            <MapPinIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2" />
+            <div className={formStyles.iconContainer} style={{ backgroundColor: 'rgb(254, 226, 226)' }}>
+              <span className="text-red-700 text-[8px] sm:text-[10px] font-bold">B</span>
+            </div>
             <input
               type="text"
-              className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className={formStyles.input}
               placeholder="Điểm đến"
               value={destination}
               onChange={handleDestinationSearch}
@@ -319,49 +357,68 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
             />
           </div>
           {showDestinationSuggestions && (
-            <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 sm:max-h-60 overflow-y-auto destination-suggestions-container">
-              {getFilteredDestinationResults().map((airport) => (
-                <div
-                  key={airport.code}
-                  className={`destination-item p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${isDestinationSelected(airport) ? 'bg-blue-50' : ''}`}
-                  onClick={() => selectDestinationAirport(airport)}
-                >
-                  <div className="font-medium text-xs sm:text-sm">{airport.city} ({airport.code})</div>
-                  <div className="text-xxs sm:text-xs text-gray-500">{airport.name}, {airport.country}</div>
-                </div>
-              ))}
+            <div className={`${formStyles.dropdownContainer} destination-suggestions-container`} style={{ maxHeight: '250px' }}>
+              <div className="overflow-y-auto" style={{ maxHeight: '250px' }}>
+                {getFilteredDestinationResults().map((airport) => (
+                  <div
+                    key={airport.code}
+                    className={`destination-item p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${isDestinationSelected(airport) ? 'bg-blue-50' : ''}`}
+                    onClick={() => selectDestinationAirport(airport)}
+                  >
+                    <div className="font-medium text-xs sm:text-sm">{airport.city} ({airport.code})</div>
+                    <div className="text-xxs sm:text-xs text-gray-500">{airport.name}, {airport.country}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
+        
+        {/* Visual route indicator - only visible on mobile when both fields have values */}
+        {origin && destination && (
+          <div className="sm:hidden w-full flex items-center justify-center mt-1 text-xs text-gray-500">
+            <span className="bg-blue-100 rounded-full w-3 h-3 flex items-center justify-center mr-1">
+              <span className="text-blue-700 text-[6px] font-bold">A</span>
+            </span>
+            <ArrowLongRightIcon className="h-3 w-3 mx-1 text-gray-400" />
+            <span className="bg-red-100 rounded-full w-3 h-3 flex items-center justify-center ml-1">
+              <span className="text-red-700 text-[6px] font-bold">B</span>
+            </span>
+          </div>
+        )}
       </div>
       
-      {/* Dates & Passengers */}
+      {/* Dates & Passengers with standardized colors and borders */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 mb-3 sm:mb-6">
         {/* Date Range Picker */}
-        <DateRangePicker 
-          mode={tripType === 'oneway' ? 'single' : 'range'}
-          startDate={departDate}
-          endDate={tripType === 'roundtrip' ? returnDate : undefined}
-          onChange={handleDateChange}
-          minDate={new Date()}
-          startPlaceholder="Ngày đi"
-          endPlaceholder="Ngày về"
-        />
+        <div className="relative">
+          <DateRangePicker 
+            mode={tripType === 'oneway' ? 'single' : 'range'}
+            startDate={departDate}
+            endDate={tripType === 'roundtrip' ? returnDate : undefined}
+            onChange={handleDateChange}
+            minDate={new Date()}
+            startPlaceholder="Ngày đi"
+            endPlaceholder="Ngày về"
+          />
+        </div>
         
-        {/* Flight Passengers dropdown */}
+        {/* Flight Passengers dropdown with standardized styling */}
         <div className="relative" ref={flightPassengersRef}>
           <div
-            className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border rounded-lg cursor-pointer flex items-center"
+            className={formStyles.dropdown}
             onClick={() => toggleDropdown('flightPassengers')}
           >
-            <UserGroupIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2" />
+            <div className={formStyles.iconContainer}>
+              <UserGroupIcon className={formStyles.icon} />
+            </div>
             <span>{getTotalPassengers()}</span>
             <ChevronDownIcon className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${openDropdown === 'flightPassengers' ? 'rotate-180' : ''}`} />
           </div>
           
-          {/* Passengers dropdown */}
+          {/* Passengers dropdown - standardized counter buttons */}
           {openDropdown === 'flightPassengers' && (
-            <div className="absolute z-30 w-full right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg p-3 sm:p-4">
+            <div className="absolute z-50 w-full right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg p-3 sm:p-4">
               {/* Adults */}
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <div>
@@ -371,7 +428,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
                 <div className="flex items-center">
                   <button
                     type="button"
-                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${passengers.adults <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={passengers.adults <= 1 ? counterButtonStyles.disabled : counterButtonStyles.enabled}
                     onClick={() => handlePassengerChange('adults', passengers.adults - 1)}
                     disabled={passengers.adults <= 1}
                   >
@@ -380,7 +437,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
                   <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">{passengers.adults}</span>
                   <button
                     type="button"
-                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${passengers.adults + passengers.children + passengers.infants >= 9 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={passengers.adults + passengers.children + passengers.infants >= 9 ? counterButtonStyles.disabled : counterButtonStyles.enabled}
                     onClick={() => handlePassengerChange('adults', passengers.adults + 1)}
                     disabled={passengers.adults + passengers.children + passengers.infants >= 9}
                   >
@@ -389,7 +446,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
                 </div>
               </div>
               
-              {/* Children */}
+              {/* Children - with standardized styling */}
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <div>
                   <div className="font-medium text-xs sm:text-sm">Trẻ em</div>
@@ -398,7 +455,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
                 <div className="flex items-center">
                   <button
                     type="button"
-                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${passengers.children <= 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={passengers.children <= 0 ? counterButtonStyles.disabled : counterButtonStyles.enabled}
                     onClick={() => handlePassengerChange('children', passengers.children - 1)}
                     disabled={passengers.children <= 0}
                   >
@@ -407,7 +464,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
                   <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">{passengers.children}</span>
                   <button
                     type="button"
-                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${passengers.adults + passengers.children + passengers.infants >= 9 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={passengers.adults + passengers.children + passengers.infants >= 9 ? counterButtonStyles.disabled : counterButtonStyles.enabled}
                     onClick={() => handlePassengerChange('children', passengers.children + 1)}
                     disabled={passengers.adults + passengers.children + passengers.infants >= 9}
                   >
@@ -416,7 +473,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
                 </div>
               </div>
               
-              {/* Infants */}
+              {/* Infants - with standardized styling */}
               <div className="flex items-center justify-between">
                 <div>
                   <div className="font-medium text-xs sm:text-sm">Em bé</div>
@@ -425,7 +482,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
                 <div className="flex items-center">
                   <button
                     type="button"
-                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${passengers.infants <= 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={passengers.infants <= 0 ? counterButtonStyles.disabled : counterButtonStyles.enabled}
                     onClick={() => handlePassengerChange('infants', passengers.infants - 1)}
                     disabled={passengers.infants <= 0}
                   >
@@ -434,7 +491,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
                   <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">{passengers.infants}</span>
                   <button
                     type="button"
-                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${passengers.infants >= passengers.adults || passengers.adults + passengers.children + passengers.infants >= 9 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={(passengers.infants >= passengers.adults || passengers.adults + passengers.children + passengers.infants >= 9) ? counterButtonStyles.disabled : counterButtonStyles.enabled}
                     onClick={() => handlePassengerChange('infants', passengers.infants + 1)}
                     disabled={passengers.infants >= passengers.adults || passengers.adults + passengers.children + passengers.infants >= 9}
                   >
@@ -447,11 +504,11 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({ showTripType = fals
         </div>
       </div>
       
-      {/* Search Button */}
+      {/* Search Button with standardized styling */}
       <div className="flex justify-center">
         <Button 
           type="submit" 
-          className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white py-2 sm:py-3 px-4 sm:px-8 text-sm sm:text-base rounded-full shadow-md hover:shadow-lg transition-all w-full sm:w-auto sm:min-w-32 md:w-44"
+          className={formStyles.searchButton}
         >
           <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
           Tìm kiếm

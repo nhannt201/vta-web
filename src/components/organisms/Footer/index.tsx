@@ -73,9 +73,9 @@ const Footer = () => {
               <Image 
                 src="/images/vietnam-tickets-logo.png"
                 alt="Vietnam Tickets"
-                width={300}
-                height={70}
-                style={{ width: '320px', height: 'auto' }} 
+                width={320}
+                height={74}
+                style={{ width: 'auto', height: 'auto' }} 
               />
             </div>
             <h2 className="text-lg font-bold uppercase mb-3">CÔNG TY CỔ PHẦN VIỆT NAM TICKETS</h2>

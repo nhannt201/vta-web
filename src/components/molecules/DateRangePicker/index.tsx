@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { format, addDays, isAfter, isBefore, isSameDay, startOfDay, getYear, getMonth, endOfMonth, startOfMonth, eachDayOfInterval, getDay } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon } from '@heroicons/react/24/outline';
-
+import { formStyles } from '@/styles/formStyles';
 
 type DateSelectionMode = 'single' | 'range';
 
@@ -225,18 +225,45 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     return `${formatDisplayDate(startDate)} - ${formatDisplayDate(endDate)}`;
   };
   
+  // Add a function to render date badges within the input
+  const renderDateLabels = () => {
+    if (mode === 'single' || !startDate) {
+      return null;
+    }
+    
+    return (
+      <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-2.5 z-10 flex space-x-1 text-[8px] sm:text-[10px]">
+        <span className={`bg-blue-100 text-blue-700 px-1 py-0.5 rounded-sm font-medium`}>
+          {startPlaceholder}
+        </span>
+        {endDate && (
+          <span className={`bg-red-100 text-red-700 px-1 py-0.5 rounded-sm font-medium`}>
+            {endPlaceholder}
+          </span>
+        )}
+      </div>
+    );
+  };
+  
   return (
     <div ref={ref} className={`relative ${className}`}>
-      {/* Custom input field */}
+      {/* Custom input field with standardized styling */}
       <div 
         className="relative cursor-pointer"
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="relative flex items-center">
-          <CalendarDaysIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2" />
+          {/* Icon with standardized styling */}
+          <div className={formStyles.iconContainer}>
+            <CalendarDaysIcon className={formStyles.icon} />
+          </div>
+          
+          {/* Add date labels */}
+          {renderDateLabels()}
+          
           <input
             type="text"
-            className="w-full pl-8 sm:pl-10 pr-4 sm:pr-8 py-2 sm:py-3 text-xs sm:text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+            className={formStyles.input}
             placeholder={mode === 'single' ? placeholder : `${startPlaceholder} - ${endPlaceholder}`}
             value={getInputDisplayText()}
             readOnly
@@ -244,15 +271,23 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         </div>
       </div>
       
-      {/* Calendar dropdown */}
+      {/* Calendar dropdown - fix z-index so it's not cut off */}
       {isOpen && (
-        <div className="absolute z-40 mt-1 sm:mt-2 bg-white rounded-lg shadow-lg border border-gray-200 p-2 sm:p-4 left-0 w-[300px] sm:w-[320px] date-range-dropdown">
-          {/* Selection status */}
+        <div className="absolute z-50 mt-1 sm:mt-2 bg-white rounded-lg shadow-lg border border-gray-300 p-2 sm:p-4 left-0 w-[300px] sm:w-[320px] date-range-dropdown">
+          {/* Selection status with improved styling */}
           {mode === 'range' && (
-            <div className="text-xs sm:text-sm text-gray-500 mb-1 sm:mb-2 text-center">
-              {!firstSelectedDate 
-                ? 'Chọn ngày đi' 
-                : 'Chọn ngày về'}
+            <div className="mb-3 sm:mb-4">
+              <div className="flex space-x-1 items-center justify-center">
+                {!firstSelectedDate ? (
+                  <div className="px-2 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-medium">
+                    Chọn {startPlaceholder.toLowerCase()}
+                  </div>
+                ) : (
+                  <div className="px-2 py-1 bg-red-50 text-red-600 rounded-full text-xs font-medium">
+                    Chọn {endPlaceholder.toLowerCase()}
+                  </div>
+                )}
+              </div>
             </div>
           )}
           
@@ -308,8 +343,10 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   cellClass += "hover:bg-blue-50 cursor-pointer ";
                 }
                 
-                if (isStart || isEnd) {
+                if (isStart) {
                   cellClass += "bg-blue-500 text-white hover:bg-blue-600 ";
+                } else if (isEnd) {
+                  cellClass += "bg-red-500 text-white hover:bg-red-600 ";
                 } else if (isRange || isPrev) {
                   cellClass += "bg-blue-100 ";
                 }
@@ -322,22 +359,32 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                     onMouseEnter={() => handleMouseEnter(date)}
                     onMouseLeave={handleMouseLeave}
                   >
-                    {format(date, 'd')}
+                    <span className="relative z-10">
+                      {format(date, 'd')}
+                    </span>
+                    
+                    {/* Add small label indicators for start/end dates */}
+                    {isStart && (
+                      <span className="absolute -top-1 -left-1 z-20 w-2 h-2 bg-blue-200 rounded-full"></span>
+                    )}
+                    {isEnd && (
+                      <span className="absolute -top-1 -right-1 z-20 w-2 h-2 bg-red-200 rounded-full"></span>
+                    )}
                   </div>
                 );
               })}
             </div>
           </div>
           
-          {/* Footer with helpful buttons */}
-          <div className="mt-2 sm:mt-4 flex justify-between">
+          {/* Footer with helpful buttons - update colors to match */}
+          <div className="mt-3 sm:mt-5 flex justify-between">
             <button
               type="button"
               onClick={() => {
                 onChange(new Date());
                 if (mode === 'single') setIsOpen(false);
               }}
-              className="text-xs sm:text-sm text-blue-600 hover:text-blue-800"
+              className="text-xs sm:text-sm text-blue-500 hover:text-blue-700"
             >
               Hôm nay
             </button>
@@ -365,6 +412,20 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
               Đóng
             </button>
           </div>
+          
+          {/* Legend for start and end dates */}
+          {mode === 'range' && (
+            <div className="mt-2 pt-2 border-t border-gray-100 flex justify-center space-x-4">
+              <div className="flex items-center text-[10px] text-gray-500">
+                <span className="w-2 h-2 bg-blue-500 rounded-full mr-1"></span>
+                <span>{startPlaceholder}</span>
+              </div>
+              <div className="flex items-center text-[10px] text-gray-500">
+                <span className="w-2 h-2 bg-red-500 rounded-full mr-1"></span>
+                <span>{endPlaceholder}</span>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

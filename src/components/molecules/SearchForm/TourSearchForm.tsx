@@ -5,12 +5,13 @@ import {
   UserGroupIcon,
   MagnifyingGlassIcon,
   ChevronDownIcon,
-  MapPinIcon
+  GlobeAsiaAustraliaIcon,
 } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
 import DateRangePicker from '../../molecules/DateRangePicker';
 import { useSearchForm, scrollIntoViewWithinContainer } from './SearchFormContext';
 import { airports, Airport } from '@/config/site';
+import { formStyles, counterButtonStyles } from '@/styles/formStyles';
 
 const TourSearchForm: React.FC = () => {
   const router = useRouter();
@@ -31,6 +32,7 @@ const TourSearchForm: React.FC = () => {
   // Refs for click outside detection
   const tourDestinationRef = useRef<HTMLDivElement>(null);
   const tourPassengersRef = useRef<HTMLDivElement>(null);
+  
   
   // Handle search input changes
   const handleTourDestinationSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -115,13 +117,15 @@ const TourSearchForm: React.FC = () => {
   
   return (
     <form onSubmit={handleSearch} className="flex flex-col">
-      {/* Tour destination input */}
+      {/* Tour destination input with standardized colors */}
       <div className="mb-2 sm:mb-4 relative" ref={tourDestinationRef}>
         <div className="relative">
-          <MapPinIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2" />
+          <div className={formStyles.iconContainer}>
+            <GlobeAsiaAustraliaIcon className={formStyles.icon} />
+          </div>
           <input
             type="text"
-            className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+            className={formStyles.input}
             placeholder="Bạn muốn du lịch đến đâu?"
             value={tourDestination}
             onChange={handleTourDestinationSearch}
@@ -133,8 +137,8 @@ const TourSearchForm: React.FC = () => {
           />
         </div>
         {showTourDestinationSuggestions && (
-          <div className="absolute z-30 mt-1 bg-white border border-gray-200 rounded-md shadow-lg w-full">
-            <div className="tour-destination-suggestions-container max-h-48 sm:max-h-60 overflow-y-auto">
+          <div className={`${formStyles.dropdownContainer}`}>
+            <div className="tour-destination-suggestions-container overflow-y-auto" style={{ maxHeight: '250px' }}>
               {getFilteredTourDestinations().map((destination) => (
                 <div
                   key={destination.code}
@@ -150,30 +154,34 @@ const TourSearchForm: React.FC = () => {
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 mb-3 sm:mb-6">
-        {/* Tour dates */}
-        <DateRangePicker 
-          mode="range"
-          startDate={tourStartDate}
-          endDate={tourEndDate}
-          onChange={handleTourDateChange}
-          minDate={new Date()}
-          startPlaceholder="Ngày bắt đầu"
-          endPlaceholder="Ngày kết thúc"
-        />
+        {/* Tour dates - simplified to use our enhanced component */}
+        <div className="relative">
+          <DateRangePicker 
+            mode="range"
+            startDate={tourStartDate}
+            endDate={tourEndDate}
+            onChange={handleTourDateChange}
+            minDate={new Date()}
+            startPlaceholder="Ngày bắt đầu"
+            endPlaceholder="Ngày kết thúc"
+          />
+        </div>
         
-        {/* Travelers */}
+        {/* Travelers with standardized colors */}
         <div className="relative" ref={tourPassengersRef}>
           <div
-            className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border rounded-lg cursor-pointer flex items-center"
+            className={formStyles.dropdown}
             onClick={() => toggleDropdown('tourPassengers')}
           >
-            <UserGroupIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2" />
+            <div className={formStyles.iconContainer}>
+              <UserGroupIcon className={formStyles.icon} />
+            </div>
             <span>{`${tourTravelers} du khách`}</span>
             <ChevronDownIcon className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${openDropdown === 'tourPassengers' ? 'rotate-180' : ''}`} />
           </div>
           
           {openDropdown === 'tourPassengers' && (
-            <div className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg p-3 sm:p-4">
+            <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg p-3 sm:p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="font-medium text-xs sm:text-sm">Du khách</div>
@@ -181,7 +189,7 @@ const TourSearchForm: React.FC = () => {
                 <div className="flex items-center">
                   <button
                     type="button"
-                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${tourTravelers <= 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={tourTravelers <= 1 ? counterButtonStyles.disabled : counterButtonStyles.enabled}
                     onClick={() => handleTravelersChange(-1)}
                     disabled={tourTravelers <= 1}
                   >
@@ -190,7 +198,7 @@ const TourSearchForm: React.FC = () => {
                   <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">{tourTravelers}</span>
                   <button
                     type="button"
-                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${tourTravelers >= 20 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'}`}
+                    className={tourTravelers >= 20 ? counterButtonStyles.disabled : counterButtonStyles.enabled}
                     onClick={() => handleTravelersChange(1)}
                     disabled={tourTravelers >= 20}
                   >
@@ -207,7 +215,7 @@ const TourSearchForm: React.FC = () => {
       <div className="flex justify-center">
         <Button 
           type="submit" 
-          className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white py-2 sm:py-3 px-4 sm:px-8 text-sm sm:text-base rounded-full shadow-md hover:shadow-lg transition-all w-full sm:w-auto sm:min-w-32 md:w-44"
+          className={formStyles.searchButton}
         >
           <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
           Tìm kiếm

@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
-
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   PaperAirplaneIcon, 
   BuildingOfficeIcon, 
@@ -22,6 +21,11 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
   const [searchType, setSearchType] = useState<'flight' | 'hotel' | 'tour'>('flight');
   const [isDesktop, setIsDesktop] = useState(false);
   
+  // Use useMemo to prevent unnecessary re-rendering of form components
+  const flightForm = useMemo(() => <FlightSearchForm showTripType={showTripType} />, [showTripType]);
+  const hotelForm = useMemo(() => <HotelSearchForm />, []);
+  const tourForm = useMemo(() => <TourSearchForm />, []);
+  
   // Check if the screen is desktop-sized
   useEffect(() => {
     const checkIfDesktop = () => {
@@ -38,10 +42,24 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     return () => window.removeEventListener('resize', checkIfDesktop);
   }, []);
   
-  // Add this function to prevent default scrolling behavior when dropdowns are toggled
+  // Prevent default scrolling behavior when dropdowns are toggled
   const handleDropdownClick = (e: React.MouseEvent) => {
-    // Prevent event from bubbling up which might cause unwanted page scrolls
     e.stopPropagation();
+  };
+
+  // Handle tab changes
+  const handleTabChange = (type: 'flight' | 'hotel' | 'tour') => {
+    if (type !== searchType) {
+      setSearchType(type);
+    }
+  };
+
+  // Generate tab button class based on active state
+  const getTabClass = (type: 'flight' | 'hotel' | 'tour') => {
+    return `relative py-2 sm:py-2.5 px-3 sm:px-5 md:px-6 font-medium text-xs sm:text-sm rounded-md transition-all duration-200 flex-1 
+      ${searchType === type 
+        ? `bg-blue-600 text-white shadow-md` 
+        : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'}`;
   };
 
   return (
@@ -122,41 +140,70 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           transition={{ delay: 0.2, duration: 0.5 }}
           onClick={handleDropdownClick}
         >
-          {/* Search Type Tabs - Improved for small screens */}
-          <div className="flex flex-wrap border-b mb-4 sm:mb-6">
+          {/* Search Type Tabs */}
+          <div className="flex flex-wrap bg-gray-100 p-1 rounded-lg mb-5 sm:mb-6">
+            {/* Flight Tab */}
             <button
-              className={`pb-2 sm:pb-3 px-2 sm:px-4 md:px-6 font-medium text-xs sm:text-sm ${searchType === 'flight' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600'}`}
-              onClick={() => setSearchType('flight')}
+              className={getTabClass('flight')}
+              onClick={() => handleTabChange('flight')}
             >
-              <div className="flex items-center">
+              <div className="flex items-center justify-center">
                 <PaperAirplaneIcon className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                 Vé máy bay
               </div>
+              {searchType !== 'flight' && (
+                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                  w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"></div>
+              )}
             </button>
+            
+            {/* Hotel Tab */}
             <button
-              className={`pb-2 sm:pb-3 px-2 sm:px-4 md:px-6 font-medium text-xs sm:text-sm ${searchType === 'hotel' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600'}`}
-              onClick={() => setSearchType('hotel')}
+              className={getTabClass('hotel')}
+              onClick={() => handleTabChange('hotel')}
             >
-              <div className="flex items-center">
+              <div className="flex items-center justify-center">
                 <BuildingOfficeIcon className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                 Khách sạn
               </div>
+              {searchType !== 'hotel' && (
+                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                  w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"></div>
+              )}
             </button>
+            
+            {/* Tour Tab */}
             <button
-              className={`pb-2 sm:pb-3 px-2 sm:px-4 md:px-6 font-medium text-xs sm:text-sm ${searchType === 'tour' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600'}`}
-              onClick={() => setSearchType('tour')}
+              className={getTabClass('tour')}
+              onClick={() => handleTabChange('tour')}
             >
-              <div className="flex items-center">
+              <div className="flex items-center justify-center">
                 <GlobeAsiaAustraliaIcon className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                Tour
+                Tour du lịch
               </div>
+              {searchType !== 'tour' && (
+                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                  w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"></div>
+              )}
             </button>
           </div>
           
+          {/* Tab Content with Simple Fade Animation */}
           <div className="relative">
-            {searchType === 'flight' && <FlightSearchForm showTripType={showTripType} />}
-            {searchType === 'hotel' && <HotelSearchForm />}
-            {searchType === 'tour' && <TourSearchForm />}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={searchType}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="w-full"
+              >
+                {searchType === 'flight' && flightForm}
+                {searchType === 'hotel' && hotelForm}
+                {searchType === 'tour' && tourForm}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </motion.div>
       </SearchFormContextProvider>
