@@ -39,6 +39,9 @@ const HeroSection = () => {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [isMediumScreen, setIsMediumScreen] = useState(false);
+  const [isVerySmallScreen, setIsVerySmallScreen] = useState(false);
+  const [isExtremelySmallScreen, setIsExtremelySmallScreen] = useState(false);
+  const [windowHeight, setWindowHeight] = useState(0);
   
   // Switch to next banner
   const nextBanner = () => {
@@ -58,8 +61,11 @@ const HeroSection = () => {
       const header = document.querySelector('header');
       const headerHeightValue = header ? header.offsetHeight : 0;
       setHeaderHeight(headerHeightValue);
+      setWindowHeight(window.innerHeight);
       
       // Set screen size flags
+      setIsExtremelySmallScreen(window.innerWidth < 375);
+      setIsVerySmallScreen(window.innerWidth >= 375 && window.innerWidth < 400);
       setIsSmallScreen(window.innerWidth < 640);
       setIsMediumScreen(window.innerWidth >= 640 && window.innerWidth < 1024);
     };
@@ -88,6 +94,9 @@ const HeroSection = () => {
     }
     return { height: '100vh' };
   };
+
+  // Check if we have enough vertical space for showing subtitle
+  const hasEnoughVerticalSpace = windowHeight > 500;
 
   return (
     <section className="relative" style={getSectionStyle()}>
@@ -142,26 +151,54 @@ const HeroSection = () => {
           {isSmallScreen ? (
             // Small screen layout - Add text above search form
             <div className="flex flex-col justify-center items-center h-full">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7 }}
-                className="text-center mb-4 w-full"
-              >
-                <span className="inline-block mb-2 bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs font-medium">Vietnam Tickets</span>
-                <Title className="text-white mb-2 text-2xl font-bold">
-                  {bannerData[currentBanner].title}
-                </Title>
-                <Paragraph className="text-gray-200 text-sm mb-3 max-w-xs mx-auto">
-                  {bannerData[currentBanner].subtitle}
-                </Paragraph>
-              </motion.div>
+              {isExtremelySmallScreen ? (
+                // Extra small screen (<320px) - Hide text completely
+                null
+              ) : isVerySmallScreen ? (
+                // Very small screen (320-399px) - Show small but readable text
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7 }}
+                  className="text-center mb-2 w-full"
+                >
+                  <span className="inline-block mb-1 bg-blue-600 text-white px-1.5 py-0.5 rounded-full text-[10px] font-medium">Vietnam Tickets</span>
+                  <Title className="text-white mb-1 text-base sm:text-lg font-bold break-words hyphens-auto">
+                    {bannerData[currentBanner].title}
+                  </Title>
+                  {hasEnoughVerticalSpace && (
+                    <Paragraph className="text-gray-200 text-xs mb-2 max-w-xs mx-auto line-clamp-2">
+                      {bannerData[currentBanner].subtitle}
+                    </Paragraph>
+                  )}
+                </motion.div>
+              ) : (
+                // Small screen (400-639px) - Show normal text
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7 }}
+                  className="text-center mb-4 w-full"
+                >
+                  <span className="inline-block mb-2 bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs font-medium">Vietnam Tickets</span>
+                  <Title className="text-white mb-2 text-2xl font-bold">
+                    {bannerData[currentBanner].title}
+                  </Title>
+                  <Paragraph className="text-gray-200 text-sm mb-3 max-w-xs mx-auto">
+                    {bannerData[currentBanner].subtitle}
+                  </Paragraph>
+                </motion.div>
+              )}
               
               <motion.div
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.2 }}
-                className="w-full bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10 shadow-lg"
+                className={`w-full bg-white/10 backdrop-blur-sm ${isExtremelySmallScreen ? 'p-2' : isVerySmallScreen ? 'p-3' : 'p-4'} rounded-xl border border-white/10 shadow-lg`}
+                style={{ 
+                  maxHeight: isExtremelySmallScreen ? 'calc(100vh - 80px)' : 'auto',
+                  overflowY: isExtremelySmallScreen ? 'auto' : 'visible'
+                }}
               >
                 <SearchForm />
               </motion.div>
