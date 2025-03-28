@@ -47,50 +47,93 @@ const featuredDestinations = [
 const AnimatedWorldMap = () => {
   const [mapInView, setMapInView] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
+  const [screenSize, setScreenSize] = useState<'sm' | 'md' | 'lg'>('lg');
   
-  // Locations for the map with relative positioning (percentages), names and images
+  // Update screen size based on window width
+  useEffect(() => {
+    const handleResize = () => {
+      if (typeof window !== 'undefined') {
+        if (window.innerWidth < 640) {
+          setScreenSize('sm');
+        } else if (window.innerWidth < 1024) {
+          setScreenSize('md');
+        } else {
+          setScreenSize('lg');
+        }
+      }
+    };
+    
+    // Set initial size
+    handleResize();
+    
+    // Add event listener
+    window.addEventListener('resize', handleResize);
+    
+    // Clean up
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+  
+  // Locations for the map with responsive positioning for different screen sizes
   const locations = [
     { 
       id: 1, 
-      top: '30%', 
-      left: '12%', 
       name: 'Vancouver',
-      image: 'https://images.pexels.com/photos/2382868/pexels-photo-2382868.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+      image: 'https://images.pexels.com/photos/2382868/pexels-photo-2382868.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      position: {
+        sm: { top: '25%', left: '15%' },
+        md: { top: '28%', left: '14%' },
+        lg: { top: '30%', left: '12%' },
+      }
     },
     { 
       id: 2, 
-      top: '35%', 
-      left: '25%', 
       name: 'New York',
-      image: 'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+      image: 'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      position: {
+        sm: { top: '28%', left: '27%' },
+        md: { top: '32%', left: '26%' },
+        lg: { top: '35%', left: '25%' },
+      }
     },
     { 
       id: 3, 
-      top: '25%', 
-      left: '42%', 
       name: 'London',
-      image: 'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+      image: 'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      position: {
+        sm: { top: '22%', left: '45%' },
+        md: { top: '23%', left: '43%' },
+        lg: { top: '25%', left: '42%' },
+      }
     },
     { 
       id: 4, 
-      top: '38%', 
-      left: '55%', 
       name: 'Dubai',
-      image: 'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+      image: 'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      position: {
+        sm: { top: '35%', left: '60%' },
+        md: { top: '36%', left: '57%' },
+        lg: { top: '38%', left: '55%' },
+      }
     },
     { 
       id: 5, 
-      top: '70%', 
-      left: '78%', 
       name: 'Sydney',
-      image: 'https://images.pexels.com/photos/1878293/pexels-photo-1878293.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+      image: 'https://images.pexels.com/photos/1878293/pexels-photo-1878293.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      position: {
+        sm: { top: '72%', left: '82%' },
+        md: { top: '71%', left: '80%' },
+        lg: { top: '70%', left: '78%' },
+      }
     },
     { 
       id: 6, 
-      top: '32%', 
-      left: '82%', 
       name: 'Tokyo',
-      image: 'https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+      image: 'https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      position: {
+        sm: { top: '29%', left: '86%' },
+        md: { top: '30%', left: '84%' },
+        lg: { top: '32%', left: '82%' },
+      }
     },
   ];
 
@@ -143,8 +186,8 @@ const AnimatedWorldMap = () => {
             <motion.div 
               className="absolute" 
               style={{ 
-                top: location.top, 
-                left: location.left,
+                top: location.position[screenSize].top, 
+                left: location.position[screenSize].left,
                 // Ensure the location marker doesn't get cut off at the edges
                 transform: 'translate(-50%, -50%)',
               }}
@@ -171,13 +214,13 @@ const AnimatedWorldMap = () => {
                 }}
               >
                 {/* Circular image */}
-                <div className="relative h-10 w-10 md:h-12 md:w-12 rounded-full overflow-hidden border-2 border-white shadow-lg mb-1">
+                <div className="relative h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 rounded-full overflow-hidden border-2 border-white shadow-lg mb-1">
                   <Image
                     src={location.image}
                     alt={location.name}
                     fill
                     className="object-cover"
-                    sizes="(max-width: 768px) 40px, 48px"
+                    sizes="(max-width: 640px) 32px, (max-width: 768px) 40px, 48px"
                   />
                   {/* Pulsing effect */}
                   <motion.div 
@@ -195,7 +238,7 @@ const AnimatedWorldMap = () => {
                 
                 {/* Location name */}
                 <motion.div 
-                  className="bg-white/80 backdrop-blur-sm px-2 py-0.5 rounded-full text-xs font-medium shadow-md whitespace-nowrap"
+                  className="bg-white/80 backdrop-blur-sm px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-medium shadow-md whitespace-nowrap"
                   initial={{ opacity: 0, y: -5 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + index * 0.1, duration: 0.3 }}
