@@ -52,46 +52,47 @@ const AnimatedWorldMap = () => {
   const locations = [
     { 
       id: 1, 
-      top: '80px', 
-      left: '50px', 
+      top: '100px', 
+      left: '80px', 
+      name: 'Vancouver',
+      image: 'https://images.pexels.com/photos/2382868/pexels-photo-2382868.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+    },
+    { 
+      id: 2, 
+      top: '130px', 
+      left: '190px', 
       name: 'New York',
       image: 'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
     { 
-      id: 2, 
-      top: '150px', 
-      left: '170px', 
+      id: 3, 
+      top: '90px', 
+      left: '310px', 
       name: 'London',
       image: 'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
     { 
-      id: 3, 
-      top: '250px', 
-      left: '250px', 
-      name: 'Paris',
-      image: 'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
-    },
-    { 
       id: 4, 
-      top: '200px', 
-      left: '350px', 
+      top: '160px', 
+      left: '420px', 
       name: 'Dubai',
       image: 'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
     { 
       id: 5, 
-      top: '150px', 
-      left: '500px', 
-      name: 'Tokyo',
-      image: 'https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
-    },
-    { 
-      id: 6, 
       top: '280px', 
       left: '570px', 
       name: 'Sydney',
       image: 'https://images.pexels.com/photos/1878293/pexels-photo-1878293.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
+    { 
+      id: 6, 
+      top: '150px', 
+      left: '600px', 
+      name: 'Tokyo',
+      image: 'https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+    },
+    
   ];
 
   // Set up intersection observer to detect when map is in view
