@@ -13,6 +13,7 @@ import NewsSection from '../../organisms/NewsSection';
 import ContactSection from '../../organisms/ContactSection';
 import Footer from '../../organisms/Footer';
 import BackToTop from '../../atoms/BackToTop';
+import Newsletter from '../../organisms/Newsletter';
 
 const HomePage = () => {
   return (
@@ -27,6 +28,7 @@ const HomePage = () => {
       <ExploreStaysSection />
       <Testimonials />
       <NewsSection />
+      <Newsletter />
       <ContactSection />
       <PartnersSections />
       <Footer />

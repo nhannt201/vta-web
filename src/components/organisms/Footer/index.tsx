@@ -160,46 +160,6 @@ const Footer = () => {
           />
         </div>
         
-              {/* Improved Inline Newsletter section */}
-              <div className="bg-gray-800 rounded-lg p-4 mb-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-blue-900 text-blue-200">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                </svg>
-              </div>
-              <div>
-                <h4 className="text-white text-sm font-semibold">Đăng ký nhận thông tin ưu đãi</h4>
-                <p className="text-gray-300 text-xs">Nhận khuyến mãi và cập nhật mới nhất từ Vietnam Tickets</p>
-              </div>
-            </div>
-            
-            {isSubmitted ? (
-              <div className="text-center py-1 px-4 rounded text-xs bg-green-900 text-green-100">
-                Cảm ơn bạn đã đăng ký!
-              </div>
-            ) : (
-              <form className="flex w-full md:w-auto gap-2 flex-1 max-w-md" onSubmit={handleNewsletterSubmit}>
-                <input
-                  type="email"
-                  placeholder="Email của bạn"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="rounded-md px-3 py-2 text-xs border flex-grow w-full bg-gray-700 border-gray-600 text-white focus:ring-blue-500 focus:border-blue-500"
-                  required
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition duration-300 text-xs font-medium whitespace-nowrap"
-                >
-                  Đăng ký
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-        
         {/* Copyright, Social and Payment Partners in 3-column layout */}
         <div className="border-t border-gray-800 pt-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">

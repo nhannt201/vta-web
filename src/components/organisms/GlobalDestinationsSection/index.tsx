@@ -14,28 +14,32 @@ const featuredDestinations = [
     name: 'Paris', 
     country: 'Pháp', 
     hotel: 'Từ 350 khách sạn',
+    price: 'Từ 12,500,000 VND',
     image: 'https://picsum.photos/300/300?random=101' 
   },
   { 
     id: 2, 
-    name: 'Tokyo', 
-    country: 'Nhật Bản', 
-    hotel: 'Từ 420 khách sạn',
-    image: 'https://picsum.photos/300/300?random=102' 
-  },
-  { 
-    id: 3, 
     name: 'New York', 
     country: 'Hoa Kỳ', 
     hotel: 'Từ 510 khách sạn',
+    price: 'Từ 25,800,000 VND',
     image: 'https://picsum.photos/300/300?random=103' 
   },
   { 
+    id: 3, 
+    name: 'London', 
+    country: 'Anh Quốc', 
+    hotel: 'Từ 480 khách sạn',
+    price: 'Từ 21,300,000 VND',
+    image: 'https://picsum.photos/300/300?random=105' 
+  },
+  { 
     id: 4, 
-    name: 'Venice', 
-    country: 'Ý', 
-    hotel: 'Từ 280 khách sạn',
-    image: 'https://picsum.photos/300/300?random=104' 
+    name: 'Dubai', 
+    country: 'UAE', 
+    hotel: 'Từ 320 khách sạn',
+    price: 'Từ 18,900,000 VND',
+    image: 'https://picsum.photos/300/300?random=106' 
   },
 ];
 
@@ -150,7 +154,12 @@ const DestinationCard = ({ destination, index }: { destination: typeof featuredD
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-110"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          
+          {/* Price tag that appears on hover */}
+          <div className="absolute bottom-0 left-0 right-0 p-3 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+            <p className="text-white font-bold text-lg drop-shadow-md">{destination.price}</p>
+          </div>
         </div>
       </div>
       
