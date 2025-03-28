@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { format, addDays, isAfter, isBefore, isSameDay, startOfDay, getYear, getMonth, endOfMonth, startOfMonth, eachDayOfInterval, getDay } from 'date-fns';
 import { vi } from 'date-fns/locale';
-import { ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon } from '@heroicons/react/24/outline';
+import { ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { formStyles } from '@/styles/formStyles';
 
 type DateSelectionMode = 'single' | 'range';
@@ -74,22 +75,51 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const [selectionState, setSelectionState] = useState<'start' | 'end' | null>(null);
   // Track the first selected date for comparison
   const [firstSelectedDate, setFirstSelectedDate] = useState<Date | null>(null);
+  // State to track if component is mounted (for client-side rendering)
+  const [isMounted, setIsMounted] = useState(false);
   
   const ref = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
   
-  // Close picker when clicking outside
+  // Check if component is mounted for client-side portal rendering
+  useEffect(() => {
+    setIsMounted(true);
+    return () => setIsMounted(false);
+  }, []);
+  
+  // Close picker when clicking outside the modal
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
+      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
     
-    document.addEventListener('mousedown', handleClickOutside);
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, []);
+  }, [isOpen]);
+  
+  // Handle escape key press to close the modal
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    
+    if (isOpen) {
+      document.addEventListener('keydown', handleKeyDown);
+    }
+    
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
   
   // Initialize with current month/year of startDate
   useEffect(() => {
@@ -245,6 +275,198 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     );
   };
   
+  const closeModal = () => {
+    setIsOpen(false);
+  };
+  
+  // Create the modal portal
+  const renderModal = () => {
+    if (!isOpen || !isMounted) return null;
+    
+    const modalContent = (
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+        <div 
+          ref={modalRef} 
+          className="bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto"
+          style={{ animation: 'datePickerFadeIn 0.3s ease-out' }}
+        >
+          {/* Modal header with close button */}
+          <div className="sticky top-0 z-10 flex justify-between items-center p-4 border-b border-gray-100 bg-white">
+            <h3 className="font-medium text-gray-800">
+              {mode === 'range' ? 'Chọn khoảng thời gian' : 'Chọn ngày'}
+            </h3>
+            <button 
+              onClick={closeModal}
+              className="p-1 hover:bg-gray-100 rounded-full"
+              type="button"
+              aria-label="Đóng"
+            >
+              <XMarkIcon className="h-5 w-5 text-gray-500" />
+            </button>
+          </div>
+          
+          <div className="p-4">
+            {/* Selection status with improved styling */}
+            {mode === 'range' && (
+              <div className="mb-4 bg-gray-50 p-3 rounded-lg">
+                <div className="flex space-x-1 items-center justify-center">
+                  {!firstSelectedDate ? (
+                    <div className="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full text-sm font-medium">
+                      Chọn {startPlaceholder.toLowerCase()}
+                    </div>
+                  ) : (
+                    <div className="px-3 py-1.5 bg-red-50 text-red-600 rounded-full text-sm font-medium">
+                      Chọn {endPlaceholder.toLowerCase()}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+            
+            <div className="mb-4">
+              {/* Calendar header */}
+              <div className="flex justify-between items-center mb-4">
+                <button 
+                  onClick={goToPreviousMonth}
+                  className="p-2 hover:bg-gray-100 rounded-full"
+                  type="button"
+                >
+                  <ChevronLeftIcon className="h-5 w-5 text-gray-500" />
+                </button>
+                <div className="text-sm font-semibold">
+                  {MONTHS[currentMonth]} {currentYear}
+                </div>
+                <button 
+                  onClick={goToNextMonth}
+                  className="p-2 hover:bg-gray-100 rounded-full"
+                  type="button"
+                >
+                  <ChevronRightIcon className="h-5 w-5 text-gray-500" />
+                </button>
+              </div>
+              
+              {/* Weekday headers */}
+              <div className="grid grid-cols-7 mb-2">
+                {WEEKDAYS.map((day, index) => (
+                  <div key={index} className="text-center text-sm font-medium text-gray-500 py-2">
+                    {day}
+                  </div>
+                ))}
+              </div>
+              
+              {/* Calendar grid */}
+              <div className="grid grid-cols-7 gap-1">
+                {daysArray.map((date, index) => {
+                  const isCurrentMonth = getMonth(date) === currentMonth;
+                  const isDisabled = isDateDisabled(date);
+                  const isStart = isStartDate(date);
+                  const isEnd = isEndDate(date);
+                  const isRange = isInRange(date);
+                  const isPrev = isPreview(date);
+                  
+                  // Determine classes based on state
+                  let cellClass = "relative h-10 sm:h-12 flex items-center justify-center text-sm rounded-md calendar-day ";
+                  
+                  if (!isCurrentMonth) {
+                    cellClass += "text-gray-300 ";
+                  } else if (isDisabled) {
+                    cellClass += "text-gray-300 cursor-not-allowed ";
+                  } else {
+                    cellClass += "hover:bg-blue-50 cursor-pointer ";
+                  }
+                  
+                  if (isStart) {
+                    cellClass += "bg-blue-500 text-white hover:bg-blue-600 ";
+                  } else if (isEnd) {
+                    cellClass += "bg-red-500 text-white hover:bg-red-600 ";
+                  } else if (isRange || isPrev) {
+                    cellClass += "bg-blue-100 ";
+                  }
+                  
+                  return (
+                    <div
+                      key={index}
+                      className={cellClass}
+                      onClick={() => !isDisabled && handleDateClick(date)}
+                      onMouseEnter={() => handleMouseEnter(date)}
+                      onMouseLeave={handleMouseLeave}
+                    >
+                      <span className="relative z-10">
+                        {format(date, 'd')}
+                      </span>
+                      
+                      {/* Add small label indicators for start/end dates */}
+                      {isStart && (
+                        <span className="absolute -top-1 -left-1 z-20 w-2 h-2 bg-blue-200 rounded-full"></span>
+                      )}
+                      {isEnd && (
+                        <span className="absolute -top-1 -right-1 z-20 w-2 h-2 bg-red-200 rounded-full"></span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            
+            {/* Footer with helpful buttons - update colors to match */}
+            <div className="mt-5 flex justify-between border-t border-gray-100 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(new Date());
+                  if (mode === 'single') closeModal();
+                }}
+                className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
+              >
+                Hôm nay
+              </button>
+              
+              {mode === 'range' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const today = new Date();
+                    const tomorrow = addDays(today, 1);
+                    onChange(today, tomorrow);
+                    closeModal();
+                  }}
+                  className="text-sm px-3 py-2 bg-blue-50 rounded-lg text-blue-600 hover:bg-blue-100"
+                >
+                  Hôm nay - Ngày mai
+                </button>
+              )}
+              
+              <button
+                type="button"
+                onClick={closeModal}
+                className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
+              >
+                Đóng
+              </button>
+            </div>
+            
+            {/* Legend for start and end dates */}
+            {mode === 'range' && (
+              <div className="mt-2 pt-2 border-t border-gray-100 flex justify-center space-x-4">
+                <div className="flex items-center text-xs text-gray-500">
+                  <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
+                  <span>{startPlaceholder}</span>
+                </div>
+                <div className="flex items-center text-xs text-gray-500">
+                  <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
+                  <span>{endPlaceholder}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+    
+    // Use createPortal to render the modal directly to document.body
+    return createPortal(modalContent, document.body);
+  };
+  
   return (
     <div ref={ref} className={`relative ${className}`}>
       {/* Custom input field with standardized styling */}
@@ -271,163 +493,22 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         </div>
       </div>
       
-      {/* Calendar dropdown - fix z-index so it's not cut off */}
-      {isOpen && (
-        <div className="absolute z-50 mt-1 sm:mt-2 bg-white rounded-lg shadow-lg border border-gray-300 p-2 sm:p-4 left-0 w-[300px] sm:w-[320px] date-range-dropdown">
-          {/* Selection status with improved styling */}
-          {mode === 'range' && (
-            <div className="mb-3 sm:mb-4">
-              <div className="flex space-x-1 items-center justify-center">
-                {!firstSelectedDate ? (
-                  <div className="px-2 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-medium">
-                    Chọn {startPlaceholder.toLowerCase()}
-                  </div>
-                ) : (
-                  <div className="px-2 py-1 bg-red-50 text-red-600 rounded-full text-xs font-medium">
-                    Chọn {endPlaceholder.toLowerCase()}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-          
-          <div>
-            {/* Calendar header */}
-            <div className="flex justify-between items-center mb-2 sm:mb-4">
-              <button 
-                onClick={goToPreviousMonth}
-                className="p-1 hover:bg-gray-100 rounded-full"
-                type="button"
-              >
-                <ChevronLeftIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
-              </button>
-              <div className="text-xs sm:text-sm font-semibold">
-                {MONTHS[currentMonth]} {currentYear}
-              </div>
-              <button 
-                onClick={goToNextMonth}
-                className="p-1 hover:bg-gray-100 rounded-full"
-                type="button"
-              >
-                <ChevronRightIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
-              </button>
-            </div>
-            
-            {/* Weekday headers */}
-            <div className="grid grid-cols-7 mb-1 sm:mb-2">
-              {WEEKDAYS.map((day, index) => (
-                <div key={index} className="text-center text-xs sm:text-sm font-medium text-gray-500">
-                  {day}
-                </div>
-              ))}
-            </div>
-            
-            {/* Calendar grid */}
-            <div className="grid grid-cols-7 gap-1">
-              {daysArray.map((date, index) => {
-                const isCurrentMonth = getMonth(date) === currentMonth;
-                const isDisabled = isDateDisabled(date);
-                const isStart = isStartDate(date);
-                const isEnd = isEndDate(date);
-                const isRange = isInRange(date);
-                const isPrev = isPreview(date);
-                
-                // Determine classes based on state
-                let cellClass = "relative h-7 sm:h-10 flex items-center justify-center text-xs sm:text-sm rounded-md calendar-day ";
-                
-                if (!isCurrentMonth) {
-                  cellClass += "text-gray-300 ";
-                } else if (isDisabled) {
-                  cellClass += "text-gray-300 cursor-not-allowed ";
-                } else {
-                  cellClass += "hover:bg-blue-50 cursor-pointer ";
-                }
-                
-                if (isStart) {
-                  cellClass += "bg-blue-500 text-white hover:bg-blue-600 ";
-                } else if (isEnd) {
-                  cellClass += "bg-red-500 text-white hover:bg-red-600 ";
-                } else if (isRange || isPrev) {
-                  cellClass += "bg-blue-100 ";
-                }
-                
-                return (
-                  <div
-                    key={index}
-                    className={cellClass}
-                    onClick={() => !isDisabled && handleDateClick(date)}
-                    onMouseEnter={() => handleMouseEnter(date)}
-                    onMouseLeave={handleMouseLeave}
-                  >
-                    <span className="relative z-10">
-                      {format(date, 'd')}
-                    </span>
-                    
-                    {/* Add small label indicators for start/end dates */}
-                    {isStart && (
-                      <span className="absolute -top-1 -left-1 z-20 w-2 h-2 bg-blue-200 rounded-full"></span>
-                    )}
-                    {isEnd && (
-                      <span className="absolute -top-1 -right-1 z-20 w-2 h-2 bg-red-200 rounded-full"></span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          
-          {/* Footer with helpful buttons - update colors to match */}
-          <div className="mt-3 sm:mt-5 flex justify-between">
-            <button
-              type="button"
-              onClick={() => {
-                onChange(new Date());
-                if (mode === 'single') setIsOpen(false);
-              }}
-              className="text-xs sm:text-sm text-blue-500 hover:text-blue-700"
-            >
-              Hôm nay
-            </button>
-            
-            {mode === 'range' && (
-              <button
-                type="button"
-                onClick={() => {
-                  const today = new Date();
-                  const tomorrow = addDays(today, 1);
-                  onChange(today, tomorrow);
-                  setIsOpen(false);
-                }}
-                className="text-xs sm:text-sm text-blue-600 hover:text-blue-800"
-              >
-                Hôm nay - Ngày mai
-              </button>
-            )}
-            
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="text-xs sm:text-sm text-gray-600 hover:text-gray-800"
-            >
-              Đóng
-            </button>
-          </div>
-          
-          {/* Legend for start and end dates */}
-          {mode === 'range' && (
-            <div className="mt-2 pt-2 border-t border-gray-100 flex justify-center space-x-4">
-              <div className="flex items-center text-[10px] text-gray-500">
-                <span className="w-2 h-2 bg-blue-500 rounded-full mr-1"></span>
-                <span>{startPlaceholder}</span>
-              </div>
-              <div className="flex items-center text-[10px] text-gray-500">
-                <span className="w-2 h-2 bg-red-500 rounded-full mr-1"></span>
-                <span>{endPlaceholder}</span>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      {/* Render modal via portal */}
+      {renderModal()}
+      
+      {/* Add animation styles */}
+      <style jsx global>{`
+        @keyframes datePickerFadeIn {
+          from {
+            opacity: 0;
+            transform: scale(0.95);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+      `}</style>
     </div>
   );
 };

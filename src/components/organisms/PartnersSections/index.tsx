@@ -95,7 +95,7 @@ const AutoScrollingPartners = ({ partners, direction = 'left', speed = 30 }: {
                 alt={partner.name}
                 fill
                 className="object-contain filter grayscale hover:grayscale-0 transition-all"
-                sizes="100px" // Add appropriate sizes based on the container width
+                sizes="(max-width: 640px) 100px, (max-width: 768px) 150px, 200px"
                 onError={(e) => {
                   e.currentTarget.style.display = 'none';
                 }}
