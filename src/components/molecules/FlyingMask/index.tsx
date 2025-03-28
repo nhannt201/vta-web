@@ -8,11 +8,11 @@ interface FlyingMaskProps {
   height: number;
   direction?: 'left' | 'right';
   customAnimation?: {
-    x?: any[];
-    y?: any[];
-    rotate?: any[];
-    scale?: any[];
-    opacity?: any[];
+    x?: (number | string)[];
+    y?: (number | string)[];
+    rotate?: number[];
+    scale?: number[];
+    opacity?: number[];
     duration?: number;
   };
 }

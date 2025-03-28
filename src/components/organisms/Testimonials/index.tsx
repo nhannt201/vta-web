@@ -231,7 +231,7 @@ const Testimonials = () => {
                         <ChatBubbleLeftIcon className="h-6 w-6 text-blue-500 absolute -top-3 -left-1" />
                         <div className="pl-4 border-l-2 border-blue-100">
                           <p className="text-gray-700 italic">
-                            "{testimonials[activeIndex].content}"
+                            &quot;{testimonials[activeIndex].content}&quot;
                           </p>
                         </div>
                       </div>

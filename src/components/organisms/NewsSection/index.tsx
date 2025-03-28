@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { CalendarIcon, UserIcon, ClockIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import { CalendarIcon, ClockIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import Button from '../../atoms/Button';
 
@@ -83,55 +83,6 @@ const NewsCategoryBadge = ({ category }: { category: string }) => {
     <span className={`${colorMap[category] || 'bg-blue-600'} text-white px-3 py-1.5 text-sm font-medium rounded-md shadow-sm`}>
       {category}
     </span>
-  );
-};
-
-const FeaturedNewsArticle = ({ news }: { news: typeof newsItems[0] }) => {
-  return (
-    <div className="relative rounded-2xl overflow-hidden shadow-xl h-[500px] group">
-      <Image 
-        src={news.image}
-        alt={news.title}
-        fill
-        className="object-cover transition-transform duration-700 group-hover:scale-105"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
-      
-      <div className="absolute top-4 left-4 z-10">
-        <NewsCategoryBadge category={news.category} />
-      </div>
-      
-      <div className="absolute bottom-0 left-0 p-8 w-full">
-        <div className="flex items-center space-x-2 text-white/80 mb-3 text-sm">
-          <CalendarIcon className="h-4 w-4" />
-          <span>{news.date}</span>
-          <span>•</span>
-          <ClockIcon className="h-4 w-4" />
-          <span>{news.readTime}</span>
-        </div>
-        
-        <h3 className="text-2xl font-bold text-white mb-4">
-          <a href={news.url} className="hover:underline">{news.title}</a>
-        </h3>
-        
-        <p className="text-white/90 mb-6 line-clamp-3">{news.excerpt}</p>
-        
-        <div className="flex justify-between items-center">
-          <div className="flex items-center space-x-2 text-white/80 text-sm">
-            <UserIcon className="h-4 w-4" />
-            <span>{news.author}</span>
-          </div>
-          
-          <Button 
-            variant="primary" 
-            href={news.url}
-            className="bg-blue-500 hover:bg-blue-600 text-sm py-2"
-          >
-            Đọc tiếp
-          </Button>
-        </div>
-      </div>
-    </div>
   );
 };
 

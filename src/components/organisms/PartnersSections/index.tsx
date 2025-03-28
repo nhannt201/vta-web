@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { airlines } from '@/config/site';
 
 // New payment partners data - exported for Footer use only

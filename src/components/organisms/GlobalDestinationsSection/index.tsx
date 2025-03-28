@@ -107,12 +107,14 @@ const AnimatedWorldMap = () => {
       { threshold: 0.3 } // Trigger when 30% of the element is visible
     );
     
-    if (mapRef.current) {
-      observer.observe(mapRef.current);
+    const currentRef = mapRef.current; // Store reference in a variable
+    
+    if (currentRef) {
+      observer.observe(currentRef);
     }
     
     return () => {
-      if (mapRef.current) observer.unobserve(mapRef.current);
+      if (currentRef) observer.unobserve(currentRef);
     };
   }, []);
   

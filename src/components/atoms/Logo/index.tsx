@@ -7,7 +7,7 @@ interface LogoProps {
   className?: string;
 }
 
-const Logo = ({ variant = 'light', className = '' }: LogoProps) => {
+const Logo = ({ className = '' }: LogoProps) => {
   // The logo already has the text built in, so we just need to display the image
   return (
     <Link href="/" className={`${className}`}>

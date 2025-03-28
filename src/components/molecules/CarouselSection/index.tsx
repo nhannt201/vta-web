@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, ReactNode, useState, useEffect } from 'react';
+import React, { useRef, ReactNode, useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import Button from '../../atoms/Button';
@@ -20,7 +20,7 @@ interface CarouselSectionProps<T extends ItemWithOptionalId> extends SectionProp
   renderItem: (item: T, index: number) => ReactNode;
   animatedIcon?: ReactNode;
   backgroundStyle?: string;
-  decorativeStyle?: string;
+  decorativeStyle?: "mixed" | "dots" | "circles" | "promo" | "luxury" | "travel"; // Updated type
   hideTitle?: boolean; // New prop to hide title section
 }
 
@@ -59,8 +59,8 @@ const CarouselSection = <T extends ItemWithOptionalId>({
     }
   };
 
-  // Function to update active index based on scroll position
-  const updateActiveIndex = () => {
+  // Wrap updateActiveIndex in useCallback
+  const updateActiveIndex = useCallback(() => {
     if (!carouselRef.current) return;
     
     const carousel = carouselRef.current;
@@ -80,16 +80,16 @@ const CarouselSection = <T extends ItemWithOptionalId>({
     const index = Math.round(scrollPosition / itemWidth);
     
     setActiveIndex(Math.min(index, items.length - 1));
-  };
+  }, [items.length]); // Add items.length as dependency
 
-  // Add scroll event listener
+  // Add scroll event listener with proper dependency
   useEffect(() => {
     const carousel = carouselRef.current;
     if (carousel) {
       carousel.addEventListener('scroll', updateActiveIndex);
       return () => carousel.removeEventListener('scroll', updateActiveIndex);
     }
-  }, []);
+  }, [updateActiveIndex]); // Add updateActiveIndex to dependency array
   
   return (
     <section id={id} className={`py-8 xs:py-10 sm:py-16 relative overflow-hidden ${backgroundStyle}`}>

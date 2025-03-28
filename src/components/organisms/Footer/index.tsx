@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Paragraph } from '../../atoms/Typography';
@@ -60,19 +60,7 @@ const SocialIconsInline = () => {
 };
 
 const Footer = () => {
-  const [email, setEmail] = useState('');
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  
-  // Handle newsletter subscription
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('Newsletter subscription for:', email);
-    setIsSubmitted(true);
-    setTimeout(() => {
-      setEmail('');
-      setIsSubmitted(false);
-    }, 3000);
-  };
+  // Removed unused state variables and function
   
   return (
     <footer className="bg-gray-900 text-white pt-10 pb-6">

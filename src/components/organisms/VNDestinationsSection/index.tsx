@@ -344,6 +344,9 @@ const VNDestinationsSection = () => {
     // Recalculate on resize
     window.addEventListener('resize', calculatePaths);
     
+    // Capture the current ref value to use in cleanup
+    const currentMapRef = mapRef.current;
+    
     // Set up intersection observer to detect when map is in view
     const observer = new IntersectionObserver(
       (entries) => {
@@ -351,19 +354,19 @@ const VNDestinationsSection = () => {
         if (entry.isIntersecting) {
           setMapInView(true);
           // Once map is in view, unobserve so it doesn't get set to false when scrolled past
-          if (mapRef.current) observer.unobserve(mapRef.current);
+          if (currentMapRef) observer.unobserve(currentMapRef);
         }
       },
       { threshold: 0.2 } // Trigger when 20% of the element is visible (reduced threshold for earlier activation)
     );
     
-    if (mapRef.current) {
-      observer.observe(mapRef.current);
+    if (currentMapRef) {
+      observer.observe(currentMapRef);
     }
     
     return () => {
       window.removeEventListener('resize', calculatePaths);
-      if (mapRef.current) observer.unobserve(mapRef.current);
+      if (currentMapRef) observer.unobserve(currentMapRef);
     };
   }, []);
 
