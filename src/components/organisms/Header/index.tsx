@@ -272,7 +272,7 @@ const Header = () => {
                     <input
                       type="text"
                       placeholder="Tìm kiếm..."
-                      className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-3 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none w-40 xl:w-56"
+                      className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-3 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none w-40 xl:w-56 lg:w-24"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onFocus={() => setIsSearchVisible(true)}

@@ -119,21 +119,19 @@ const HeroSection = () => {
           </motion.div>
         </AnimatePresence>
         
-        {/* Banner Navigation Dots - Positioned below stats boxes */}
-        <div className="absolute bottom-8 left-0 hidden lg:block z-[25] container mx-auto px-4">
-          <div className="lg:w-5/12 flex justify-center">
-            <div className="px-6 py-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 inline-flex space-x-4">
-              {bannerData.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentBanner(index)}
-                  className={`w-2 h-2 lg:w-3 lg:h-3 rounded-full transition-all duration-300 ${
-                    currentBanner === index ? 'bg-blue-500 scale-125' : 'bg-white/60'
-                  }`}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))}
-            </div>
+        {/* Banner Navigation Dots - Centered at bottom, only visible on desktop */}
+        <div className="absolute bottom-18 left-0 right-0 z-[15] hidden lg:flex justify-center items-center">
+          <div className="px-4 py-2 rounded-full bg-black/30 backdrop-blur-sm border border-white/10 inline-flex space-x-3">
+            {bannerData.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentBanner(index)}
+                className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                  currentBanner === index ? 'bg-blue-500 scale-125' : 'bg-white/60'
+                }`}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
           </div>
         </div>
       </div>

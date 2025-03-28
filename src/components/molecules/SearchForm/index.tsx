@@ -68,7 +68,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
       {isDesktop && (
         <>
           {/* Cloud 1 - Behind the plane */}
-          <div className="absolute -top-50 -left-50 z-[1]" style={{ pointerEvents: 'none' }}>
+          <div className="absolute -top-50 lg:-top-40 xl:-top-50 -left-50 z-[1]" style={{ pointerEvents: 'none' }}>
             <FlyingMask 
               imagePath="/images/herosection/top-cloud.png"
               width={250}
@@ -83,7 +83,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           </div>
           
           {/* Airplane animation - in the middle layer */}
-          <div className="absolute -top-65 -left-10 z-[2]" style={{ pointerEvents: 'none' }}>
+          <div className="absolute -top-65 lg:-top-55 xl:-top-65 -left-10 z-[2]" style={{ pointerEvents: 'none' }}>
             <FlyingMask 
               imagePath="/images/herosection/plane.png"
               direction="right"
@@ -99,7 +99,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           </div>
           
           {/* Cloud 2 - In front but positioned to not fully cover the plane */}
-          <div className="absolute -top-25 left-45 z-[3]" style={{ pointerEvents: 'none' }}>
+          <div className="absolute -top-25 lg:-top-15 xl:-top-25 left-45 z-[3]" style={{ pointerEvents: 'none' }}>
             <FlyingMask 
               imagePath="/images/herosection/bottom-cloud.png"
               width={130}
@@ -115,7 +115,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
 
 
             {/* Cloud 3 */}
-            <div className="absolute -top-25 -left-20 z-[3]" style={{ pointerEvents: 'none' }}>
+            <div className="absolute -top-25 lg:-top-15 xl:-top-25 -left-20 z-[3]" style={{ pointerEvents: 'none' }}>
                   <FlyingMask 
                     imagePath="/images/herosection/bottom-cloud.png"
                     width={140}
