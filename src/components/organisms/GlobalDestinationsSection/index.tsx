@@ -15,7 +15,7 @@ const featuredDestinations = [
     country: 'Pháp', 
     hotel: 'Từ 350 khách sạn',
     price: 'Từ 12,500,000 VND',
-    image: 'https://picsum.photos/300/300?random=101' 
+    image: 'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' 
   },
   { 
     id: 2, 
@@ -23,7 +23,7 @@ const featuredDestinations = [
     country: 'Hoa Kỳ', 
     hotel: 'Từ 510 khách sạn',
     price: 'Từ 25,800,000 VND',
-    image: 'https://picsum.photos/300/300?random=103' 
+    image: 'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' 
   },
   { 
     id: 3, 
@@ -31,7 +31,7 @@ const featuredDestinations = [
     country: 'Anh Quốc', 
     hotel: 'Từ 480 khách sạn',
     price: 'Từ 21,300,000 VND',
-    image: 'https://picsum.photos/300/300?random=105' 
+    image: 'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' 
   },
   { 
     id: 4, 
@@ -39,23 +39,59 @@ const featuredDestinations = [
     country: 'UAE', 
     hotel: 'Từ 320 khách sạn',
     price: 'Từ 18,900,000 VND',
-    image: 'https://picsum.photos/300/300?random=106' 
+    image: 'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' 
   },
 ];
 
-// Simplified animation with only location pins
+// Simplified animation with location images and names
 const AnimatedWorldMap = () => {
   const [mapInView, setMapInView] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
   
-  // Locations for the pins
+  // Locations for the map with coordinates, names and images
   const locations = [
-    { id: 1, top: '80px', left: '50px' },
-    { id: 2, top: '150px', left: '170px' },
-    { id: 3, top: '250px', left: '250px' },
-    { id: 4, top: '200px', left: '350px' },
-    { id: 5, top: '150px', left: '500px' },
-    { id: 6, top: '280px', left: '570px' },
+    { 
+      id: 1, 
+      top: '80px', 
+      left: '50px', 
+      name: 'New York',
+      image: 'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+    },
+    { 
+      id: 2, 
+      top: '150px', 
+      left: '170px', 
+      name: 'London',
+      image: 'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+    },
+    { 
+      id: 3, 
+      top: '250px', 
+      left: '250px', 
+      name: 'Paris',
+      image: 'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+    },
+    { 
+      id: 4, 
+      top: '200px', 
+      left: '350px', 
+      name: 'Dubai',
+      image: 'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+    },
+    { 
+      id: 5, 
+      top: '150px', 
+      left: '500px', 
+      name: 'Tokyo',
+      image: 'https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+    },
+    { 
+      id: 6, 
+      top: '280px', 
+      left: '570px', 
+      name: 'Sydney',
+      image: 'https://images.pexels.com/photos/1878293/pexels-photo-1878293.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
+    },
   ];
 
   // Set up intersection observer to detect when map is in view
@@ -97,7 +133,7 @@ const AnimatedWorldMap = () => {
         />
       </motion.div>
       
-      {/* Location icons with staggered appearance */}
+      {/* Location images with names and staggered appearance */}
       {locations.map((location, index) => (
         <AnimatePresence key={location.id}>
           {mapInView && (
@@ -117,7 +153,8 @@ const AnimatedWorldMap = () => {
               }}
             >
               <motion.div
-                animate={{ scale: [1, 1.3, 1] }}
+                className="flex flex-col items-center"
+                animate={{ scale: [1, 1.1, 1] }}
                 transition={{
                   duration: 0.5,
                   type: "tween",
@@ -125,7 +162,37 @@ const AnimatedWorldMap = () => {
                   delay: 0.2 + index * 0.1
                 }}
               >
-                <MapPinIcon className="h-7 w-7 text-blue-600" />
+                {/* Circular image */}
+                <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-white shadow-lg mb-1">
+                  <Image
+                    src={location.image}
+                    alt={location.name}
+                    fill
+                    className="object-cover"
+                  />
+                  {/* Pulsing effect */}
+                  <motion.div 
+                    className="absolute inset-0 bg-blue-500 mix-blend-overlay"
+                    animate={{ 
+                      opacity: [0, 0.3, 0] 
+                    }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity,
+                      repeatType: "loop"
+                    }}
+                  />
+                </div>
+                
+                {/* Location name */}
+                <motion.div 
+                  className="bg-white/80 backdrop-blur-sm px-2 py-0.5 rounded-full text-xs font-medium shadow-md"
+                  initial={{ opacity: 0, y: -5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 + index * 0.1, duration: 0.3 }}
+                >
+                  {location.name}
+                </motion.div>
               </motion.div>
             </motion.div>
           )}
@@ -139,26 +206,27 @@ const AnimatedWorldMap = () => {
 const DestinationCard = ({ destination, index }: { destination: typeof featuredDestinations[0], index: number }) => {
   return (
     <motion.div 
-      className="bg-white rounded-xl shadow-md overflow-hidden h-full group"
+      className="bg-white rounded-xl shadow-lg overflow-hidden h-full group hover:shadow-xl transition-all duration-300"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      whileHover={{ y: -5, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)" }}
+      whileHover={{ y: -5, boxShadow: "0 25px 30px -12px rgba(0, 0, 0, 0.2)" }}
     >
-      <div className="p-3">
-        <div className="relative h-44 rounded-lg overflow-hidden">
+      <div className="p-2">
+        <div className="relative h-72 rounded-lg overflow-hidden">
           <Image
             src={destination.image}
             alt={destination.name}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
+            className="object-cover transition-transform duration-700 group-hover:scale-110"
+            quality={90}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-30 group-hover:opacity-60 transition-opacity duration-300"></div>
           
-          {/* Price tag that appears on hover */}
-          <div className="absolute bottom-0 left-0 right-0 p-3 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-            <p className="text-white font-bold text-lg drop-shadow-md">{destination.price}</p>
+          {/* Price tag that appears on hover with enhanced visibility */}
+          <div className="absolute bottom-0 left-0 right-0 p-4 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+            <p className="text-white font-bold text-xl drop-shadow-lg">{destination.price}</p>
           </div>
         </div>
       </div>

@@ -286,7 +286,7 @@ const VNDestinationsSection = () => {
           case 'top-left':
             // Right edge of the card
             cardX = cardWidth + 40;
-            cardY = 100;
+            cardY = 80;
             break;
           case 'top-right':
             // Left edge of the card
@@ -296,7 +296,7 @@ const VNDestinationsSection = () => {
           case 'bottom-left':
             // Right edge of the card
             cardX = cardWidth + 40;
-            cardY = 550;
+            cardY = 620;
             break;
           case 'bottom-right':
             // Left edge of the card
@@ -562,7 +562,7 @@ const VNDestinationsSection = () => {
                     className="object-cover"
                   />
                   <div className={`absolute top-0 left-0 h-full w-full bg-gradient-to-b from-transparent to-black/40`}></div>
-                  <div className={`absolute top-2 left-2 h-2 w-12 ${destination.color} rounded-full`}></div>
+                  {/* <div className={`absolute top-2 left-2 h-2 w-12 ${destination.color} rounded-full`}></div> */}
                 </div>
                 <div className="p-4">
                   <h3 className="font-bold text-lg mb-1">{destination.title}</h3>
