@@ -348,9 +348,13 @@ const VNDestinationsSection = () => {
     const observer = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
-        setMapInView(entry.isIntersecting);
+        if (entry.isIntersecting) {
+          setMapInView(true);
+          // Once map is in view, unobserve so it doesn't get set to false when scrolled past
+          if (mapRef.current) observer.unobserve(mapRef.current);
+        }
       },
-      { threshold: 0.3 } // Trigger when 30% of the element is visible
+      { threshold: 0.2 } // Trigger when 20% of the element is visible (reduced threshold for earlier activation)
     );
     
     if (mapRef.current) {
