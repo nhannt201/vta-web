@@ -116,23 +116,24 @@ const ContactSection = () => {
           ))}
         </div>
         
-        {/* Selected branch details - with auto height */}
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden mb-12">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeBranch}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="p-6 md:p-8"
-            >
-              <div className="flex items-center mb-6">
-                <BuildingOfficeIcon className="w-6 h-6 text-blue-600 mr-3" />
-                <h3 className="text-xl font-bold">{currentBranch.name}</h3>
-              </div>
-              
-              <div className="grid md:grid-cols-2 gap-6">
+        {/* Two column layout for main content */}
+        <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+          {/* Left column: Selected branch details */}
+          <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeBranch}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3 }}
+                className="p-6 md:p-8"
+              >
+                <div className="flex items-center mb-6">
+                  <BuildingOfficeIcon className="w-6 h-6 text-blue-600 mr-3" />
+                  <h3 className="text-xl font-bold">{currentBranch.name}</h3>
+                </div>
+                
                 <div className="space-y-4">
                   <ContactInfoItem 
                     icon={<MapPinIcon className="w-5 h-5" />}
@@ -145,9 +146,7 @@ const ContactSection = () => {
                     title="Điện thoại:"
                     content={currentBranch.phone}
                   />
-                </div>
-                
-                <div className="space-y-4">
+                  
                   <ContactInfoItem 
                     icon={<EnvelopeIcon className="w-5 h-5" />}
                     title="Email:"
@@ -160,57 +159,60 @@ const ContactSection = () => {
                     content={currentBranch.hours}
                   />
                 </div>
-              </div>
-              
-              <div className="mt-6 flex gap-4">
-                <a 
-                  href={currentBranch.mapUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-                >
-                  <MapPinIcon className="w-4 h-4" />
-                  <span>Xem bản đồ</span>
-                </a>
                 
-                <a 
-                  href={`tel:${currentBranch.phone.replace(/\s/g, '')}`}
-                  className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-white border border-blue-500 text-blue-600 hover:bg-blue-50 transition-colors"
-                >
-                  <PhoneIcon className="w-4 h-4" />
-                  <span>Gọi ngay</span>
-                </a>
+                <div className="mt-6 flex gap-4">
+                  <a 
+                    href={currentBranch.mapUrl} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                  >
+                    <MapPinIcon className="w-4 h-4" />
+                    <span>Xem bản đồ</span>
+                  </a>
+                  
+                  <a 
+                    href={`tel:${currentBranch.phone.replace(/\s/g, '')}`}
+                    className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-white border border-blue-500 text-blue-600 hover:bg-blue-50 transition-colors"
+                  >
+                    <PhoneIcon className="w-4 h-4" />
+                    <span>Gọi ngay</span>
+                  </a>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          
+          {/* Right column: FAQ and Live Chat stacked */}
+          <div className="space-y-6">
+            {/* FAQ Section */}
+            <div className="bg-white rounded-2xl shadow-md p-6">
+              <div className="flex items-center mb-4">
+                <QuestionMarkCircleIcon className="w-6 h-6 text-blue-600 mr-3" />
+                <h3 className="text-xl font-bold">Câu hỏi thường gặp</h3>
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-        
-        {/* FAQ Section */}
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-6 mb-12">
-          <div className="flex items-center mb-4">
-            <QuestionMarkCircleIcon className="w-6 h-6 text-blue-600 mr-3" />
-            <h3 className="text-xl font-bold">Câu hỏi thường gặp</h3>
+              <p className="text-gray-600 mb-4">Tìm câu trả lời nhanh cho các câu hỏi phổ biến về dịch vụ của chúng tôi.</p>
+              <a href="/faq" className="inline-flex items-center text-blue-600 hover:text-blue-800">
+                Xem câu hỏi thường gặp
+                <svg className="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                  <path fillRule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd"></path>
+                </svg>
+              </a>
+            </div>
+            
+            {/* Live Chat Support */}
+            <div className="bg-white rounded-2xl shadow-md p-6">
+              <div className="flex items-center mb-4">
+                <ChatBubbleLeftEllipsisIcon className="w-6 h-6 text-blue-600 mr-3" />
+                <h3 className="text-xl font-bold">Hỗ trợ trực tiếp</h3>
+              </div>
+              <p className="text-gray-600 mb-4">Nhận hỗ trợ trực tiếp từ đội ngũ chăm sóc khách hàng của chúng tôi.</p>
+              <button className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors">
+                <ChatBubbleLeftEllipsisIcon className="w-5 h-5" />
+                <span>Chat với tư vấn viên</span>
+              </button>
+            </div>
           </div>
-          <p className="text-gray-600 mb-4">Tìm câu trả lời nhanh cho các câu hỏi phổ biến về dịch vụ của chúng tôi.</p>
-          <a href="/faq" className="inline-flex items-center text-blue-600 hover:text-blue-800">
-            Xem câu hỏi thường gặp
-            <svg className="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-              <path fillRule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd"></path>
-            </svg>
-          </a>
-        </div>
-        
-        {/* Live Chat Support */}
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-6">
-          <div className="flex items-center mb-4">
-            <ChatBubbleLeftEllipsisIcon className="w-6 h-6 text-blue-600 mr-3" />
-            <h3 className="text-xl font-bold">Hỗ trợ trực tiếp</h3>
-          </div>
-          <p className="text-gray-600 mb-4">Nhận hỗ trợ trực tiếp từ đội ngũ chăm sóc khách hàng của chúng tôi.</p>
-          <button className="w-full md:w-auto flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors">
-            <ChatBubbleLeftEllipsisIcon className="w-5 h-5" />
-            <span>Chat với tư vấn viên</span>
-          </button>
         </div>
       </div>
     </section>
