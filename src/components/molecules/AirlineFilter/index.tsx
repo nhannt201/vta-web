@@ -29,6 +29,7 @@ const AirlineFilter: React.FC<AirlineFilterProps> = ({ selectedAirlines, onChang
                     width={24}
                     height={24}
                     className="object-contain"
+                    style={{ width: '24px', height: 'auto' }} // Maintain aspect ratio
                   />
                 </div>
               ) : (

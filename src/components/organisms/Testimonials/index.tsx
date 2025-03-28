@@ -176,6 +176,7 @@ const Testimonials = () => {
                               alt={testimonials[activeIndex].author}
                               fill
                               className="object-cover"
+                              sizes="64px" // Size of the avatar container
                             />
                           </div>
                           <div>

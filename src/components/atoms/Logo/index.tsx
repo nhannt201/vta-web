@@ -12,11 +12,12 @@ const Logo = ({ className = '' }: LogoProps) => {
   return (
     <Link href="/" className={`${className}`}>
       <Image 
-        src="/images/vietnam-tickets-logo.webp"
+        src="/images/vietnam-tickets-logo.png"
         alt="Vietnam Tickets"
         width={221}
         height={50}
         priority
+        style={{ width: 'auto', height: 'auto' }} // Fix aspect ratio by setting both to auto
       />
     </Link>
   );

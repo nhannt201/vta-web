@@ -71,10 +71,11 @@ const Footer = () => {
           <div className="flex flex-col">
             <div className="mb-4">
               <Image 
-                src="/images/vietnam-tickets-logo.webp"
+                src="/images/vietnam-tickets-logo.png"
                 alt="Vietnam Tickets"
                 width={300}
                 height={70}
+                style={{ width: 'auto', height: 'auto' }} // Fix aspect ratio by setting both to auto
               />
             </div>
             <h2 className="text-lg font-bold uppercase mb-3">CÔNG TY CỔ PHẦN VIỆT NAM TICKETS</h2>
@@ -172,6 +173,7 @@ const Footer = () => {
                       alt={partner.name}
                       fill
                       className="object-contain p-1"
+                      sizes="32px" // Size of the small payment icons
                     />
                   </div>
                 ))}

@@ -132,6 +132,7 @@ const AnimatedWorldMap = () => {
           alt="World Map"
           fill
           className="object-contain"
+          sizes="(max-width: 768px) 90vw, (max-width: 1024px) 80vw, 70vw"
           priority
         />
       </motion.div>
@@ -223,6 +224,7 @@ const DestinationCard = ({ destination, index }: { destination: typeof featuredD
             alt={destination.name}
             fill
             className="object-cover transition-transform duration-700 group-hover:scale-110"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             quality={90}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-30 group-hover:opacity-60 transition-opacity duration-300"></div>
@@ -389,6 +391,7 @@ const GlobalDestinationsSection = () => {
                     alt="World Map"
                     fill
                     className="object-contain"
+                    sizes="(max-width: 768px) 90vw, (max-width: 1024px) 80vw, 70vw"
                     priority
                   />
               </div>

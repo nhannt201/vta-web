@@ -95,6 +95,7 @@ const NewsCard = ({ news }: { news: typeof newsItems[0] }) => {
           alt={news.title}
           fill
           className="object-cover"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
         />
         <div className="absolute top-3 left-3">
           <NewsCategoryBadge category={news.category} />

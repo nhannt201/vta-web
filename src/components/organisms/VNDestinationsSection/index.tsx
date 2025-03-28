@@ -518,6 +518,7 @@ const VNDestinationsSection = () => {
                         alt={destination.title}
                         fill
                         className="object-cover"
+                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                       />
                       <div className={`absolute top-0 left-0 h-full w-full bg-gradient-to-b from-transparent to-black/40`}></div>
                       {/* <div className={`absolute top-2 left-2 h-2 w-12 ${destination.color} rounded-full`}></div> */}
@@ -563,6 +564,7 @@ const VNDestinationsSection = () => {
                     alt={destination.title}
                     fill
                     className="object-cover"
+                    sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                   />
                   <div className={`absolute top-0 left-0 h-full w-full bg-gradient-to-b from-transparent to-black/40`}></div>
                   {/* <div className={`absolute top-2 left-2 h-2 w-12 ${destination.color} rounded-full`}></div> */}

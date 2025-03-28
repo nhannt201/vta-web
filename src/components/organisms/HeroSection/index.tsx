@@ -109,6 +109,7 @@ const HeroSection = () => {
                   alt={bannerData[currentBanner].title}
                   fill
                   className="object-cover"
+                  sizes="100vw" // Full width of viewport
                   priority
                   unoptimized // Add this for external images from picsum.photos
                 />

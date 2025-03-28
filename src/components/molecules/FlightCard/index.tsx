@@ -51,6 +51,7 @@ const FlightCard: React.FC<FlightCardProps> = ({ flight, onSelect }) => {
                 alt={flight.airline.name}
                 fill
                 className="object-contain"
+                sizes="40px" // Add appropriate size for the logo
               />
             ) : (
               <div className="h-10 w-10 bg-gray-200 rounded-full flex items-center justify-center">
