@@ -118,18 +118,20 @@ const HeroSection = () => {
           </motion.div>
         </AnimatePresence>
         
-        {/* Banner Navigation Dots - Repositioned to right side vertical layout, only visible on desktop */}
-        <div className="absolute top-1/2 right-4 sm:right-6 md:right-8 transform -translate-y-1/2 hidden lg:flex flex-col space-y-2 sm:space-y-3 z-20">
-          {bannerData.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentBanner(index)}
-              className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-300 ${
-                currentBanner === index ? 'bg-blue-500 scale-125' : 'bg-white/50'
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
+        {/* Banner Navigation Dots - Positioned at bottom center with more spacing from bottom */}
+        <div className="absolute bottom-12 left-0 right-0 hidden lg:flex justify-center z-20">
+          <div className="px-6 py-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex space-x-4">
+            {bannerData.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentBanner(index)}
+                className={`w-2 h-2 lg:w-3 lg:h-3 rounded-full transition-all duration-300 ${
+                  currentBanner === index ? 'bg-blue-500 scale-125' : 'bg-white/60'
+                }`}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
         </div>
       </div>
       
@@ -137,13 +139,28 @@ const HeroSection = () => {
       <div className="absolute inset-0 z-10 flex items-center">
         <div className="container mx-auto px-4">
           {isSmallScreen ? (
-            // Small screen layout - Hide text, center search form
-            <div className="flex justify-center items-center h-full">
+            // Small screen layout - Add text above search form
+            <div className="flex flex-col justify-center items-center h-full">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7 }}
+                className="text-center mb-4 w-full"
+              >
+                <span className="inline-block mb-2 bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-medium">Vietnam Tickets</span>
+                <Title className="text-white mb-2 text-2xl font-bold">
+                  {bannerData[currentBanner].title}
+                </Title>
+                <Paragraph className="text-gray-200 text-sm mb-3 max-w-xs mx-auto">
+                  {bannerData[currentBanner].subtitle}
+                </Paragraph>
+              </motion.div>
+              
               <motion.div
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7 }}
-                className="w-full max-w-md bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10 shadow-lg relative"
+                transition={{ duration: 0.7, delay: 0.2 }}
+                className="w-full bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10 shadow-lg"
               >
                 <SearchForm />
               </motion.div>
@@ -212,6 +229,8 @@ const HeroSection = () => {
                 >
                   <SearchForm />
                 </motion.div>
+                
+                {/* Remove the navigation dots from here as we've repositioned them */}
               </div>
             </div>
           )}
