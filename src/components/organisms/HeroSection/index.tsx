@@ -119,19 +119,21 @@ const HeroSection = () => {
           </motion.div>
         </AnimatePresence>
         
-        {/* Banner Navigation Dots - Positioned at bottom center with more spacing from bottom */}
-        <div className="absolute bottom-12 left-0 right-0 hidden lg:flex justify-center z-20">
-          <div className="px-6 py-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 flex space-x-4">
-            {bannerData.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentBanner(index)}
-                className={`w-2 h-2 lg:w-3 lg:h-3 rounded-full transition-all duration-300 ${
-                  currentBanner === index ? 'bg-blue-500 scale-125' : 'bg-white/60'
-                }`}
-                aria-label={`Go to slide ${index + 1}`}
-              />
-            ))}
+        {/* Banner Navigation Dots - Positioned below stats boxes */}
+        <div className="absolute bottom-8 left-0 hidden lg:block z-[25] container mx-auto px-4">
+          <div className="lg:w-5/12 flex justify-center">
+            <div className="px-6 py-3 rounded-full bg-black/20 backdrop-blur-sm border border-white/10 inline-flex space-x-4">
+              {bannerData.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentBanner(index)}
+                  className={`w-2 h-2 lg:w-3 lg:h-3 rounded-full transition-all duration-300 ${
+                    currentBanner === index ? 'bg-blue-500 scale-125' : 'bg-white/60'
+                  }`}
+                  aria-label={`Go to slide ${index + 1}`}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -148,7 +150,7 @@ const HeroSection = () => {
                 transition={{ duration: 0.7 }}
                 className="text-center mb-4 w-full"
               >
-                <span className="inline-block mb-2 bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-medium">Vietnam Tickets</span>
+                <span className="inline-block mb-2 bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs font-medium">Vietnam Tickets</span>
                 <Title className="text-white mb-2 text-2xl font-bold">
                   {bannerData[currentBanner].title}
                 </Title>
@@ -178,7 +180,7 @@ const HeroSection = () => {
                   transition={{ duration: 0.7 }}
                   className="text-left relative"
                 >
-                  <span className="inline-block mb-2 sm:mb-4 bg-blue-500 text-white px-2 py-0.5 sm:px-4 sm:py-1 rounded-full text-xs sm:text-sm font-medium">Vietnam Tickets</span>
+                  <span className="inline-block mb-2 sm:mb-4 bg-blue-600 text-white px-2 py-0.5 sm:px-4 sm:py-1 rounded-full text-xs sm:text-sm font-bold">Vietnam Tickets</span>
                   <Title className="text-white mb-2 sm:mb-4 lg:mb-6 text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
                     {bannerData[currentBanner].title}
                   </Title>
@@ -195,7 +197,7 @@ const HeroSection = () => {
                       whileHover={{ y: -5 }}
                       transition={{ type: "spring", stiffness: 300 }}
                     >
-                      <div className="text-blue-400 text-xl sm:text-2xl lg:text-3xl font-bold mb-0 sm:mb-1">500+</div>
+                      <div className="text-blue-300 text-xl sm:text-2xl lg:text-3xl font-bold mb-0 sm:mb-1">500+</div>
                       <div className="text-gray-300 text-xs sm:text-sm">Điểm đến</div>
                     </motion.div>
                     
@@ -204,7 +206,7 @@ const HeroSection = () => {
                       whileHover={{ y: -5 }}
                       transition={{ type: "spring", stiffness: 300 }}
                     >
-                      <div className="text-blue-400 text-xl sm:text-2xl lg:text-3xl font-bold mb-0 sm:mb-1">150K+</div>
+                      <div className="text-blue-300 text-xl sm:text-2xl lg:text-3xl font-bold mb-0 sm:mb-1">150K+</div>
                       <div className="text-gray-300 text-xs sm:text-sm">Khách hàng</div>
                     </motion.div>
                     
@@ -213,20 +215,21 @@ const HeroSection = () => {
                       whileHover={{ y: -5 }}
                       transition={{ type: "spring", stiffness: 300 }}
                     >
-                      <div className="text-blue-400 text-xl sm:text-2xl lg:text-3xl font-bold mb-0 sm:mb-1">24/7</div>
+                      <div className="text-blue-300 text-xl sm:text-2xl lg:text-3xl font-bold mb-0 sm:mb-1">24/7</div>
                       <div className="text-gray-300 text-xs sm:text-sm">Hỗ trợ</div>
                     </motion.div>
                   </div>
                 </motion.div>
               </div>
               
-              {/* Search form */}
+              {/* Search form - Ensure dropdowns are above navigation dots */}
               <div className={isMediumScreen ? "w-full" : "lg:w-6/12"}>
                 <motion.div
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7, delay: 0.3 }}
                   className="bg-white/10 backdrop-blur-sm p-4 sm:p-5 lg:p-6 rounded-xl border border-white/10 shadow-lg relative"
+                  style={{ zIndex: 20 }} // Higher z-index for search form and its dropdowns
                 >
                   <SearchForm />
                 </motion.div>

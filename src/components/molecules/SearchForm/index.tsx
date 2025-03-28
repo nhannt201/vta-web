@@ -56,7 +56,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
 
   // Generate tab button class based on active state
   const getTabClass = (type: 'flight' | 'hotel' | 'tour') => {
-    return `relative py-2 sm:py-2.5 px-3 sm:px-5 md:px-6 font-medium text-xs sm:text-sm rounded-md transition-all duration-200 flex-1 
+    return `relative py-2 sm:py-2.5 px-3 sm:px-5 md:px-6 font-medium text-xs sm:text-sm rounded-xl transition-all duration-200 flex-1 
       ${searchType === type 
         ? `bg-blue-600 text-white shadow-md` 
         : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'}`;
@@ -141,7 +141,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           onClick={handleDropdownClick}
         >
           {/* Search Type Tabs */}
-          <div className="flex flex-wrap bg-gray-100 p-1 rounded-lg mb-5 sm:mb-6">
+          <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-5 sm:mb-6">
             {/* Flight Tab */}
             <button
               className={getTabClass('flight')}
