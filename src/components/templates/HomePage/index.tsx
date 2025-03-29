@@ -12,12 +12,12 @@ import PartnersSections from '../../organisms/PartnersSections';
 import NewsSection from '../../organisms/NewsSection';
 import ContactSection from '../../organisms/ContactSection';
 import Footer from '../../organisms/Footer';
-import BackToTop from '../../atoms/BackToTop';
 import Newsletter from '../../organisms/Newsletter';
+import FixedActionButtons from '../../atoms/FixedActionButtons';
 
 const HomePage = () => {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen relative">
       <Header />
       <HeroSection />
       <TrustSection />
@@ -32,7 +32,7 @@ const HomePage = () => {
       <ContactSection />
       <PartnersSections />
       <Footer />
-      <BackToTop />
+      <FixedActionButtons className="fixed-action-buttons" />
     </div>
   );
 };
