@@ -5,6 +5,8 @@ import { useRouter } from 'next/router';
 import { siteConfig } from '@/config/site';
 import '../app/globals.css';
 import FixedActionButtons from '../components/atoms/FixedActionButtons';
+import Footer from '@/components/organisms/Footer';
+import Header from '@/components/organisms/Header';
 
 function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
@@ -30,8 +32,9 @@ function MyApp({ Component, pageProps }: AppProps) {
         <link rel="icon" href="/favicon.ico" />
         <title>{siteConfig.name}</title>
       </Head>
-      
+      <Header />
       <Component {...pageProps} />
+      <Footer />
       <FixedActionButtons className="fixed-action-buttons" />
     </>
   );

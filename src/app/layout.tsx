@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "../styles/animations.css"; // Import custom animations
-import FixedActionButtons from '../components/atoms/FixedActionButtons';
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -50,7 +50,7 @@ export default function RootLayout({
         <main>
           {children}
         </main>
-        <FixedActionButtons className="fixed-action-buttons" />
+       
       </body>
     </html>
   );

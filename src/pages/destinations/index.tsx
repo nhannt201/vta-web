@@ -1,8 +1,6 @@
 import React from 'react';
 import { NextPage } from 'next';
 import Image from 'next/image';
-import Header from '@/components/organisms/Header';
-import Footer from '@/components/organisms/Footer';
 import { Title, Subtitle, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
 
@@ -62,8 +60,7 @@ const destinations = [
 const DestinationsPage: NextPage = () => {
   return (
     <div className="min-h-screen">
-      <Header />
-      
+
       <main className="pt-24 pb-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
@@ -172,7 +169,6 @@ const DestinationsPage: NextPage = () => {
         </div>
       </main>
       
-      <Footer />
     </div>
   );
 };

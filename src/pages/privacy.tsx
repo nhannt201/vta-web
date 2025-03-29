@@ -2,8 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import { NextPage } from 'next';
 import Head from 'next/head';
-import Header from '@/components/organisms/Header';
-import Footer from '@/components/organisms/Footer';
 import { Title, Paragraph } from '@/components/atoms/Typography';
 import { siteConfig } from '@/config/site';
 import { 
@@ -66,8 +64,6 @@ const PrivacyPolicyPage: NextPage = () => {
         <title>{`Chính sách quyền riêng tư - ${siteConfig.name}`}</title>
         <meta name="description" content="Chính sách quyền riêng tư của Vietnam Tickets" />
       </Head>
-      
-      <Header />
       
       <main className="flex-grow pb-16 bg-gray-50 pt-16">
         <div className="container mx-auto px-4 relative">
@@ -329,7 +325,6 @@ const PrivacyPolicyPage: NextPage = () => {
         </div>
       </main>
       
-      <Footer />
     </div>
   );
 };

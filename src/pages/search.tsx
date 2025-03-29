@@ -4,8 +4,6 @@ import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
-import Header from '@/components/organisms/Header';
-import Footer from '@/components/organisms/Footer';
 import { Title, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
@@ -147,8 +145,6 @@ const SearchPage: NextPage = () => {
         <meta name="description" content={`Kết quả tìm kiếm cho "${query}" tại Vietnam Tickets`} />
       </Head>
       
-      <Header />
-      
       <main className="flex-grow pt-24 pb-16">
         <div className="container mx-auto px-4">
           {/* Search form */}
@@ -274,7 +270,6 @@ const SearchPage: NextPage = () => {
         </div>
       </main>
       
-      <Footer />
     </div>
   );
 };

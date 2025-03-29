@@ -2,8 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import { NextPage } from 'next';
 import Head from 'next/head';
-import Header from '@/components/organisms/Header';
-import Footer from '@/components/organisms/Footer';
 import { Title, Paragraph } from '@/components/atoms/Typography';
 import { siteConfig } from '@/config/site';
 
@@ -71,9 +69,7 @@ const TermsPage: NextPage = () => {
         <title>{`Điều khoản dịch vụ - ${siteConfig.name}`}</title>
         <meta name="description" content="Điều khoản dịch vụ của Vietnam Tickets" />
       </Head>
-      
-      <Header />
-      
+
       <main className="flex-grow pb-16 bg-gray-50 pt-16">
         <div className="container mx-auto px-4 relative">
           {/* Table of Contents - Floating on desktop, scrollable on mobile */}
@@ -302,7 +298,6 @@ const TermsPage: NextPage = () => {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 };

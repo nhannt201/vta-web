@@ -11,8 +11,6 @@ import {
   ArrowPathIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
-import Header from '@/components/organisms/Header';
-import Footer from '@/components/organisms/Footer';
 import Button from '@/components/atoms/Button';
 import { airlines } from '@/config/site';
 import SearchForm from '@/components/molecules/SearchForm';
@@ -283,21 +281,18 @@ const SearchResultsPage: NextPage = () => {
   if (loading || !searchData) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header />
         <div className="flex-grow flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mx-auto mb-4"></div>
             <p className="text-gray-600">Đang tìm kiếm chuyến bay phù hợp cho bạn...</p>
           </div>
         </div>
-        <Footer />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header />
       
       <main className="flex-grow pt-24 pb-16 bg-gray-50">
         <div className="container mx-auto px-4">
@@ -748,7 +743,6 @@ const SearchResultsPage: NextPage = () => {
         </div>
       </main>
       
-      <Footer />
     </div>
   );
 };

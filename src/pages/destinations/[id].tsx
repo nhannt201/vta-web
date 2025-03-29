@@ -2,8 +2,6 @@ import React from 'react';
 import { useRouter } from 'next/router';
 import { NextPage } from 'next';
 import Image from 'next/image';
-import Header from '@/components/organisms/Header';
-import Footer from '@/components/organisms/Footer';
 import { Title, Subtitle, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
 
@@ -77,20 +75,17 @@ const DestinationDetailPage: NextPage = () => {
   if (!destination) {
     return (
       <div className="min-h-screen">
-        <Header />
         <div className="pt-24 pb-16 container mx-auto px-4 text-center">
           <Title className="mb-4">Không tìm thấy điểm đến</Title>
           <Paragraph className="mb-8">Rất tiếc, chúng tôi không thể tìm thấy thông tin về điểm đến này.</Paragraph>
           <Button variant="primary" href="/destinations">Quay lại trang điểm đến</Button>
         </div>
-        <Footer />
       </div>
     );
   }
   
   return (
     <div className="min-h-screen">
-      <Header />
       
       <main className="pt-24 pb-16">
         {/* Hero banner */}
@@ -200,7 +195,6 @@ const DestinationDetailPage: NextPage = () => {
         </div>
       </main>
       
-      <Footer />
     </div>
   );
 };

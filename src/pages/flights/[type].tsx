@@ -2,8 +2,6 @@ import React from 'react';
 import { useRouter } from 'next/router';
 import { NextPage } from 'next';
 import Image from 'next/image';
-import Header from '@/components/organisms/Header';
-import Footer from '@/components/organisms/Footer';
 import { Title, Subtitle, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
 import SearchForm from '@/components/molecules/SearchForm';
@@ -168,7 +166,6 @@ const FlightTypePage: NextPage = () => {
 
   return (
     <div className="min-h-screen">
-      <Header />
       
       <main className="pt-24 pb-16">
         {/* Hero Section */}
@@ -353,7 +350,6 @@ const FlightTypePage: NextPage = () => {
         </section>
       </main>
       
-      <Footer />
     </div>
   );
 };
