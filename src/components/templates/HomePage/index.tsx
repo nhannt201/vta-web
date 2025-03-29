@@ -1,5 +1,4 @@
 import React from 'react';
-import Header from '../../organisms/Header';
 import HeroSection from '../../organisms/HeroSection';
 import TrustSection from '../../organisms/TrustSection';
 import PromotionsSection from '../../organisms/PromotionsSection';
@@ -11,14 +10,12 @@ import Testimonials from '../../organisms/Testimonials';
 import PartnersSections from '../../organisms/PartnersSections';
 import NewsSection from '../../organisms/NewsSection';
 import ContactSection from '../../organisms/ContactSection';
-import Footer from '../../organisms/Footer';
 import Newsletter from '../../organisms/Newsletter';
-import FixedActionButtons from '../../atoms/FixedActionButtons';
+import MainLayout from '../../layouts/MainLayout';
 
 const HomePage = () => {
   return (
-    <div className="min-h-screen relative">
-      <Header />
+    <MainLayout>
       <HeroSection />
       <TrustSection />
       <GlobalDestinationsSection />
@@ -31,9 +28,7 @@ const HomePage = () => {
       <Newsletter />
       <ContactSection />
       <PartnersSections />
-      <Footer />
-      <FixedActionButtons className="fixed-action-buttons" />
-    </div>
+    </MainLayout>
   );
 };
 

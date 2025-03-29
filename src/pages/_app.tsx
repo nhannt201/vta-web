@@ -4,6 +4,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { siteConfig } from '@/config/site';
 import '../app/globals.css';
+import FixedActionButtons from '../components/atoms/FixedActionButtons';
 
 function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
@@ -31,6 +32,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       </Head>
       
       <Component {...pageProps} />
+      <FixedActionButtons className="fixed-action-buttons" />
     </>
   );
 }
