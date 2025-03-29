@@ -205,9 +205,9 @@ const HeroSection = () => {
             </div>
           ) : (
             // Medium to large screen layout
-            <div className={`flex flex-col ${isMediumScreen ? 'gap-6' : 'lg:flex-row items-center gap-12'}`}>
+            <div className={`flex flex-col ${isMediumScreen ? 'gap-1' : 'lg:flex-row items-center gap-12'}`}>
               {/* Text content */}
-              <div className={isMediumScreen ? "w-full mb-4" : "lg:w-5/12"}>                
+              <div className={isMediumScreen ? "w-full mb-2" : "lg:w-5/12"}>                
                 <motion.div
                   key={currentBanner}
                   initial={{ opacity: 0, y: 30 }}

@@ -314,6 +314,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({ className = '' 
                         src={option.icon}
                         alt={option.name}
                         fill
+                        sizes="32px"
                         className="object-contain"
                       />
                     </div>
@@ -458,6 +459,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({ className = '' 
                               src={option.icon}
                               alt={option.name}
                               fill
+                              sizes="20px"
                               className="object-contain"
                             />
                           </div>
