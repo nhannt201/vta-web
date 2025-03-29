@@ -15,6 +15,12 @@ export interface ChatSession {
   visitorId: string;
 }
 
+// Interface for Tawk agent
+interface TawkAgent {
+  isOnline: boolean;
+  // Add other properties as needed
+}
+
 /**
  * Starts a new chat session with Tawk.to
  */
@@ -97,7 +103,7 @@ export const checkAgentAvailability = async (): Promise<boolean> => {
       }
     });
     
-    return response.data.some((agent: any) => agent.isOnline);
+    return response.data.some((agent: TawkAgent) => agent.isOnline);
   } catch (error) {
     console.error('Failed to check agent availability:', error);
     return false;
