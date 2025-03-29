@@ -8,7 +8,7 @@ import { Title, Subtitle, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
 import SearchForm from '@/components/molecules/SearchForm';
 import { mainNavItems } from '@/config/site';
-import BackToTop from '@/components/atoms/BackToTop';
+
 
 // Dữ liệu mẫu cho trang vé máy bay
 const flightOffers = {
@@ -354,7 +354,6 @@ const FlightTypePage: NextPage = () => {
       </main>
       
       <Footer />
-      <BackToTop />
     </div>
   );
 };

@@ -309,10 +309,10 @@ button.search-button {
   min-width: unset;
 }
 
-/* Fixed action buttons - positioned on the right but higher to avoid BackToTop */
+
 .fixed-action-buttons {
   right: 24px;
-  bottom: 100px; /* Higher position to avoid overlap with BackToTop */
+  bottom: 100px; 
   z-index: 9998;
 }
 

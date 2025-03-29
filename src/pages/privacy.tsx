@@ -6,7 +6,6 @@ import Header from '@/components/organisms/Header';
 import Footer from '@/components/organisms/Footer';
 import { Title, Paragraph } from '@/components/atoms/Typography';
 import { siteConfig } from '@/config/site';
-import BackToTop from '@/components/atoms/BackToTop';
 import { 
   ClockIcon,
   UserIcon, 
@@ -331,7 +330,6 @@ const PrivacyPolicyPage: NextPage = () => {
       </main>
       
       <Footer />
-      <BackToTop />
     </div>
   );
 };

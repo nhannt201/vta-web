@@ -10,7 +10,6 @@ import { Title, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { siteConfig } from '@/config/site';
-import BackToTop from '@/components/atoms/BackToTop';
 
 // Mock data for search results
 const mockFlights = [
@@ -275,7 +274,6 @@ const SearchPage: NextPage = () => {
         </div>
       </main>
       
-        <BackToTop />
       <Footer />
     </div>
   );
