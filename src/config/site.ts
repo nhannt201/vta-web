@@ -36,6 +36,7 @@ interface ColorPalette {
 
 export interface NavItemSubmenu {
   title: string;
+  href: string; // Added href for submenu sections
   items: NavItemSubmenuItem[];
 }
 
@@ -116,113 +117,278 @@ export const siteConfig: SiteConfig = {
 // Cấu hình menu đa cấp
 export const mainNavItems: NavItem[] = [
   {
-    title: "Đặt vé quốc tế",
-    href: "/flights/international",
+    title: 'Trang chủ',
+    href: '/',
+  },
+  {
+    title: 'Vé máy bay',
+    href: '/dat-ve-may-bay',
     submenu: [
       {
-        title: "Châu Á",
+        title: 'Vé quốc tế',
+        href: '/dat-ve-quoc-te',
         items: [
-          { title: "Singapore", href: "/flights/international/singapore" },
-          { title: "Thái Lan", href: "/flights/international/thailand" },
-          { title: "Nhật Bản", href: "/flights/international/japan" },
-          { title: "Hàn Quốc", href: "/flights/international/korea" },
-          { title: "Trung Quốc", href: "/flights/international/china" },
+          {
+            title: 'Vé đi Châu Á',
+            href: '/ve-quoc-te-di-chau-a',
+          },
+          {
+            title: 'Vé đi Nhật Bản',
+            href: '/ve-quoc-te-di-nhat-ban',
+          },
+          {
+            title: 'Vé đi Hàn Quốc',
+            href: '/ve-quoc-te-di-han-quoc',
+          },
+          {
+            title: 'Vé đi Singapore',
+            href: '/ve-quoc-te-di-singapore',
+          },
+          {
+            title: 'Xem tất cả →',
+            href: '/dat-ve-quoc-te',
+          },
         ],
       },
       {
-        title: "Châu Âu",
+        title: 'Vé trong nước',
+        href: '/dat-ve-trong-nuoc',
         items: [
-          { title: "Pháp", href: "/flights/international/france" },
-          { title: "Đức", href: "/flights/international/germany" },
-          { title: "Anh", href: "/flights/international/uk" },
-          { title: "Ý", href: "/flights/international/italy" },
-          { title: "Hà Lan", href: "/flights/international/netherlands" },
-        ],
-      },
-      {
-        title: "Châu Mỹ",
-        items: [
-          { title: "Mỹ", href: "/flights/international/usa" },
-          { title: "Canada", href: "/flights/international/canada" },
-          { title: "Brazil", href: "/flights/international/brazil" },
-          { title: "Mexico", href: "/flights/international/mexico" },
-        ],
-      },
-      {
-        title: "Châu Úc",
-        items: [
-          { title: "Úc", href: "/flights/international/australia" },
-          { title: "New Zealand", href: "/flights/international/new-zealand" },
+          {
+            title: 'Hà Nội',
+            href: '/ve-trong-nuoc-di-ha-noi',
+          },
+          {
+            title: 'TP Hồ Chí Minh',
+            href: '/ve-trong-nuoc-di-tp-ho-chi-minh',
+          },
+          {
+            title: 'Đà Nẵng',
+            href: '/ve-trong-nuoc-di-da-nang',
+          },
+          {
+            title: 'Nha Trang',
+            href: '/ve-trong-nuoc-di-nha-trang',
+          },
+          {
+            title: 'Phú Quốc',
+            href: '/ve-trong-nuoc-di-phu-quoc',
+          },
+          {
+            title: 'Xem tất cả →',
+            href: '/dat-ve-trong-nuoc',
+          },
         ],
       },
     ],
   },
   {
-    title: "Đặt vé nội địa",
-    href: "/flights/domestic",
+    title: 'Khuyến mãi',
+    href: '/khuyen-mai',
     submenu: [
       {
-        title: "Miền Bắc",
+        title: 'Theo loại',
+        href: '/khuyen-mai',
         items: [
-          { title: "Hà Nội", href: "/flights/domestic/hanoi" },
-          { title: "Hải Phòng", href: "/flights/domestic/hai-phong" },
-          { title: "Điện Biên", href: "/flights/domestic/dien-bien" },
+          {
+            title: 'Vé khứ hồi giảm giá',
+            href: '/khuyen-mai-ve-khu-hoi',
+          },
+          {
+            title: 'Combo tiết kiệm',
+            href: '/combo-tiet-kiem',
+          },
+          {
+            title: 'Vé phút chót',
+            href: '/ve-phut-chot',
+          },
+          {
+            title: 'Tất cả khuyến mãi',
+            href: '/khuyen-mai',
+          },
         ],
       },
       {
-        title: "Miền Trung",
+        title: 'Theo mùa',
+        href: '/khuyen-mai-theo-mua',
         items: [
-          { title: "Đà Nẵng", href: "/flights/domestic/da-nang" },
-          { title: "Huế", href: "/flights/domestic/hue" },
-          { title: "Nha Trang", href: "/flights/domestic/nha-trang" },
-          { title: "Quy Nhơn", href: "/flights/domestic/quy-nhon" },
-        ],
-      },
-      {
-        title: "Miền Nam",
-        items: [
-          { title: "TP. Hồ Chí Minh", href: "/flights/domestic/ho-chi-minh" },
-          { title: "Cần Thơ", href: "/flights/domestic/can-tho" },
-          { title: "Phú Quốc", href: "/flights/domestic/phu-quoc" },
-          { title: "Côn Đảo", href: "/flights/domestic/con-dao" },
+          {
+            title: 'Khuyến mãi hè',
+            href: '/khuyen-mai-he',
+          },
+          {
+            title: 'Khuyến mãi Tết',
+            href: '/khuyen-mai-tet',
+          },
+          {
+            title: 'Black Friday',
+            href: '/khuyen-mai-black-friday',
+          },
         ],
       },
     ],
   },
   {
-    title: "Khuyến mãi",
-    href: "/promotions",
-  },
-  {
-    title: "Tour du lịch",
-    href: "/tours",
+    title: 'Khách sạn',
+    href: '/dat-phong-khach-san',
     submenu: [
       {
-        title: "Tour trong nước",
+        title: 'Khách sạn trong nước',
+        href: '/khach-san-trong-nuoc',
         items: [
-          { title: "Miền Bắc", href: "/tours/domestic/north" },
-          { title: "Miền Trung", href: "/tours/domestic/central" },
-          { title: "Miền Nam", href: "/tours/domestic/south" },
+          {
+            title: 'Hà Nội',
+            href: '/khach-san-ha-noi',
+          },
+          {
+            title: 'TP Hồ Chí Minh',
+            href: '/khach-san-tp-ho-chi-minh',
+          },
+          {
+            title: 'Đà Nẵng',
+            href: '/khach-san-da-nang',
+          },
+          {
+            title: 'Đà Lạt',
+            href: '/khach-san-da-lat',
+          },
+          {
+            title: 'Xem tất cả →',
+            href: '/khach-san-trong-nuoc',
+          },
         ],
       },
       {
-        title: "Tour quốc tế",
+        title: 'Khách sạn quốc tế',
+        href: '/khach-san-quoc-te',
         items: [
-          { title: "Châu Á", href: "/tours/international/asia" },
-          { title: "Châu Âu", href: "/tours/international/europe" },
-          { title: "Châu Mỹ", href: "/tours/international/america" },
-          { title: "Châu Úc", href: "/tours/international/australia" },
+          {
+            title: 'Singapore',
+            href: '/khach-san-singapore',
+          },
+          {
+            title: 'Bangkok',
+            href: '/khach-san-bangkok',
+          },
+          {
+            title: 'Tokyo',
+            href: '/khach-san-tokyo',
+          },
+          {
+            title: 'Seoul',
+            href: '/khach-san-seoul',
+          },
+          {
+            title: 'Xem tất cả →',
+            href: '/khach-san-quoc-te',
+          },
         ],
       },
     ],
   },
   {
-    title: "Khách sạn",
-    href: "/hotels",
+    title: 'Tour du lịch',
+    href: '/tour-du-lich',
+    submenu: [
+      {
+        title: 'Tour trong nước',
+        href: '/tour-trong-nuoc',
+        items: [
+          {
+            title: 'Miền Bắc',
+            href: '/tour-mien-bac',
+          },
+          {
+            title: 'Miền Trung',
+            href: '/tour-mien-trung',
+          },
+          {
+            title: 'Miền Nam',
+            href: '/tour-mien-nam',
+          },
+          {
+            title: 'Xem tất cả →',
+            href: '/tour-trong-nuoc',
+          },
+        ],
+      },
+      {
+        title: 'Tour quốc tế',
+        href: '/tour-quoc-te',
+        items: [
+          {
+            title: 'Châu Á',
+            href: '/tour-chau-a',
+          },
+          {
+            title: 'Châu Âu',
+            href: '/tour-chau-au',
+          },
+          {
+            title: 'Châu Mỹ',
+            href: '/tour-chau-my',
+          },
+          {
+            title: 'Châu Úc',
+            href: '/tour-chau-uc',
+          },
+          {
+            title: 'Xem tất cả →',
+            href: '/tour-quoc-te',
+          },
+        ],
+      },
+    ],
   },
   {
-    title: "Tin tức",
-    href: "/news",
+    title: 'Tin tức',
+    href: '/tin-tuc',
+    submenu: [
+      {
+        title: 'Cẩm nang du lịch',
+        href: '/cam-nang-du-lich',
+        items: [
+          {
+            title: 'Kinh nghiệm du lịch',
+            href: '/kinh-nghiem-du-lich',
+          },
+          {
+            title: 'Ẩm thực',
+            href: '/am-thuc',
+          },
+          {
+            title: 'Lễ hội văn hóa',
+            href: '/le-hoi-van-hoa',
+          },
+        ],
+      },
+      {
+        title: 'Tư vấn',
+        href: '/tu-van',
+        items: [
+          {
+            title: 'Thủ tục visa',
+            href: '/thu-tuc-visa',
+          },
+          {
+            title: 'Bảo hiểm du lịch',
+            href: '/bao-hiem-du-lich',
+          },
+          {
+            title: 'Kinh nghiệm đặt vé',
+            href: '/kinh-nghiem-dat-ve',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Về chúng tôi',
+    href: '/ve-chung-toi',
+  },
+  {
+    title: 'Liên hệ',
+    href: '/lien-he',
   },
 ];
 
@@ -252,15 +418,15 @@ export const airports: Airport[] = [
   { code: "UIH", name: "Sân bay Phù Cát", city: "Quy Nhơn", country: "Việt Nam" },
   { code: "VCA", name: "Sân bay Cần Thơ", city: "Cần Thơ", country: "Việt Nam" },
   { code: "VCS", name: "Sân bay Côn Đảo", city: "Côn Đảo", country: "Việt Nam" },
-  
+
   // Sân bay quốc tế
   { code: "SIN", name: "Sân bay Changi", city: "Singapore", country: "Singapore" },
   { code: "BKK", name: "Sân bay Suvarnabhumi", city: "Bangkok", country: "Thái Lan" },
-  { code: "ICN", name: "Sân bay Incheon", city: "Seoul", country: "Hàn Quốc" },
-  { code: "HND", name: "Sân bay Haneda", city: "Tokyo", country: "Nhật Bản" },
-  { code: "PEK", name: "Sân bay Quốc tế Bắc Kinh", city: "Bắc Kinh", country: "Trung Quốc" },
-  { code: "LAX", name: "Sân bay Quốc tế Los Angeles", city: "Los Angeles", country: "Mỹ" },
-  { code: "CDG", name: "Sân bay Charles de Gaulle", city: "Paris", country: "Pháp" },
-  { code: "LHR", name: "Sân bay Heathrow", city: "London", country: "Anh" },
   { code: "SYD", name: "Sân bay Kingsford Smith", city: "Sydney", country: "Úc" },
+  { code: "LHR", name: "Sân bay Heathrow", city: "London", country: "Anh" },
+  { code: "CDG", name: "Sân bay Charles de Gaulle", city: "Paris", country: "Pháp" },
+  { code: "LAX", name: "Sân bay Quốc tế Los Angeles", city: "Los Angeles", country: "Mỹ" },
+  { code: "PEK", name: "Sân bay Quốc tế Bắc Kinh", city: "Bắc Kinh", country: "Trung Quốc" },
+  { code: "HND", name: "Sân bay Haneda", city: "Tokyo", country: "Nhật Bản" },
+  { code: "ICN", name: "Sân bay Incheon", city: "Seoul", country: "Hàn Quốc" },
 ];

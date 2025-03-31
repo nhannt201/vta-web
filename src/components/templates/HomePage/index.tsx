@@ -13,7 +13,8 @@ import ContactSection from '../../organisms/ContactSection';
 import Newsletter from '../../organisms/Newsletter';
 import MainLayout from '../../layouts/MainLayout';
 
-const HomePage = () => {
+// The HomePage component doesn't accept any props
+const HomePage: React.FC = () => {
   return (
     <MainLayout>
       <HeroSection />

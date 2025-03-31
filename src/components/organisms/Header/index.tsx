@@ -226,9 +226,11 @@ const Header = () => {
                           }}>
                             {item.submenu.map((submenu) => (
                               <div key={submenu.title} className="px-2">
-                                <h4 className="text-xs sm:text-sm font-bold text-gray-800 mb-1 sm:mb-2 pb-1 border-b border-gray-100">
-                                  {submenu.title}
-                                </h4>
+                                <Link href={submenu.href} className="block">
+                                  <h4 className="text-xs sm:text-sm font-bold text-gray-800 mb-1 sm:mb-2 pb-1 border-b border-gray-100 hover:text-blue-600 transition-colors">
+                                    {submenu.title}
+                                  </h4>
+                                </Link>
                                 <ul className="space-y-1">
                                   {submenu.items.map((subItem) => (
                                     <li key={subItem.title}>
@@ -394,7 +396,12 @@ const MobileMenuItem = ({
         <div className="px-4 pb-2 pt-1 max-h-96 overflow-y-auto">
           {item.submenu.map((submenu) => (
             <div key={submenu.title} className="mb-2">
-              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">{submenu.title}</h4>
+              <Link 
+                href={submenu.href}
+                className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 hover:text-gray-200 transition-colors"
+              >
+                {submenu.title}
+              </Link>
               <ul className="space-y-1 pl-2 border-l border-gray-700">
                 {submenu.items.map((subItem) => (
                   <li key={subItem.title}>
