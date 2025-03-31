@@ -54,15 +54,15 @@ const DynamicPage: NextPage<DynamicPageProps> = ({ content }) => {
       <Head>
         <title>{content.title} | Vietnam Tickets</title>
         <meta name="description" content={content.description} />
-        {content.metadata.keywords && (
+        {/* {content.metadata.keywords && (
           <meta name="keywords" content={content.metadata.keywords.join(', ')} />
-        )}
+        )} */}
         {/* Open Graph tags */}
         <meta property="og:title" content={content.title} />
         <meta property="og:description" content={content.description} />
-        {content.metadata.ogImage && (
+        {/* {content.metadata.ogImage && (
           <meta property="og:image" content={content.metadata.ogImage} />
-        )}
+        )} */}
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="vi_VN" />
       </Head>
@@ -87,12 +87,12 @@ export const getStaticProps: GetStaticProps<DynamicPageProps> = async ({ params 
   // Handle all other paths
   const slugArray = Array.isArray(params.slug) ? params.slug : [params.slug];
   
-  // Block access to internal template structure
-  if (slugArray[0] === 'templates') {
-    return {
-      notFound: true
-    };
-  }
+//   // Block access to internal template structure
+//   if (slugArray[0] === 'templates') {
+//     return {
+//       notFound: true
+//     };
+//   }
   
   const content = findContentBySlug(slugArray);
 

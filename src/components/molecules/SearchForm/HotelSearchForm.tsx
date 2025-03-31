@@ -120,7 +120,7 @@ const HotelSearchForm: React.FC = () => {
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
     
-    router.push(`/hotels/search-results?location=${encodeURIComponent(hotelLocation)}&checkIn=${format(checkInDate, 'yyyy-MM-dd')}&checkOut=${format(checkOutDate, 'yyyy-MM-dd')}&rooms=${rooms}&guests=${guests}`);
+    router.push(`/tim-khach-san?location=${encodeURIComponent(hotelLocation)}&checkIn=${format(checkInDate, 'yyyy-MM-dd')}&checkOut=${format(checkOutDate, 'yyyy-MM-dd')}&rooms=${rooms}&guests=${guests}`);
   };
   
   return (

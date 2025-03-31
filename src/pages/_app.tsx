@@ -7,6 +7,10 @@ import '../app/globals.css';
 import FixedActionButtons from '../components/atoms/FixedActionButtons';
 import Footer from '@/components/organisms/Footer';
 import Header from '@/components/organisms/Header';
+import LayoutWrapper from '@/components/layouts/LayoutWrapper';
+import { Inter } from 'next/font/google';
+
+const inter = Inter({ subsets: ['latin'] });
 
 function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
@@ -33,7 +37,11 @@ function MyApp({ Component, pageProps }: AppProps) {
         <title>{siteConfig.name}</title>
       </Head>
       <Header />
-      <Component {...pageProps} />
+      <main className={inter.className}>
+        <LayoutWrapper>
+          <Component {...pageProps} />
+        </LayoutWrapper>
+      </main>
       <Footer />
       <FixedActionButtons className="fixed-action-buttons" />
     </>

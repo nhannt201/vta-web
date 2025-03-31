@@ -1,25 +1,9 @@
 import { ContentItem } from '@/types/content';
-import { destinationData } from './mock/destinations';
-import { faqData } from './mock/faqs';
-import { guideData } from './mock/guides';
-import { policyData } from './mock/policies';
-import { genericPageData } from './mock/genericPages';
-import { internationalTicketsData } from './mock/internationalTickets';
-import { countryTicketsData } from './mock/countryTickets';
-import { domesticTicketsData, specialOffersData } from './mock/domesticTickets';
-
+import { mockHotelData } from './mock/hotels';
 
 // Combine all mock data into a single array
 export const mockData: ContentItem[] = [
-  ...destinationData,
-  ...guideData,
-  ...faqData,
-  ...policyData,
-  ...genericPageData,
-  ...internationalTicketsData,
-  ...countryTicketsData,
-  ...domesticTicketsData,
-  ...specialOffersData
+  ...mockHotelData
 ];
 
 // Helper function to find content by slug
