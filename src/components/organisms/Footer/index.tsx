@@ -121,10 +121,10 @@ const Footer = () => {
                 <Link href="/contact" className="text-gray-400 hover:text-white transition-colors">Liên hệ</Link>
               </li>
               <li>
-                <Link href="/privacy" className="text-gray-400 hover:text-white transition-colors">Chính sách</Link>
+                <Link href="/chinh-sach-quyen-rieng-tu" className="text-gray-400 hover:text-white transition-colors">Chính sách</Link>
               </li>
               <li>
-                <Link href="/terms" className="text-gray-400 hover:text-white transition-colors">Điều khoản</Link>
+                <Link href="/dieu-khoan-dich-vu" className="text-gray-400 hover:text-white transition-colors">Điều khoản</Link>
               </li>
               <li>
                 <Link href="/blog" className="text-gray-400 hover:text-white transition-colors">Tin tức du lịch</Link>
