@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import useModalStore from "@/store/useModalStore";
-import {
-  loadHotelSearchParams,
-  updateHotelSearchParams,
-} from "@/utils/storageUtils";
 import { RoomContent } from "@/types/content";
 import { calculateNights } from "@/utils/dateUtils";
 import ModalBackdrop from "./ModalBackdrop";
 import DesktopModalContent from "./DesktopModalContent";
 import MobileModalContent from "./MobileModalContent";
+
+interface SearchParamsType {
+  checkInDate: string;
+  checkOutDate: string;
+  roomCount: number;
+  guestCount: number;
+}
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -17,6 +20,7 @@ interface BookingModalProps {
   room: RoomContent;
   hotelName: string;
   isGuestCountEditable?: boolean;
+  searchParams?: SearchParamsType;
 }
 
 const BookingModal: React.FC<BookingModalProps> = ({
@@ -25,6 +29,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   room,
   hotelName,
   isGuestCountEditable = false,
+  searchParams,
 }) => {
   const [step, setStep] = useState<"form" | "success">("form");
   const [bookingData, setBookingData] = useState({
@@ -34,7 +39,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     note: "",
   });
 
-  // States for booking parameters - loaded from localStorage
+  // States for booking parameters - loaded from URL query params
   const [checkInDate, setCheckInDate] = useState<string>("");
   const [checkOutDate, setCheckOutDate] = useState<string>("");
   const [roomCount, setRoomCount] = useState<number>(1);
@@ -46,9 +51,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
   // Refs
   const modalRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-
-  // For storage param change monitoring
-  const storageChangeMonitor = useRef<number>(0);
 
   // Check if we're on desktop
   useEffect(() => {
@@ -64,56 +66,22 @@ const BookingModal: React.FC<BookingModalProps> = ({
     };
   }, []);
 
-  // Load parameters from localStorage
+  // Load parameters from URL query params
   useEffect(() => {
     if (!isOpen) return;
 
     // Reset to form step when modal opens
     setStep("form");
 
-    // Load from localStorage
-    const storedParams = loadHotelSearchParams();
-
-    if (storedParams) {
-      if (storedParams.checkInDate) {
-        setCheckInDate(storedParams.checkInDate);
-      } else {
-        // If not in localStorage, set default
-        const today = new Date();
-        const todayStr = today.toISOString().split("T")[0];
-        setCheckInDate(todayStr);
-        updateHotelSearchParams({ checkInDate: todayStr });
-      }
-
-      if (storedParams.checkOutDate) {
-        setCheckOutDate(storedParams.checkOutDate);
-      } else {
-        // If not in localStorage, set default
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        const tomorrowStr = tomorrow.toISOString().split("T")[0];
-        setCheckOutDate(tomorrowStr);
-        updateHotelSearchParams({ checkOutDate: tomorrowStr });
-      }
-
-      if (storedParams.roomCount) {
-        setRoomCount(storedParams.roomCount);
-      } else {
-        updateHotelSearchParams({ roomCount: 1 });
-      }
-
-      if (storedParams.guestCount) {
-        setGuestCount(storedParams.guestCount);
-      } else {
-        updateHotelSearchParams({ guestCount: 1 });
-      }
-
-      // Update monitor to track changes
-      if (storedParams.lastUpdated) {
-        storageChangeMonitor.current = storedParams.lastUpdated;
-      }
+    // Always use provided search params when available
+    if (searchParams) {
+      // Don't override with empty values
+      if (searchParams.checkInDate) setCheckInDate(searchParams.checkInDate);
+      if (searchParams.checkOutDate) setCheckOutDate(searchParams.checkOutDate);
+      if (searchParams.roomCount) setRoomCount(searchParams.roomCount);
+      if (searchParams.guestCount) setGuestCount(searchParams.guestCount);
     } else {
-      // No data in localStorage, set defaults
+      // Only use defaults if no search params provided
       const today = new Date();
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
@@ -125,14 +93,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
       setCheckOutDate(tomorrowStr);
       setRoomCount(1);
       setGuestCount(1);
-
-      // Initialize localStorage
-      updateHotelSearchParams({
-        checkInDate: todayStr,
-        checkOutDate: tomorrowStr,
-        roomCount: 1,
-        guestCount: 1,
-      });
     }
 
     // For non-editable guest count, auto-set based on room availability
@@ -140,40 +100,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
       const maxCapacity = room.maxGuests * roomCount;
       setGuestCount(maxCapacity);
     }
-  }, [isOpen, room, isGuestCountEditable, roomCount]);
-
-  // Monitor localStorage for changes
-  useEffect(() => {
-    // Check for localStorage changes every second
-    const intervalId = setInterval(() => {
-      const storedParams = loadHotelSearchParams();
-      if (
-        storedParams &&
-        storedParams.lastUpdated !== storageChangeMonitor.current
-      ) {
-        // Update values if localStorage changed elsewhere
-        if (storedParams.checkInDate) setCheckInDate(storedParams.checkInDate);
-        if (storedParams.checkOutDate)
-          setCheckOutDate(storedParams.checkOutDate);
-        if (storedParams.roomCount) setRoomCount(storedParams.roomCount);
-
-        // Only update guestCount if editable or needed
-        if (isGuestCountEditable && storedParams.guestCount) {
-          setGuestCount(storedParams.guestCount);
-        } else if (!isGuestCountEditable && room) {
-          // Auto-adjust guest count based on max capacity
-          const maxCapacity =
-            room.maxGuests * (storedParams.roomCount || roomCount);
-          setGuestCount(maxCapacity);
-        }
-
-        // Update monitor
-        storageChangeMonitor.current = storedParams.lastUpdated;
-      }
-    }, 1000);
-
-    return () => clearInterval(intervalId);
-  }, [room, isGuestCountEditable, roomCount]);
+  }, [isOpen, room, isGuestCountEditable, roomCount, searchParams]);
 
   // Handle click outside
   useEffect(() => {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, JSX } from "react";
+import { useRouter } from "next/router";
 import { HotelContent } from "@/types/content";
 import EnhancedImageGallery from "./EnhancedImageGallery";
 import BookingForm from "./BookingForm";
@@ -6,10 +7,6 @@ import RoomList from "./RoomList";
 import HotelPolicies from "./HotelPolicies";
 import NearbyPlaces from "./NearbyPlaces";
 import ExploreStays from "./ExploreStays";
-import {
-  loadHotelSearchParams,
-  updateHotelSearchParams,
-} from "@/utils/storageUtils";
 import {
   StarIcon,
   MapPinIcon,
@@ -21,6 +18,7 @@ import {
   HeartIcon,
   ShareIcon,
 } from "@heroicons/react/24/solid";
+import { format, addDays, isValid, parseISO } from "date-fns";
 
 // Map các amenity vào icon phù hợp
 const getAmenityIcon = (amenity: string) => {
@@ -51,7 +49,26 @@ interface HotelDetailPageProps {
   content: HotelContent;
 }
 
+// Default search params
+const DEFAULT_SEARCH_PARAMS = {
+  checkInDate: format(new Date(), "yyyy-MM-dd"),
+  checkOutDate: format(addDays(new Date(), 1), "yyyy-MM-dd"),
+  roomCount: 1,
+  guestCount: 1,
+};
+
 function HotelDetailPage({ content }: HotelDetailPageProps) {
+  const router = useRouter();
+  const { query } = router;
+
+  // State for search parameters
+  const [searchParams, setSearchParams] = useState({
+    checkInDate: DEFAULT_SEARCH_PARAMS.checkInDate,
+    checkOutDate: DEFAULT_SEARCH_PARAMS.checkOutDate,
+    roomCount: DEFAULT_SEARCH_PARAMS.roomCount,
+    guestCount: DEFAULT_SEARCH_PARAMS.guestCount,
+  });
+
   // State for image gallery - collect all unique images
   const allImages = Array.from(
     new Set([
@@ -60,29 +77,101 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
     ])
   );
 
-  // Initialize booking parameters from localStorage - critical to load before anything else
+  // Initialize booking parameters from URL query params - critical to load before anything else
   useEffect(() => {
-    // Load from localStorage and set defaults if needed
-    const storedParams = loadHotelSearchParams();
+    if (!router.isReady) return;
 
-    if (!storedParams) {
-      // No localStorage data - set and save defaults
-      const today = new Date();
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
+    // Improved date validation and parsing
+    const validateDateString = (
+      dateStr: string | string[] | undefined
+    ): boolean => {
+      if (typeof dateStr !== "string") return false;
 
-      const todayStr = today.toISOString().split("T")[0];
-      const tomorrowStr = tomorrow.toISOString().split("T")[0];
+      // Try to parse the date - ensure it works with YYYY-MM-DD format
+      try {
+        const parsedDate = parseISO(dateStr);
+        return isValid(parsedDate);
+      } catch (e) {
+        return false;
+      }
+    };
 
-      // Save default values to localStorage
-      updateHotelSearchParams({
-        checkInDate: todayStr,
-        checkOutDate: tomorrowStr,
-        roomCount: 1,
-        guestCount: 1,
-      });
+    // Only set parameters that exist in the URL, otherwise use defaults
+    const params = {
+      checkInDate: validateDateString(query.checkIn)
+        ? String(query.checkIn)
+        : DEFAULT_SEARCH_PARAMS.checkInDate,
+      checkOutDate: validateDateString(query.checkOut)
+        ? String(query.checkOut)
+        : DEFAULT_SEARCH_PARAMS.checkOutDate,
+      roomCount:
+        typeof query.rooms === "string" && !isNaN(parseInt(query.rooms))
+          ? parseInt(query.rooms)
+          : DEFAULT_SEARCH_PARAMS.roomCount,
+      guestCount:
+        typeof query.guests === "string" && !isNaN(parseInt(query.guests))
+          ? parseInt(query.guests)
+          : DEFAULT_SEARCH_PARAMS.guestCount,
+    };
+
+    // Check if params are different from what's already set to avoid unnecessary updates
+    const isParamsDifferent =
+      params.checkInDate !== searchParams.checkInDate ||
+      params.checkOutDate !== searchParams.checkOutDate ||
+      params.roomCount !== searchParams.roomCount ||
+      params.guestCount !== searchParams.guestCount;
+
+    if (isParamsDifferent) {
+      setSearchParams(params);
     }
-  }, []);
+
+    // Improved invalid parameter check - only redirect if parameters exist but are invalid
+    const hasInvalidParams =
+      (query.checkIn &&
+        typeof query.checkIn === "string" &&
+        !validateDateString(query.checkIn)) ||
+      (query.checkOut &&
+        typeof query.checkOut === "string" &&
+        !validateDateString(query.checkOut)) ||
+      (query.rooms &&
+        typeof query.rooms === "string" &&
+        isNaN(parseInt(String(query.rooms)))) ||
+      (query.guests &&
+        typeof query.guests === "string" &&
+        isNaN(parseInt(String(query.guests))));
+
+    // Only redirect if explicitly invalid parameters are provided
+    if (router.isReady && hasInvalidParams) {
+      console.log("Fixing invalid URL parameters");
+      router.replace(
+        {
+          pathname: router.pathname,
+          query: {
+            ...router.query,
+            // Only include params that need to be fixed
+            ...(query.checkIn &&
+              !validateDateString(query.checkIn) && {
+                checkIn: params.checkInDate,
+              }),
+            ...(query.checkOut &&
+              !validateDateString(query.checkOut) && {
+                checkOut: params.checkOutDate,
+              }),
+            ...(query.rooms &&
+              isNaN(parseInt(String(query.rooms))) && {
+                rooms: params.roomCount,
+              }),
+            ...(query.guests &&
+              isNaN(parseInt(String(query.guests))) && {
+                guests: params.guestCount,
+              }),
+          },
+        },
+        undefined,
+        { shallow: true }
+      );
+    }
+  }, [router.isReady, query, router]);
 
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -106,6 +195,34 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
         .then(() => alert("Đã sao chép link vào clipboard"))
         .catch((error) => console.log("Error copying link", error));
     }
+  };
+
+  // Handler for updating search params - only place that should update the URL
+  const updateSearchParams = (newParams: Partial<typeof searchParams>) => {
+    // Update local state
+    const updatedParams = { ...searchParams, ...newParams };
+    setSearchParams(updatedParams);
+
+    // Update URL query parameters (shallow to avoid full page reload)
+    const updatedQuery = {
+      ...router.query,
+      // Only include parameters that were actually changed
+      ...(newParams.checkInDate && { checkIn: newParams.checkInDate }),
+      ...(newParams.checkOutDate && { checkOut: newParams.checkOutDate }),
+      ...(newParams.roomCount !== undefined && { rooms: newParams.roomCount }),
+      ...(newParams.guestCount !== undefined && {
+        guests: newParams.guestCount,
+      }),
+    };
+
+    router.replace(
+      {
+        pathname: router.pathname,
+        query: updatedQuery,
+      },
+      undefined,
+      { shallow: true }
+    );
   };
 
   return (
@@ -205,25 +322,32 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
               </div>
             </div>
 
-            {/* Nearby Places - Moved from booking form */}
+            {/* Nearby Places */}
             <NearbyPlaces
               nearbyPlaces={content.nearbyPlaces || []}
               coordinates={content.coordinates}
             />
 
-            {/* Room list - Updated to only use the roomData prop */}
-            <RoomList rooms={content.rooms} hotelName={content.title} />
+            {/* Room list - Pass search params */}
+            <RoomList
+              rooms={content.rooms}
+              hotelName={content.title}
+              searchParams={searchParams}
+              onUpdateSearchParams={updateSearchParams}
+            />
 
             {/* Policies section */}
             <HotelPolicies />
           </div>
 
-          {/* Right column: Booking form - Updated to only use the priceRange and roomData props */}
+          {/* Right column: Booking form - Pass search params and update handler */}
           <div className="w-full lg:w-1/3">
             <div className="lg:sticky lg:top-24">
               <BookingForm
                 priceRange={content.priceRange}
                 roomData={content.rooms}
+                searchParams={searchParams}
+                onUpdateSearchParams={updateSearchParams}
               />
             </div>
           </div>

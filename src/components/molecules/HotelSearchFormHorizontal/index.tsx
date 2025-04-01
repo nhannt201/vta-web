@@ -1,9 +1,9 @@
 import React from "react";
+import { useRouter } from "next/router";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import DateRangePicker from "@/components/molecules/DateRangePicker";
 import LocationInput from "@/components/molecules/LocationInput";
 import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
-import { saveHotelSearchParams } from "@/utils/storageUtils";
 import { format } from "date-fns";
 
 interface HotelSearchFormHorizontalProps {
@@ -35,7 +35,9 @@ const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
   onSearch,
   layout = "vertical", // Default to vertical layout
 }) => {
-  // Handle date changes
+  const router = useRouter();
+
+  // Handle date changes - only update local state, not URL
   const handleDateChange = (startDate: Date, endDate?: Date) => {
     const newParams = {
       ...searchParams,
@@ -44,34 +46,42 @@ const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
     };
 
     setSearchParams(newParams);
-    // We don't save to localStorage here anymore, only when search button is clicked
+    // Don't update URL until search button is clicked
   };
 
-  // Handle room and guest changes
+  // Handle room and guest changes - only update local state, not URL
   const handleRoomChange = (value: number) => {
     const newParams = { ...searchParams, roomCount: value };
     setSearchParams(newParams);
-    // We don't save to localStorage here anymore, only when search button is clicked
+    // Don't update URL until search button is clicked
   };
 
   const handleGuestChange = (value: number) => {
     const newParams = { ...searchParams, guestCount: value };
     setSearchParams(newParams);
-    // We don't save to localStorage here anymore, only when search button is clicked
+    // Don't update URL until search button is clicked
   };
 
-  // Form submit handler - now updates localStorage before searching
+  // Form submit handler - now updates URL query params when search button is clicked
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
-    // Update localStorage when search button is clicked
-    saveHotelSearchParams({
-      location: searchTerm,
-      checkInDate: format(searchParams.checkInDate, "yyyy-MM-dd"),
-      checkOutDate: format(searchParams.checkOutDate, "yyyy-MM-dd"),
-      roomCount: searchParams.roomCount,
-      guestCount: searchParams.guestCount,
-    });
+    // Update URL query parameters only when the search button is clicked
+    router.push(
+      {
+        pathname: router.pathname,
+        query: {
+          ...router.query,
+          q: searchTerm,
+          checkIn: format(searchParams.checkInDate, "yyyy-MM-dd"),
+          checkOut: format(searchParams.checkOutDate, "yyyy-MM-dd"),
+          rooms: searchParams.roomCount,
+          guests: searchParams.guestCount,
+        },
+      },
+      undefined,
+      { shallow: true }
+    );
 
     // Then perform the search
     onSearch(e);
@@ -90,7 +100,6 @@ const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
             value={searchTerm}
             onChange={(value) => {
               setSearchTerm(value);
-              // We don't save to localStorage here anymore
             }}
             placeholder="Thành phố, địa điểm hoặc tên khách sạn"
           />
@@ -109,7 +118,7 @@ const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
           />
         </div>
 
-        {/* Rooms & Guests */}
+        {/* Rooms & Guests - Set immediateUpdate to false */}
         <div className="md:w-1/4">
           <RoomsGuestPicker
             rooms={searchParams.roomCount}
@@ -119,6 +128,7 @@ const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
             maxRooms={5}
             maxGuests={10}
             minGuests={1}
+            immediateUpdate={false}
           />
         </div>
 
@@ -145,7 +155,6 @@ const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
           value={searchTerm}
           onChange={(value) => {
             setSearchTerm(value);
-            // We don't save to localStorage here anymore
           }}
           placeholder="Thành phố, địa điểm hoặc tên khách sạn"
         />
@@ -165,7 +174,7 @@ const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
           />
         </div>
 
-        {/* Rooms & Guests */}
+        {/* Rooms & Guests - Set immediateUpdate to false */}
         <div className="relative">
           <RoomsGuestPicker
             rooms={searchParams.roomCount}
@@ -175,6 +184,7 @@ const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
             maxRooms={5}
             maxGuests={10}
             minGuests={1}
+            immediateUpdate={false}
           />
         </div>
       </div>

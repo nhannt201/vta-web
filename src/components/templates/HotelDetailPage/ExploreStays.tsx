@@ -63,7 +63,7 @@ const ExploreStays: React.FC = () => {
         {stayTypes.map((type) => (
           <Link
             key={type.id}
-            href={`/khach-san?type=${type.id}`}
+            href={`/khach-san?q=${type.id}`}
             className="group block relative rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow"
           >
             <div className="relative h-48">

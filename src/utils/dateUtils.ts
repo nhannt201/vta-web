@@ -1,4 +1,4 @@
-import { addDays, differenceInDays, format } from "date-fns";
+import { addDays, differenceInDays, format, parseISO, isValid } from "date-fns";
 import { vi } from "date-fns/locale";
 
 /**
@@ -11,12 +11,20 @@ export const calculateNights = (
   checkInDate: string,
   checkOutDate: string
 ): number => {
-  if (!checkInDate || !checkOutDate) return 0;
+  try {
+    const startDate = parseISO(checkInDate);
+    const endDate = parseISO(checkOutDate);
 
-  const startDate = new Date(checkInDate);
-  const endDate = new Date(checkOutDate);
+    if (isValid(startDate) && isValid(endDate)) {
+      const nights = differenceInDays(endDate, startDate);
+      return nights > 0 ? nights : 0;
+    }
 
-  return differenceInDays(endDate, startDate);
+    return 0;
+  } catch (e) {
+    console.error("Error calculating nights:", e);
+    return 0;
+  }
 };
 
 /**
@@ -70,16 +78,30 @@ export const isValidDate = (date: string | Date): boolean => {
 
 // Hàm chuyển đổi format ngày từ ISO string sang Date object
 export const parseDate = (dateString: string): Date => {
-  if (!dateString) return new Date();
+  try {
+    // First attempt direct parsing with parseISO (works for YYYY-MM-DD)
+    const parsedDate = parseISO(dateString);
 
-  const parsedDate = new Date(dateString);
+    if (isValid(parsedDate)) {
+      return parsedDate;
+    }
 
-  // Check if the parsed date is valid
-  if (isNaN(parsedDate.getTime())) {
+    // If that fails, try other formats or a direct Date constructor
+    const fallbackDate = new Date(dateString);
+
+    if (isValid(fallbackDate)) {
+      return fallbackDate;
+    }
+
+    // If all else fails, return current date
+    console.warn(
+      `Invalid date string: ${dateString}, defaulting to current date`
+    );
+    return new Date();
+  } catch (e) {
+    console.error("Error parsing date:", e, dateString);
     return new Date();
   }
-
-  return parsedDate;
 };
 
 // Get a future date with specified number of days from now

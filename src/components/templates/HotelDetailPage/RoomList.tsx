@@ -13,61 +13,44 @@ import Image from "next/image";
 import { RoomContent } from "@/types/content";
 import { calculateNights } from "@/utils/dateUtils";
 import BookingModal from "@/components/molecules/BookingModal";
-import { loadHotelSearchParams } from "@/utils/storageUtils";
+
+interface SearchParamsType {
+  checkInDate: string;
+  checkOutDate: string;
+  roomCount: number;
+  guestCount: number;
+}
 
 interface RoomListProps {
   rooms: RoomContent[];
   hotelName: string;
+  searchParams: SearchParamsType;
+  onUpdateSearchParams?: (params: Partial<SearchParamsType>) => void;
 }
 
-const RoomList: React.FC<RoomListProps> = ({ rooms, hotelName }) => {
-  // State for tracking values from localStorage
-  const [checkInDate, setCheckInDate] = useState("");
-  const [checkOutDate, setCheckOutDate] = useState("");
-  const [roomCount, setRoomCount] = useState(1);
-  const [guestCount, setGuestCount] = useState(1);
-  const [storageLastUpdated, setStorageLastUpdated] = useState(0);
+const RoomList: React.FC<RoomListProps> = ({
+  rooms,
+  hotelName,
+  searchParams,
+  onUpdateSearchParams,
+}) => {
+  // State for search parameters retrieved from URL
+  const [checkInDate, setCheckInDate] = useState(searchParams.checkInDate);
+  const [checkOutDate, setCheckOutDate] = useState(searchParams.checkOutDate);
+  const [roomCount, setRoomCount] = useState(searchParams.roomCount);
+  const [guestCount, setGuestCount] = useState(searchParams.guestCount);
 
   const [selectedRoom, setSelectedRoom] = useState<RoomContent | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [optimalRoomId, setOptimalRoomId] = useState<string | null>(null);
 
-  // Load booking parameters from localStorage
+  // Update local state when searchParams changes
   useEffect(() => {
-    const loadParamsFromStorage = () => {
-      const storedParams = loadHotelSearchParams();
-
-      if (storedParams) {
-        if (storedParams.checkInDate) {
-          setCheckInDate(storedParams.checkInDate);
-        }
-
-        if (storedParams.checkOutDate) {
-          setCheckOutDate(storedParams.checkOutDate);
-        }
-
-        if (storedParams.roomCount) {
-          setRoomCount(storedParams.roomCount);
-        }
-
-        if (storedParams.guestCount) {
-          setGuestCount(storedParams.guestCount);
-        }
-
-        if (storedParams.lastUpdated) {
-          setStorageLastUpdated(storedParams.lastUpdated);
-        }
-      }
-    };
-
-    // Load initially
-    loadParamsFromStorage();
-
-    // Set up interval to check for changes
-    const intervalId = setInterval(loadParamsFromStorage, 1000);
-
-    return () => clearInterval(intervalId);
-  }, []);
+    setCheckInDate(searchParams.checkInDate);
+    setCheckOutDate(searchParams.checkOutDate);
+    setRoomCount(searchParams.roomCount);
+    setGuestCount(searchParams.guestCount);
+  }, [searchParams]);
 
   // Tính số đêm lưu trú
   const nights = calculateNights(checkInDate, checkOutDate);
@@ -455,6 +438,7 @@ const RoomList: React.FC<RoomListProps> = ({ rooms, hotelName }) => {
           onClose={closeModal}
           room={selectedRoom}
           hotelName={hotelName}
+          searchParams={searchParams}
         />
       )}
     </div>

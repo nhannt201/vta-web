@@ -8,17 +8,24 @@ import {
 } from "@heroicons/react/24/outline";
 import { mockHotelData } from "@/data/mock/hotels";
 import { HotelContent } from "@/types/content";
-import { format, addDays } from "date-fns";
+import { format, addDays, isValid, parseISO } from "date-fns";
 import HotelCard from "@/components/molecules/HotelCard";
 import HotelSearchFormHorizontal from "@/components/molecules/HotelSearchFormHorizontal";
 import FilterPanel from "@/components/molecules/FilterPanel";
 import ExploreStays from "@/components/templates/HotelDetailPage/ExploreStays";
-import { loadHotelSearchParams } from "@/utils/storageUtils";
+
+// Default search parameters
+const DEFAULT_SEARCH_PARAMS = {
+  checkInDate: new Date(),
+  checkOutDate: addDays(new Date(), 1),
+  roomCount: 1,
+  guestCount: 2,
+};
 
 // Component chính của trang tìm kiếm
 const HotelSearchPage = () => {
   const router = useRouter();
-  const { type } = router.query; // Only keeping type from URL for categorization
+  const { type, q, checkIn, checkOut, rooms, guests } = router.query;
 
   // States
   const [searchTerm, setSearchTerm] = useState("");
@@ -32,10 +39,10 @@ const HotelSearchPage = () => {
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useState({
-    checkInDate: new Date(),
-    checkOutDate: addDays(new Date(), 1),
-    roomCount: 1,
-    guestCount: 2,
+    checkInDate: DEFAULT_SEARCH_PARAMS.checkInDate,
+    checkOutDate: DEFAULT_SEARCH_PARAMS.checkOutDate,
+    roomCount: DEFAULT_SEARCH_PARAMS.roomCount,
+    guestCount: DEFAULT_SEARCH_PARAMS.guestCount,
   });
 
   // Get all hotels
@@ -52,19 +59,14 @@ const HotelSearchPage = () => {
   const minPrice = Math.min(...hotels.map((hotel) => hotel.priceRange.min));
   const maxPrice = Math.max(...hotels.map((hotel) => hotel.priceRange.max));
 
-  // Initialize filters and search params from localStorage
+  // Initialize filters and search params from URL query parameters
   useEffect(() => {
+    if (!router.isReady) return;
+
     setLoading(true);
 
-    // Load from localStorage
-    const storedParams = loadHotelSearchParams();
-
-    // Set initial search term from localStorage
-    let initialSearchTerm = "";
-    if (storedParams?.location) {
-      initialSearchTerm = storedParams.location;
-    }
-
+    // Set initial search term from URL query
+    const initialSearchTerm = typeof q === "string" ? q : "";
     setSearchTerm(initialSearchTerm);
 
     // Set initial filter type from URL
@@ -74,32 +76,89 @@ const HotelSearchPage = () => {
       type: typeof type === "string" ? type : "",
     }));
 
-    // Initialize dates, room count and guest count from localStorage
-    if (storedParams) {
-      setSearchParams({
-        checkInDate: storedParams.checkInDate
-          ? new Date(storedParams.checkInDate)
-          : new Date(),
-        checkOutDate: storedParams.checkOutDate
-          ? new Date(storedParams.checkOutDate)
-          : addDays(new Date(), 1),
-        roomCount: storedParams.roomCount || 1,
-        guestCount: storedParams.guestCount || 2,
-      });
+    // Initialize dates, room count and guest count from URL query parameters
+    const parsedCheckIn =
+      typeof checkIn === "string" && isValid(parseISO(checkIn))
+        ? parseISO(checkIn)
+        : DEFAULT_SEARCH_PARAMS.checkInDate;
+
+    const parsedCheckOut =
+      typeof checkOut === "string" && isValid(parseISO(checkOut))
+        ? parseISO(checkOut)
+        : DEFAULT_SEARCH_PARAMS.checkOutDate;
+
+    const parsedRooms =
+      typeof rooms === "string" && !isNaN(parseInt(rooms))
+        ? parseInt(rooms)
+        : DEFAULT_SEARCH_PARAMS.roomCount;
+
+    const parsedGuests =
+      typeof guests === "string" && !isNaN(parseInt(guests))
+        ? parseInt(guests)
+        : DEFAULT_SEARCH_PARAMS.guestCount;
+
+    setSearchParams({
+      checkInDate: parsedCheckIn,
+      checkOutDate: parsedCheckOut,
+      roomCount: parsedRooms,
+      guestCount: parsedGuests,
+    });
+
+    // Update URL if params were invalid (only if we're completely ready)
+    if (
+      router.isReady &&
+      (!checkIn ||
+        !checkOut ||
+        !rooms ||
+        !guests ||
+        !isValid(parseISO(String(checkIn))) ||
+        !isValid(parseISO(String(checkOut))) ||
+        isNaN(parseInt(String(rooms))) ||
+        isNaN(parseInt(String(guests))))
+    ) {
+      router.replace(
+        {
+          pathname: router.pathname,
+          query: {
+            ...router.query,
+            q: initialSearchTerm || undefined,
+            checkIn: format(parsedCheckIn, "yyyy-MM-dd"),
+            checkOut: format(parsedCheckOut, "yyyy-MM-dd"),
+            rooms: parsedRooms,
+            guests: parsedGuests,
+          },
+        },
+        undefined,
+        { shallow: true }
+      );
     }
 
     // Fake loading for UX purposes
     setTimeout(() => {
       setLoading(false);
     }, 500);
-  }, [type, minPrice, maxPrice]);
+  }, [
+    router.isReady,
+    type,
+    minPrice,
+    maxPrice,
+    q,
+    checkIn,
+    checkOut,
+    rooms,
+    guests,
+    router,
+  ]);
 
   // Handle search
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    // No need to update URL params, since we're using localStorage
-    // Just trigger a re-render by updating state
-    setSearchTerm(searchTerm);
+    // We now rely on the form to update URL params
+    // Just trigger a re-render for immediate UI feedback
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+    }, 300);
   };
 
   // Filtering logic with room availability check
@@ -194,6 +253,21 @@ const HotelSearchPage = () => {
       type: "",
     });
     setSearchTerm("");
+
+    // Update URL to remove search filters
+    router.replace(
+      {
+        pathname: router.pathname,
+        query: {
+          checkIn: format(searchParams.checkInDate, "yyyy-MM-dd"),
+          checkOut: format(searchParams.checkOutDate, "yyyy-MM-dd"),
+          rooms: searchParams.roomCount,
+          guests: searchParams.guestCount,
+        },
+      },
+      undefined,
+      { shallow: true }
+    );
   };
 
   // Đếm số lượng filter đang áp dụng

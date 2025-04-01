@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image"; // Add Next.js Image import
+import { useRouter } from "next/router";
+import Image from "next/image";
 import { StarIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
 import { HotelContent } from "@/types/content";
@@ -17,6 +18,17 @@ const HotelCard: React.FC<HotelCardProps> = ({
   className = "",
   compact = false,
 }) => {
+  const router = useRouter();
+  const { query } = router;
+
+  // Get query parameters for search to include in link
+  const searchParams = {
+    checkIn: query.checkIn || undefined,
+    checkOut: query.checkOut || undefined,
+    rooms: query.rooms || undefined,
+    guests: query.guests || undefined,
+  };
+
   // Tính giá hiển thị (đã giảm giá nếu có)
   const originalPrice = hotel.priceRange.min;
   const discountedPrice = hotel.discount
@@ -28,6 +40,26 @@ const HotelCard: React.FC<HotelCardProps> = ({
   const imageUrl =
     hotel.rooms[0]?.image ||
     "https://via.placeholder.com/300x200?text=No+Image";
+
+  // Build URL with query parameters - ensure we're only adding defined values
+  const buildHotelUrl = () => {
+    let url = `/${hotel.slug[0]}`;
+    const queryParams = [];
+
+    // Only add parameters that actually exist in the current URL
+    if (searchParams.checkIn)
+      queryParams.push(`checkIn=${searchParams.checkIn}`);
+    if (searchParams.checkOut)
+      queryParams.push(`checkOut=${searchParams.checkOut}`);
+    if (searchParams.rooms) queryParams.push(`rooms=${searchParams.rooms}`);
+    if (searchParams.guests) queryParams.push(`guests=${searchParams.guests}`);
+
+    if (queryParams.length > 0) {
+      url += `?${queryParams.join("&")}`;
+    }
+
+    return url;
+  };
 
   return (
     <div
@@ -141,7 +173,7 @@ const HotelCard: React.FC<HotelCardProps> = ({
             {/* Separate row for button - prevents UI breaking */}
             <div className="flex justify-end">
               <Link
-                href={`/${hotel.slug[0]}`}
+                href={buildHotelUrl()}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
               >
                 Xem phòng

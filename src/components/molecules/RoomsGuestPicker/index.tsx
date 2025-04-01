@@ -11,6 +11,8 @@ interface RoomsGuestPickerProps {
   minGuests?: number;
   className?: string;
   iconColor?: string;
+  // Add immediateUpdate prop - determines whether changes trigger immediate navigation
+  immediateUpdate?: boolean;
 }
 
 const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
@@ -23,15 +25,36 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
   minGuests = 1,
   className = "",
   iconColor = "text-blue-700",
+  // Default to false for search forms
+  immediateUpdate = false,
 }) => {
+  // Add internal state to track values before committing them
+  const [internalRooms, setInternalRooms] = useState(rooms);
+  const [internalGuests, setInternalGuests] = useState(guests);
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  // Update internal state when props change
+  useEffect(() => {
+    setInternalRooms(rooms);
+    setInternalGuests(guests);
+  }, [rooms, guests]);
 
   // Xử lý click bên ngoài để đóng dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setIsOpen(false);
+
+        // When dropdown closes, commit changes if they differ from props
+        if (!immediateUpdate) {
+          if (internalRooms !== rooms) {
+            onRoomsChange(internalRooms);
+          }
+          if (internalGuests !== guests) {
+            onGuestsChange(internalGuests);
+          }
+        }
       }
     };
 
@@ -39,19 +62,37 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
+  }, [
+    immediateUpdate,
+    internalGuests,
+    internalRooms,
+    guests,
+    onGuestsChange,
+    onRoomsChange,
+    rooms,
+  ]);
 
   const handleRoomChange = (change: number) => {
-    const newValue = rooms + change;
+    const newValue = internalRooms + change;
     if (newValue > 0 && newValue <= maxRooms) {
-      onRoomsChange(newValue);
+      setInternalRooms(newValue);
+
+      // Only call the parent update function immediately if immediateUpdate is true
+      if (immediateUpdate) {
+        onRoomsChange(newValue);
+      }
     }
   };
 
   const handleGuestChange = (change: number) => {
-    const newValue = guests + change;
+    const newValue = internalGuests + change;
     if (newValue >= minGuests && newValue <= maxGuests) {
-      onGuestsChange(newValue);
+      setInternalGuests(newValue);
+
+      // Only call the parent update function immediately if immediateUpdate is true
+      if (immediateUpdate) {
+        onGuestsChange(newValue);
+      }
     }
   };
 
@@ -65,7 +106,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
           <UserGroupIcon className={`h-2 w-2 sm:h-2.5 sm:w-2.5 ${iconColor}`} />
         </div>
         <span className="block truncate">
-          {guests} khách, {rooms} phòng
+          {/* Show internal state values for immediate feedback */}
+          {internalGuests} khách, {internalRooms} phòng
         </span>
         <ChevronDownIcon
           className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
@@ -85,9 +127,9 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               <button
                 type="button"
                 onClick={() => handleRoomChange(-1)}
-                disabled={rooms <= 1}
+                disabled={internalRooms <= 1}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  rooms <= 1
+                  internalRooms <= 1
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
@@ -95,14 +137,14 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 <span className="text-xs sm:text-sm">-</span>
               </button>
               <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">
-                {rooms}
+                {internalRooms}
               </span>
               <button
                 type="button"
                 onClick={() => handleRoomChange(1)}
-                disabled={rooms >= maxRooms}
+                disabled={internalRooms >= maxRooms}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  rooms >= maxRooms
+                  internalRooms >= maxRooms
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
@@ -121,9 +163,9 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               <button
                 type="button"
                 onClick={() => handleGuestChange(-1)}
-                disabled={guests <= minGuests}
+                disabled={internalGuests <= minGuests}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  guests <= minGuests
+                  internalGuests <= minGuests
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
@@ -131,14 +173,14 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 <span className="text-xs sm:text-sm">-</span>
               </button>
               <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">
-                {guests}
+                {internalGuests}
               </span>
               <button
                 type="button"
                 onClick={() => handleGuestChange(1)}
-                disabled={guests >= maxGuests}
+                disabled={internalGuests >= maxGuests}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  guests >= maxGuests
+                  internalGuests >= maxGuests
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}

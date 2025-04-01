@@ -1,210 +1,150 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { CalendarDaysIcon, TagIcon } from "@heroicons/react/24/outline";
 import DateRangePicker from "@/components/molecules/DateRangePicker";
 import { calculateNights, parseDate } from "@/utils/dateUtils";
 import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
 import { RoomContent } from "@/types/content";
-import {
-  loadHotelSearchParams,
-  updateHotelSearchParams,
-} from "@/utils/storageUtils";
+
+interface SearchParamsType {
+  checkInDate: string;
+  checkOutDate: string;
+  roomCount: number;
+  guestCount: number;
+}
 
 interface BookingFormProps {
   priceRange: { min: number; max: number };
-  roomData?: RoomContent[]; // Only keeping roomData prop
+  roomData?: RoomContent[];
+  searchParams: SearchParamsType;
+  onUpdateSearchParams: (params: Partial<SearchParamsType>) => void;
 }
 
 const BookingForm: React.FC<BookingFormProps> = ({
   priceRange,
-  roomData = [], // Default to empty array if not provided
+  roomData = [],
+  searchParams,
+  onUpdateSearchParams,
 }) => {
-  // Internal state for dates, rooms and guests
-  const [internalCheckInDate, setInternalCheckInDate] = useState<Date>(
-    new Date()
-  );
-  const [internalCheckOutDate, setInternalCheckOutDate] = useState<Date>(
-    new Date()
-  );
-  const [internalRoomCount, setInternalRoomCount] = useState(1);
-  const [internalGuestCount, setInternalGuestCount] = useState(1);
+  // Setup state directly from searchParams - no default values to override incoming params
+  const [internalDates, setInternalDates] = useState({
+    checkInDate: parseDate(searchParams.checkInDate),
+    checkOutDate: parseDate(searchParams.checkOutDate),
+  });
+
+  const [internalCounts, setInternalCounts] = useState({
+    roomCount: searchParams.roomCount,
+    guestCount: searchParams.guestCount,
+  });
 
   // State for tracking date picker key to force remounts
   const [datePickerKey, setDatePickerKey] = useState(0);
 
-  // Flag to prevent useEffect cycles
-  const isUserInteracting = useRef(false);
-  // Flag to track if initialization is complete
-  const isInitialized = useRef(false);
-
-  // Load values from localStorage when component mounts
+  // Initialize from searchParams - without conditional early returns
   useEffect(() => {
-    if (isInitialized.current) return;
+    console.log("BookingForm - Updating from searchParams:", searchParams);
 
-    const storedParams = loadHotelSearchParams();
-    let paramsChanged = false;
+    // Always update internal state from searchParams
+    setInternalDates({
+      checkInDate: parseDate(searchParams.checkInDate),
+      checkOutDate: parseDate(searchParams.checkOutDate),
+    });
 
-    if (storedParams) {
-      // Load dates from localStorage
-      if (storedParams.checkInDate) {
-        setInternalCheckInDate(parseDate(storedParams.checkInDate));
-        paramsChanged = true;
-      }
+    setInternalCounts({
+      roomCount: searchParams.roomCount,
+      guestCount: searchParams.guestCount,
+    });
 
-      if (storedParams.checkOutDate) {
-        setInternalCheckOutDate(parseDate(storedParams.checkOutDate));
-        paramsChanged = true;
-      }
+    // Force date picker to rerender with new dates
+    setDatePickerKey((prev) => prev + 1);
+  }, [searchParams]); // Only depend on searchParams to avoid loops
 
-      // Load room and guest counts
-      if (storedParams.roomCount) {
-        setInternalRoomCount(storedParams.roomCount);
-        paramsChanged = true;
-      }
-
-      if (storedParams.guestCount) {
-        setInternalGuestCount(storedParams.guestCount);
-        paramsChanged = true;
-      }
-    }
-
-    // Set default dates if nothing is available in localStorage
-    if (!storedParams || !storedParams.checkInDate) {
-      const today = new Date();
-      const todayStr = formatDateToISOString(today);
-      setInternalCheckInDate(today);
-      updateHotelSearchParams({ checkInDate: todayStr });
-      paramsChanged = true;
-    }
-
-    if (!storedParams || !storedParams.checkOutDate) {
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowStr = formatDateToISOString(tomorrow);
-      setInternalCheckOutDate(tomorrow);
-      updateHotelSearchParams({ checkOutDate: tomorrowStr });
-      paramsChanged = true;
-    }
-
-    // If we made changes, update the date picker key to force remount
-    if (paramsChanged) {
-      setDatePickerKey((prev) => prev + 1);
-    }
-
-    isInitialized.current = true;
-  }, []);
-
-  // Helper function to format date correctly for ISO string to prevent timezone issues
-  const formatDateToISOString = (date: Date): string => {
+  // Format dates for display and calculations
+  const formatDateString = (date: Date): string => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
 
-  // Get formatted dates for UI and calculations
-  const checkInDate = useMemo(() => {
-    return formatDateToISOString(internalCheckInDate);
-  }, [internalCheckInDate]);
+  // Get formatted dates for calculations
+  const formattedDates = {
+    checkInDate: formatDateString(internalDates.checkInDate),
+    checkOutDate: formatDateString(internalDates.checkOutDate),
+  };
 
-  const checkOutDate = useMemo(() => {
-    return formatDateToISOString(internalCheckOutDate);
-  }, [internalCheckOutDate]);
+  // Calculate nights between dates
+  const nights = calculateNights(
+    formattedDates.checkInDate,
+    formattedDates.checkOutDate
+  );
 
-  // Calculate number of nights
-  const nights = useMemo(() => {
-    return calculateNights(checkInDate, checkOutDate);
-  }, [checkInDate, checkOutDate]);
-
-  // Handler for DateRangePicker
+  // Handle date changes
   const handleDateChange = (startDate: Date, endDate?: Date) => {
-    // Mark that user is interacting to prevent cycles
-    isUserInteracting.current = true;
+    // Always update internal state
+    setInternalDates({
+      checkInDate: startDate,
+      checkOutDate: endDate || internalDates.checkOutDate,
+    });
 
-    // Update internal state first
-    setInternalCheckInDate(startDate);
-
-    // Format the date properly to avoid timezone issues
-    const startDateStr = formatDateToISOString(startDate);
-
+    // Only update URL params (which causes re-renders) when both dates are selected
     if (endDate) {
-      // Update internal end date
-      setInternalCheckOutDate(endDate);
+      // Format dates for URL
+      const formattedStartDate = formatDateString(startDate);
+      const formattedEndDate = formatDateString(endDate);
 
-      // Format the end date properly
-      const endDateStr = formatDateToISOString(endDate);
-
-      // Update localStorage directly
-      updateHotelSearchParams({
-        checkInDate: startDateStr,
-        checkOutDate: endDateStr,
-      });
-    } else {
-      // Just update check-in date in localStorage
-      updateHotelSearchParams({
-        checkInDate: startDateStr,
+      // Update parent component with formatted dates
+      onUpdateSearchParams({
+        checkInDate: formattedStartDate,
+        checkOutDate: formattedEndDate,
       });
     }
-
-    // Reset the interaction flag after a short delay
-    setTimeout(() => {
-      isUserInteracting.current = false;
-    }, 100);
+    // Don't update URL when only start date is selected
   };
 
   // Handlers for room and guest count changes
   const handleRoomCountChange = (count: number) => {
-    isUserInteracting.current = true;
-    setInternalRoomCount(count);
-
-    // Update localStorage with the new room count
-    updateHotelSearchParams({ roomCount: count });
-
-    // Reset the interaction flag after a short delay
-    setTimeout(() => {
-      isUserInteracting.current = false;
-    }, 100);
+    setInternalCounts((prev) => ({ ...prev, roomCount: count }));
+    onUpdateSearchParams({ roomCount: count });
   };
 
   const handleGuestCountChange = (count: number) => {
-    isUserInteracting.current = true;
-    setInternalGuestCount(count);
-
-    // Update localStorage with the new guest count
-    updateHotelSearchParams({ guestCount: count });
-
-    // Reset the interaction flag after a short delay
-    setTimeout(() => {
-      isUserInteracting.current = false;
-    }, 100);
+    setInternalCounts((prev) => ({ ...prev, guestCount: count }));
+    onUpdateSearchParams({ guestCount: count });
   };
 
-  // Calculate discount range from room data
-  const [minDiscount, maxDiscount] = useMemo(() => {
-    if (!roomData || roomData.length === 0) return [0, 0];
+  // Calculate discount information
+  const getDiscountInfo = () => {
+    if (!roomData.length)
+      return { hasDiscount: false, minDiscount: 0, maxDiscount: 0 };
 
-    // Filter out undefined discounts and get min/max
+    // Get all discounts that are defined
     const discounts = roomData
       .map((room) => room.discount)
       .filter((discount): discount is number => discount !== undefined);
 
-    if (discounts.length === 0) return [0, 0];
-    return [Math.min(...discounts), Math.max(...discounts)];
-  }, [roomData]);
+    if (!discounts.length)
+      return { hasDiscount: false, minDiscount: 0, maxDiscount: 0 };
 
-  // Determine if we have any discount to show
-  const hasDiscount = minDiscount > 0;
+    const minDiscount = Math.min(...discounts);
+    const maxDiscount = Math.max(...discounts);
 
-  // Check if we have valid dates to show the summary
-  const showSummary = checkInDate && checkOutDate && nights > 0;
+    return {
+      hasDiscount: minDiscount > 0,
+      minDiscount,
+      maxDiscount,
+    };
+  };
 
-  // Calculate total price based on internal state for immediate updates
-  const estimatedMinTotal = useMemo(() => {
-    return priceRange.min * internalRoomCount * nights;
-  }, [priceRange.min, internalRoomCount, nights]);
+  const { hasDiscount, minDiscount, maxDiscount } = getDiscountInfo();
 
-  const estimatedMaxTotal = useMemo(() => {
-    return priceRange.max * internalRoomCount * nights;
-  }, [priceRange.max, internalRoomCount, nights]);
+  // Calculate price estimation
+  const priceEstimate = {
+    min: priceRange.min * internalCounts.roomCount * nights,
+    max: priceRange.max * internalCounts.roomCount * nights,
+  };
+
+  // Check if we should show the summary
+  const showSummary = nights > 0;
 
   return (
     <div className="h-full flex flex-col w-full">
@@ -213,31 +153,32 @@ const BookingForm: React.FC<BookingFormProps> = ({
         <h3 className="text-lg font-semibold mb-4">Đặt phòng của bạn</h3>
 
         <div className="space-y-4">
-          {/* Date picker - Use internal state */}
+          {/* Date picker */}
           <DateRangePicker
-            key={`datepicker-${datePickerKey}`} // Key to force remount when dates change significantly
+            key={`datepicker-${datePickerKey}`}
             mode="range"
-            startDate={internalCheckInDate}
-            endDate={internalCheckOutDate}
+            startDate={internalDates.checkInDate}
+            endDate={internalDates.checkOutDate}
             onChange={handleDateChange}
             minDate={new Date()}
             startPlaceholder="Nhận phòng"
             endPlaceholder="Trả phòng"
           />
 
-          {/* Guest and Room selector - using internal state */}
+          {/* Guest and Room selector */}
           <RoomsGuestPicker
-            rooms={internalRoomCount}
-            guests={internalGuestCount}
+            rooms={internalCounts.roomCount}
+            guests={internalCounts.guestCount}
             onRoomsChange={handleRoomCountChange}
             onGuestsChange={handleGuestCountChange}
             maxRooms={10}
             maxGuests={30}
             minGuests={1}
+            immediateUpdate={true}
           />
         </div>
 
-        {/* Booking summary section - only show when we have valid dates */}
+        {/* Booking summary section */}
         {showSummary && (
           <div className="mt-4 bg-blue-50 rounded-lg p-4 space-y-2">
             <div className="flex justify-between items-center">
@@ -250,15 +191,19 @@ const BookingForm: React.FC<BookingFormProps> = ({
               </span>
             </div>
 
-            {/* Display room and guest info with internal state */}
+            {/* Display room and guest info */}
             <div className="text-sm text-blue-700">
               <div className="flex justify-between">
                 <span>Số phòng:</span>
-                <span className="font-medium">{internalRoomCount} phòng</span>
+                <span className="font-medium">
+                  {internalCounts.roomCount} phòng
+                </span>
               </div>
               <div className="flex justify-between">
                 <span>Số khách:</span>
-                <span className="font-medium">{internalGuestCount} khách</span>
+                <span className="font-medium">
+                  {internalCounts.guestCount} khách
+                </span>
               </div>
             </div>
 
@@ -275,8 +220,8 @@ const BookingForm: React.FC<BookingFormProps> = ({
               <div className="flex justify-between items-center mt-1 text-xs">
                 <span className="text-blue-700">Ước tính tổng tiền:</span>
                 <span className="font-semibold text-blue-800">
-                  {estimatedMinTotal.toLocaleString()}₫ -{" "}
-                  {estimatedMaxTotal.toLocaleString()}₫
+                  {priceEstimate.min.toLocaleString()}₫ -{" "}
+                  {priceEstimate.max.toLocaleString()}₫
                 </span>
               </div>
             </div>
@@ -300,7 +245,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
           </div>
         )}
 
-        {/* Message when no dates are selected */}
+        {/* Message when no summary is available */}
         {!showSummary && (
           <div className="mt-4 bg-gray-50 rounded-lg p-4 text-center text-sm text-gray-500">
             Vui lòng chọn ngày nhận phòng và trả phòng để xem thông tin chi tiết
