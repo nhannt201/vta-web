@@ -8,10 +8,13 @@ interface ModalState {
 }
 
 // Create a store to track modal state and button position across components
-const useModalStore = create<ModalState>((set) => ({
+const useModalStore = create<ModalState>((set, get) => ({
   isModalOpen: false,
   buttonsPosition: "bottom", // Default position is bottom
-  setModalOpen: (isOpen) => set({ isModalOpen: isOpen }),
+
+  // Regular setters
+  setModalOpen: (isOpen) =>
+    set({ isModalOpen: isOpen, buttonsPosition: get().buttonsPosition }),
   setButtonsPosition: (position) => set({ buttonsPosition: position }),
 }));
 

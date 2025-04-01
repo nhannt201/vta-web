@@ -113,7 +113,7 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
       try {
         const parsedDate = parseISO(dateStr);
         return isValid(parsedDate);
-      } catch (e) {
+      } catch {
         return false;
       }
     };

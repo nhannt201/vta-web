@@ -10,7 +10,6 @@ import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
 import { RoomContent } from "@/types/content";
 import { scrollToElement } from "@/utils/scrollUtils";
 import useModalStore from "@/store/useModalStore";
-import { useShallow } from "zustand/react/shallow";
 
 interface SearchParamsType {
   checkInDate: string;
@@ -50,12 +49,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
   const [mobileExpanded, setMobileExpanded] = useState(false);
 
   // Get setModalOpen from store
-  const { setModalOpen, setButtonsPosition } = useModalStore(
-    useShallow((state) => ({
-      setModalOpen: state.setModalOpen,
-      setButtonsPosition: state.setButtonsPosition,
-    }))
-  );
+  const setModalOpen = useModalStore((state) => state.setModalOpen);
 
   // Initialize from searchParams - without conditional early returns
   useEffect(() => {
@@ -174,7 +168,6 @@ const BookingForm: React.FC<BookingFormProps> = ({
     setMobileExpanded(newExpandedState);
     // Set modal state to show/hide FixedActionButtons
     setModalOpen(newExpandedState);
-    setButtonsPosition("top");
   };
 
   // Cleanup modal state on unmount
@@ -396,8 +389,6 @@ const BookingForm: React.FC<BookingFormProps> = ({
             >
               Xem danh sách phòng
             </a>
-
-            <div className="h-4"></div>
           </div>
         </div>
       </div>

@@ -397,7 +397,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
           ref={modalRef}
           className={`bg-white shadow-2xl ${
             isMobile
-              ? "w-full rounded-t-xl max-h-[80vh] overflow-y-auto pb-0"
+              ? "w-full rounded-t-xl max-h-[80vh] overflow-hidden flex flex-col"
               : "rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto"
           }`}
           initial={isMobile ? { y: "100%" } : { scale: 0.95, opacity: 0 }}
@@ -409,191 +409,379 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
               : { duration: 0.3 }
           }
         >
-          {/* Mobile optimized header */}
-          <div className="sticky top-0 z-10 flex justify-between items-center p-3 border-b border-gray-100 bg-white">
-            <h3 className="font-medium text-gray-800 text-base">
-              {mode === "range" ? "Chọn thời gian" : "Chọn ngày"}
-            </h3>
-            <button
-              onClick={closeModal}
-              className="p-1 hover:bg-gray-100 rounded-full"
-              type="button"
-              aria-label="Đóng"
-            >
-              <XMarkIcon className="h-5 w-5 text-gray-500" />
-            </button>
-          </div>
-
-          {/* Calendar content */}
-          <div className="p-3">
-            {/* Selection status with improved styling */}
-            {mode === "range" && (
-              <div className="mb-4 bg-gray-50 p-3 rounded-lg">
-                <div className="flex space-x-1 items-center justify-center">
-                  {!firstSelectedDate ? (
-                    <div className="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full text-sm font-medium">
-                      Chọn {startPlaceholder.toLowerCase()}
-                    </div>
-                  ) : (
-                    <div className="px-3 py-1.5 bg-red-50 text-red-600 rounded-full text-sm font-medium">
-                      Chọn {endPlaceholder.toLowerCase()}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="mb-4">
-              {/* Calendar header */}
-              <div className="flex justify-between items-center mb-4">
-                <button
-                  onClick={goToPreviousMonth}
-                  className="p-2 hover:bg-gray-100 rounded-full"
-                  type="button"
-                >
-                  <ChevronLeftIcon className="h-5 w-5 text-gray-500" />
-                </button>
-                <div className="text-sm font-semibold">
-                  {MONTHS[currentMonth]} {currentYear}
-                </div>
-                <button
-                  onClick={goToNextMonth}
-                  className="p-2 hover:bg-gray-100 rounded-full"
-                  type="button"
-                >
-                  <ChevronRightIcon className="h-5 w-5 text-gray-500" />
-                </button>
-              </div>
-
-              {/* Weekday headers */}
-              <div className="grid grid-cols-7 mb-2">
-                {WEEKDAYS.map((day, index) => (
-                  <div
-                    key={index}
-                    className="text-center text-sm font-medium text-gray-500 py-2"
+          {isMobile ? (
+            // Mobile Layout with fixed sections and scrollable calendar grid
+            <>
+              {/* Fixed Header */}
+              <div className="sticky top-0 z-10 bg-white border-b border-gray-100">
+                {/* Title and close button */}
+                <div className="flex justify-between items-center p-3">
+                  <h3 className="font-medium text-gray-800 text-base">
+                    {mode === "range" ? "Chọn thời gian" : "Chọn ngày"}
+                  </h3>
+                  <button
+                    onClick={closeModal}
+                    className="p-1 hover:bg-gray-100 rounded-full"
+                    type="button"
+                    aria-label="Đóng"
                   >
-                    {day}
-                  </div>
-                ))}
-              </div>
+                    <XMarkIcon className="h-5 w-5 text-gray-500" />
+                  </button>
+                </div>
 
-              {/* Calendar grid */}
-              <div className="grid grid-cols-7 gap-1">
-                {daysArray.map((date, index) => {
-                  const isCurrentMonth = getMonth(date) === currentMonth;
-                  const isDisabled = isDateDisabled(date);
-                  const isStart = isStartDate(date);
-                  const isEnd = isEndDate(date);
-                  const isRange = isInRange(date);
-                  const isPrev = isPreview(date);
-
-                  // Determine classes based on state
-                  let cellClass =
-                    "relative h-10 sm:h-12 flex items-center justify-center text-sm rounded-md calendar-day ";
-
-                  if (!isCurrentMonth) {
-                    cellClass += "text-gray-300 ";
-                  } else if (isDisabled) {
-                    cellClass += "text-gray-300 cursor-not-allowed ";
-                  } else {
-                    cellClass += "hover:bg-blue-50 cursor-pointer ";
-                  }
-
-                  if (isStart) {
-                    cellClass += "bg-blue-500 text-white hover:bg-blue-600 ";
-                  } else if (isEnd) {
-                    cellClass += "bg-red-500 text-white hover:bg-red-600 ";
-                  } else if (isRange || isPrev) {
-                    cellClass += "bg-blue-100 ";
-                  }
-
-                  return (
-                    <div
-                      key={index}
-                      className={cellClass}
-                      onClick={() => !isDisabled && handleDateClick(date)}
-                      onMouseEnter={() => handleMouseEnter(date)}
-                      onMouseLeave={handleMouseLeave}
-                    >
-                      <span className="relative z-10">{format(date, "d")}</span>
-
-                      {/* Add small label indicators for start/end dates */}
-                      {isStart && (
-                        <span className="absolute -top-1 -left-1 z-20 w-2 h-2 bg-blue-200 rounded-full"></span>
-                      )}
-                      {isEnd && (
-                        <span className="absolute -top-1 -right-1 z-20 w-2 h-2 bg-red-200 rounded-full"></span>
-                      )}
+                {/* Selection status indicator */}
+                {mode === "range" && (
+                  <div className="px-3 pb-3">
+                    <div className="bg-gray-50 p-3 rounded-lg">
+                      <div className="flex space-x-1 items-center justify-center">
+                        {!firstSelectedDate ? (
+                          <div className="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full text-sm font-medium">
+                            Chọn {startPlaceholder.toLowerCase()}
+                          </div>
+                        ) : (
+                          <div className="px-3 py-1.5 bg-red-50 text-red-600 rounded-full text-sm font-medium">
+                            Chọn {endPlaceholder.toLowerCase()}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  );
-                })}
+                  </div>
+                )}
+
+                {/* Calendar header and controls */}
+                <div className="px-3 pb-2">
+                  <div className="flex justify-between items-center mb-4">
+                    <button
+                      onClick={goToPreviousMonth}
+                      className="p-2 hover:bg-gray-100 rounded-full"
+                      type="button"
+                    >
+                      <ChevronLeftIcon className="h-5 w-5 text-gray-500" />
+                    </button>
+                    <div className="text-sm font-semibold">
+                      {MONTHS[currentMonth]} {currentYear}
+                    </div>
+                    <button
+                      onClick={goToNextMonth}
+                      className="p-2 hover:bg-gray-100 rounded-full"
+                      type="button"
+                    >
+                      <ChevronRightIcon className="h-5 w-5 text-gray-500" />
+                    </button>
+                  </div>
+
+                  {/* Weekday headers */}
+                  <div className="grid grid-cols-7 mb-2">
+                    {WEEKDAYS.map((day, index) => (
+                      <div
+                        key={index}
+                        className="text-center text-sm font-medium text-gray-500 py-2"
+                      >
+                        {day}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
 
-            {/* Footer with helpful buttons - update colors to match */}
-            <div className="mt-5 flex justify-between border-t border-gray-100 pt-4">
-              <button
-                type="button"
-                onClick={() => {
-                  onChange(new Date());
-                  if (mode === "single") closeModal();
-                }}
-                className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
-              >
-                Hôm nay
-              </button>
+              {/* Scrollable Calendar Grid */}
+              <div className="flex-1 overflow-y-auto px-3 py-1">
+                <div className="grid grid-cols-7 gap-1">
+                  {daysArray.map((date, index) => {
+                    const isCurrentMonth = getMonth(date) === currentMonth;
+                    const isDisabled = isDateDisabled(date);
+                    const isStart = isStartDate(date);
+                    const isEnd = isEndDate(date);
+                    const isRange = isInRange(date);
+                    const isPrev = isPreview(date);
 
-              {mode === "range" && (
+                    // Determine classes based on state
+                    let cellClass =
+                      "relative h-10 sm:h-12 flex items-center justify-center text-sm rounded-md calendar-day ";
+
+                    if (!isCurrentMonth) {
+                      cellClass += "text-gray-300 ";
+                    } else if (isDisabled) {
+                      cellClass += "text-gray-300 cursor-not-allowed ";
+                    } else {
+                      cellClass += "hover:bg-blue-50 cursor-pointer ";
+                    }
+
+                    if (isStart) {
+                      cellClass += "bg-blue-500 text-white hover:bg-blue-600 ";
+                    } else if (isEnd) {
+                      cellClass += "bg-red-500 text-white hover:bg-red-600 ";
+                    } else if (isRange || isPrev) {
+                      cellClass += "bg-blue-100 ";
+                    }
+
+                    return (
+                      <div
+                        key={index}
+                        className={cellClass}
+                        onClick={() => !isDisabled && handleDateClick(date)}
+                        onMouseEnter={() => handleMouseEnter(date)}
+                        onMouseLeave={handleMouseLeave}
+                      >
+                        <span className="relative z-10">
+                          {format(date, "d")}
+                        </span>
+
+                        {/* Add small label indicators for start/end dates */}
+                        {isStart && (
+                          <span className="absolute -top-1 -left-1 z-20 w-2 h-2 bg-blue-200 rounded-full"></span>
+                        )}
+                        {isEnd && (
+                          <span className="absolute -top-1 -right-1 z-20 w-2 h-2 bg-red-200 rounded-full"></span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Fixed Footer */}
+              <div className="border-t border-gray-100 px-3 pt-3 pb-1 bg-white sticky bottom-0">
+                {/* Footer with helpful buttons */}
+                <div className="flex justify-between mb-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange(new Date());
+                      if (mode === "single") closeModal();
+                    }}
+                    className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
+                  >
+                    Hôm nay
+                  </button>
+
+                  {mode === "range" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const today = new Date();
+                        const tomorrow = addDays(today, 1);
+                        onChange(today, tomorrow);
+                        closeModal();
+                      }}
+                      className="text-sm px-3 py-2 bg-blue-50 rounded-lg text-blue-600 hover:bg-blue-100"
+                    >
+                      Hôm nay - Ngày mai
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
+                  >
+                    Đóng
+                  </button>
+                </div>
+
+                {/* Legend for start and end dates */}
+                {mode === "range" && (
+                  <div className="pt-2 pb-2 border-t border-gray-100 flex justify-center space-x-4">
+                    <div className="flex items-center text-xs text-gray-500">
+                      <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
+                      <span>{startPlaceholder}</span>
+                    </div>
+                    <div className="flex items-center text-xs text-gray-500">
+                      <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
+                      <span>{endPlaceholder}</span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Confirmation button */}
                 <button
                   type="button"
-                  onClick={() => {
-                    const today = new Date();
-                    const tomorrow = addDays(today, 1);
-                    onChange(today, tomorrow);
-                    closeModal();
-                  }}
-                  className="text-sm px-3 py-2 bg-blue-50 rounded-lg text-blue-600 hover:bg-blue-100"
+                  onClick={closeModal}
+                  className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium mb-3"
                 >
-                  Hôm nay - Ngày mai
+                  Xác nhận
                 </button>
-              )}
-
-              <button
-                type="button"
-                onClick={closeModal}
-                className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
-              >
-                Đóng
-              </button>
-            </div>
-
-            {/* Legend for start and end dates */}
-            {mode === "range" && (
-              <div className="mt-2 pt-2 border-t border-gray-100 flex justify-center space-x-4">
-                <div className="flex items-center text-xs text-gray-500">
-                  <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
-                  <span>{startPlaceholder}</span>
-                </div>
-                <div className="flex items-center text-xs text-gray-500">
-                  <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
-                  <span>{endPlaceholder}</span>
-                </div>
               </div>
-            )}
-          </div>
+            </>
+          ) : (
+            // Desktop Layout - Keep as is
+            <>
+              {/* Mobile optimized header */}
+              <div className="sticky top-0 z-10 flex justify-between items-center p-3 border-b border-gray-100 bg-white">
+                <h3 className="font-medium text-gray-800 text-base">
+                  {mode === "range" ? "Chọn thời gian" : "Chọn ngày"}
+                </h3>
+                <button
+                  onClick={closeModal}
+                  className="p-1 hover:bg-gray-100 rounded-full"
+                  type="button"
+                  aria-label="Đóng"
+                >
+                  <XMarkIcon className="h-5 w-5 text-gray-500" />
+                </button>
+              </div>
 
-          {/* Add confirmation button for mobile */}
-          {isMobile && (
-            <div className="p-3 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={closeModal}
-                className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium"
-              >
-                Xác nhận
-              </button>
-              <div className="h-4"></div> {/* Reduced safe area for iOS */}
-            </div>
+              {/* Calendar content */}
+              <div className="p-3">
+                {/* Selection status with improved styling */}
+                {mode === "range" && (
+                  <div className="mb-4 bg-gray-50 p-3 rounded-lg">
+                    <div className="flex space-x-1 items-center justify-center">
+                      {!firstSelectedDate ? (
+                        <div className="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full text-sm font-medium">
+                          Chọn {startPlaceholder.toLowerCase()}
+                        </div>
+                      ) : (
+                        <div className="px-3 py-1.5 bg-red-50 text-red-600 rounded-full text-sm font-medium">
+                          Chọn {endPlaceholder.toLowerCase()}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div className="mb-4">
+                  {/* Calendar header */}
+                  <div className="flex justify-between items-center mb-4">
+                    <button
+                      onClick={goToPreviousMonth}
+                      className="p-2 hover:bg-gray-100 rounded-full"
+                      type="button"
+                    >
+                      <ChevronLeftIcon className="h-5 w-5 text-gray-500" />
+                    </button>
+                    <div className="text-sm font-semibold">
+                      {MONTHS[currentMonth]} {currentYear}
+                    </div>
+                    <button
+                      onClick={goToNextMonth}
+                      className="p-2 hover:bg-gray-100 rounded-full"
+                      type="button"
+                    >
+                      <ChevronRightIcon className="h-5 w-5 text-gray-500" />
+                    </button>
+                  </div>
+
+                  {/* Weekday headers */}
+                  <div className="grid grid-cols-7 mb-2">
+                    {WEEKDAYS.map((day, index) => (
+                      <div
+                        key={index}
+                        className="text-center text-sm font-medium text-gray-500 py-2"
+                      >
+                        {day}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Calendar grid */}
+                  <div className="grid grid-cols-7 gap-1">
+                    {daysArray.map((date, index) => {
+                      const isCurrentMonth = getMonth(date) === currentMonth;
+                      const isDisabled = isDateDisabled(date);
+                      const isStart = isStartDate(date);
+                      const isEnd = isEndDate(date);
+                      const isRange = isInRange(date);
+                      const isPrev = isPreview(date);
+
+                      // Determine classes based on state
+                      let cellClass =
+                        "relative h-10 sm:h-12 flex items-center justify-center text-sm rounded-md calendar-day ";
+
+                      if (!isCurrentMonth) {
+                        cellClass += "text-gray-300 ";
+                      } else if (isDisabled) {
+                        cellClass += "text-gray-300 cursor-not-allowed ";
+                      } else {
+                        cellClass += "hover:bg-blue-50 cursor-pointer ";
+                      }
+
+                      if (isStart) {
+                        cellClass +=
+                          "bg-blue-500 text-white hover:bg-blue-600 ";
+                      } else if (isEnd) {
+                        cellClass += "bg-red-500 text-white hover:bg-red-600 ";
+                      } else if (isRange || isPrev) {
+                        cellClass += "bg-blue-100 ";
+                      }
+
+                      return (
+                        <div
+                          key={index}
+                          className={cellClass}
+                          onClick={() => !isDisabled && handleDateClick(date)}
+                          onMouseEnter={() => handleMouseEnter(date)}
+                          onMouseLeave={handleMouseLeave}
+                        >
+                          <span className="relative z-10">
+                            {format(date, "d")}
+                          </span>
+
+                          {/* Add small label indicators for start/end dates */}
+                          {isStart && (
+                            <span className="absolute -top-1 -left-1 z-20 w-2 h-2 bg-blue-200 rounded-full"></span>
+                          )}
+                          {isEnd && (
+                            <span className="absolute -top-1 -right-1 z-20 w-2 h-2 bg-red-200 rounded-full"></span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Footer with helpful buttons - update colors to match */}
+                <div className="mt-5 flex justify-between border-t border-gray-100 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange(new Date());
+                      if (mode === "single") closeModal();
+                    }}
+                    className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
+                  >
+                    Hôm nay
+                  </button>
+
+                  {mode === "range" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const today = new Date();
+                        const tomorrow = addDays(today, 1);
+                        onChange(today, tomorrow);
+                        closeModal();
+                      }}
+                      className="text-sm px-3 py-2 bg-blue-50 rounded-lg text-blue-600 hover:bg-blue-100"
+                    >
+                      Hôm nay - Ngày mai
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
+                  >
+                    Đóng
+                  </button>
+                </div>
+
+                {/* Legend for start and end dates */}
+                {mode === "range" && (
+                  <div className="mt-2 pt-2 border-t border-gray-100 flex justify-center space-x-4">
+                    <div className="flex items-center text-xs text-gray-500">
+                      <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
+                      <span>{startPlaceholder}</span>
+                    </div>
+                    <div className="flex items-center text-xs text-gray-500">
+                      <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
+                      <span>{endPlaceholder}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </motion.div>
       </div>

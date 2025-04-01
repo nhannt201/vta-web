@@ -20,16 +20,13 @@ function MyApp({ Component, pageProps }: AppProps) {
 
   // Use the position from store instead of screen size
   const buttonsPosition = useModalStore((state) => state.buttonsPosition);
-  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
+  // const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
 
   // Reset position to default "bottom" on route change
   useEffect(() => {
-    // Always reset to bottom on route change
-    setButtonsPosition("bottom");
-
     // Simple analytics tracking (would be replaced with real analytics)
     console.log(`App navigated to: ${router.asPath}`);
-  }, [router.asPath, setButtonsPosition]);
+  }, [router.asPath]);
 
   // Wait for component to mount for client-side rendering
   useEffect(() => {
