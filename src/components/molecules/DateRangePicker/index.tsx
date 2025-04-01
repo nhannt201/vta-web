@@ -22,6 +22,8 @@ import {
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { formStyles } from "@/styles/formStyles";
+import { motion } from "framer-motion";
+import useModalStore from "@/store/useModalStore";
 
 type DateSelectionMode = "single" | "range";
 
@@ -113,35 +115,57 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const [firstSelectedDate, setFirstSelectedDate] = useState<Date | null>(null);
   // State to track if component is mounted (for client-side rendering)
   const [isMounted, setIsMounted] = useState(false);
+  // Add state for mobile detection
+  const [isMobile, setIsMobile] = useState(false);
 
   const ref = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const setModalOpen = useModalStore((state) => state.setModalOpen);
 
-  // Check if component is mounted for client-side portal rendering
+  // Check if component is mounted and detect mobile - change to 1024px
   useEffect(() => {
     setIsMounted(true);
-    return () => setIsMounted(false);
+
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth <= 1024);
+    };
+
+    checkIfMobile();
+    window.addEventListener("resize", checkIfMobile);
+
+    return () => {
+      window.removeEventListener("resize", checkIfMobile);
+      setIsMounted(false);
+    };
   }, []);
 
-  // Close picker when clicking outside the modal
+  // Close picker when clicking outside & manage body scroll
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         modalRef.current &&
         !modalRef.current.contains(event.target as Node)
       ) {
-        setIsOpen(false);
+        closeModal();
       }
     };
 
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
+      if (isMobile) {
+        document.body.style.overflow = "hidden";
+        setModalOpen(true);
+      }
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      if (isMobile && isOpen) {
+        document.body.style.overflow = "";
+        setModalOpen(false);
+      }
     };
-  }, [isOpen]);
+  }, [isOpen, isMobile, setModalOpen]);
 
   // Handle escape key press to close the modal
   useEffect(() => {
@@ -341,25 +365,54 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     );
   };
 
+  // Improved close modal function with explicit modal state management
   const closeModal = () => {
     setIsOpen(false);
+    if (isMobile) {
+      document.body.style.overflow = "";
+      setModalOpen(false); // Always set to false when closing
+    }
   };
 
-  // Create the modal portal
+  // Ensure we clean up modal state properly
+  useEffect(() => {
+    return () => {
+      setModalOpen(false);
+    };
+  }, [setModalOpen]);
+
+  // Create the modal portal with enhanced mobile support
   const renderModal = () => {
     if (!isOpen || !isMounted) return null;
 
     const modalContent = (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
-        <div
+      <div
+        className={`fixed inset-0 ${
+          isMobile ? "bg-black/50" : "bg-black/50 backdrop-blur-sm"
+        } z-[9999] flex ${
+          isMobile ? "items-end" : "items-center"
+        } justify-center ${isMobile ? "p-0" : "p-4"}`}
+      >
+        <motion.div
           ref={modalRef}
-          className="bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto"
-          style={{ animation: "datePickerFadeIn 0.3s ease-out" }}
+          className={`bg-white shadow-2xl ${
+            isMobile
+              ? "w-full rounded-t-xl max-h-[80vh] overflow-y-auto pb-0"
+              : "rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto"
+          }`}
+          initial={isMobile ? { y: "100%" } : { scale: 0.95, opacity: 0 }}
+          animate={isMobile ? { y: 0 } : { scale: 1, opacity: 1 }}
+          exit={isMobile ? { y: "100%" } : { scale: 0.95, opacity: 0 }}
+          transition={
+            isMobile
+              ? { type: "spring", damping: 25, stiffness: 300 }
+              : { duration: 0.3 }
+          }
         >
-          {/* Modal header with close button */}
-          <div className="sticky top-0 z-10 flex justify-between items-center p-4 border-b border-gray-100 bg-white">
-            <h3 className="font-medium text-gray-800">
-              {mode === "range" ? "Chọn khoảng thời gian" : "Chọn ngày"}
+          {/* Mobile optimized header */}
+          <div className="sticky top-0 z-10 flex justify-between items-center p-3 border-b border-gray-100 bg-white">
+            <h3 className="font-medium text-gray-800 text-base">
+              {mode === "range" ? "Chọn thời gian" : "Chọn ngày"}
             </h3>
             <button
               onClick={closeModal}
@@ -371,7 +424,8 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             </button>
           </div>
 
-          <div className="p-4">
+          {/* Calendar content */}
+          <div className="p-3">
             {/* Selection status with improved styling */}
             {mode === "range" && (
               <div className="mb-4 bg-gray-50 p-3 rounded-lg">
@@ -527,7 +581,21 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
               </div>
             )}
           </div>
-        </div>
+
+          {/* Add confirmation button for mobile */}
+          {isMobile && (
+            <div className="p-3 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={closeModal}
+                className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium"
+              >
+                Xác nhận
+              </button>
+              <div className="h-4"></div> {/* Reduced safe area for iOS */}
+            </div>
+          )}
+        </motion.div>
       </div>
     );
 

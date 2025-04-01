@@ -1,15 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { 
-  ChevronDownIcon, 
-  Bars3Icon, 
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  ChevronDownIcon,
+  Bars3Icon,
   XMarkIcon,
-  MagnifyingGlassIcon
-} from '@heroicons/react/24/outline';
-import Logo from '../../atoms/Logo';
-import { mainNavItems } from '@/config/site';
+  MagnifyingGlassIcon,
+} from "@heroicons/react/24/outline";
+import Logo from "../../atoms/Logo";
+import { mainNavItems } from "@/config/site";
+import useModalStore from "@/store/useModalStore";
 
 // Create a properly typed ref callback function
 type RefCallback<T> = (instance: T | null) => void;
@@ -18,7 +19,7 @@ const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [isSearchHovered, setIsSearchHovered] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
@@ -28,41 +29,44 @@ const Header = () => {
   const searchFormRef = useRef<HTMLFormElement>(null);
   const menuItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const pathname = usePathname();
-  const isHomePage = pathname === '/';
+  const isHomePage = pathname === "/";
   const [isClient, setIsClient] = useState(false);
-  
+
+  // Get modal state to coordinate with FixedActionButtons
+  const { setModalOpen } = useModalStore();
+
   // Check if we're on client-side and set initial view states
   useEffect(() => {
     setIsClient(true);
-    
+
     // Initial check for mobile and tablet views
     const checkViewports = () => {
       setIsMobileView(window.innerWidth < 768);
       setIsTabletView(window.innerWidth >= 768 && window.innerWidth < 1024);
     };
-    
+
     checkViewports();
-    
+
     const handleResize = () => {
       checkViewports();
-      
+
       // Hide search form on resize if on mobile/tablet
       if (window.innerWidth < 1024) {
         setIsSearchVisible(false);
       }
     };
-    
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
-  
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
-    
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
@@ -71,6 +75,18 @@ const Header = () => {
     // Reset search visibility on navigation
     setIsSearchVisible(false);
   }, [pathname]);
+
+  // Update modal state when mobile menu is opened/closed
+  useEffect(() => {
+    // When mobile menu is open, treat it like a modal is open
+    // to hide action buttons
+    setModalOpen(isMobileMenuOpen);
+
+    // Clean up on component unmount
+    return () => {
+      setModalOpen(false);
+    };
+  }, [isMobileMenuOpen, setModalOpen]);
 
   const handleMouseEnter = (title: string) => {
     if (submenuTimeoutRef.current) {
@@ -86,7 +102,7 @@ const Header = () => {
       setActiveSubmenu(null);
     }, 300);
   };
-  
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -110,7 +126,9 @@ const Header = () => {
   };
 
   // Calculate the number of columns for the submenu based on items
-  const getSubmenuColumnCount = (submenu: typeof mainNavItems[0]['submenu']) => {
+  const getSubmenuColumnCount = (
+    submenu: (typeof mainNavItems)[0]["submenu"]
+  ) => {
     if (!submenu) return 1;
     // On mobile, just 1 column
     if (isMobileView) return 1;
@@ -122,52 +140,53 @@ const Header = () => {
 
   // Calculate submenu positioning to prevent overflow
   const getSubmenuPosition = (title: string) => {
-    if (typeof window === 'undefined') return { left: 0 };
-    
+    if (typeof window === "undefined") return { left: 0 };
+
     const menuItem = menuItemRefs.current[title];
     if (!menuItem) return { left: 0 };
 
     const rect = menuItem.getBoundingClientRect();
     const menuItemCenter = rect.left + rect.width / 2;
     const viewportWidth = window.innerWidth;
-    const submenu = mainNavItems.find(item => item.title === title)?.submenu;
-    
+    const submenu = mainNavItems.find((item) => item.title === title)?.submenu;
+
     if (!submenu) return { left: 0 };
-    
+
     const columns = getSubmenuColumnCount(submenu);
     const submenuWidth = Math.min(columns * 200, viewportWidth - 40); // 40px margin
-    
+
     // Calculate initial position (centered under menu item)
     let left = menuItemCenter - submenuWidth / 2;
-    
+
     // Adjust if the submenu would go off screen
     if (left < 20) {
       left = 20; // 20px from left edge
     } else if (left + submenuWidth > viewportWidth - 20) {
       left = viewportWidth - 20 - submenuWidth; // 20px from right edge
     }
-    
+
     // Return the position relative to the menuItem
     return {
       left: left - rect.left,
-      width: submenuWidth
+      width: submenuWidth,
     };
   };
 
   // Determine if header should be transparent
   // Always show background on mobile/small screens, tablet screens, when search is active or hovered
-  const isHeaderTransparent = isHomePage && 
-                            !isScrolled && 
-                            !activeSubmenu && 
-                            !isMobileView && 
-                            !isTabletView && 
-                            !isSearchVisible && 
-                            !isSearchHovered;
+  const isHeaderTransparent =
+    isHomePage &&
+    !isScrolled &&
+    !activeSubmenu &&
+    !isMobileView &&
+    !isTabletView &&
+    !isSearchVisible &&
+    !isSearchHovered;
 
   return (
-    <header 
+    <header
       className={`fixed w-full top-0 z-50 transition-all duration-300 ${
-        isHeaderTransparent ? 'bg-transparent' : 'bg-gray-900 shadow-lg'
+        isHeaderTransparent ? "bg-transparent" : "bg-gray-900 shadow-lg"
       }`}
     >
       <div className="container mx-auto px-3 sm:px-4 lg:px-6">
@@ -176,25 +195,25 @@ const Header = () => {
           <div className="flex-shrink-0">
             <Logo variant="light" />
           </div>
-          
+
           {/* Desktop Navigation centered */}
           <div className="hidden lg:flex flex-grow justify-center">
             <nav>
               <ul className="flex space-x-1">
                 {mainNavItems.map((item) => (
-                  <li 
-                    key={item.title} 
+                  <li
+                    key={item.title}
                     className="relative"
                     onMouseEnter={() => handleMouseEnter(item.title)}
                     onMouseLeave={handleMouseLeave}
                     ref={createRefCallback(item.title)}
                   >
-                    <Link 
+                    <Link
                       href={item.href}
                       className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${
                         activeSubmenu === item.title
-                          ? 'text-white' 
-                          : 'text-gray-300 hover:text-white hover:bg-gray-800'
+                          ? "text-white"
+                          : "text-gray-300 hover:text-white hover:bg-gray-800"
                       }`}
                     >
                       {item.title}
@@ -202,7 +221,7 @@ const Header = () => {
                         <ChevronDownIcon className="h-3 w-3 sm:h-4 sm:w-4 ml-0.5 sm:ml-1" />
                       )}
                     </Link>
-                    
+
                     {/* Dropdown Menu - Enhanced with animations and better positioning */}
                     <AnimatePresence>
                       {item.submenu && activeSubmenu === item.title && (
@@ -220,10 +239,15 @@ const Header = () => {
                           <div className="absolute top-0 left-6 transform -translate-y-full">
                             <div className="border-8 border-transparent border-b-white" />
                           </div>
-                          
-                          <div className="grid gap-2 sm:gap-4 p-2 sm:p-4" style={{ 
-                            gridTemplateColumns: `repeat(${getSubmenuColumnCount(item.submenu)}, minmax(160px, 1fr))`
-                          }}>
+
+                          <div
+                            className="grid gap-2 sm:gap-4 p-2 sm:p-4"
+                            style={{
+                              gridTemplateColumns: `repeat(${getSubmenuColumnCount(
+                                item.submenu
+                              )}, minmax(160px, 1fr))`,
+                            }}
+                          >
                             {item.submenu.map((submenu) => (
                               <div key={submenu.title} className="px-2">
                                 <Link href={submenu.href} className="block">
@@ -254,9 +278,9 @@ const Header = () => {
               </ul>
             </nav>
           </div>
-          
+
           {/* Search and mobile menu buttons on the right */}
-          <div 
+          <div
             className="flex items-center flex-shrink-0"
             onMouseEnter={handleSearchMouseEnter}
             onMouseLeave={handleSearchMouseLeave}
@@ -266,9 +290,9 @@ const Header = () => {
               <>
                 {/* Desktop Search Form - Only visible on large screens */}
                 {!isMobileView && !isTabletView && (
-                  <form 
+                  <form
                     ref={searchFormRef}
-                    onSubmit={handleSearch} 
+                    onSubmit={handleSearch}
                     className="relative flex items-stretch"
                   >
                     <input
@@ -280,8 +304,8 @@ const Header = () => {
                       onFocus={() => setIsSearchVisible(true)}
                       onBlur={() => !searchQuery && setIsSearchVisible(false)}
                     />
-                    <button 
-                      type="submit" 
+                    <button
+                      type="submit"
                       className="bg-blue-600 text-white px-1.5 sm:px-3 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-9 sm:h-10 search-button"
                     >
                       <MagnifyingGlassIcon className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
@@ -290,9 +314,9 @@ const Header = () => {
                 )}
               </>
             )}
-            
+
             {/* Mobile menu button */}
-            <button 
+            <button
               className="lg:hidden text-white p-1.5 sm:p-2 ml-1 sm:ml-2 rounded-md hover:bg-gray-800"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle mobile menu"
@@ -305,13 +329,13 @@ const Header = () => {
             </button>
           </div>
         </div>
-        
+
         {/* Mobile menu */}
         <AnimatePresence>
           {isMobileMenuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
+              animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               className="lg:hidden bg-gray-800 rounded-lg mt-2 mb-4 overflow-hidden shadow-lg"
             >
@@ -344,9 +368,9 @@ const Header = () => {
               <nav className="pt-0 pb-3">
                 <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto">
                   {mainNavItems.map((item, index) => (
-                    <MobileMenuItem 
-                      key={item.title} 
-                      item={item} 
+                    <MobileMenuItem
+                      key={item.title}
+                      item={item}
                       isFirst={index === 0}
                       isLast={index === mainNavItems.length - 1}
                     />
@@ -362,41 +386,50 @@ const Header = () => {
 };
 
 // Component MenuItem cho mobile
-const MobileMenuItem = ({ 
-  item, 
-  isFirst = false, 
-  isLast = false 
-}: { 
-  item: typeof mainNavItems[0];
+const MobileMenuItem = ({
+  item,
+  isFirst = false,
+  isLast = false,
+}: {
+  item: (typeof mainNavItems)[0];
   isFirst?: boolean;
   isLast?: boolean;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  
+
   return (
-    <li className={`border-b border-gray-700 last:border-b-0 ${isFirst ? 'pt-0' : ''} ${isLast ? 'pb-0' : ''}`}>
+    <li
+      className={`border-b border-gray-700 last:border-b-0 ${
+        isFirst ? "pt-0" : ""
+      } ${isLast ? "pb-0" : ""}`}
+    >
       <div className="flex items-center justify-between px-3 py-1.5 h-auto text-gray-300">
-        <Link href={item.href} className="flex-grow hover:text-white font-medium text-xs sm:text-sm py-1">
+        <Link
+          href={item.href}
+          className="flex-grow hover:text-white font-medium text-xs sm:text-sm py-1"
+        >
           {item.title}
         </Link>
         {item.submenu && (
-          <button 
+          <button
             onClick={() => setIsOpen(!isOpen)}
             className="ml-1 sm:ml-2 p-1 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 rounded hover:bg-gray-700 submenu-toggle"
             aria-label={isOpen ? "Close submenu" : "Open submenu"}
           >
-            <ChevronDownIcon 
-              className={`h-3.5 w-3.5 sm:h-4 sm:w-4 transform transition-transform ${isOpen ? 'rotate-180' : ''}`} 
+            <ChevronDownIcon
+              className={`h-3.5 w-3.5 sm:h-4 sm:w-4 transform transition-transform ${
+                isOpen ? "rotate-180" : ""
+              }`}
             />
           </button>
         )}
       </div>
-      
+
       {item.submenu && isOpen && (
         <div className="px-4 pb-2 pt-1 max-h-96 overflow-y-auto">
           {item.submenu.map((submenu) => (
             <div key={submenu.title} className="mb-2">
-              <Link 
+              <Link
                 href={submenu.href}
                 className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 hover:text-gray-200 transition-colors"
               >

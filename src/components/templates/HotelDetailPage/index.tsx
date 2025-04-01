@@ -19,6 +19,7 @@ import {
   ShareIcon,
 } from "@heroicons/react/24/solid";
 import { format, addDays, isValid, parseISO } from "date-fns";
+import useModalStore from "@/store/useModalStore";
 
 // Map các amenity vào icon phù hợp
 const getAmenityIcon = (amenity: string) => {
@@ -60,6 +61,27 @@ const DEFAULT_SEARCH_PARAMS = {
 function HotelDetailPage({ content }: HotelDetailPageProps) {
   const router = useRouter();
   const { query } = router;
+  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
+
+  // Check screen size and set button position accordingly
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const isSmall = window.innerWidth <= 1024;
+      setButtonsPosition(isSmall ? "top" : "bottom");
+    };
+
+    // Initial check
+    checkScreenSize();
+
+    // Listen for resize events
+    window.addEventListener("resize", checkScreenSize);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener("resize", checkScreenSize);
+      setButtonsPosition("bottom"); // Reset to bottom when component unmounts
+    };
+  }, [setButtonsPosition]);
 
   // State for search parameters
   const [searchParams, setSearchParams] = useState({

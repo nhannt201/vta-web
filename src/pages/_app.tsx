@@ -9,24 +9,35 @@ import Footer from "@/components/organisms/Footer";
 import Header from "@/components/organisms/Header";
 import LayoutWrapper from "@/components/layouts/LayoutWrapper";
 import { Inter } from "next/font/google";
+import { useEffect, useState } from "react";
+import useModalStore from "@/store/useModalStore";
 
 const inter = Inter({ subsets: ["latin"] });
 
 function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
+  const [isMounted, setIsMounted] = useState(false);
 
-  // Simple analytics tracking (would be replaced with real analytics)
-  React.useEffect(() => {
-    const handleRouteChange = (url: string) => {
-      console.log(`App navigated to: ${url}`);
-      // Analytics tracking code would go here
-    };
+  // Use the position from store instead of screen size
+  const buttonsPosition = useModalStore((state) => state.buttonsPosition);
+  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
 
-    router.events.on("routeChangeComplete", handleRouteChange);
-    return () => {
-      router.events.off("routeChangeComplete", handleRouteChange);
-    };
-  }, [router.events]);
+  // Reset position to default "bottom" on route change
+  useEffect(() => {
+    // Always reset to bottom on route change
+    setButtonsPosition("bottom");
+
+    // Simple analytics tracking (would be replaced with real analytics)
+    console.log(`App navigated to: ${router.asPath}`);
+  }, [router.asPath, setButtonsPosition]);
+
+  // Wait for component to mount for client-side rendering
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Only render client-side
+  if (!isMounted) return null;
 
   return (
     <>
@@ -47,7 +58,8 @@ function MyApp({ Component, pageProps }: AppProps) {
         )}
       </main>
       <Footer />
-      <FixedActionButtons className="fixed-action-buttons" />
+      {/* Position action buttons based on store setting */}
+      <FixedActionButtons customPosition={buttonsPosition} />
     </>
   );
 }

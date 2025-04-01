@@ -18,6 +18,7 @@ import useModalStore from "@/store/useModalStore";
 
 interface FixedActionButtonsProps {
   className?: string;
+  customPosition?: "top" | "bottom"; // Add support for custom positioning
 }
 
 // Chat message interface
@@ -54,6 +55,7 @@ const initialMessages: Message[] = [
 
 const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   className = "",
+  customPosition,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -67,6 +69,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
   const isAnyModalOpen = useModalStore((state) => state.isAnyModalOpen);
+  const isModalOpen = useModalStore((state) => state.isModalOpen);
 
   // Contact options with optimized icons and colors including chat
   const contactOptions = [
@@ -122,7 +125,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   // Improved mobile detection with SSR handling
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
+      setIsMobile(window.innerWidth < 768 || customPosition === "top");
     };
 
     // Initial check (only in browser)
@@ -135,7 +138,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
       // Cleanup
       return () => window.removeEventListener("resize", checkMobile);
     }
-  }, []);
+  }, [customPosition]);
 
   // Toggle contact options panel with proper handling
   const toggleContactPanel = (e: React.MouseEvent) => {
@@ -369,13 +372,19 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   };
 
   // Nếu có modal đang mở, không hiển thị fixed buttons
-  if (isAnyModalOpen) {
+  if (isModalOpen) {
     return null;
   }
 
+  // Generate position classes based on customPosition
+  const positionClasses =
+    customPosition === "top"
+      ? "top-20 sm:top-24" // Position below header with some margin, adjust values as needed
+      : "bottom-6"; // Keep the original bottom positioning
+
   return (
     <>
-      <div className={`fixed right-6 bottom-6 z-[1000] ${className}`}>
+      <div className={`fixed right-6 ${positionClasses} z-[1000] ${className}`}>
         {/* Main contact button with dynamic icon and pulse effect */}
         <motion.button
           onClick={toggleContactPanel}
@@ -527,7 +536,11 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
       <AnimatePresence>
         {isChatOpen && (
           <motion.div
-            className="fixed bottom-24 right-6 w-80 sm:w-96 h-96 sm:h-[28rem] bg-white rounded-xl shadow-2xl z-40 flex flex-col overflow-hidden border border-gray-200"
+            className={`fixed ${
+              customPosition === "top"
+                ? "top-32 sm:top-36" // Position below the button when at top
+                : "bottom-24" // Keep original bottom positioning
+            } right-6 w-80 sm:w-96 h-96 sm:h-[28rem] bg-white rounded-xl shadow-2xl z-40 flex flex-col overflow-hidden border border-gray-200`}
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}

@@ -1,5 +1,12 @@
-import React, { useState, useRef, useEffect } from "react";
-import { UserGroupIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  UserGroupIcon,
+  ChevronDownIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
+import { createPortal } from "react-dom";
+import { motion } from "framer-motion";
+import useModalStore from "@/store/useModalStore";
 
 interface RoomsGuestPickerProps {
   rooms: number;
@@ -10,8 +17,6 @@ interface RoomsGuestPickerProps {
   maxGuests?: number;
   minGuests?: number;
   className?: string;
-  iconColor?: string;
-  // Add immediateUpdate prop - determines whether changes trigger immediate navigation
   immediateUpdate?: boolean;
 }
 
@@ -20,105 +25,253 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
   guests,
   onRoomsChange,
   onGuestsChange,
-  maxRooms = 5,
-  maxGuests = 10,
+  maxRooms = 10,
+  maxGuests = 30,
   minGuests = 1,
   className = "",
-  iconColor = "text-blue-700",
-  // Default to false for search forms
-  immediateUpdate = false,
+  immediateUpdate = true,
 }) => {
-  // Add internal state to track values before committing them
-  const [internalRooms, setInternalRooms] = useState(rooms);
-  const [internalGuests, setInternalGuests] = useState(guests);
   const [isOpen, setIsOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const [localRooms, setLocalRooms] = useState(rooms);
+  const [localGuests, setLocalGuests] = useState(guests);
+
+  const setModalOpen = useModalStore((state) => state.setModalOpen);
   const ref = useRef<HTMLDivElement>(null);
 
-  // Update internal state when props change
+  // Detect if we're on mobile - change breakpoint to 1024px
   useEffect(() => {
-    setInternalRooms(rooms);
-    setInternalGuests(guests);
-  }, [rooms, guests]);
+    setIsMounted(true);
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth <= 1024);
+    };
 
-  // Xử lý click bên ngoài để đóng dropdown
+    checkIfMobile();
+    window.addEventListener("resize", checkIfMobile);
+
+    return () => {
+      window.removeEventListener("resize", checkIfMobile);
+    };
+  }, []);
+
+  // Handle click outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
-        setIsOpen(false);
-
-        // When dropdown closes, commit changes if they differ from props
-        if (!immediateUpdate) {
-          if (internalRooms !== rooms) {
-            onRoomsChange(internalRooms);
-          }
-          if (internalGuests !== guests) {
-            onGuestsChange(internalGuests);
-          }
+        // For desktop, close on click outside
+        if (!isMobile) {
+          handleClose();
         }
+        // For mobile, we DON'T close on click outside - only via Confirm button
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      if (isMobile) {
+        document.body.style.overflow = "hidden";
+        setModalOpen(true); // This hides FixedActionButtons
+      }
+    }
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      if (isMobile && isOpen) {
+        document.body.style.overflow = "";
+        setModalOpen(false); // Restore FixedActionButtons
+      }
     };
-  }, [
-    immediateUpdate,
-    internalGuests,
-    internalRooms,
-    guests,
-    onGuestsChange,
-    onRoomsChange,
-    rooms,
-  ]);
+  }, [isOpen, isMobile, setModalOpen]);
+
+  // Initialize local state when props change
+  useEffect(() => {
+    setLocalRooms(rooms);
+    setLocalGuests(guests);
+  }, [rooms, guests]);
+
+  const handleOpen = () => {
+    setIsOpen(true);
+  };
+
+  // Close the modal and apply changes
+  const handleConfirm = () => {
+    // Apply all changes
+    onRoomsChange(localRooms);
+    onGuestsChange(localGuests);
+    setIsOpen(false);
+  };
+
+  const handleClose = () => {
+    // For desktop dropdown, apply changes immediately
+    if (!isMobile && !immediateUpdate) {
+      onRoomsChange(localRooms);
+      onGuestsChange(localGuests);
+    }
+    setIsOpen(false);
+  };
 
   const handleRoomChange = (change: number) => {
-    const newValue = internalRooms + change;
+    const newValue = localRooms + change;
     if (newValue > 0 && newValue <= maxRooms) {
-      setInternalRooms(newValue);
+      setLocalRooms(newValue);
 
-      // Only call the parent update function immediately if immediateUpdate is true
-      if (immediateUpdate) {
-        onRoomsChange(newValue);
+      // If guests are less than rooms, increase guests to match
+      if (localGuests < newValue) {
+        setLocalGuests(newValue);
+        if (immediateUpdate) onGuestsChange(newValue);
       }
+
+      if (immediateUpdate) onRoomsChange(newValue);
     }
   };
 
   const handleGuestChange = (change: number) => {
-    const newValue = internalGuests + change;
+    const newValue = localGuests + change;
     if (newValue >= minGuests && newValue <= maxGuests) {
-      setInternalGuests(newValue);
+      setLocalGuests(newValue);
 
-      // Only call the parent update function immediately if immediateUpdate is true
-      if (immediateUpdate) {
-        onGuestsChange(newValue);
+      // If guests are less than rooms, decrease rooms
+      if (newValue < localRooms && minGuests <= 1) {
+        setLocalRooms(newValue);
+        if (immediateUpdate) onRoomsChange(newValue);
       }
+
+      if (immediateUpdate) onGuestsChange(newValue);
     }
+  };
+
+  // Mobile slide-up modal
+  const renderMobileModal = () => {
+    if (!isMounted || !isOpen || !isMobile) return null;
+
+    return createPortal(
+      <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
+        <motion.div
+          className="bg-white w-full rounded-t-xl max-h-[80vh] overflow-y-auto"
+          initial={{ y: "100%" }}
+          animate={{ y: 0 }}
+          exit={{ y: "100%" }}
+          transition={{ type: "spring", damping: 25, stiffness: 300 }}
+        >
+          {/* Header - smaller size for mobile */}
+          <div className="flex justify-between items-center p-3 border-b border-gray-200 sticky top-0 bg-white z-10">
+            <h3 className="font-medium text-base">Số lượng khách và phòng</h3>
+            <button
+              className="rounded-full p-1 hover:bg-gray-100"
+              onClick={handleClose}
+            >
+              <XMarkIcon className="h-5 w-5 text-gray-500" />
+            </button>
+          </div>
+
+          {/* Content - reduced sizes for mobile */}
+          <div className="p-4 space-y-4">
+            {/* Rooms control - smaller size */}
+            <div className="flex justify-between items-center">
+              <div>
+                <h4 className="font-medium text-sm">Phòng</h4>
+              </div>
+              <div className="flex items-center space-x-3">
+                <button
+                  type="button"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localRooms <= 1
+                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
+                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                  }`}
+                  onClick={() => handleRoomChange(-1)}
+                  disabled={localRooms <= 1}
+                >
+                  <span className="text-base">-</span>
+                </button>
+                <span className="w-6 text-center text-base">{localRooms}</span>
+                <button
+                  type="button"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localRooms >= maxRooms
+                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
+                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                  }`}
+                  onClick={() => handleRoomChange(1)}
+                  disabled={localRooms >= maxRooms}
+                >
+                  <span className="text-base">+</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Guests control - smaller size */}
+            <div className="flex justify-between items-center">
+              <div>
+                <h4 className="font-medium text-sm">Số khách</h4>
+                <p className="text-xs text-gray-500">Gồm cả em bé và trẻ nhỏ</p>
+              </div>
+              <div className="flex items-center space-x-3">
+                <button
+                  type="button"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localGuests <= Math.max(minGuests, localRooms)
+                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
+                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                  }`}
+                  onClick={() => handleGuestChange(-1)}
+                  disabled={localGuests <= Math.max(minGuests, localRooms)}
+                >
+                  <span className="text-base">-</span>
+                </button>
+                <span className="w-6 text-center text-base">{localGuests}</span>
+                <button
+                  type="button"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localGuests >= maxGuests
+                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
+                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                  }`}
+                  onClick={() => handleGuestChange(1)}
+                  disabled={localGuests >= maxGuests}
+                >
+                  <span className="text-base">+</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Confirmation button for mobile - changed to handleConfirm */}
+            <button
+              onClick={handleConfirm}
+              className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium mt-4 text-sm"
+            >
+              Xác nhận
+            </button>
+          </div>
+
+          {/* Reduced safety area for iOS */}
+          <div className="h-4 bg-white"></div>
+        </motion.div>
+      </div>,
+      document.body
+    );
   };
 
   return (
     <div className={`relative ${className}`} ref={ref}>
       <div
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleOpen}
         className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 rounded-lg cursor-pointer flex items-center"
       >
         <div className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 bg-blue-100 rounded-full">
-          <UserGroupIcon className={`h-2 w-2 sm:h-2.5 sm:w-2.5 ${iconColor}`} />
+          <UserGroupIcon className="h-2 w-2 sm:h-2.5 sm:w-2.5 text-blue-700" />
         </div>
         <span className="block truncate">
-          {/* Show internal state values for immediate feedback */}
-          {internalGuests} khách, {internalRooms} phòng
+          {localRooms} phòng, {localGuests} khách
         </span>
-        <ChevronDownIcon
-          className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
-            isOpen ? "rotate-180" : ""
-          }`}
-        />
+        <ChevronDownIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2" />
       </div>
 
-      {isOpen && (
+      {/* Desktop dropdown - only on screens > 1024px */}
+      {isOpen && !isMobile && (
         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg p-3 sm:p-4">
-          {/* Rooms */}
+          {/* Rooms control */}
           <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div>
               <div className="font-medium text-xs sm:text-sm">Phòng</div>
@@ -126,35 +279,35 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
             <div className="flex items-center">
               <button
                 type="button"
-                onClick={() => handleRoomChange(-1)}
-                disabled={internalRooms <= 1}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  internalRooms <= 1
+                  localRooms <= 1
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
+                onClick={() => handleRoomChange(-1)}
+                disabled={localRooms <= 1}
               >
                 <span className="text-xs sm:text-sm">-</span>
               </button>
               <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">
-                {internalRooms}
+                {localRooms}
               </span>
               <button
                 type="button"
-                onClick={() => handleRoomChange(1)}
-                disabled={internalRooms >= maxRooms}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  internalRooms >= maxRooms
+                  localRooms >= maxRooms
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
+                onClick={() => handleRoomChange(1)}
+                disabled={localRooms >= maxRooms}
               >
                 <span className="text-xs sm:text-sm">+</span>
               </button>
             </div>
           </div>
 
-          {/* Guests */}
+          {/* Guests control */}
           <div className="flex items-center justify-between">
             <div>
               <div className="font-medium text-xs sm:text-sm">Số khách</div>
@@ -162,40 +315,38 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
             <div className="flex items-center">
               <button
                 type="button"
-                onClick={() => handleGuestChange(-1)}
-                disabled={internalGuests <= minGuests}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  internalGuests <= minGuests
+                  localGuests <= Math.max(minGuests, localRooms)
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
+                onClick={() => handleGuestChange(-1)}
+                disabled={localGuests <= Math.max(minGuests, localRooms)}
               >
                 <span className="text-xs sm:text-sm">-</span>
               </button>
               <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">
-                {internalGuests}
+                {localGuests}
               </span>
               <button
                 type="button"
-                onClick={() => handleGuestChange(1)}
-                disabled={internalGuests >= maxGuests}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  internalGuests >= maxGuests
+                  localGuests >= maxGuests
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
+                onClick={() => handleGuestChange(1)}
+                disabled={localGuests >= maxGuests}
               >
                 <span className="text-xs sm:text-sm">+</span>
               </button>
             </div>
           </div>
-
-          {/* Suggestion message */}
-          <div className="mt-3 pt-3 border-t border-gray-200 text-xs text-gray-600">
-            Số khách và phòng bạn chọn sẽ được dùng để tìm loại phòng phù hợp.
-          </div>
         </div>
       )}
+
+      {/* Mobile modal - Rendered via Portal */}
+      {renderMobileModal()}
     </div>
   );
 };
