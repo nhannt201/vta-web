@@ -148,29 +148,36 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     return createPortal(
       <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
         <motion.div
-          className="bg-white w-full rounded-t-xl max-h-[80vh] overflow-y-auto"
+          className="bg-white w-full rounded-t-xl max-h-[80vh] overflow-hidden flex flex-col"
           initial={{ y: "100%" }}
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
         >
-          {/* Header - smaller size for mobile */}
-          <div className="flex justify-between items-center p-3 border-b border-gray-200 sticky top-0 bg-white z-10">
-            <h3 className="font-medium text-base">Số lượng khách và phòng</h3>
+          {/* Header - enhanced with better styling */}
+          <div className="flex justify-between items-center p-3 border-b border-gray-200 sticky top-0 bg-gray-50 shadow-sm">
+            <h3 className="font-semibold text-gray-800 text-base sm:text-lg">
+              Số lượng khách và phòng
+            </h3>
             <button
-              className="rounded-full p-1 hover:bg-gray-100"
+              className="p-1.5 hover:bg-gray-200 rounded-full"
               onClick={handleClose}
             >
               <XMarkIcon className="h-5 w-5 text-gray-500" />
             </button>
           </div>
 
-          {/* Content - reduced sizes for mobile */}
-          <div className="p-4 space-y-4">
-            {/* Rooms control - smaller size */}
-            <div className="flex justify-between items-center">
+          {/* Content - adjusted for better mobile UI */}
+          <div className="p-4 space-y-5">
+            {/* Rooms control - improved spacing and contrast */}
+            <div className="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
               <div>
-                <h4 className="font-medium text-sm">Phòng</h4>
+                <h4 className="font-medium text-sm sm:text-base text-gray-800">
+                  Phòng
+                </h4>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Số lượng phòng cần đặt
+                </p>
               </div>
               <div className="flex items-center space-x-3">
                 <button
@@ -185,7 +192,9 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 >
                   <span className="text-base">-</span>
                 </button>
-                <span className="w-6 text-center text-base">{localRooms}</span>
+                <span className="w-6 text-center text-base font-medium">
+                  {localRooms}
+                </span>
                 <button
                   type="button"
                   className={`w-8 h-8 rounded-full flex items-center justify-center ${
@@ -201,11 +210,15 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               </div>
             </div>
 
-            {/* Guests control - smaller size */}
-            <div className="flex justify-between items-center">
+            {/* Guests control - improved spacing and contrast */}
+            <div className="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
               <div>
-                <h4 className="font-medium text-sm">Số khách</h4>
-                <p className="text-xs text-gray-500">Gồm cả em bé và trẻ nhỏ</p>
+                <h4 className="font-medium text-sm sm:text-base text-gray-800">
+                  Số khách
+                </h4>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Gồm cả em bé và trẻ nhỏ
+                </p>
               </div>
               <div className="flex items-center space-x-3">
                 <button
@@ -220,7 +233,9 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 >
                   <span className="text-base">-</span>
                 </button>
-                <span className="w-6 text-center text-base">{localGuests}</span>
+                <span className="w-6 text-center text-base font-medium">
+                  {localGuests}
+                </span>
                 <button
                   type="button"
                   className={`w-8 h-8 rounded-full flex items-center justify-center ${
@@ -236,10 +251,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               </div>
             </div>
 
-            {/* Confirmation button for mobile - changed to handleConfirm */}
+            {/* Confirmation button - improved styling */}
             <button
               onClick={handleConfirm}
-              className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium mt-4 text-sm"
+              className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium text-sm sm:text-base hover:bg-blue-700 transition-colors mt-6"
             >
               Xác nhận
             </button>

@@ -412,16 +412,16 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
           {isMobile ? (
             // Mobile Layout with fixed sections and scrollable calendar grid
             <>
-              {/* Fixed Header */}
-              <div className="sticky top-0 z-10 bg-white border-b border-gray-100">
-                {/* Title and close button */}
-                <div className="flex justify-between items-center p-3">
-                  <h3 className="font-medium text-gray-800 text-base">
+              {/* Fixed Header - Enhanced to be more prominent */}
+              <div className="sticky top-0 z-10 bg-white border-b border-gray-200 shadow-sm">
+                {/* Title and close button - larger font and stronger styling */}
+                <div className="flex justify-between items-center p-3 bg-gray-50">
+                  <h3 className="font-semibold text-gray-800 text-base sm:text-lg">
                     {mode === "range" ? "Chọn thời gian" : "Chọn ngày"}
                   </h3>
                   <button
                     onClick={closeModal}
-                    className="p-1 hover:bg-gray-100 rounded-full"
+                    className="p-1.5 hover:bg-gray-200 rounded-full"
                     type="button"
                     aria-label="Đóng"
                   >
@@ -429,17 +429,17 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   </button>
                 </div>
 
-                {/* Selection status indicator */}
+                {/* Selection status indicator - enhanced with better contrast */}
                 {mode === "range" && (
-                  <div className="px-3 pb-3">
-                    <div className="bg-gray-50 p-3 rounded-lg">
+                  <div className="px-3 pb-3 pt-2">
+                    <div className="bg-gray-100 p-3 rounded-lg">
                       <div className="flex space-x-1 items-center justify-center">
                         {!firstSelectedDate ? (
-                          <div className="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full text-sm font-medium">
+                          <div className="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
                             Chọn {startPlaceholder.toLowerCase()}
                           </div>
                         ) : (
-                          <div className="px-3 py-1.5 bg-red-50 text-red-600 rounded-full text-sm font-medium">
+                          <div className="px-3 py-1.5 bg-red-100 text-red-700 rounded-full text-sm font-medium">
                             Chọn {endPlaceholder.toLowerCase()}
                           </div>
                         )}
@@ -470,12 +470,12 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                     </button>
                   </div>
 
-                  {/* Weekday headers */}
+                  {/* Weekday headers - stronger styling */}
                   <div className="grid grid-cols-7 mb-2">
                     {WEEKDAYS.map((day, index) => (
                       <div
                         key={index}
-                        className="text-center text-sm font-medium text-gray-500 py-2"
+                        className="text-center text-xs sm:text-sm font-semibold text-gray-600 py-2"
                       >
                         {day}
                       </div>
@@ -540,9 +540,9 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 </div>
               </div>
 
-              {/* Fixed Footer */}
-              <div className="border-t border-gray-100 px-3 pt-3 pb-1 bg-white sticky bottom-0">
-                {/* Footer with helpful buttons */}
+              {/* Fixed Footer - enhanced styling */}
+              <div className="border-t border-gray-200 px-3 pt-3 pb-4 bg-white sticky bottom-0 shadow-inner">
+                {/* Footer with helpful buttons - Adjusted sizing for mobile */}
                 <div className="flex justify-between mb-3">
                   <button
                     type="button"
@@ -550,7 +550,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                       onChange(new Date());
                       if (mode === "single") closeModal();
                     }}
-                    className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
+                    className="text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
                   >
                     Hôm nay
                   </button>
@@ -564,7 +564,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                         onChange(today, tomorrow);
                         closeModal();
                       }}
-                      className="text-sm px-3 py-2 bg-blue-50 rounded-lg text-blue-600 hover:bg-blue-100"
+                      className="text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2 bg-blue-50 rounded-lg text-blue-600 hover:bg-blue-100"
                     >
                       Hôm nay - Ngày mai
                     </button>
@@ -573,7 +573,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
+                    className="text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
                   >
                     Đóng
                   </button>
@@ -593,11 +593,11 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   </div>
                 )}
 
-                {/* Confirmation button */}
+                {/* Confirmation button - enhanced with better size, padding */}
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium mb-3"
+                  className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium text-sm sm:text-base hover:bg-blue-700 transition-colors"
                 >
                   Xác nhận
                 </button>

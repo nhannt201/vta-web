@@ -324,7 +324,9 @@ const BookingForm: React.FC<BookingFormProps> = ({
             onClick={toggleMobileForm}
           >
             <div className="flex-1 flex flex-col">
-              <h3 className="font-semibold text-gray-800">Đặt phòng của bạn</h3>
+              <h3 className="font-semibold text-gray-800 text-sm sm:text-base">
+                Đặt phòng của bạn
+              </h3>
               {showSummary && !mobileExpanded && (
                 <p className="text-xs text-gray-500">
                   {nights} đêm · {internalCounts.roomCount} phòng ·{" "}
@@ -334,7 +336,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
             </div>
             <div className="flex items-center">
               {showSummary && !mobileExpanded && (
-                <span className="mr-2 font-bold text-blue-600">
+                <span className="mr-2 font-bold text-blue-600 text-sm sm:text-base">
                   {priceEstimate.min.toLocaleString()}₫
                 </span>
               )}
@@ -343,7 +345,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
                   mobileExpanded ? "rotate-180" : ""
                 }`}
               >
-                <ChevronUpIcon className="h-5 w-5 text-gray-500" />
+                <ChevronUpIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
               </div>
             </div>
           </div>
@@ -378,14 +380,14 @@ const BookingForm: React.FC<BookingFormProps> = ({
               immediateUpdate={true}
             />
 
-            {/* Booking button */}
+            {/* Booking button - Improved sizing for mobile devices */}
             <a
               href="#rooms"
               onClick={(e) => {
                 handleScrollToRooms(e);
                 toggleMobileForm(); // Close the form after clicking
               }}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors shadow-sm flex items-center justify-center"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-colors shadow-sm flex items-center justify-center"
             >
               Xem danh sách phòng
             </a>
