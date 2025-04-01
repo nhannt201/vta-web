@@ -1,23 +1,29 @@
-import React, { useRef, useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/router";
+import {
+  HomeIcon,
+  ChevronDownIcon,
+  MagnifyingGlassIcon,
+  UserGroupIcon,
+} from "@heroicons/react/24/outline";
+import DateRangePicker from "@/components/molecules/DateRangePicker";
 import { format } from "date-fns";
 import {
-  UserGroupIcon,
-  MagnifyingGlassIcon,
-  ChevronDownIcon,
-  HomeIcon,
-} from "@heroicons/react/24/outline";
-import Button from "../../atoms/Button";
-import DateRangePicker from "../../molecules/DateRangePicker";
+  saveHotelSearchParams,
+  loadHotelSearchParams,
+} from "@/utils/storageUtils";
+import { formStyles } from "@/styles/formStyles";
+import { Airport, airports } from "@/config/site";
 import {
-  useSearchForm,
   scrollIntoViewWithinContainer,
+  useSearchForm,
 } from "./SearchFormContext";
-import { airports, Airport } from "@/config/site";
-import { formStyles, counterButtonStyles } from "@/styles/formStyles";
+import Button from "@/components/atoms/Button";
 
 const HotelSearchForm: React.FC = () => {
   const router = useRouter();
+
+  // Use the hook to get state and actions
   const {
     hotelLocation,
     setHotelLocation,
@@ -44,6 +50,28 @@ const HotelSearchForm: React.FC = () => {
   const hotelLocationRef = useRef<HTMLDivElement>(null);
   const hotelPassengersRef = useRef<HTMLDivElement>(null);
 
+  // Load initial values from localStorage on component mount
+  useEffect(() => {
+    const storedParams = loadHotelSearchParams();
+    if (storedParams) {
+      if (storedParams.location) {
+        setHotelLocation(storedParams.location);
+      }
+      if (storedParams.checkInDate) {
+        setCheckInDate(new Date(storedParams.checkInDate));
+      }
+      if (storedParams.checkOutDate) {
+        setCheckOutDate(new Date(storedParams.checkOutDate));
+      }
+      if (storedParams.roomCount) {
+        setRooms(storedParams.roomCount);
+      }
+      if (storedParams.guestCount) {
+        setGuests(storedParams.guestCount);
+      }
+    }
+  }, []);
+
   // Handle search input changes
   const handleHotelLocationSearch = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -52,6 +80,15 @@ const HotelSearchForm: React.FC = () => {
     setHotelLocation(value);
     setHotelSearchTerm(value);
     setShowHotelLocationSuggestions(true);
+
+    // Save to localStorage when location changes
+    saveHotelSearchParams({
+      location: value,
+      checkInDate: format(checkInDate, "yyyy-MM-dd"),
+      checkOutDate: format(checkOutDate, "yyyy-MM-dd"),
+      roomCount: rooms,
+      guestCount: guests,
+    });
   };
 
   // Filter functions for suggestions
@@ -73,9 +110,19 @@ const HotelSearchForm: React.FC = () => {
   };
 
   const selectHotelLocation = (airport: Airport): void => {
-    setHotelLocation(airport.city + ", " + airport.country);
+    const locationString = airport.city + ", " + airport.country;
+    setHotelLocation(locationString);
     setHotelSearchTerm("");
     setShowHotelLocationSuggestions(false);
+
+    // Save to localStorage when location is selected
+    saveHotelSearchParams({
+      location: locationString,
+      checkInDate: format(checkInDate, "yyyy-MM-dd"),
+      checkOutDate: format(checkOutDate, "yyyy-MM-dd"),
+      roomCount: rooms,
+      guestCount: guests,
+    });
   };
 
   // Handle date changes
@@ -94,9 +141,36 @@ const HotelSearchForm: React.FC = () => {
         const nextDay = new Date(checkIn);
         nextDay.setDate(nextDay.getDate() + 1);
         setCheckOutDate(nextDay);
+
+        // Save to localStorage with adjusted checkout date
+        saveHotelSearchParams({
+          location: hotelLocation,
+          checkInDate: format(checkIn, "yyyy-MM-dd"),
+          checkOutDate: format(nextDay, "yyyy-MM-dd"),
+          roomCount: rooms,
+          guestCount: guests,
+        });
       } else {
         setCheckOutDate(checkOut);
+
+        // Save to localStorage
+        saveHotelSearchParams({
+          location: hotelLocation,
+          checkInDate: format(checkIn, "yyyy-MM-dd"),
+          checkOutDate: format(checkOut, "yyyy-MM-dd"),
+          roomCount: rooms,
+          guestCount: guests,
+        });
       }
+    } else {
+      // Just save check-in date
+      saveHotelSearchParams({
+        location: hotelLocation,
+        checkInDate: format(checkIn, "yyyy-MM-dd"),
+        checkOutDate: format(checkOutDate, "yyyy-MM-dd"),
+        roomCount: rooms,
+        guestCount: guests,
+      });
     }
   };
 
@@ -105,6 +179,15 @@ const HotelSearchForm: React.FC = () => {
     const newValue = rooms + change;
     if (newValue > 0 && newValue <= 5) {
       setRooms(newValue);
+
+      // Save to localStorage
+      saveHotelSearchParams({
+        location: hotelLocation,
+        checkInDate: format(checkInDate, "yyyy-MM-dd"),
+        checkOutDate: format(checkOutDate, "yyyy-MM-dd"),
+        roomCount: newValue,
+        guestCount: guests,
+      });
     }
   };
 
@@ -112,6 +195,15 @@ const HotelSearchForm: React.FC = () => {
     const newValue = guests + change;
     if (newValue > 0 && newValue <= 10) {
       setGuests(newValue);
+
+      // Save to localStorage
+      saveHotelSearchParams({
+        location: hotelLocation,
+        checkInDate: format(checkInDate, "yyyy-MM-dd"),
+        checkOutDate: format(checkOutDate, "yyyy-MM-dd"),
+        roomCount: rooms,
+        guestCount: newValue,
+      });
     }
   };
 
@@ -160,14 +252,17 @@ const HotelSearchForm: React.FC = () => {
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
-    router.push(
-      `/khach-san?location=${encodeURIComponent(
-        hotelLocation
-      )}&checkIn=${format(checkInDate, "yyyy-MM-dd")}&checkOut=${format(
-        checkOutDate,
-        "yyyy-MM-dd"
-      )}&rooms=${rooms}&guests=${guests}`
-    );
+    // Save to localStorage before navigating
+    saveHotelSearchParams({
+      location: hotelLocation,
+      checkInDate: format(checkInDate, "yyyy-MM-dd"),
+      checkOutDate: format(checkOutDate, "yyyy-MM-dd"),
+      roomCount: rooms,
+      guestCount: guests,
+    });
+
+    // Navigate without query params
+    router.push("/khach-san");
   };
 
   // Always return the JSX, never early return to avoid hook errors
@@ -259,30 +354,22 @@ const HotelSearchForm: React.FC = () => {
                 <div className="flex items-center">
                   <button
                     type="button"
-                    className={
-                      rooms <= 1
-                        ? counterButtonStyles.disabled
-                        : counterButtonStyles.enabled
-                    }
                     onClick={() => handleRoomChange(-1)}
                     disabled={rooms <= 1}
+                    className="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border border-gray-300 disabled:border-gray-200 disabled:text-gray-300"
                   >
-                    <span className="text-xs sm:text-sm">-</span>
+                    -
                   </button>
                   <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">
                     {rooms}
                   </span>
                   <button
                     type="button"
-                    className={
-                      rooms >= 5
-                        ? counterButtonStyles.disabled
-                        : counterButtonStyles.enabled
-                    }
                     onClick={() => handleRoomChange(1)}
                     disabled={rooms >= 5}
+                    className="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border border-gray-300 disabled:border-gray-200 disabled:text-gray-300"
                   >
-                    <span className="text-xs sm:text-sm">+</span>
+                    +
                   </button>
                 </div>
               </div>
@@ -295,30 +382,22 @@ const HotelSearchForm: React.FC = () => {
                 <div className="flex items-center">
                   <button
                     type="button"
-                    className={
-                      guests <= 1
-                        ? counterButtonStyles.disabled
-                        : counterButtonStyles.enabled
-                    }
                     onClick={() => handleGuestChange(-1)}
                     disabled={guests <= 1}
+                    className="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border border-gray-300 disabled:border-gray-200 disabled:text-gray-300"
                   >
-                    <span className="text-xs sm:text-sm">-</span>
+                    -
                   </button>
                   <span className="w-6 sm:w-8 text-center text-xs sm:text-sm">
                     {guests}
                   </span>
                   <button
                     type="button"
-                    className={
-                      guests >= 10
-                        ? counterButtonStyles.disabled
-                        : counterButtonStyles.enabled
-                    }
                     onClick={() => handleGuestChange(1)}
                     disabled={guests >= 10}
+                    className="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border border-gray-300 disabled:border-gray-200 disabled:text-gray-300"
                   >
-                    <span className="text-xs sm:text-sm">+</span>
+                    +
                   </button>
                 </div>
               </div>

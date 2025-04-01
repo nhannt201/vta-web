@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
+import NextImage from "next/image";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   PhotoIcon,
+  XMarkIcon,
 } from "@heroicons/react/24/outline";
 
 interface EnhancedImageGalleryProps {
@@ -46,10 +48,13 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
     if (images.length <= 1) {
       return (
         <div className="h-[400px] relative">
-          <img
+          <NextImage
             src={images[0]}
             alt={title}
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 1024px) 100vw, 1024px"
+            className="object-cover"
+            priority
           />
         </div>
       );
@@ -59,11 +64,14 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
       return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 h-[400px]">
           {/* Main image */}
-          <div className="md:col-span-1 h-full">
-            <img
+          <div className="md:col-span-1 h-full relative">
+            <NextImage
               src={images[currentImageIndex]}
               alt={title}
-              className="w-full h-full object-cover rounded-l-lg"
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover rounded-l-lg"
+              priority
             />
           </div>
 
@@ -78,10 +86,12 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
                   className="relative cursor-pointer h-full"
                   onClick={() => selectImage(images.indexOf(image))}
                 >
-                  <img
+                  <NextImage
                     src={image}
                     alt={`${title} - Image ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 25vw"
+                    className="object-cover"
                   />
                 </div>
               ))}
@@ -94,11 +104,14 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
     return (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 h-[400px]">
         {/* Main image */}
-        <div className="md:col-span-2 h-full">
-          <img
+        <div className="md:col-span-2 h-full relative">
+          <NextImage
             src={images[currentImageIndex]}
             alt={title}
-            className="w-full h-full object-cover rounded-l-lg"
+            fill
+            sizes="(max-width: 768px) 100vw, 66vw"
+            className="object-cover rounded-l-lg"
+            priority
           />
         </div>
 
@@ -113,10 +126,12 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
                 className="relative cursor-pointer h-full"
                 onClick={() => selectImage(images.indexOf(image))}
               >
-                <img
+                <NextImage
                   src={image}
                   alt={`${title} - Image ${index + 1}`}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 25vw"
+                  className="object-cover"
                 />
                 {index === 2 && images.length > 4 && (
                   <div
@@ -187,29 +202,20 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
               onClick={() => setShowFullGallery(false)}
               className="p-2 rounded-full hover:bg-gray-800"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
+              <XMarkIcon className="h-6 w-6" />
             </button>
           </div>
 
           <div className="flex-grow flex items-center justify-center p-4">
-            <img
-              src={images[currentImageIndex]}
-              alt={title}
-              className="max-h-[70vh] max-w-full object-contain"
-            />
+            <div className="relative h-[70vh] w-full max-w-4xl">
+              <NextImage
+                src={images[currentImageIndex]}
+                alt={title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-contain"
+              />
+            </div>
           </div>
 
           <div className="p-4">
@@ -235,17 +241,19 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
               {images.map((image, index) => (
                 <div
                   key={index}
-                  className={`h-16 cursor-pointer ${
+                  className={`h-16 cursor-pointer relative ${
                     currentImageIndex === index
                       ? "ring-2 ring-blue-500"
                       : "opacity-70"
                   }`}
                   onClick={() => selectImage(index)}
                 >
-                  <img
+                  <NextImage
                     src={image}
                     alt={`Thumbnail ${index + 1}`}
-                    className="h-full w-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 20vw, (max-width: 1024px) 12vw, 10vw"
+                    className="object-cover"
                   />
                 </div>
               ))}

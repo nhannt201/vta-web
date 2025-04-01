@@ -1,6 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
-import { formStyles } from "@/styles/formStyles";
+import React, { useRef, useEffect } from "react";
 
 interface DropdownProps {
   triggerElement: React.ReactNode;
@@ -8,8 +6,6 @@ interface DropdownProps {
   isOpen: boolean;
   onToggle: () => void;
   className?: string;
-  contentClassName?: string;
-  chevronClassName?: string;
 }
 
 const Dropdown: React.FC<DropdownProps> = ({
@@ -18,8 +14,6 @@ const Dropdown: React.FC<DropdownProps> = ({
   isOpen,
   onToggle,
   className = "",
-  contentClassName = "",
-  chevronClassName = "",
 }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 

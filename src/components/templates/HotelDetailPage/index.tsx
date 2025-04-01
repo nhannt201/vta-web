@@ -1,5 +1,4 @@
 import React, { useState, useEffect, JSX } from "react";
-import { useRouter } from "next/router";
 import { HotelContent } from "@/types/content";
 import EnhancedImageGallery from "./EnhancedImageGallery";
 import BookingForm from "./BookingForm";
@@ -7,6 +6,10 @@ import RoomList from "./RoomList";
 import HotelPolicies from "./HotelPolicies";
 import NearbyPlaces from "./NearbyPlaces";
 import ExploreStays from "./ExploreStays";
+import {
+  loadHotelSearchParams,
+  updateHotelSearchParams,
+} from "@/utils/storageUtils";
 import {
   StarIcon,
   MapPinIcon,
@@ -49,14 +52,6 @@ interface HotelDetailPageProps {
 }
 
 function HotelDetailPage({ content }: HotelDetailPageProps) {
-  const router = useRouter();
-  const {
-    checkIn,
-    checkOut,
-    rooms: roomsQuery,
-    guests: guestsQuery,
-  } = router.query;
-
   // State for image gallery - collect all unique images
   const allImages = Array.from(
     new Set([
@@ -65,152 +60,29 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
     ])
   );
 
-  // State for booking
-  const [checkInDate, setCheckInDate] = useState<string>(
-    (checkIn as string) || ""
-  );
-  const [checkOutDate, setCheckOutDate] = useState<string>(
-    (checkOut as string) || ""
-  );
-  const [roomCount, setRoomCount] = useState(Number(roomsQuery) || 1);
-  const [guestCount, setGuestCount] = useState(Number(guestsQuery) || 1);
-
-  // Tracking previous values to detect changes
-  const [prevParams, setPrevParams] = useState({
-    checkIn: (checkIn as string) || "",
-    checkOut: (checkOut as string) || "",
-    rooms: Number(roomsQuery) || 1,
-    guests: Number(guestsQuery) || 1,
-  });
-
-  // Effect to handle URL query parameters
+  // Initialize booking parameters from localStorage - critical to load before anything else
   useEffect(() => {
-    // Only update if query params have changed from their current values
-    const newCheckIn = (checkIn as string) || "";
-    const newCheckOut = (checkOut as string) || "";
-    const newRoomCount = Number(roomsQuery) || 1;
-    const newGuestCount = Number(guestsQuery) || 1;
+    // Load from localStorage and set defaults if needed
+    const storedParams = loadHotelSearchParams();
 
-    // Ensure values are within valid ranges
-    const validatedRoomCount = Math.min(Math.max(newRoomCount, 1), 5);
-    let validatedGuestCount = Math.min(Math.max(newGuestCount, 1), 10);
+    if (!storedParams) {
+      // No localStorage data - set and save defaults
+      const today = new Date();
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
 
-    // Ensure guest count is at least equal to room count
-    if (validatedGuestCount < validatedRoomCount) {
-      validatedGuestCount = validatedRoomCount;
+      const todayStr = today.toISOString().split("T")[0];
+      const tomorrowStr = tomorrow.toISOString().split("T")[0];
+
+      // Save default values to localStorage
+      updateHotelSearchParams({
+        checkInDate: todayStr,
+        checkOutDate: tomorrowStr,
+        roomCount: 1,
+        guestCount: 1,
+      });
     }
-
-    // Update states if different from current values
-    if (newCheckIn !== checkInDate) setCheckInDate(newCheckIn);
-    if (newCheckOut !== checkOutDate) setCheckOutDate(newCheckOut);
-    if (validatedRoomCount !== roomCount) setRoomCount(validatedRoomCount);
-    if (validatedGuestCount !== guestCount) setGuestCount(validatedGuestCount);
-
-    // Ensure check-in and check-out dates are never the same day
-    if (newCheckIn && newCheckOut && newCheckIn === newCheckOut) {
-      const nextDay = new Date(newCheckIn);
-      nextDay.setDate(nextDay.getDate() + 1);
-      const nextDayStr = nextDay.toISOString().split("T")[0];
-      setCheckOutDate(nextDayStr);
-
-      // Update URL to reflect the change
-      setTimeout(() => {
-        const currentPath = router.asPath.split("?")[0];
-        const query = new URLSearchParams();
-        query.set("checkIn", newCheckIn);
-        query.set("checkOut", nextDayStr);
-        if (validatedRoomCount !== 1)
-          query.set("rooms", validatedRoomCount.toString());
-        if (validatedGuestCount !== 1)
-          query.set("guests", validatedGuestCount.toString());
-
-        const queryString = query.toString();
-        const newUrl = `${currentPath}${queryString ? `?${queryString}` : ""}`;
-        router.replace(newUrl, undefined, { shallow: true });
-      }, 0);
-    }
-
-    // Track previous params for detecting changes
-    setPrevParams({
-      checkIn: newCheckIn,
-      checkOut: newCheckOut,
-      rooms: validatedRoomCount,
-      guests: validatedGuestCount,
-    });
-  }, [checkIn, checkOut, roomsQuery, guestsQuery]);
-
-  // Update URL when booking params change and are not empty
-  useEffect(() => {
-    // Skip update if nothing has changed
-    if (
-      checkInDate === prevParams.checkIn &&
-      checkOutDate === prevParams.checkOut &&
-      roomCount === prevParams.rooms &&
-      guestCount === prevParams.guests
-    ) {
-      return;
-    }
-
-    const currentPath = router.asPath.split("?")[0];
-    const query = new URLSearchParams();
-    let hasParams = false;
-
-    if (checkInDate) {
-      query.set("checkIn", checkInDate);
-      hasParams = true;
-    }
-    if (checkOutDate) {
-      query.set("checkOut", checkOutDate);
-      hasParams = true;
-    }
-    if (roomCount !== 1) {
-      query.set("rooms", roomCount.toString());
-      hasParams = true;
-    }
-    if (guestCount !== 1) {
-      query.set("guests", guestCount.toString());
-      hasParams = true;
-    }
-
-    // Only update URL if we have params to add
-    if (hasParams) {
-      const queryString = query.toString();
-      const newUrl = `${currentPath}${queryString ? `?${queryString}` : ""}`;
-
-      // Replace the URL without refreshing the page
-      router.replace(newUrl, undefined, { shallow: true });
-    }
-
-    // Update previous params
-    setPrevParams({
-      checkIn: checkInDate,
-      checkOut: checkOutDate,
-      rooms: roomCount,
-      guests: guestCount,
-    });
-  }, [checkInDate, checkOutDate, roomCount, guestCount, router, prevParams]);
-
-  // Custom setters that update state
-  const handleCheckInDateChange = (date: string) => {
-    setCheckInDate(date);
-  };
-
-  const handleCheckOutDateChange = (date: string) => {
-    setCheckOutDate(date);
-  };
-
-  const handleRoomCountChange = (count: number) => {
-    setRoomCount(count);
-  };
-
-  const handleGuestCountChange = (count: number) => {
-    setGuestCount(count);
-  };
-
-  // Tính toán số khách tối đa cho mỗi phòng từ các loại phòng có sẵn
-  const maxGuestsPerRoom = Math.min(
-    ...content.rooms.map((room) => room.maxGuests)
-  );
+  }, []);
 
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -339,34 +211,19 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
               coordinates={content.coordinates}
             />
 
-            {/* Room list */}
-            <RoomList
-              rooms={content.rooms}
-              hotelName={content.title}
-              checkInDate={checkInDate}
-              checkOutDate={checkOutDate}
-              roomCount={roomCount}
-              guestCount={guestCount}
-            />
+            {/* Room list - Updated to only use the roomData prop */}
+            <RoomList rooms={content.rooms} hotelName={content.title} />
 
             {/* Policies section */}
             <HotelPolicies />
           </div>
 
-          {/* Right column: Booking form - sticky on scroll */}
+          {/* Right column: Booking form - Updated to only use the priceRange and roomData props */}
           <div className="w-full lg:w-1/3">
             <div className="lg:sticky lg:top-24">
               <BookingForm
                 priceRange={content.priceRange}
-                checkInDate={checkInDate}
-                setCheckInDate={handleCheckInDateChange}
-                checkOutDate={checkOutDate}
-                setCheckOutDate={handleCheckOutDateChange}
-                roomCount={roomCount}
-                setRoomCount={handleRoomCountChange}
-                guestCount={guestCount}
-                setGuestCount={handleGuestCountChange}
-                maxGuestsPerRoom={maxGuestsPerRoom}
+                roomData={content.rooms}
               />
             </div>
           </div>

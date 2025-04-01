@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import {
   CalendarDaysIcon,
@@ -8,39 +8,34 @@ import {
 } from "@heroicons/react/24/outline";
 import { mockHotelData } from "@/data/mock/hotels";
 import { HotelContent } from "@/types/content";
-import ExploreStaysSection from "@/components/organisms/ExploreStaysSection";
 import { format, addDays } from "date-fns";
 import HotelCard from "@/components/molecules/HotelCard";
-import HotelSearchForm from "@/components/molecules/HotelSearchForm";
+import HotelSearchFormHorizontal from "@/components/molecules/HotelSearchFormHorizontal";
 import FilterPanel from "@/components/molecules/FilterPanel";
 import ExploreStays from "@/components/templates/HotelDetailPage/ExploreStays";
+import { loadHotelSearchParams } from "@/utils/storageUtils";
 
 // Component chính của trang tìm kiếm
 const HotelSearchPage = () => {
   const router = useRouter();
-  const { location, checkIn, checkOut, rooms, guests, type } = router.query;
+  const { type } = router.query; // Only keeping type from URL for categorization
 
   // States
-  const [searchTerm, setSearchTerm] = useState(
-    typeof location === "string" ? location : ""
-  );
+  const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState({
     stars: [] as number[],
     amenities: [] as string[],
     priceRange: [0, 10000000] as [number, number],
     sortByPrice: "asc" as "asc" | "desc",
-    type: typeof type === "string" ? type : "",
+    type: "",
   });
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useState({
-    checkInDate: typeof checkIn === "string" ? new Date(checkIn) : new Date(),
-    checkOutDate:
-      typeof checkOut === "string"
-        ? new Date(checkOut)
-        : addDays(new Date(), 1),
-    roomCount: typeof rooms === "string" ? parseInt(rooms) : 1,
-    guestCount: typeof guests === "string" ? parseInt(guests) : 2,
+    checkInDate: new Date(),
+    checkOutDate: addDays(new Date(), 1),
+    roomCount: 1,
+    guestCount: 2,
   });
 
   // Get all hotels
@@ -57,71 +52,54 @@ const HotelSearchPage = () => {
   const minPrice = Math.min(...hotels.map((hotel) => hotel.priceRange.min));
   const maxPrice = Math.max(...hotels.map((hotel) => hotel.priceRange.max));
 
-  // Initialize filters based on URL parameters
+  // Initialize filters and search params from localStorage
   useEffect(() => {
     setLoading(true);
 
-    // Set initial price range
+    // Load from localStorage
+    const storedParams = loadHotelSearchParams();
+
+    // Set initial search term from localStorage
+    let initialSearchTerm = "";
+    if (storedParams?.location) {
+      initialSearchTerm = storedParams.location;
+    }
+
+    setSearchTerm(initialSearchTerm);
+
+    // Set initial filter type from URL
     setFilters((prev) => ({
       ...prev,
       priceRange: [minPrice, maxPrice],
       type: typeof type === "string" ? type : "",
     }));
 
-    // Set search params from URL
-    setSearchParams({
-      checkInDate: typeof checkIn === "string" ? new Date(checkIn) : new Date(),
-      checkOutDate:
-        typeof checkOut === "string"
-          ? new Date(checkOut)
+    // Initialize dates, room count and guest count from localStorage
+    if (storedParams) {
+      setSearchParams({
+        checkInDate: storedParams.checkInDate
+          ? new Date(storedParams.checkInDate)
+          : new Date(),
+        checkOutDate: storedParams.checkOutDate
+          ? new Date(storedParams.checkOutDate)
           : addDays(new Date(), 1),
-      roomCount: typeof rooms === "string" ? parseInt(rooms) : 1,
-      guestCount: typeof guests === "string" ? parseInt(guests) : 2,
-    });
+        roomCount: storedParams.roomCount || 1,
+        guestCount: storedParams.guestCount || 2,
+      });
+    }
 
     // Fake loading for UX purposes
     setTimeout(() => {
       setLoading(false);
     }, 500);
-  }, [location, checkIn, checkOut, rooms, guests, type, minPrice, maxPrice]);
-
-  // Update URL params when filters change
-  const updateUrlParams = useCallback(() => {
-    const query: Record<string, string> = {};
-
-    if (searchTerm) query.location = searchTerm;
-    if (searchParams.checkInDate)
-      query.checkIn = format(searchParams.checkInDate, "yyyy-MM-dd");
-    if (searchParams.checkOutDate)
-      query.checkOut = format(searchParams.checkOutDate, "yyyy-MM-dd");
-    if (searchParams.roomCount > 1)
-      query.rooms = searchParams.roomCount.toString();
-    if (searchParams.guestCount > 1)
-      query.guests = searchParams.guestCount.toString();
-    if (filters.type) query.type = filters.type;
-
-    router.push(
-      {
-        pathname: router.pathname,
-        query,
-      },
-      undefined,
-      { shallow: true }
-    );
-  }, [
-    searchTerm,
-    searchParams.checkInDate,
-    searchParams.checkOutDate,
-    searchParams.roomCount,
-    searchParams.guestCount,
-    filters.type,
-    router,
-  ]);
+  }, [type, minPrice, maxPrice]);
 
   // Handle search
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    updateUrlParams();
+    // No need to update URL params, since we're using localStorage
+    // Just trigger a re-render by updating state
+    setSearchTerm(searchTerm);
   };
 
   // Filtering logic with room availability check
@@ -239,14 +217,15 @@ const HotelSearchPage = () => {
   return (
     <div className="min-h-screen">
       <div className="container mx-auto py-6 px-4">
-        {/* Search section */}
+        {/* Search section - updated to horizontal layout */}
         <div className="mb-8 bg-white p-4 rounded-xl shadow-md">
-          <HotelSearchForm
+          <HotelSearchFormHorizontal
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
             searchParams={searchParams}
             setSearchParams={setSearchParams}
             onSearch={handleSearch}
+            layout="horizontal" // Add a new prop for horizontal layout
           />
         </div>
 

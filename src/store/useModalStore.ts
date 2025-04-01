@@ -7,7 +7,7 @@ interface ModalState {
 
 const useModalStore = create<ModalState>((set) => ({
   isAnyModalOpen: false,
-  setModalOpen: (isOpen: boolean) => set({ isAnyModalOpen: isOpen }),
+  setModalOpen: (isOpen) => set({ isAnyModalOpen: isOpen }),
 }));
 
 export default useModalStore;

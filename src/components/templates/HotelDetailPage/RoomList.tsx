@@ -1,39 +1,73 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   WifiIcon,
   TvIcon,
   HomeModernIcon,
-  UserIcon,
-  XCircleIcon,
-  PhoneIcon,
   SparklesIcon,
-  InformationCircleIcon,
+  PhoneIcon,
   ExclamationTriangleIcon,
+  UserIcon,
+  InformationCircleIcon,
 } from "@heroicons/react/24/outline";
+import Image from "next/image";
 import { RoomContent } from "@/types/content";
 import { calculateNights } from "@/utils/dateUtils";
 import BookingModal from "@/components/molecules/BookingModal";
+import { loadHotelSearchParams } from "@/utils/storageUtils";
 
 interface RoomListProps {
   rooms: RoomContent[];
   hotelName: string;
-  checkInDate: string;
-  checkOutDate: string;
-  roomCount: number;
-  guestCount: number;
 }
 
-const RoomList: React.FC<RoomListProps> = ({
-  rooms,
-  hotelName,
-  checkInDate,
-  checkOutDate,
-  roomCount,
-  guestCount,
-}) => {
+const RoomList: React.FC<RoomListProps> = ({ rooms, hotelName }) => {
+  // State for tracking values from localStorage
+  const [checkInDate, setCheckInDate] = useState("");
+  const [checkOutDate, setCheckOutDate] = useState("");
+  const [roomCount, setRoomCount] = useState(1);
+  const [guestCount, setGuestCount] = useState(1);
+  const [storageLastUpdated, setStorageLastUpdated] = useState(0);
+
   const [selectedRoom, setSelectedRoom] = useState<RoomContent | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [optimalRoomId, setOptimalRoomId] = useState<string | null>(null);
+
+  // Load booking parameters from localStorage
+  useEffect(() => {
+    const loadParamsFromStorage = () => {
+      const storedParams = loadHotelSearchParams();
+
+      if (storedParams) {
+        if (storedParams.checkInDate) {
+          setCheckInDate(storedParams.checkInDate);
+        }
+
+        if (storedParams.checkOutDate) {
+          setCheckOutDate(storedParams.checkOutDate);
+        }
+
+        if (storedParams.roomCount) {
+          setRoomCount(storedParams.roomCount);
+        }
+
+        if (storedParams.guestCount) {
+          setGuestCount(storedParams.guestCount);
+        }
+
+        if (storedParams.lastUpdated) {
+          setStorageLastUpdated(storedParams.lastUpdated);
+        }
+      }
+    };
+
+    // Load initially
+    loadParamsFromStorage();
+
+    // Set up interval to check for changes
+    const intervalId = setInterval(loadParamsFromStorage, 1000);
+
+    return () => clearInterval(intervalId);
+  }, []);
 
   // Tính số đêm lưu trú
   const nights = calculateNights(checkInDate, checkOutDate);
@@ -42,79 +76,78 @@ const RoomList: React.FC<RoomListProps> = ({
   const desiredGuestsPerRoom = guestCount / roomCount;
 
   // Phân tích khả năng phục vụ của mỗi loại phòng
-  const analyzeRoomCapacity = (
-    room: RoomContent
-  ): {
-    isSuitable: boolean;
-    roomsNeeded: number;
-    message: string;
-    suitabilityScore: number;
-    capacityMatch: number; // điểm số đánh giá mức độ match về công suất
-  } => {
-    // Số khách tối đa cho loại phòng này với số phòng hiện tại
-    const maxCapacity = room.maxGuests * roomCount;
+  const analyzeRoomCapacity = useCallback(
+    (
+      room: RoomContent
+    ): {
+      isSuitable: boolean;
+      roomsNeeded: number;
+      message: string;
+      suitabilityScore: number;
+      capacityMatch: number; // điểm số đánh giá mức độ match về công suất
+    } => {
+      // Số khách tối đa cho loại phòng này với số phòng hiện tại
+      const maxCapacity = room.maxGuests * roomCount;
 
-    // Phòng có đáp ứng đủ số khách không
-    const isSuitable = maxCapacity >= guestCount;
+      // Phòng có đáp ứng đủ số khách không
+      const isSuitable = maxCapacity >= guestCount;
 
-    // Số phòng loại này cần để đáp ứng đủ số khách
-    const roomsNeeded = Math.ceil(guestCount / room.maxGuests);
+      // Số phòng loại này cần để đáp ứng đủ số khách
+      const roomsNeeded = Math.ceil(guestCount / room.maxGuests);
 
-    // Tính mức độ match về capacity giữa phòng và nhu cầu
-    // Số càng thấp càng tốt (0 là hoàn hảo - phòng vừa đủ chỗ)
-    const capacityDifference = Math.abs(room.maxGuests - desiredGuestsPerRoom);
+      // Chuẩn hóa thành điểm suitabilityScore (thang điểm 0-100)
+      // Trong đó 100 là phù hợp nhất
+      let suitabilityScore = 0;
 
-    // Chuẩn hóa thành điểm suitabilityScore (thang điểm 0-100)
-    // Trong đó 100 là phù hợp nhất
-    let suitabilityScore = 0;
+      if (isSuitable) {
+        // Tỷ lệ giữa số chỗ cần và số chỗ có
+        const capacityUtilization = guestCount / maxCapacity;
 
-    if (isSuitable) {
-      // Tỷ lệ giữa số chỗ cần và số chỗ có
-      const capacityUtilization = guestCount / maxCapacity;
+        // Điểm càng cao khi tỷ lệ càng gần 1 (đủ chỗ mà không lãng phí)
+        // Tối đa 100 điểm khi sử dụng 80-100% công suất
+        suitabilityScore = 100 - Math.abs(0.9 - capacityUtilization) * 100;
 
-      // Điểm càng cao khi tỷ lệ càng gần 1 (đủ chỗ mà không lãng phí)
-      // Tối đa 100 điểm khi sử dụng 80-100% công suất
-      suitabilityScore = 100 - Math.abs(0.9 - capacityUtilization) * 100;
+        // Trừ điểm nếu cần nhiều phòng hơn hoặc ít phòng hơn
+        if (roomsNeeded !== roomCount) {
+          suitabilityScore -= Math.abs(roomsNeeded - roomCount) * 15;
+        }
 
-      // Trừ điểm nếu cần nhiều phòng hơn hoặc ít phòng hơn
-      if (roomsNeeded !== roomCount) {
-        suitabilityScore -= Math.abs(roomsNeeded - roomCount) * 15;
+        // Đảm bảo điểm không âm
+        suitabilityScore = Math.max(0, suitabilityScore);
       }
 
-      // Đảm bảo điểm không âm
-      suitabilityScore = Math.max(0, suitabilityScore);
-    }
+      // Tính điểm match về capacity (số càng nhỏ càng tốt)
+      // Mức độ phù hợp giữa khách/phòng người dùng muốn và khách/phòng thực tế
+      const capacityMatch = Math.abs(room.maxGuests - desiredGuestsPerRoom);
 
-    // Tính điểm match về capacity (số càng nhỏ càng tốt)
-    // Mức độ phù hợp giữa khách/phòng người dùng muốn và khách/phòng thực tế
-    const capacityMatch = Math.abs(room.maxGuests - desiredGuestsPerRoom);
-
-    // Tạo thông báo dựa trên phân tích
-    let message = "";
-    if (isSuitable) {
-      if (roomsNeeded < roomCount) {
-        message = `Bạn có thể đặt ít hơn ${
-          roomCount - roomsNeeded
-        } phòng cho ${guestCount} khách`;
-      } else if (roomsNeeded > roomCount) {
-        message = `Cần thêm ${
-          roomsNeeded - roomCount
-        } phòng cho ${guestCount} khách`;
+      // Tạo thông báo dựa trên phân tích
+      let message = "";
+      if (isSuitable) {
+        if (roomsNeeded < roomCount) {
+          message = `Bạn có thể đặt ít hơn ${
+            roomCount - roomsNeeded
+          } phòng cho ${guestCount} khách`;
+        } else if (roomsNeeded > roomCount) {
+          message = `Cần thêm ${
+            roomsNeeded - roomCount
+          } phòng cho ${guestCount} khách`;
+        } else {
+          message = `Phù hợp cho ${guestCount} khách với ${roomCount} phòng`;
+        }
       } else {
-        message = `Phù hợp cho ${guestCount} khách với ${roomCount} phòng`;
+        message = `Không đủ chỗ cho ${guestCount} khách với ${roomCount} phòng`;
       }
-    } else {
-      message = `Không đủ chỗ cho ${guestCount} khách với ${roomCount} phòng`;
-    }
 
-    return {
-      isSuitable,
-      roomsNeeded,
-      message,
-      suitabilityScore,
-      capacityMatch,
-    };
-  };
+      return {
+        isSuitable,
+        roomsNeeded,
+        message,
+        suitabilityScore,
+        capacityMatch,
+      };
+    },
+    [roomCount, guestCount, desiredGuestsPerRoom]
+  );
 
   // Đánh giá và tìm phòng tối ưu nhất khi inputs thay đổi
   useEffect(() => {
@@ -171,7 +204,7 @@ const RoomList: React.FC<RoomListProps> = ({
     } else {
       setOptimalRoomId(null);
     }
-  }, [rooms, roomCount, guestCount, desiredGuestsPerRoom]);
+  }, [rooms, roomCount, guestCount, desiredGuestsPerRoom, analyzeRoomCapacity]);
 
   const handleBookRoom = (room: RoomContent) => {
     setSelectedRoom(room);
@@ -241,7 +274,7 @@ const RoomList: React.FC<RoomListProps> = ({
             <h3 className="font-medium text-blue-800">Thông tin đặt phòng</h3>
             <p className="text-blue-700 text-sm mt-1">
               Bạn đang tìm {roomCount} phòng cho {guestCount} khách (
-              {(guestCount / roomCount).toFixed(1)} khách/phòng)
+              {(guestCount / roomCount).toFixed(0)} khách/phòng)
             </p>
           </div>
         </div>
@@ -261,7 +294,7 @@ const RoomList: React.FC<RoomListProps> = ({
               khách hoặc số phòng, hoặc liên hệ với chúng tôi để được hỗ trợ.
             </p>
             <a
-              href="tel:+84123456789"
+              href="tel:19003173"
               className="mt-3 inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800"
             >
               <PhoneIcon className="h-4 w-4 mr-1" />
@@ -305,20 +338,16 @@ const RoomList: React.FC<RoomListProps> = ({
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-3">
-                {/* Room image */}
+                {/* Room image - replace with Next.js Image */}
                 <div className="relative h-48 md:h-full md:col-span-1">
-                  <img
+                  <Image
                     src={room.image}
                     alt={room.name}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover"
+                    priority={isOptimal}
                   />
-                  {!analysis.isSuitable && (
-                    <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
-                      <div className="bg-yellow-50 text-yellow-800 px-3 py-1 rounded-md text-sm font-medium">
-                        Không đủ chỗ cho {guestCount} khách
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 {/* Room info */}
@@ -426,10 +455,6 @@ const RoomList: React.FC<RoomListProps> = ({
           onClose={closeModal}
           room={selectedRoom}
           hotelName={hotelName}
-          checkInDate={checkInDate}
-          checkOutDate={checkOutDate}
-          roomCount={roomCount}
-          guestCount={guestCount}
         />
       )}
     </div>

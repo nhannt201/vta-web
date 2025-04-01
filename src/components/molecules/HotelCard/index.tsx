@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image"; // Add Next.js Image import
 import { StarIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
 import { HotelContent } from "@/types/content";
@@ -34,13 +35,13 @@ const HotelCard: React.FC<HotelCardProps> = ({
     >
       <div className="flex flex-col h-full">
         {/* Image container with relative positioning for badges */}
-        <div className="relative overflow-hidden">
-          <img
+        <div className="relative overflow-hidden h-48">
+          <Image
             src={imageUrl}
             alt={hotel.title}
-            className={`w-full ${
-              compact ? "h-40" : "h-48"
-            } object-cover transform group-hover:scale-105 transition-transform duration-500`}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className={`object-cover transform group-hover:scale-105 transition-transform duration-500`}
           />
 
           {/* Discount badge if available */}

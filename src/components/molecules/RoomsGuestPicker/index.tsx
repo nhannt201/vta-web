@@ -10,7 +10,6 @@ interface RoomsGuestPickerProps {
   maxGuests?: number;
   minGuests?: number;
   className?: string;
-  placeholder?: string;
   iconColor?: string;
 }
 
@@ -23,7 +22,6 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
   maxGuests = 10,
   minGuests = 1,
   className = "",
-  placeholder = "Phòng & Khách",
   iconColor = "text-blue-700",
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -86,13 +84,13 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
             <div className="flex items-center">
               <button
                 type="button"
+                onClick={() => handleRoomChange(-1)}
+                disabled={rooms <= 1}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   rooms <= 1
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
-                onClick={() => handleRoomChange(-1)}
-                disabled={rooms <= 1}
               >
                 <span className="text-xs sm:text-sm">-</span>
               </button>
@@ -101,13 +99,13 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               </span>
               <button
                 type="button"
+                onClick={() => handleRoomChange(1)}
+                disabled={rooms >= maxRooms}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   rooms >= maxRooms
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
-                onClick={() => handleRoomChange(1)}
-                disabled={rooms >= maxRooms}
               >
                 <span className="text-xs sm:text-sm">+</span>
               </button>
@@ -122,13 +120,13 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
             <div className="flex items-center">
               <button
                 type="button"
+                onClick={() => handleGuestChange(-1)}
+                disabled={guests <= minGuests}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   guests <= minGuests
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
-                onClick={() => handleGuestChange(-1)}
-                disabled={guests <= minGuests}
               >
                 <span className="text-xs sm:text-sm">-</span>
               </button>
@@ -137,13 +135,13 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               </span>
               <button
                 type="button"
+                onClick={() => handleGuestChange(1)}
+                disabled={guests >= maxGuests}
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   guests >= maxGuests
                     ? "text-gray-300 cursor-not-allowed border border-gray-200"
                     : "text-gray-600 hover:bg-gray-100 border border-gray-300"
                 }`}
-                onClick={() => handleGuestChange(1)}
-                disabled={guests >= maxGuests}
               >
                 <span className="text-xs sm:text-sm">+</span>
               </button>

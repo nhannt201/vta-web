@@ -12,8 +12,6 @@ export interface BaseContent {
   updatedAt: string;
 }
 
-export interface ContentItem extends BaseContent {}
-
 export interface NearbyPlace {
   name: string;
   distance: string;

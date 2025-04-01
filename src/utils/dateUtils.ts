@@ -1,4 +1,4 @@
-import { differenceInDays, format } from "date-fns";
+import { addDays, differenceInDays, format } from "date-fns";
 import { vi } from "date-fns/locale";
 
 /**
@@ -8,18 +8,15 @@ import { vi } from "date-fns/locale";
  * @returns Số đêm (Tối thiểu 1)
  */
 export const calculateNights = (
-  checkInDate: string | Date,
-  checkOutDate: string | Date
+  checkInDate: string,
+  checkOutDate: string
 ): number => {
-  if (!checkInDate || !checkOutDate) return 1;
+  if (!checkInDate || !checkOutDate) return 0;
 
-  const startDate =
-    typeof checkInDate === "string" ? new Date(checkInDate) : checkInDate;
-  const endDate =
-    typeof checkOutDate === "string" ? new Date(checkOutDate) : checkOutDate;
+  const startDate = new Date(checkInDate);
+  const endDate = new Date(checkOutDate);
 
-  const days = differenceInDays(endDate, startDate);
-  return days > 0 ? days : 1;
+  return differenceInDays(endDate, startDate);
 };
 
 /**
@@ -27,16 +24,11 @@ export const calculateNights = (
  * @param date Ngày cần định dạng (string hoặc Date)
  * @returns Chuỗi ngày đã được định dạng
  */
-export const formatDate = (date: string | Date): string => {
-  if (!date) return "";
+export const formatDate = (dateString: string): string => {
+  if (!dateString) return "";
 
-  try {
-    const dateObj = typeof date === "string" ? new Date(date) : date;
-    return format(dateObj, "dd/MM/yyyy", { locale: vi });
-  } catch (error) {
-    console.error("Error formatting date:", error);
-    return "";
-  }
+  const date = new Date(dateString);
+  return format(date, "dd/MM/yyyy", { locale: vi });
 };
 
 /**
@@ -74,4 +66,23 @@ export const isValidDate = (date: string | Date): boolean => {
   } catch {
     return false;
   }
+};
+
+// Hàm chuyển đổi format ngày từ ISO string sang Date object
+export const parseDate = (dateString: string): Date => {
+  if (!dateString) return new Date();
+
+  const parsedDate = new Date(dateString);
+
+  // Check if the parsed date is valid
+  if (isNaN(parsedDate.getTime())) {
+    return new Date();
+  }
+
+  return parsedDate;
+};
+
+// Get a future date with specified number of days from now
+export const getFutureDate = (days: number): Date => {
+  return addDays(new Date(), days);
 };

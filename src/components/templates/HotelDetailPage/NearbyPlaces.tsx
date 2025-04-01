@@ -25,12 +25,6 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
     return colorMap[type] || colorMap["other"];
   };
 
-  // Hàm lấy icon tùy theo loại địa điểm
-  const getPlaceTypeIcon = (type: string): JSX.Element => {
-    // Có thể thay bằng các icon cụ thể cho mỗi loại
-    return <MapPinIcon className="h-4 w-4 flex-shrink-0" />;
-  };
-
   if (!nearbyPlaces || nearbyPlaces.length === 0) {
     return null;
   }
@@ -63,7 +57,7 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
                   place.type
                 )} bg-opacity-20 flex-shrink-0`}
               >
-                {getPlaceTypeIcon(place.type)}
+                <MapPinIcon className="h-4 w-4 flex-shrink-0" />
               </div>
               <div>
                 <div className="flex items-center mb-1">

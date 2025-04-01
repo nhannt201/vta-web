@@ -1,8 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { MapPinIcon, XMarkIcon, HomeIcon } from "@heroicons/react/24/outline";
 
+// Define a proper interface for location items
+interface LocationItem {
+  id: string;
+  name: string;
+  type: "city" | "category"; // Union type to restrict possible values
+}
+
 // Dữ liệu cho các địa điểm phổ biến - giữ nguyên như đã có
-const popularLocations = [
+const popularLocations: LocationItem[] = [
   { id: "hanoi", name: "Hà Nội", type: "city" },
   { id: "hochiminh", name: "TP. Hồ Chí Minh", type: "city" },
   { id: "danang", name: "Đà Nẵng", type: "city" },
@@ -14,7 +21,7 @@ const popularLocations = [
 ];
 
 // Dữ liệu cho các loại hình du lịch - giữ nguyên như đã có
-const travelTypes = [
+const travelTypes: LocationItem[] = [
   { id: "beach", name: "Biển", type: "category" },
   { id: "mountain", name: "Núi", type: "category" },
   { id: "countryside", name: "Nông thôn", type: "category" },
@@ -35,7 +42,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
   className = "",
 }) => {
   const [isFocused, setIsFocused] = useState(false);
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<LocationItem[]>([]); // Use the proper type instead of any[]
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -88,7 +95,8 @@ const LocationInput: React.FC<LocationInputProps> = ({
     }
   };
 
-  const handleSelect = (location: any) => {
+  const handleSelect = (location: LocationItem) => {
+    // Updated parameter type
     onChange(location.name);
     setIsFocused(false);
   };
