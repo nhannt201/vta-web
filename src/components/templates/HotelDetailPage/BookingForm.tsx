@@ -1,7 +1,12 @@
-import React from 'react';
-import { ChevronRightIcon, CalendarDaysIcon, UserGroupIcon } from '@heroicons/react/24/outline';
-import DateRangePicker from '@/components/molecules/DateRangePicker';
-import CounterSelect from '@/components/molecules/CounterSelect';
+import React, { useState, useEffect } from "react";
+import {
+  UserGroupIcon,
+  InformationCircleIcon,
+  CheckCircleIcon,
+} from "@heroicons/react/24/outline";
+import DateRangePicker from "@/components/molecules/DateRangePicker";
+import { formatDate, calculateNights } from "@/utils/dateUtils";
+import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
 
 interface BookingFormProps {
   priceRange: { min: number; max: number };
@@ -9,10 +14,11 @@ interface BookingFormProps {
   setCheckInDate: (date: string) => void;
   checkOutDate: string;
   setCheckOutDate: (date: string) => void;
-  guestCount: number;
-  setGuestCount: (count: number) => void;
   roomCount: number;
   setRoomCount: (count: number) => void;
+  guestCount: number;
+  setGuestCount: (count: number) => void;
+  maxGuestsPerRoom: number;
 }
 
 const BookingForm: React.FC<BookingFormProps> = ({
@@ -21,109 +27,72 @@ const BookingForm: React.FC<BookingFormProps> = ({
   setCheckInDate,
   checkOutDate,
   setCheckOutDate,
+  roomCount,
+  setRoomCount,
   guestCount,
   setGuestCount,
-  roomCount,
-  setRoomCount
+  maxGuestsPerRoom,
 }) => {
   // Hàm chuyển đổi format ngày từ ISO string sang Date object
   const parseDate = (dateString: string): Date => {
     return dateString ? new Date(dateString) : new Date();
   };
-  
-  // Format dates for display
-  const formatDate = (dateString: string): string => {
-    if (!dateString) return 'Chọn ngày';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  };
 
   // Handler cho DateRangePicker
   const handleDateChange = (startDate: Date, endDate?: Date) => {
-    setCheckInDate(startDate.toISOString().split('T')[0]);
+    // Convert to ISO string for consistent format
+    const startDateStr = startDate.toISOString().split("T")[0];
+    setCheckInDate(startDateStr);
+
     if (endDate) {
-      setCheckOutDate(endDate.toISOString().split('T')[0]);
+      const endDateStr = endDate.toISOString().split("T")[0];
+      setCheckOutDate(endDateStr);
     }
   };
-  
+
   // Calculate number of nights
-  const calculateNights = (): number => {
-    if (!checkInDate || !checkOutDate) return 0;
-    
-    const start = new Date(checkInDate);
-    const end = new Date(checkOutDate);
-    const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    return diffDays || 0;
-  };
-  
-  const nights = calculateNights();
+  const nights = calculateNights(checkInDate, checkOutDate);
 
   return (
     <div className="h-full flex flex-col w-full">
-      {/* Pricing overview */}
-      <div className="bg-white rounded-lg shadow-sm p-6 mb-6 flex-grow flex flex-col">
-        <h2 className="text-xl font-semibold mb-2">Giá phòng</h2>
-        <p className="text-gray-600 mb-4">Giá từ</p>
-        <div className="flex items-baseline mb-4">
-          <span className="text-3xl font-bold text-blue-600">{priceRange.min.toLocaleString()}₫</span>
-          <span className="text-gray-600 ml-1">/đêm</span>
+      {/* Booking Form Card */}
+      <div className="bg-white rounded-xl shadow-lg p-6 mb-6 flex-grow flex flex-col border border-gray-200">
+        <h3 className="text-lg font-semibold mb-4">Đặt phòng của bạn</h3>
+
+        <div className="space-y-4">
+          {/* Date picker */}
+          <DateRangePicker
+            mode="range"
+            startDate={parseDate(checkInDate)}
+            endDate={parseDate(checkOutDate)}
+            onChange={handleDateChange}
+            minDate={new Date()}
+            startPlaceholder="Ngày đến"
+            endPlaceholder="Ngày đi"
+          />
+
+          {/* Guest and Room selector - sử dụng RoomsGuestPicker component */}
+          <RoomsGuestPicker
+            rooms={roomCount}
+            guests={guestCount}
+            onRoomsChange={setRoomCount}
+            onGuestsChange={setGuestCount}
+            maxRooms={10}
+            maxGuests={30}
+            minGuests={1}
+            placeholder="Khách & Phòng"
+          />
         </div>
-        
-        <div className="border-t border-gray-200 pt-4 flex-grow">
-          <div className="space-y-4">
-            {/* Date selection */}
-            <div>
-              <h3 className="text-sm font-medium text-gray-700 mb-2">Thời gian</h3>
-              <DateRangePicker 
-                mode="range"
-                startDate={parseDate(checkInDate)}
-                endDate={parseDate(checkOutDate)}
-                onChange={handleDateChange}
-                minDate={new Date()}
-                startPlaceholder="Nhận phòng"
-                endPlaceholder="Trả phòng"
-              />
-            </div>
-            
-            {/* Guest & room selection */}
-            <div>
-              <h3 className="text-sm font-medium text-gray-700 mb-2">Phòng & Khách</h3>
-              <CounterSelect 
-                rooms={roomCount}
-                guests={guestCount}
-                onRoomsChange={setRoomCount}
-                onGuestsChange={setGuestCount}
-              />
-            </div>
-          </div>
-          
-          {/* Calculate total price if dates are selected */}
-          {checkInDate && checkOutDate && nights > 0 && (
-            <div className="mt-4 pt-4 border-t border-gray-200">
-              <div className="flex justify-between mb-1">
-                <span className="text-gray-600">Giá phòng × {nights} đêm</span>
-                <span>{priceRange.min.toLocaleString()}₫ × {nights}</span>
-              </div>
-              <div className="flex justify-between font-bold text-lg">
-                <span>Tổng cộng</span>
-                <span className="text-blue-600">{(priceRange.min * nights).toLocaleString()}₫</span>
-              </div>
-            </div>
-          )}
+
+        {/* Booking button */}
+        <div className="mt-auto pt-4">
+          <a
+            href="#rooms"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors shadow-sm flex items-center justify-center"
+          >
+            Xem danh sách phòng
+          </a>
         </div>
-      </div>
-      
-      {/* Scroll down link */}
-      <div className="text-center mb-6">
-        <a 
-          href="#rooms" 
-          className="text-blue-600 hover:text-blue-800 font-medium flex items-center justify-center"
-        >
-          Xem danh sách phòng
-          <ChevronRightIcon className="h-5 w-5 ml-1" />
-        </a>
       </div>
     </div>
   );

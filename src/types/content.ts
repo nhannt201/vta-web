@@ -1,28 +1,24 @@
-export type ContentType =  'hotel';
+export type ContentType = "hotel";
 
 export interface BaseContent {
   id: string;
   slug: string[];
   title: string;
-  description: string;
   keywords: string[];
+  description: string;
+  location: string;
   contentType: ContentType;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface RoomContent {
-  id: string;
+export interface ContentItem extends BaseContent {}
+
+export interface NearbyPlace {
   name: string;
-  description: string;
-  amenities: string[];
-  price: number;
-  image: string;
-  // Thông tin bổ sung
-  squareMeters: number; // Diện tích phòng (m²)
-  maxGuests: number; // Số khách tối đa
-  bedCount: number; // Số giường
-  bedType: string; // Loại giường (đơn, đôi, queen, king...)
+  distance: string;
+  type: string; // attraction, restaurant, shop, beach, etc.
+  description?: string;
 }
 
 export interface HotelContent extends BaseContent {
@@ -31,6 +27,26 @@ export interface HotelContent extends BaseContent {
   priceRange: { min: number; max: number };
   rooms: RoomContent[];
   location: string;
+  nearbyPlaces: NearbyPlace[]; // Thêm danh sách địa điểm gần khách sạn
+  coordinates?: { lat: number; lng: number }; // Tọa độ GPS cho bản đồ
+  discount?: number; // Discount cho toàn bộ khách sạn nếu có
+  checkInTime?: string; // Giờ nhận phòng
+  checkOutTime?: string; // Giờ trả phòng
 }
 
-export type ContentItem = HotelContent
+export interface RoomContent {
+  id: string;
+  name: string;
+  description: string;
+  amenities: string[];
+  price: number;
+  discount?: number; // Phần trăm giảm giá, ví dụ: 20 cho 20%
+  image: string;
+  // Thông tin bổ sung
+  squareMeters: number; // Diện tích phòng (m²)
+  maxGuests: number; // Số khách tối đa
+  bedCount: number; // Số giường
+  bedType: string; // Loại giường (đơn, đôi, queen, king...)
+  checkInTime?: string; // Giờ nhận phòng cụ thể cho loại phòng (nếu khác với khách sạn)
+  checkOutTime?: string; // Giờ trả phòng cụ thể cho loại phòng (nếu khác với khách sạn)
+}

@@ -1,11 +1,29 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { format, addDays, isAfter, isBefore, isSameDay, startOfDay, getYear, getMonth, endOfMonth, startOfMonth, eachDayOfInterval, getDay } from 'date-fns';
-import { vi } from 'date-fns/locale';
-import { ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { formStyles } from '@/styles/formStyles';
+import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import {
+  format,
+  addDays,
+  isAfter,
+  isBefore,
+  isSameDay,
+  startOfDay,
+  getYear,
+  getMonth,
+  endOfMonth,
+  startOfMonth,
+  eachDayOfInterval,
+  getDay,
+} from "date-fns";
+import { vi } from "date-fns/locale";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CalendarDaysIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
+import { formStyles } from "@/styles/formStyles";
 
-type DateSelectionMode = 'single' | 'range';
+type DateSelectionMode = "single" | "range";
 
 interface DateRangePickerProps {
   mode?: DateSelectionMode;
@@ -24,103 +42,124 @@ const getDaysArray = (year: number, month: number) => {
   const monthStart = startOfMonth(new Date(year, month));
   const monthEnd = endOfMonth(monthStart);
   const startDay = getDay(monthStart);
-  
+
   // Get days from previous month to fill the first row
-  const prevMonthDays = startDay > 0 
-    ? eachDayOfInterval({ 
-        start: addDays(monthStart, -startDay), 
-        end: addDays(monthStart, -1) 
-      }) 
-    : [];
-  
+  const prevMonthDays =
+    startDay > 0
+      ? eachDayOfInterval({
+          start: addDays(monthStart, -startDay),
+          end: addDays(monthStart, -1),
+        })
+      : [];
+
   // Get days of current month
-  const currentMonthDays = eachDayOfInterval({ 
-    start: monthStart, 
-    end: monthEnd 
+  const currentMonthDays = eachDayOfInterval({
+    start: monthStart,
+    end: monthEnd,
   });
-  
+
   // Calculate how many days we need from next month
-  const daysFromNextMonth = 42 - (prevMonthDays.length + currentMonthDays.length);
-  
+  const daysFromNextMonth =
+    42 - (prevMonthDays.length + currentMonthDays.length);
+
   // Get days from next month to complete the grid
-  const nextMonthDays = daysFromNextMonth > 0
-    ? eachDayOfInterval({ 
-        start: addDays(monthEnd, 1), 
-        end: addDays(monthEnd, daysFromNextMonth) 
-      })
-    : [];
-  
+  const nextMonthDays =
+    daysFromNextMonth > 0
+      ? eachDayOfInterval({
+          start: addDays(monthEnd, 1),
+          end: addDays(monthEnd, daysFromNextMonth),
+        })
+      : [];
+
   return [...prevMonthDays, ...currentMonthDays, ...nextMonthDays];
 };
 
-const WEEKDAYS = ['Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'CN'];
-const MONTHS = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+const WEEKDAYS = ["Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "CN"];
+const MONTHS = [
+  "Tháng 1",
+  "Tháng 2",
+  "Tháng 3",
+  "Tháng 4",
+  "Tháng 5",
+  "Tháng 6",
+  "Tháng 7",
+  "Tháng 8",
+  "Tháng 9",
+  "Tháng 10",
+  "Tháng 11",
+  "Tháng 12",
+];
 
 const DateRangePicker: React.FC<DateRangePickerProps> = ({
-  mode = 'range',
+  mode = "range",
   startDate,
   endDate,
   onChange,
   minDate = new Date(),
   maxDate,
-  placeholder = 'Chọn ngày',
-  startPlaceholder = 'Ngày đi',
-  endPlaceholder = 'Ngày về',
-  className = ''
+  placeholder = "Chọn ngày",
+  startPlaceholder = "Ngày đi",
+  endPlaceholder = "Ngày về",
+  className = "",
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(getMonth(new Date()));
   const [currentYear, setCurrentYear] = useState(getYear(new Date()));
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
-  const [selectionState, setSelectionState] = useState<'start' | 'end' | null>(null);
+  const [selectionState, setSelectionState] = useState<"start" | "end" | null>(
+    null
+  );
   // Track the first selected date for comparison
   const [firstSelectedDate, setFirstSelectedDate] = useState<Date | null>(null);
   // State to track if component is mounted (for client-side rendering)
   const [isMounted, setIsMounted] = useState(false);
-  
+
   const ref = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
-  
+
   // Check if component is mounted for client-side portal rendering
   useEffect(() => {
     setIsMounted(true);
     return () => setIsMounted(false);
   }, []);
-  
+
   // Close picker when clicking outside the modal
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
-    
+
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
-    
+
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isOpen]);
-  
+
   // Handle escape key press to close the modal
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setIsOpen(false);
       }
     };
-    
+
     if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
+      document.addEventListener("keydown", handleKeyDown);
     }
-    
+
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
-  
+
   // Initialize with current month/year of startDate
   useEffect(() => {
     if (startDate) {
@@ -128,7 +167,22 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
       setCurrentYear(getYear(startDate));
     }
   }, [startDate]);
-  
+
+  // Ensure startDate and endDate are not the same in the initial render
+  useEffect(() => {
+    if (
+      startDate &&
+      endDate &&
+      isSameDay(startDate, endDate) &&
+      mode === "range"
+    ) {
+      // Set endDate to next day automatically
+      const nextDay = new Date(startDate);
+      nextDay.setDate(nextDay.getDate() + 1);
+      onChange(startDate, nextDay);
+    }
+  }, []);
+
   const goToPreviousMonth = () => {
     if (currentMonth === 0) {
       setCurrentMonth(11);
@@ -137,7 +191,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
       setCurrentMonth(currentMonth - 1);
     }
   };
-  
+
   const goToNextMonth = () => {
     if (currentMonth === 11) {
       setCurrentMonth(0);
@@ -146,156 +200,168 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
       setCurrentMonth(currentMonth + 1);
     }
   };
-  
+
   const isDateDisabled = (date: Date) => {
     if (minDate && isBefore(date, startOfDay(minDate))) {
       return true;
     }
-    
+
     if (maxDate && isAfter(date, startOfDay(maxDate))) {
       return true;
     }
-    
+
     return false;
   };
-  
+
   const isStartDate = (date: Date) => {
     return startDate && isSameDay(date, startDate);
   };
-  
+
   const isEndDate = (date: Date) => {
     return endDate && isSameDay(date, endDate);
   };
-  
+
   const isInRange = (date: Date) => {
     if (!startDate || !endDate) return false;
-    
-    return (
-      isAfter(date, startDate) && 
-      isBefore(date, endDate)
-    );
+
+    return isAfter(date, startDate) && isBefore(date, endDate);
   };
-  
+
   const isPreview = (date: Date) => {
-    if (mode === 'single' || !startDate || !hoveredDate || selectionState !== 'end') {
+    if (
+      mode === "single" ||
+      !startDate ||
+      !hoveredDate ||
+      selectionState !== "end"
+    ) {
       return false;
     }
-    
+
     // Only preview if hoveredDate is after startDate
     return (
-      hoveredDate && 
-      isAfter(hoveredDate, startDate) && 
-      isAfter(date, startDate) && 
+      hoveredDate &&
+      isAfter(hoveredDate, startDate) &&
+      isAfter(date, startDate) &&
       isBefore(date, hoveredDate)
     );
   };
-  
+
   const handleDateClick = (date: Date) => {
     if (isDateDisabled(date)) return;
-    
-    if (mode === 'single') {
+
+    if (mode === "single") {
       onChange(date);
       setIsOpen(false);
       return;
     }
-    
+
     // For range selection
     if (!firstSelectedDate) {
       // First date selection
       setFirstSelectedDate(date);
       onChange(date, undefined);
-      setSelectionState('end');
+      setSelectionState("end");
     } else {
-      // Second date selection - sort dates to ensure earlier date is startDate
-      if (isBefore(date, firstSelectedDate)) {
+      // Second date selection
+      if (isSameDay(date, firstSelectedDate)) {
+        // Always select the next day when same day is clicked
+        const nextDay = addDays(date, 1);
+        onChange(date, nextDay);
+      } else if (isBefore(date, firstSelectedDate)) {
         onChange(date, firstSelectedDate);
       } else {
         onChange(firstSelectedDate, date);
       }
-      
+
       // Reset selection state
       setFirstSelectedDate(null);
       setSelectionState(null);
       setIsOpen(false);
     }
   };
-  
+
   const handleMouseEnter = (date: Date) => {
-    if (selectionState === 'end' && !isDateDisabled(date)) {
+    if (selectionState === "end" && !isDateDisabled(date)) {
       setHoveredDate(date);
     }
   };
-  
+
   const handleMouseLeave = () => {
     setHoveredDate(null);
   };
-  
+
   const daysArray = getDaysArray(currentYear, currentMonth);
-  
+
   // Format displayed dates for inputs
   const formatDisplayDate = (date: Date | undefined) => {
-    if (!date) return '';
-    return format(date, 'dd/MM/yyyy', { locale: vi });
+    if (!date) return "";
+    return format(date, "dd/MM/yyyy", { locale: vi });
   };
-  
+
   // Get the display text for the input field
   const getInputDisplayText = () => {
-    if (mode === 'single') {
+    if (mode === "single") {
       return formatDisplayDate(startDate);
     }
-    
+
     if (!startDate) {
-      return '';
+      return "";
     }
-    
+
     if (startDate && !endDate) {
-      return `${formatDisplayDate(startDate)} - ${selectionState === 'end' ? 'Chọn ngày về' : ''}`;
+      return `${formatDisplayDate(startDate)} - ${
+        selectionState === "end" ? "Chọn ngày về" : ""
+      }`;
     }
-    
+
     return `${formatDisplayDate(startDate)} - ${formatDisplayDate(endDate)}`;
   };
-  
+
   // Add a function to render date badges within the input
   const renderDateLabels = () => {
-    if (mode === 'single' || !startDate) {
+    if (mode === "single" || !startDate) {
       return null;
     }
-    
+
     return (
       <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-2.5 z-10 flex space-x-1 text-[8px] sm:text-[10px]">
-        <span className={`bg-blue-100 text-blue-700 px-1 py-0.5 rounded-sm font-medium`}>
+        <span
+          className={`bg-blue-100 text-blue-700 px-1 py-0.5 rounded-sm font-medium`}
+        >
           {startPlaceholder}
         </span>
         {endDate && (
-          <span className={`bg-red-100 text-red-700 px-1 py-0.5 rounded-sm font-medium`}>
+          <span
+            className={`bg-red-100 text-red-700 px-1 py-0.5 rounded-sm font-medium`}
+          >
             {endPlaceholder}
           </span>
         )}
       </div>
     );
   };
-  
+
   const closeModal = () => {
     setIsOpen(false);
   };
-  
+
   // Create the modal portal
   const renderModal = () => {
     if (!isOpen || !isMounted) return null;
-    
+
     const modalContent = (
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
-        <div 
-          ref={modalRef} 
+        <div
+          ref={modalRef}
           className="bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto"
-          style={{ animation: 'datePickerFadeIn 0.3s ease-out' }}
+          style={{ animation: "datePickerFadeIn 0.3s ease-out" }}
         >
           {/* Modal header with close button */}
           <div className="sticky top-0 z-10 flex justify-between items-center p-4 border-b border-gray-100 bg-white">
             <h3 className="font-medium text-gray-800">
-              {mode === 'range' ? 'Chọn khoảng thời gian' : 'Chọn ngày'}
+              {mode === "range" ? "Chọn khoảng thời gian" : "Chọn ngày"}
             </h3>
-            <button 
+            <button
               onClick={closeModal}
               className="p-1 hover:bg-gray-100 rounded-full"
               type="button"
@@ -304,10 +370,10 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
               <XMarkIcon className="h-5 w-5 text-gray-500" />
             </button>
           </div>
-          
+
           <div className="p-4">
             {/* Selection status with improved styling */}
-            {mode === 'range' && (
+            {mode === "range" && (
               <div className="mb-4 bg-gray-50 p-3 rounded-lg">
                 <div className="flex space-x-1 items-center justify-center">
                   {!firstSelectedDate ? (
@@ -322,11 +388,11 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 </div>
               </div>
             )}
-            
+
             <div className="mb-4">
               {/* Calendar header */}
               <div className="flex justify-between items-center mb-4">
-                <button 
+                <button
                   onClick={goToPreviousMonth}
                   className="p-2 hover:bg-gray-100 rounded-full"
                   type="button"
@@ -336,7 +402,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 <div className="text-sm font-semibold">
                   {MONTHS[currentMonth]} {currentYear}
                 </div>
-                <button 
+                <button
                   onClick={goToNextMonth}
                   className="p-2 hover:bg-gray-100 rounded-full"
                   type="button"
@@ -344,16 +410,19 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   <ChevronRightIcon className="h-5 w-5 text-gray-500" />
                 </button>
               </div>
-              
+
               {/* Weekday headers */}
               <div className="grid grid-cols-7 mb-2">
                 {WEEKDAYS.map((day, index) => (
-                  <div key={index} className="text-center text-sm font-medium text-gray-500 py-2">
+                  <div
+                    key={index}
+                    className="text-center text-sm font-medium text-gray-500 py-2"
+                  >
                     {day}
                   </div>
                 ))}
               </div>
-              
+
               {/* Calendar grid */}
               <div className="grid grid-cols-7 gap-1">
                 {daysArray.map((date, index) => {
@@ -363,10 +432,11 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   const isEnd = isEndDate(date);
                   const isRange = isInRange(date);
                   const isPrev = isPreview(date);
-                  
+
                   // Determine classes based on state
-                  let cellClass = "relative h-10 sm:h-12 flex items-center justify-center text-sm rounded-md calendar-day ";
-                  
+                  let cellClass =
+                    "relative h-10 sm:h-12 flex items-center justify-center text-sm rounded-md calendar-day ";
+
                   if (!isCurrentMonth) {
                     cellClass += "text-gray-300 ";
                   } else if (isDisabled) {
@@ -374,7 +444,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   } else {
                     cellClass += "hover:bg-blue-50 cursor-pointer ";
                   }
-                  
+
                   if (isStart) {
                     cellClass += "bg-blue-500 text-white hover:bg-blue-600 ";
                   } else if (isEnd) {
@@ -382,7 +452,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   } else if (isRange || isPrev) {
                     cellClass += "bg-blue-100 ";
                   }
-                  
+
                   return (
                     <div
                       key={index}
@@ -391,10 +461,8 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                       onMouseEnter={() => handleMouseEnter(date)}
                       onMouseLeave={handleMouseLeave}
                     >
-                      <span className="relative z-10">
-                        {format(date, 'd')}
-                      </span>
-                      
+                      <span className="relative z-10">{format(date, "d")}</span>
+
                       {/* Add small label indicators for start/end dates */}
                       {isStart && (
                         <span className="absolute -top-1 -left-1 z-20 w-2 h-2 bg-blue-200 rounded-full"></span>
@@ -407,21 +475,21 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 })}
               </div>
             </div>
-            
+
             {/* Footer with helpful buttons - update colors to match */}
             <div className="mt-5 flex justify-between border-t border-gray-100 pt-4">
               <button
                 type="button"
                 onClick={() => {
                   onChange(new Date());
-                  if (mode === 'single') closeModal();
+                  if (mode === "single") closeModal();
                 }}
                 className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
               >
                 Hôm nay
               </button>
-              
-              {mode === 'range' && (
+
+              {mode === "range" && (
                 <button
                   type="button"
                   onClick={() => {
@@ -435,7 +503,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   Hôm nay - Ngày mai
                 </button>
               )}
-              
+
               <button
                 type="button"
                 onClick={closeModal}
@@ -444,9 +512,9 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 Đóng
               </button>
             </div>
-            
+
             {/* Legend for start and end dates */}
-            {mode === 'range' && (
+            {mode === "range" && (
               <div className="mt-2 pt-2 border-t border-gray-100 flex justify-center space-x-4">
                 <div className="flex items-center text-xs text-gray-500">
                   <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
@@ -462,15 +530,15 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         </div>
       </div>
     );
-    
+
     // Use createPortal to render the modal directly to document.body
     return createPortal(modalContent, document.body);
   };
-  
+
   return (
     <div ref={ref} className={`relative ${className}`}>
       {/* Custom input field with standardized styling */}
-      <div 
+      <div
         className="relative cursor-pointer"
         onClick={() => setIsOpen(!isOpen)}
       >
@@ -479,23 +547,27 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
           <div className={formStyles.iconContainer}>
             <CalendarDaysIcon className={formStyles.icon} />
           </div>
-          
+
           {/* Add date labels */}
           {renderDateLabels()}
-          
+
           <input
             type="text"
             className={formStyles.input}
-            placeholder={mode === 'single' ? placeholder : `${startPlaceholder} - ${endPlaceholder}`}
+            placeholder={
+              mode === "single"
+                ? placeholder
+                : `${startPlaceholder} - ${endPlaceholder}`
+            }
             value={getInputDisplayText()}
             readOnly
           />
         </div>
       </div>
-      
+
       {/* Render modal via portal */}
       {renderModal()}
-      
+
       {/* Add animation styles */}
       <style jsx global>{`
         @keyframes datePickerFadeIn {

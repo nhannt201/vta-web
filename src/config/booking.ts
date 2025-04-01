@@ -7,6 +7,10 @@ export const bookingConfig = {
   bookingTimeThreshold: 24, // Số giờ tối thiểu trước khi đặt phòng
   checkInTime: '14:00',
   checkOutTime: '12:00',
+  priceDisclaimer: 'Giá phòng có thể dao động vào các dịp lễ và thời điểm cao điểm. Giá niêm yết có thể chưa bao gồm thuế và phí dịch vụ.',
+  preventSameDayCheckout: true,
+  defaultMinNights: 1, // Số đêm tối thiểu mặc định
+  enforceNextDayCheckout: true, // Luôn đảm bảo ngày checkout là ngày tiếp theo nếu chọn cùng ngày
 }
 
 export const amenitiesIcons: Record<string, string> = {
