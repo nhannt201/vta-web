@@ -328,12 +328,11 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
               coordinates={content.coordinates}
             />
 
-            {/* Room list - Pass search params */}
+            {/* Room list - Remove onUpdateSearchParams prop */}
             <RoomList
               rooms={content.rooms}
               hotelName={content.title}
               searchParams={searchParams}
-              onUpdateSearchParams={updateSearchParams}
             />
 
             {/* Policies section */}

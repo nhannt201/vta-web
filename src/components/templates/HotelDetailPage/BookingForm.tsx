@@ -4,6 +4,7 @@ import DateRangePicker from "@/components/molecules/DateRangePicker";
 import { calculateNights, parseDate } from "@/utils/dateUtils";
 import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
 import { RoomContent } from "@/types/content";
+import { scrollToElement } from "@/utils/scrollUtils";
 
 interface SearchParamsType {
   checkInDate: string;
@@ -146,6 +147,12 @@ const BookingForm: React.FC<BookingFormProps> = ({
   // Check if we should show the summary
   const showSummary = nights > 0;
 
+  // Add a smooth scroll handler
+  const handleScrollToRooms = (e: React.MouseEvent) => {
+    e.preventDefault();
+    scrollToElement("rooms", -50);
+  };
+
   return (
     <div className="h-full flex flex-col w-full">
       {/* Booking Form Card */}
@@ -252,10 +259,11 @@ const BookingForm: React.FC<BookingFormProps> = ({
           </div>
         )}
 
-        {/* Booking button */}
+        {/* Booking button - update to use smooth scroll */}
         <div className="mt-auto pt-4">
           <a
             href="#rooms"
+            onClick={handleScrollToRooms}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors shadow-sm flex items-center justify-center"
           >
             Xem danh sách phòng
