@@ -1,30 +1,25 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
-  FunnelIcon,
-  ArchiveBoxXMarkIcon,
-  StarIcon,
-  ArrowUpIcon,
-  ArrowDownIcon,
+  AdjustmentsHorizontalIcon,
+  XMarkIcon,
 } from "@heroicons/react/24/outline";
-import PriceRangeSlider from "@/components/molecules/PriceRangeSlider";
+import { StarIcon } from "@heroicons/react/24/solid";
+import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
+import { formatCurrency } from "@/utils/formatCurrency";
+import PriceRangeSlider from "@/components/atoms/PriceRangeSlider";
+import AmenitiesFilter from "@/components/atoms/AmenitiesFilter";
+
+// Define proper interfaces for filter values
+export interface FilterValues {
+  stars: number[];
+  priceRange: [number, number]; // Tuple for min and max price
+  amenities: string[];
+}
 
 interface FilterPanelProps {
-  filters: {
-    stars: number[];
-    amenities: string[];
-    priceRange: [number, number];
-    sortByPrice: "asc" | "desc";
-    type: string;
-  };
-  setFilters: React.Dispatch<
-    React.SetStateAction<{
-      stars: number[];
-      amenities: string[];
-      priceRange: [number, number];
-      sortByPrice: "asc" | "desc";
-      type: string;
-    }>
-  >;
+  // From HotelSearchTemplate
+  filters: FilterValues;
+  setFilters: (filters: FilterValues) => void;
   allAmenities: string[];
   minPrice: number;
   maxPrice: number;
@@ -32,6 +27,9 @@ interface FilterPanelProps {
   resetFilters: () => void;
   onClose?: () => void;
   isMobile?: boolean;
+
+  // Optional className for styling
+  className?: string;
 }
 
 const FilterPanel: React.FC<FilterPanelProps> = ({
@@ -44,180 +42,186 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   resetFilters,
   onClose,
   isMobile = false,
+  className = "",
 }) => {
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [showFixedPanel, setShowFixedPanel] = useState(false);
+
+  // Check screen size on mount and resize
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const isMobileSize = window.innerWidth <= 1024;
+      setShowFixedPanel(isMobileSize);
+    };
+
+    // Initial check
+    checkScreenSize();
+
+    // Listen for resize events
+    window.addEventListener("resize", checkScreenSize);
+
+    return () => {
+      window.removeEventListener("resize", checkScreenSize);
+    };
+  }, []);
+
+  // Handle modal closing
+  const handleApplyAndClose = () => {
+    setIsFilterModalOpen(false);
+    if (onClose) onClose();
+  };
+
   // Toggle star filter
-  const toggleStarFilter = (star: number) => {
-    setFilters((prev) => {
-      const newStars = prev.stars.includes(star)
-        ? prev.stars.filter((s) => s !== star)
-        : [...prev.stars, star];
-      return { ...prev, stars: newStars };
+  const toggleStar = (star: number) => {
+    const newStars = filters.stars.includes(star)
+      ? filters.stars.filter((s) => s !== star)
+      : [...filters.stars, star];
+
+    setFilters({ ...filters, stars: newStars });
+  };
+
+  // Handle amenities changes
+  const handleAmenitiesChange = (newAmenities: string[]) => {
+    setFilters({ ...filters, amenities: newAmenities });
+  };
+
+  // Handle price range changes
+  const handlePriceChange = (newRange: [number, number]) => {
+    setFilters({
+      ...filters,
+      priceRange: newRange,
     });
   };
 
-  // Toggle amenity filter
-  const toggleAmenityFilter = (amenity: string) => {
-    setFilters((prev) => {
-      const newAmenities = prev.amenities.includes(amenity)
-        ? prev.amenities.filter((a) => a !== amenity)
-        : [...prev.amenities, amenity];
-      return { ...prev, amenities: newAmenities };
-    });
-  };
-
-  return (
-    <div className="bg-white rounded-xl shadow-md p-4 sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto custom-scrollbar">
-      <div className="mb-4 flex justify-between items-center">
-        <h2 className="text-lg font-semibold flex items-center">
-          <FunnelIcon className="h-5 w-5 mr-2" />
-          Bộ lọc
-        </h2>
-
-        {activeFilterCount > 0 && (
-          <button
-            className="text-sm text-blue-500 hover:underline flex items-center"
-            onClick={resetFilters}
-          >
-            <ArchiveBoxXMarkIcon className="h-4 w-4 mr-1" />
-            Xóa bộ lọc
-          </button>
-        )}
+  // Filter section component (used in both desktop and mobile)
+  const FilterContent = () => (
+    <div className="space-y-6">
+      {/* Star Rating Filter */}
+      <div className="filter-section">
+        <h3 className="text-lg font-medium mb-3">Hạng sao</h3>
+        <div className="flex flex-wrap gap-2">
+          {[5, 4, 3, 2, 1].map((star) => (
+            <button
+              key={star}
+              onClick={() => toggleStar(star)}
+              className={`flex items-center px-3 py-2 rounded-lg border ${
+                filters.stars.includes(star)
+                  ? "bg-blue-50 border-blue-500 text-blue-700"
+                  : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              <span className="mr-1">{star}</span>
+              <StarIcon className="h-4 w-4 text-yellow-400" />
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="space-y-6">
-        {/* Star Rating Filter */}
-        <div className="bg-white p-4 rounded-lg shadow-sm">
-          <h3 className="text-sm font-medium text-gray-700 mb-3 pb-2 border-b">
-            Xếp hạng sao
-          </h3>
-          <div className="space-y-2 mt-2">
-            {[5, 4, 3, 2, 1].map((star) => (
-              <div
-                key={star}
-                className="flex items-center cursor-pointer"
-                onClick={() => toggleStarFilter(star)}
-              >
-                <input
-                  type="checkbox"
-                  id={`star-${star}`}
-                  checked={filters.stars.includes(star)}
-                  onChange={() => {}}
-                  className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                />
-                <label
-                  htmlFor={`star-${star}`}
-                  className="ml-2 text-sm text-gray-700 flex items-center cursor-pointer"
-                >
-                  {[...Array(star)].map((_, i) => (
-                    <StarIcon
-                      key={i}
-                      className="h-4 w-4 text-yellow-400 fill-current"
-                    />
-                  ))}
-                  <span className="ml-1">{star === 5 ? "và cao hơn" : ""}</span>
-                </label>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Price Range using component */}
-        <div className="bg-white p-4 rounded-lg shadow-sm">
+      {/* Price Range Filter */}
+      <div className="filter-section">
+        <h3 className="text-lg font-medium mb-3">Khoảng giá</h3>
+        <div className="px-2">
           <PriceRangeSlider
             min={minPrice}
             max={maxPrice}
             value={filters.priceRange}
-            onChange={(newRange) =>
-              setFilters((prev) => ({ ...prev, priceRange: newRange }))
-            }
-            step={100000}
+            onChange={handlePriceChange}
           />
-        </div>
-
-        {/* Sort by price */}
-        <div className="bg-white p-4 rounded-lg shadow-sm">
-          <h3 className="text-sm font-medium text-gray-700 mb-3 pb-2 border-b">
-            Sắp xếp theo
-          </h3>
-          <div className="grid grid-cols-2 gap-2 mt-2">
-            <button
-              className={`px-3 py-1.5 border rounded-md text-sm flex items-center justify-center ${
-                filters.sortByPrice === "asc"
-                  ? "bg-blue-50 border-blue-300 text-blue-600"
-                  : "bg-white"
-              }`}
-              onClick={() =>
-                setFilters((prev) => ({
-                  ...prev,
-                  sortByPrice: "asc",
-                }))
-              }
-            >
-              <ArrowUpIcon className="h-4 w-4 mr-1" />
-              Giá thấp nhất
-            </button>
-            <button
-              className={`px-3 py-1.5 border rounded-md text-sm flex items-center justify-center ${
-                filters.sortByPrice === "desc"
-                  ? "bg-blue-50 border-blue-300 text-blue-600"
-                  : "bg-white"
-              }`}
-              onClick={() =>
-                setFilters((prev) => ({
-                  ...prev,
-                  sortByPrice: "desc",
-                }))
-              }
-            >
-              <ArrowDownIcon className="h-4 w-4 mr-1" />
-              Giá cao nhất
-            </button>
-          </div>
-        </div>
-
-        {/* Amenities */}
-        <div className="bg-white p-4 rounded-lg shadow-sm">
-          <h3 className="text-sm font-medium text-gray-700 mb-3 pb-2 border-b">
-            Tiện nghi
-          </h3>
-          <div className="space-y-2 mt-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
-            {allAmenities.map((amenity) => (
-              <div
-                key={amenity}
-                className="flex items-center cursor-pointer"
-                onClick={() => toggleAmenityFilter(amenity)}
-              >
-                <input
-                  type="checkbox"
-                  id={`amenity-${amenity}`}
-                  checked={filters.amenities.includes(amenity)}
-                  onChange={() => {}}
-                  className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                />
-                <label
-                  htmlFor={`amenity-${amenity}`}
-                  className="ml-2 text-sm text-gray-700 cursor-pointer"
-                >
-                  {amenity}
-                </label>
-              </div>
-            ))}
+          <div className="flex justify-between text-sm mt-1">
+            <span>{formatCurrency(filters.priceRange[0])}</span>
+            <span>{formatCurrency(filters.priceRange[1])}</span>
           </div>
         </div>
       </div>
 
-      {/* Mobile only: Close filters button */}
-      {isMobile && (
-        <div className="mt-6">
-          <button
-            onClick={onClose}
-            className="w-full py-2 bg-gray-100 rounded-lg text-gray-600"
-          >
-            Đóng bộ lọc
-          </button>
+      {/* Amenities Filter - Now a separate component */}
+      <div className="filter-section">
+        <h3 className="text-lg font-medium mb-3">Tiện nghi</h3>
+        <AmenitiesFilter
+          selectedAmenities={filters.amenities}
+          availableAmenities={allAmenities}
+          onChange={handleAmenitiesChange}
+        />
+      </div>
+    </div>
+  );
+
+  // Reset Filters Button - Moved to a fixed position
+  const ResetFiltersButton = () => {
+    if (activeFilterCount === 0) return null;
+
+    return (
+      <div className="mt-6 pt-3 border-t">
+        <button
+          onClick={resetFilters}
+          className="w-full flex items-center justify-center text-sm text-red-600 hover:text-red-800 bg-red-50 py-2 rounded-lg"
+        >
+          <XMarkIcon className="h-4 w-4 mr-1" />
+          Xóa tất cả bộ lọc
+        </button>
+      </div>
+    );
+  };
+
+  // Mobile filter bar at bottom of screen
+  const MobileFilterBar = () => (
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-lg px-4 py-3">
+      <button
+        onClick={() => setIsFilterModalOpen(true)}
+        className="flex items-center justify-center w-full py-2 bg-blue-600 text-white rounded-lg"
+      >
+        <AdjustmentsHorizontalIcon className="h-5 w-5 mr-2" />
+        <span>Bộ lọc</span>
+        {activeFilterCount > 0 && (
+          <span className="ml-2 bg-white text-blue-600 text-xs font-medium px-2 py-0.5 rounded-full">
+            {activeFilterCount}
+          </span>
+        )}
+      </button>
+    </div>
+  );
+
+  // Render desktop or mobile version
+  return (
+    <>
+      {/* Desktop panel - only show if not on mobile */}
+      {!showFixedPanel && !isMobile && (
+        <div
+          className={`bg-white rounded-lg border border-gray-200 p-4 ${className}`}
+        >
+          <FilterContent />
+          <ResetFiltersButton />
         </div>
       )}
-    </div>
+
+      {/* Mobile filter bar and modal */}
+      {(showFixedPanel || isMobile) && (
+        <>
+          <MobileFilterBar />
+          <SlideUpModal
+            isOpen={isFilterModalOpen}
+            onClose={handleApplyAndClose}
+            title="Bộ lọc tìm kiếm"
+            height="tall"
+          >
+            <div className="px-4 py-2">
+              <FilterContent />
+              <ResetFiltersButton />
+            </div>
+
+            {/* Apply button for mobile */}
+            <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t mt-4">
+              <button
+                onClick={handleApplyAndClose}
+                className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg"
+              >
+                Áp dụng
+              </button>
+            </div>
+          </SlideUpModal>
+        </>
+      )}
+    </>
   );
 };
 

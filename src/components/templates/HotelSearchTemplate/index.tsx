@@ -30,6 +30,19 @@ const HotelSearchTemplate = () => {
   const { type, q, checkIn, checkOut, rooms, guests } = router.query;
 
   const setModalOpen = useModalStore((state) => state.setModalOpen);
+  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
+
+  useEffect(() => {
+    const checkScreenSize = () => {
+      if (window.innerWidth <= 1024) {
+        setButtonsPosition("top"); // Set buttons to bottom for mobile
+      }
+    };
+    checkScreenSize();
+    window.addEventListener("resize", checkScreenSize);
+
+    return () => window.removeEventListener("resize", checkScreenSize);
+  }, [setButtonsPosition]);
 
   // Current search parameters state (UI state)
   const [searchTerm, setSearchTerm] = useState("");
