@@ -66,7 +66,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-md p-4 sticky top-24">
+    <div className="bg-white rounded-xl shadow-md p-4 sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto custom-scrollbar">
       <div className="mb-4 flex justify-between items-center">
         <h2 className="text-lg font-semibold flex items-center">
           <FunnelIcon className="h-5 w-5 mr-2" />

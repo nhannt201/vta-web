@@ -102,3 +102,28 @@ export const updateQueryParams = (
     ...createSearchQuery(updates),
   };
 };
+
+/**
+ * Creates a query string from an object of parameters
+ */
+export const createQueryString = (
+  params: Record<string, string | number | undefined | null>
+) => {
+  const queryParams = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      queryParams.append(key, String(value));
+    }
+  });
+
+  return queryParams.toString();
+};
+
+/**
+ * Joins slug array into a URL path
+ */
+export const formatSlugPath = (slugs: string[] | undefined): string => {
+  if (!slugs || slugs.length === 0) return "";
+  return slugs.join("/");
+};

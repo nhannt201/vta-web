@@ -1,8 +1,9 @@
-import React from 'react';
-import Image from 'next/image';
-import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
-import Button from '../../atoms/Button';
-import { formatTime, formatDuration } from '@/utility/date';
+import React from "react";
+import Image from "next/image";
+import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import Button from "../../atoms/Button";
+import { formatTime, formatDuration } from "@/utils/dateUtils";
+import { formatCurrency } from "@/utils/formatCurrency";
 
 interface FlightCardProps {
   flight: {
@@ -30,15 +31,6 @@ interface FlightCardProps {
 }
 
 const FlightCard: React.FC<FlightCardProps> = ({ flight, onSelect }) => {
-  // Format currency (VND)
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('vi-VN', { 
-      style: 'currency', 
-      currency: 'VND',
-      maximumFractionDigits: 0
-    }).format(value);
-  };
-
   return (
     <div className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
       <div className="flex flex-col md:flex-row md:items-center">
@@ -46,8 +38,8 @@ const FlightCard: React.FC<FlightCardProps> = ({ flight, onSelect }) => {
         <div className="md:w-1/5 mb-3 md:mb-0 flex flex-col items-center">
           <div className="h-10 w-10 relative mb-1">
             {flight.airline.logo ? (
-              <Image 
-                src={flight.airline.logo} 
+              <Image
+                src={flight.airline.logo}
                 alt={flight.airline.name}
                 fill
                 className="object-contain"
@@ -64,15 +56,17 @@ const FlightCard: React.FC<FlightCardProps> = ({ flight, onSelect }) => {
             <div className="text-xs text-gray-500">{flight.flightNumber}</div>
           </div>
         </div>
-        
+
         {/* Flight info */}
         <div className="md:w-3/5 flex items-center justify-between">
           {/* Departure */}
           <div className="text-center">
-            <div className="text-xl font-bold">{formatTime(flight.departureTime)}</div>
+            <div className="text-xl font-bold">
+              {formatTime(flight.departureTime)}
+            </div>
             <div className="text-sm text-gray-500">{flight.origin}</div>
           </div>
-          
+
           {/* Duration & Stops */}
           <div className="flex flex-col items-center px-3">
             <div className="text-xs text-gray-500 mb-1">
@@ -84,30 +78,33 @@ const FlightCard: React.FC<FlightCardProps> = ({ flight, onSelect }) => {
               )}
             </div>
             <div className="text-xs text-gray-500 mt-1">
-              {flight.stops === 0 ? 'Bay thẳng' : `${flight.stops} điểm dừng`}
+              {flight.stops === 0 ? "Bay thẳng" : `${flight.stops} điểm dừng`}
             </div>
             {flight.stops > 0 && flight.stopDetails && (
               <div className="text-xs text-gray-500">
-                {flight.stopDetails[0].airport} ({formatDuration(flight.stopDetails[0].duration)})
+                {flight.stopDetails[0].airport} (
+                {formatDuration(flight.stopDetails[0].duration)})
               </div>
             )}
           </div>
-          
+
           {/* Arrival */}
           <div className="text-center">
-            <div className="text-xl font-bold">{formatTime(flight.arrivalTime)}</div>
+            <div className="text-xl font-bold">
+              {formatTime(flight.arrivalTime)}
+            </div>
             <div className="text-sm text-gray-500">{flight.destination}</div>
           </div>
         </div>
-        
+
         {/* Price & Book */}
         <div className="md:w-1/5 mt-4 md:mt-0 text-center">
           <div className="text-2xl font-bold text-blue-600 mb-2">
             {formatCurrency(flight.price)}
           </div>
-          <Button 
-            variant="primary" 
-            size="sm" 
+          <Button
+            variant="primary"
+            size="sm"
             className="w-full"
             onClick={() => onSelect(flight.id)}
           >

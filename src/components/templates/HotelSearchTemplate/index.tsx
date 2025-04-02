@@ -13,6 +13,8 @@ import HotelCard from "@/components/molecules/HotelCard";
 import FilterPanel from "@/components/molecules/FilterPanel";
 import ExploreStays from "@/components/templates/HotelDetailTemplate/ExploreStays";
 import SearchHotel from "@/components/templates/HotelSearchTemplate/SearchHotel";
+import HotelPreviewModal from "@/components/molecules/HotelPreviewModal";
+import useModalStore from "@/store/useModalStore";
 
 // Default search parameters
 const DEFAULT_SEARCH_PARAMS = {
@@ -27,8 +29,15 @@ const HotelSearchTemplate = () => {
   const router = useRouter();
   const { type, q, checkIn, checkOut, rooms, guests } = router.query;
 
-  // States
+  const setModalOpen = useModalStore((state) => state.setModalOpen);
+
+  // Current search parameters state (UI state)
   const [searchTerm, setSearchTerm] = useState("");
+
+  // Applied search parameters (that affect results)
+  const [appliedSearchTerm, setAppliedSearchTerm] = useState("");
+
+  // Filters state
   const [filters, setFilters] = useState({
     stars: [] as number[],
     amenities: [] as string[],
@@ -36,14 +45,29 @@ const HotelSearchTemplate = () => {
     sortByPrice: "asc" as "asc" | "desc",
     type: "",
   });
+
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // UI search params state (not yet applied)
   const [searchParams, setSearchParams] = useState({
     checkInDate: DEFAULT_SEARCH_PARAMS.checkInDate,
     checkOutDate: DEFAULT_SEARCH_PARAMS.checkOutDate,
     roomCount: DEFAULT_SEARCH_PARAMS.roomCount,
     guestCount: DEFAULT_SEARCH_PARAMS.guestCount,
   });
+
+  // Applied search params (that affect results)
+  const [appliedSearchParams, setAppliedSearchParams] = useState({
+    checkInDate: DEFAULT_SEARCH_PARAMS.checkInDate,
+    checkOutDate: DEFAULT_SEARCH_PARAMS.checkOutDate,
+    roomCount: DEFAULT_SEARCH_PARAMS.roomCount,
+    guestCount: DEFAULT_SEARCH_PARAMS.guestCount,
+  });
+
+  // Add state for modal
+  const [previewHotel, setPreviewHotel] = useState<HotelContent | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Get all hotels
   const hotels = mockHotelData.filter(
@@ -68,6 +92,7 @@ const HotelSearchTemplate = () => {
     // Set initial search term from URL query
     const initialSearchTerm = typeof q === "string" ? q : "";
     setSearchTerm(initialSearchTerm);
+    setAppliedSearchTerm(initialSearchTerm);
 
     // Set initial filter type from URL
     setFilters((prev) => ({
@@ -97,12 +122,15 @@ const HotelSearchTemplate = () => {
         ? parseInt(guests)
         : DEFAULT_SEARCH_PARAMS.guestCount;
 
-    setSearchParams({
+    const initialSearchParams = {
       checkInDate: parsedCheckIn,
       checkOutDate: parsedCheckOut,
       roomCount: parsedRooms,
       guestCount: parsedGuests,
-    });
+    };
+
+    setSearchParams(initialSearchParams);
+    setAppliedSearchParams(initialSearchParams);
 
     // Update URL if params were invalid (only if we're completely ready)
     if (
@@ -150,23 +178,27 @@ const HotelSearchTemplate = () => {
     router,
   ]);
 
-  // Handle search
+  // Handle search - apply search parameters to get results
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    // We now rely on the form to update URL params
-    // Just trigger a re-render for immediate UI feedback
+
+    // Apply the current UI search term and params to filter the results
+    setAppliedSearchTerm(searchTerm);
+    setAppliedSearchParams(searchParams);
+
+    // Show loading indicator for better UX
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
     }, 300);
   };
 
-  // Filtering logic with room availability check
+  // Filtering logic with room availability check - uses applied search params
   const getFilteredHotels = () => {
     return hotels.filter((hotel) => {
-      // Search term filtering
-      if (searchTerm) {
-        const searchTerms = searchTerm
+      // Search term filtering - uses applied search term
+      if (appliedSearchTerm) {
+        const searchTerms = appliedSearchTerm
           .toLowerCase()
           .split(",")
           .map((t) => t.trim());
@@ -211,10 +243,11 @@ const HotelSearchTemplate = () => {
         return false;
       }
 
-      // Check for available rooms based on request
+      // Check for available rooms based on request - uses applied search params
       const hasEnoughRooms = hotel.rooms.some((room) => {
         return (
-          room.maxGuests * searchParams.roomCount >= searchParams.guestCount
+          room.maxGuests * appliedSearchParams.roomCount >=
+          appliedSearchParams.guestCount
         );
       });
 
@@ -243,6 +276,36 @@ const HotelSearchTemplate = () => {
 
   const filteredAndSortedHotels = getSortedHotels();
 
+  // Handle opening the preview modal
+  const handleQuickView = (hotel: HotelContent) => {
+    setPreviewHotel(hotel);
+    setIsModalOpen(true);
+  };
+
+  // Navigate to previous hotel in filtered results
+  const handlePreviousHotel = () => {
+    if (!previewHotel) return;
+
+    const currentIndex = filteredAndSortedHotels.findIndex(
+      (h) => h.id === previewHotel.id
+    );
+    if (currentIndex > 0) {
+      setPreviewHotel(filteredAndSortedHotels[currentIndex - 1]);
+    }
+  };
+
+  // Navigate to next hotel in filtered results
+  const handleNextHotel = () => {
+    if (!previewHotel) return;
+
+    const currentIndex = filteredAndSortedHotels.findIndex(
+      (h) => h.id === previewHotel.id
+    );
+    if (currentIndex < filteredAndSortedHotels.length - 1) {
+      setPreviewHotel(filteredAndSortedHotels[currentIndex + 1]);
+    }
+  };
+
   // Reset all filters
   const resetFilters = () => {
     setFilters({
@@ -253,16 +316,17 @@ const HotelSearchTemplate = () => {
       type: "",
     });
     setSearchTerm("");
+    setAppliedSearchTerm("");
 
     // Update URL to remove search filters
     router.replace(
       {
         pathname: router.pathname,
         query: {
-          checkIn: format(searchParams.checkInDate, "yyyy-MM-dd"),
-          checkOut: format(searchParams.checkOutDate, "yyyy-MM-dd"),
-          rooms: searchParams.roomCount,
-          guests: searchParams.guestCount,
+          checkIn: format(appliedSearchParams.checkInDate, "yyyy-MM-dd"),
+          checkOut: format(appliedSearchParams.checkOutDate, "yyyy-MM-dd"),
+          rooms: appliedSearchParams.roomCount,
+          guests: appliedSearchParams.guestCount,
         },
       },
       undefined,
@@ -299,7 +363,6 @@ const HotelSearchTemplate = () => {
             searchParams={searchParams}
             setSearchParams={setSearchParams}
             onSearch={handleSearch}
-            layout="horizontal" // Add a new prop for horizontal layout
           />
         </div>
 
@@ -344,8 +407,8 @@ const HotelSearchTemplate = () => {
             <div className="bg-white p-4 rounded-xl shadow-md mb-6">
               <div className="flex justify-between items-center">
                 <h1 className="text-xl font-bold">
-                  {searchTerm
-                    ? `Chỗ ở tại "${searchTerm}"`
+                  {appliedSearchTerm
+                    ? `Chỗ ở tại "${appliedSearchTerm}"`
                     : "Kết quả tìm kiếm"}
                 </h1>
                 <div className="text-gray-600 text-sm">
@@ -353,21 +416,24 @@ const HotelSearchTemplate = () => {
                 </div>
               </div>
 
-              {searchParams.checkInDate && searchParams.checkOutDate && (
-                <div className="mt-2 text-sm text-gray-600 flex flex-wrap items-center">
-                  <CalendarDaysIcon className="h-4 w-4 mr-1" />
-                  <span>
-                    {format(searchParams.checkInDate, "dd/MM/yyyy")} đến{" "}
-                    {format(searchParams.checkOutDate, "dd/MM/yyyy")}
-                  </span>
-                  <span className="mx-2">•</span>
-                  <UserGroupIcon className="h-4 w-4 mr-1" />
-                  <span>
-                    {searchParams.roomCount} phòng, {searchParams.guestCount}{" "}
-                    khách
-                  </span>
-                </div>
-              )}
+              {/* Show applied search params, not UI search params */}
+              {appliedSearchParams.checkInDate &&
+                appliedSearchParams.checkOutDate && (
+                  <div className="mt-2 text-sm text-gray-600 flex flex-wrap items-center">
+                    <CalendarDaysIcon className="h-4 w-4 mr-1" />
+                    <span>
+                      {format(appliedSearchParams.checkInDate, "dd/MM/yyyy")}{" "}
+                      đến{" "}
+                      {format(appliedSearchParams.checkOutDate, "dd/MM/yyyy")}
+                    </span>
+                    <span className="mx-2">•</span>
+                    <UserGroupIcon className="h-4 w-4 mr-1" />
+                    <span>
+                      {appliedSearchParams.roomCount} phòng,{" "}
+                      {appliedSearchParams.guestCount} khách
+                    </span>
+                  </div>
+                )}
             </div>
 
             {loading ? (
@@ -400,7 +466,11 @@ const HotelSearchTemplate = () => {
             ) : filteredAndSortedHotels.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredAndSortedHotels.map((hotel) => (
-                  <HotelCard key={hotel.id} hotel={hotel} />
+                  <HotelCard
+                    key={hotel.id}
+                    hotel={hotel}
+                    onQuickView={handleQuickView}
+                  />
                 ))}
               </div>
             ) : (
@@ -429,6 +499,19 @@ const HotelSearchTemplate = () => {
         {/* Explore Stays Section - added more bottom margin */}
         <ExploreStays />
       </div>
+
+      {/* Hotel Preview Modal */}
+      <HotelPreviewModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setModalOpen(false);
+        }}
+        hotel={previewHotel}
+        hotels={filteredAndSortedHotels}
+        onPrevious={handlePreviousHotel}
+        onNext={handleNextHotel}
+      />
 
       {/* Custom scrollbar styles */}
       <style jsx global>{`
