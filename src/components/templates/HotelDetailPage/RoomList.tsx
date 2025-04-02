@@ -1,20 +1,22 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
-import {
-  WifiIcon,
-  TvIcon,
-  HomeModernIcon,
-  SparklesIcon,
-  PhoneIcon,
-  ExclamationTriangleIcon,
-  UserIcon,
-  InformationCircleIcon,
-} from "@heroicons/react/24/outline";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
+import { useRouter } from "next/router";
+import {
+  UserGroupIcon,
+  ArrowRightIcon,
+  ArrowsPointingOutIcon,
+  XMarkIcon,
+  HomeModernIcon,
+  CheckBadgeIcon,
+  ExclamationTriangleIcon,
+  PhoneIcon,
+} from "@heroicons/react/24/outline";
 import { RoomContent } from "@/types/content";
 import { calculateNights } from "@/utils/dateUtils";
 import BookingModal from "@/components/molecules/BookingModal";
-import { motion, AnimatePresence } from "framer-motion";
-import { useRouter } from "next/router";
+import { AnimatePresence } from "framer-motion";
+import useModalStore from "@/store/useModalStore";
+import RoomDetailModal from "@/components/molecules/RoomDetailModal";
 
 interface SearchParamsType {
   checkInDate: string;
@@ -53,6 +55,32 @@ const RoomList: React.FC<RoomListProps> = ({
 
   // Add state to track if we've completed the initial scroll
   const [hasScrolledToOptimal, setHasScrolledToOptimal] = useState(false);
+
+  // States for detail modal
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [activeRoomForDetail, setActiveRoomForDetail] =
+    useState<RoomContent | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const detailModalRef = useRef<HTMLDivElement>(null);
+
+  // Use global modal state
+  const setGlobalModalOpen = useModalStore((state) => state.setModalOpen);
+
+  // Check if we're on mobile - change threshold to 1024px
+  useEffect(() => {
+    setIsMounted(true);
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth <= 1024); // Changed from 768 to 1024
+    };
+
+    checkIfMobile();
+    window.addEventListener("resize", checkIfMobile);
+
+    return () => {
+      window.removeEventListener("resize", checkIfMobile);
+    };
+  }, []);
 
   // Update local state when searchParams changes
   useEffect(() => {
@@ -141,6 +169,64 @@ const RoomList: React.FC<RoomListProps> = ({
     },
     [roomCount, guestCount, desiredGuestsPerRoom]
   );
+
+  // Handle clicks outside the detail modal
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        detailModalRef.current &&
+        !detailModalRef.current.contains(event.target as Node)
+      ) {
+        // Only close on outside click for desktop modal
+        if (!isMobile) {
+          closeDetailModal();
+        }
+      }
+    };
+
+    if (isDetailModalOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      // Lock body scroll when modal is open
+      document.body.style.overflow = "hidden";
+      // Update global modal state
+      setGlobalModalOpen(true);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      if (isDetailModalOpen) {
+        document.body.style.overflow = "";
+        setGlobalModalOpen(false);
+      }
+    };
+  }, [isDetailModalOpen, isMobile, setGlobalModalOpen]);
+
+  // Similar effect for booking modal
+  useEffect(() => {
+    if (isModalOpen) {
+      setGlobalModalOpen(true);
+    }
+    return () => {
+      if (isModalOpen) {
+        setGlobalModalOpen(false);
+      }
+    };
+  }, [isModalOpen, setGlobalModalOpen]);
+
+  // Open the detail modal
+  const openDetailModal = (room: RoomContent) => {
+    setActiveRoomForDetail(room);
+    setIsDetailModalOpen(true);
+  };
+
+  // Close the detail modal
+  const closeDetailModal = () => {
+    setIsDetailModalOpen(false);
+    // Small delay before resetting the active room to allow animation to complete
+    setTimeout(() => {
+      setActiveRoomForDetail(null);
+    }, 300);
+  };
 
   // Đánh giá và tìm phòng tối ưu nhất khi inputs thay đổi
   useEffect(() => {
@@ -299,9 +385,14 @@ const RoomList: React.FC<RoomListProps> = ({
     setHasScrolledToOptimal(false);
   }, [searchParams]);
 
+  // Handle booking a room
   const handleBookRoom = (room: RoomContent) => {
     setSelectedRoom(room);
     setIsModalOpen(true);
+    // Close detail modal if it's open
+    if (isDetailModalOpen) {
+      closeDetailModal();
+    }
   };
 
   const closeModal = () => {
@@ -309,241 +400,254 @@ const RoomList: React.FC<RoomListProps> = ({
     setSelectedRoom(null);
   };
 
-  // Hiển thị amenity icon
-  const getAmenityIcon = (amenity: string) => {
-    switch (amenity.toLowerCase()) {
-      case "wifi miễn phí":
-        return <WifiIcon className="h-4 w-4" />;
-      case "tv màn hình phẳng":
-        return <TvIcon className="h-4 w-4" />;
-      default:
-        return <HomeModernIcon className="h-4 w-4" />;
-    }
-  };
-
-  // We don't sort the rooms here anymore - keep original order
-  // We'll just highlight the optimal room in place
-
-  // Kiểm tra xem có phòng nào phù hợp không
-  const hasAnySuitableRoom = rooms.some(
+  // Check if there are any suitable rooms
+  const hasSuitableRooms = rooms.some(
     (room) => analyzeRoomCapacity(room).isSuitable
   );
 
-  return (
-    <div id="rooms" className="mt-12 pt-8" ref={roomsSectionRef}>
-      <h2 className="text-2xl font-bold mb-6">Các loại phòng</h2>
-
-      {/* Thông tin về lựa chọn đặt phòng */}
-      <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex items-start">
-          <InformationCircleIcon className="h-5 w-5 text-blue-500 mt-0.5 mr-3 flex-shrink-0" />
-          <div>
-            <h3 className="font-medium text-blue-800">Thông tin đặt phòng</h3>
-            <p className="text-blue-700 text-sm mt-1">
-              Bạn đang tìm {roomCount} phòng cho {guestCount} khách (
-              {(guestCount / roomCount).toFixed(0)} khách/phòng)
+  // Update NoSuitableRoomsMessage to have a consistent UI
+  const NoSuitableRoomsMessage = () => (
+    <div className="bg-yellow-50 border border-yellow-100 rounded-xl p-5 mb-6 shadow-sm">
+      <div className="flex items-start">
+        <div className="flex-shrink-0 mt-0.5">
+          <svg
+            className="h-5 w-5 text-yellow-500"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fillRule="evenodd"
+              d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </div>
+        <div className="ml-3">
+          <h3 className="text-sm font-medium text-yellow-800">
+            Không tìm thấy phòng phù hợp
+          </h3>
+          <div className="mt-1 text-sm text-yellow-700">
+            <p>
+              Với {searchParams.guestCount} khách và {searchParams.roomCount}{" "}
+              phòng, không có phòng nào phù hợp.
             </p>
+            <div className="mt-3 pt-3 border-t border-yellow-100">
+              <p className="font-medium">Bạn cần trợ giúp?</p>
+              <a
+                href="tel:19003173"
+                className="inline-flex items-center mt-1 text-blue-600 hover:text-blue-800"
+              >
+                Gọi ngay 1900 3173
+                <ArrowRightIcon className="h-3 w-3 ml-1" />
+              </a>
+            </div>
           </div>
         </div>
       </div>
+    </div>
+  );
 
-      {/* Thông báo không tìm thấy phòng phù hợp */}
-      {!hasAnySuitableRoom && (
-        <div className="mb-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start">
-          <ExclamationTriangleIcon className="h-5 w-5 text-yellow-500 mt-0.5 mr-3 flex-shrink-0" />
-          <div>
-            <h3 className="font-medium text-yellow-800">
-              Không tìm thấy phòng phù hợp
-            </h3>
-            <p className="text-yellow-700 text-sm mt-1">
-              Với yêu cầu {guestCount} khách cho {roomCount} phòng, hiện tại
-              không có loại phòng nào có thể đáp ứng đủ. Vui lòng điều chỉnh số
-              khách hoặc số phòng, hoặc liên hệ với chúng tôi để được hỗ trợ.
-            </p>
-            <a
-              href="tel:19003173"
-              className="mt-3 inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800"
+  // Return null if no rooms to display
+  if (!rooms.length) return null;
+
+  return (
+    <div id="rooms" className="mt-8 scroll-mt-24" ref={roomsSectionRef}>
+      {/* Section Header with improved responsiveness */}
+      <div className="flex justify-between items-center mb-4 sm:mb-6">
+        <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900">
+          Phòng ở {hotelName}
+        </h2>
+        <span className="text-xs sm:text-sm text-gray-500">
+          {rooms.length} loại phòng
+        </span>
+      </div>
+
+      {/* Display message if no suitable rooms */}
+      {!hasSuitableRooms && <NoSuitableRoomsMessage />}
+
+      {/* Room List with better spacing and responsive layout */}
+      <div className="space-y-4 sm:space-y-6">
+        {rooms.map((room) => {
+          // Calculate room suitability for display
+          const roomAnalysis = analyzeRoomCapacity(room);
+          const isSuitable = roomAnalysis.isSuitable;
+
+          return (
+            <div
+              key={room.id}
+              id={`room-${room.id}`}
+              className={`bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 transition-shadow hover:shadow-lg ${
+                optimalRoomId === room.id ? "ring-2 ring-blue-400" : ""
+              } ${!isSuitable ? "opacity-70" : ""}`}
+              ref={optimalRoomId === room.id ? optimalRoomRef : null}
             >
-              <PhoneIcon className="h-4 w-4 mr-1" />
-              Gọi ngay để được hỗ trợ
-            </a>
-          </div>
-        </div>
-      )}
+              {/* Optimal room indicator */}
+              {optimalRoomId === room.id && (
+                <div className="bg-blue-50 border-b border-blue-100 px-4 py-2 flex items-center">
+                  <CheckBadgeIcon className="h-4 w-4 sm:h-5 sm:w-5 text-blue-500 mr-2 flex-shrink-0" />
+                  <p className="text-xs sm:text-sm text-blue-700">
+                    {roomAnalysis.message}
+                  </p>
+                </div>
+              )}
 
-      <div className="space-y-6">
-        <AnimatePresence>
-          {rooms.map((room) => {
-            const analysis = analyzeRoomCapacity(room);
-            const isOptimal = room.id === optimalRoomId;
-
-            // Tính giá hiển thị với discount
-            const originalPrice = room.price;
-            const discountedPrice = room.discount
-              ? originalPrice * (1 - room.discount / 100)
-              : originalPrice;
-            const hasDiscount = discountedPrice < originalPrice;
-
-            return (
-              <motion.div
-                key={room.id}
-                id={`room-${room.id}`}
-                layout
-                initial={{ opacity: 0.8, y: 10 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: isOptimal ? 1.01 : 1,
-                  transition: { duration: 0.3 },
-                }}
-                exit={{ opacity: 0, y: -10 }}
-                className={`bg-white rounded-xl shadow-md overflow-hidden border transition-all duration-300 ${
-                  isOptimal
-                    ? "border-blue-300 ring-2 ring-blue-100"
-                    : analysis.isSuitable
-                    ? "border-gray-200"
-                    : "border-gray-200 opacity-75"
-                }`}
-                ref={isOptimal ? optimalRoomRef : null}
-              >
-                {/* Recommended badge for optimal room with enhanced visibility */}
-                {isOptimal && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                      boxShadow: [
-                        "0 0 0px rgba(37, 99, 235, 0)",
-                        "0 0 15px rgba(37, 99, 235, 0.6)",
-                        "0 0 0px rgba(37, 99, 235, 0)",
-                      ],
-                    }}
-                    transition={{
-                      boxShadow: { repeat: 2, duration: 2 },
-                    }}
-                    className="bg-blue-600 text-white px-4 py-1.5 flex items-center justify-center"
-                  >
-                    <SparklesIcon className="h-4 w-4 mr-1.5" />
-                    <span className="font-medium text-sm">
-                      Phòng phù hợp nhất cho bạn
-                    </span>
-                  </motion.div>
-                )}
-
-                <div className="grid grid-cols-1 md:grid-cols-3">
-                  {/* Room image - replace with Next.js Image */}
-                  <div className="relative h-48 md:h-full md:col-span-1">
+              {/* Main room content */}
+              <div className="flex flex-col md:flex-row">
+                {/* Room image container with consistent ratio */}
+                <div className="md:w-1/3 relative">
+                  <div className="relative h-48 sm:h-60 md:h-full w-full">
                     <Image
                       src={room.image}
                       alt={room.name}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover"
-                      priority={isOptimal}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
-                  </div>
 
-                  {/* Room info */}
-                  <div className="p-4 md:p-6 md:col-span-2">
-                    <div className="flex justify-between items-start mb-4">
-                      <div className="w-full">
-                        <h3 className="text-lg font-bold mb-1">{room.name}</h3>
-                        <div className="flex flex-wrap items-center text-sm text-gray-600 mb-2 gap-y-1">
-                          <span className="mr-4 flex items-center">
-                            <UserIcon className="h-4 w-4 mr-1" />
-                            Tối đa {room.maxGuests} khách/phòng
-                          </span>
-                          <span className="flex items-center">
-                            <HomeModernIcon className="h-4 w-4 mr-1" />
-                            {room.squareMeters}m²
-                          </span>
-                        </div>
-
-                        {/* Phần hiển thị thông tin phân tích về khả năng đáp ứng */}
-                        <div
-                          className={`text-sm font-medium mb-2 ${
-                            analysis.isSuitable
-                              ? "text-blue-600"
-                              : "text-amber-600"
-                          }`}
-                        >
-                          {analysis.message}
-                        </div>
-
-                        <p className="text-gray-600 text-sm mb-4">
-                          {room.description}
-                        </p>
-                        <div className="flex flex-wrap gap-2 mb-4">
-                          {room.amenities.slice(0, 4).map((amenity, index) => (
-                            <div
-                              key={index}
-                              className="bg-gray-100 text-gray-700 px-2 py-1 rounded-md text-xs flex items-center"
-                            >
-                              {getAmenityIcon(amenity)}
-                              <span className="ml-1">{amenity}</span>
-                            </div>
-                          ))}
-                          {room.amenities.length > 4 && (
-                            <div className="bg-gray-100 text-gray-700 px-2 py-1 rounded-md text-xs">
-                              +{room.amenities.length - 4} tiện ích khác
-                            </div>
-                          )}
-                        </div>
+                    {/* Discount badge */}
+                    {room.discount && room.discount > 0 && (
+                      <div className="absolute top-3 right-3 bg-red-600 text-white text-xs sm:text-sm px-2 py-1 rounded-md font-semibold shadow-sm">
+                        -{room.discount}%
                       </div>
+                    )}
+
+                    {/* View details button - opens modal */}
+                    <button
+                      className="absolute bottom-3 right-3 bg-black/70 text-white text-xs sm:text-sm px-2 py-1 rounded-md flex items-center hover:bg-black/80 transition-colors"
+                      onClick={() => openDetailModal(room)}
+                    >
+                      <ArrowsPointingOutIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5 mr-1 text-white" />
+                      Xem chi tiết
+                    </button>
+                  </div>
+                </div>
+
+                {/* Room details container */}
+                <div className="p-4 sm:p-5 md:p-6 flex flex-col flex-grow md:w-2/3">
+                  {/* Room details section */}
+                  <div>
+                    <div className="flex items-start justify-between mb-2 flex-wrap gap-1">
+                      <h3 className="text-base sm:text-lg font-bold text-gray-900">
+                        {room.name}
+                      </h3>
                     </div>
 
-                    <div className="border-t border-gray-100 pt-4 mt-auto">
-                      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                        <div>
-                          <div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                            {hasDiscount && (
-                              <span className="line-through text-gray-400 text-sm">
-                                {originalPrice.toLocaleString()}₫
-                              </span>
-                            )}
-                            <span className="font-bold text-lg text-blue-600">
-                              {discountedPrice.toLocaleString()}₫
-                            </span>
-                            <span className="text-gray-500 text-sm">/đêm</span>
-                            {hasDiscount && (
-                              <span className="inline-block whitespace-nowrap bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full">
-                                Tiết kiệm {room.discount}%
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            Tổng {roomCount} phòng × {nights} đêm:{" "}
-                            {(
-                              discountedPrice *
-                              roomCount *
-                              nights
-                            ).toLocaleString()}
-                            ₫
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => handleBookRoom(room)}
-                          disabled={!analysis.isSuitable}
-                          className={`px-6 py-2 rounded-lg font-medium ${
-                            analysis.isSuitable
-                              ? "bg-blue-600 text-white hover:bg-blue-700"
-                              : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                          } transition-colors whitespace-nowrap`}
-                        >
-                          {analysis.isSuitable ? "Chọn phòng" : "Không đủ chỗ"}
-                        </button>
+                    {/* Room capacity and size info */}
+                    <div className="flex flex-wrap items-center text-xs sm:text-sm text-gray-600 gap-x-4 gap-y-1 mb-3">
+                      <div className="flex items-center">
+                        <UserGroupIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 text-gray-500" />
+                        <span>Tối đa {room.maxGuests} khách</span>
                       </div>
+                      {room.squareMeters > 0 && (
+                        <div className="flex items-center">
+                          <HomeModernIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 text-gray-500" />
+                          <span>{room.squareMeters} m²</span>
+                        </div>
+                      )}
+                      {room.bedType && (
+                        <div className="flex items-center">
+                          <span className="text-gray-500">
+                            {room.bedCount} {room.bedType}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Room description - truncated on small screens */}
+                    <div className="text-xs sm:text-sm text-gray-600 mb-3">
+                      <p className="line-clamp-2 sm:line-clamp-3">
+                        {room.description}
+                      </p>
+                    </div>
+
+                    {/* Just show a few amenities */}
+                    <div className="mb-3">
+                      <div className="flex flex-wrap gap-2">
+                        {room.amenities.slice(0, 3).map((amenity, index) => (
+                          <span
+                            key={index}
+                            className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md"
+                          >
+                            {amenity}
+                          </span>
+                        ))}
+                        {room.amenities.length > 3 && (
+                          <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md">
+                            +{room.amenities.length - 3}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Dedicated row for price and booking button - will always appear below description */}
+                  <div className="mt-auto pt-3 border-t border-gray-100">
+                    <div className="flex flex-wrap gap-2 items-center justify-between">
+                      {/* Price section */}
+                      <div>
+                        <div className="flex items-baseline">
+                          {room.discount && room.discount > 0 ? (
+                            <>
+                              <span className="line-through text-gray-400 text-xs sm:text-sm mr-1">
+                                {room.price.toLocaleString()}₫
+                              </span>
+                              <span className="text-lg sm:text-xl font-bold text-red-600">
+                                {Math.round(
+                                  room.price * (1 - room.discount / 100)
+                                ).toLocaleString()}
+                                ₫
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-lg sm:text-xl font-bold text-gray-900">
+                              {room.price.toLocaleString()}₫
+                            </span>
+                          )}
+                          <span className="text-xs sm:text-sm text-gray-500 ml-1">
+                            / đêm
+                          </span>
+                          {room.discount && room.discount > 0 && (
+                            <span className="ml-2 hidden sm:inline-block bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full">
+                              Tiết kiệm {room.discount}%
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Giá cho 1 phòng, 1 đêm
+                        </p>
+                      </div>
+
+                      {/* Booking button */}
+                      <button
+                        onClick={() => handleBookRoom(room)}
+                        className={`py-2.5 px-4 text-white text-xs sm:text-sm font-medium rounded-lg flex items-center justify-center shadow-sm transition-colors
+                    ${
+                      isSuitable
+                        ? "bg-blue-600 hover:bg-blue-700"
+                        : "bg-gray-400 cursor-not-allowed"
+                    }`}
+                        disabled={!isSuitable}
+                      >
+                        {isSuitable ? (
+                          <>
+                            Đặt ngay
+                            <ArrowRightIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 ml-1" />
+                          </>
+                        ) : (
+                          "Không đủ chỗ"
+                        )}
+                      </button>
                     </div>
                   </div>
                 </div>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Booking Modal */}
+      {/* Booking modal */}
       {selectedRoom && (
         <BookingModal
           isOpen={isModalOpen}
@@ -553,6 +657,19 @@ const RoomList: React.FC<RoomListProps> = ({
           searchParams={searchParams}
         />
       )}
+
+      {/* Room Detail Modal - use new component */}
+      <AnimatePresence>
+        {isDetailModalOpen && (
+          <RoomDetailModal
+            isOpen={isDetailModalOpen}
+            onClose={closeDetailModal}
+            room={activeRoomForDetail}
+            onBookRoom={handleBookRoom}
+            isMobile={isMobile}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

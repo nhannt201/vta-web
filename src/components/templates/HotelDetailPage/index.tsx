@@ -21,27 +21,37 @@ import {
 import { format, addDays, isValid, parseISO } from "date-fns";
 import useModalStore from "@/store/useModalStore";
 
-// Map các amenity vào icon phù hợp
+// Improved amenity icon mapping with better visual styling
 const getAmenityIcon = (amenity: string) => {
   const iconMap: Record<string, JSX.Element> = {
     "Wifi miễn phí": (
-      <WifiIcon className="h-5 w-5 text-green-500 mr-2 flex-shrink-0" />
+      <div className="h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+        <WifiIcon className="h-4 w-4 text-blue-600" />
+      </div>
     ),
     "Hồ bơi": (
-      <SparklesIcon className="h-5 w-5 text-green-500 mr-2 flex-shrink-0" />
+      <div className="h-8 w-8 bg-cyan-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+        <SparklesIcon className="h-4 w-4 text-cyan-600" />
+      </div>
     ),
     "TV màn hình phẳng": (
-      <TvIcon className="h-5 w-5 text-green-500 mr-2 flex-shrink-0" />
+      <div className="h-8 w-8 bg-purple-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+        <TvIcon className="h-4 w-4 text-purple-600" />
+      </div>
     ),
     "Điều hòa": (
-      <HomeModernIcon className="h-5 w-5 text-green-500 mr-2 flex-shrink-0" />
+      <div className="h-8 w-8 bg-green-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+        <HomeModernIcon className="h-4 w-4 text-green-600" />
+      </div>
     ),
-    // Các amenity khác sẽ sử dụng icon mặc định
+    // Add more amenity icons as needed
   };
 
   return (
     iconMap[amenity] || (
-      <StarIcon className="h-5 w-5 text-green-500 mr-2 flex-shrink-0" />
+      <div className="h-8 w-8 bg-gray-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+        <StarIcon className="h-4 w-4 text-gray-600" />
+      </div>
     )
   );
 };
@@ -328,15 +338,15 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
               </div>
             </div>
 
-            {/* Amenities in separate card */}
+            {/* Amenities in separate card - improved UI */}
             <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-              <h2 className="text-xl font-semibold mb-4 flex items-center">
-                <HomeModernIcon className="h-5 w-5 text-green-500 mr-2" />
+              <h2 className="text-xl font-semibold mb-5 flex items-center">
+                <HomeModernIcon className="h-5 w-5 text-blue-500 mr-2" />
                 Tiện ích khách sạn
               </h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {content.amenities.map((amenity, index) => (
-                  <div key={index} className="flex items-center">
+                  <div key={index} className="flex items-center py-1">
                     {getAmenityIcon(amenity)}
                     <span className="text-gray-700">{amenity}</span>
                   </div>

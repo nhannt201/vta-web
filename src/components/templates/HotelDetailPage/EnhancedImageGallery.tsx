@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
-import NextImage from "next/image";
+import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  PhotoIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
   XMarkIcon,
+  ArrowsPointingOutIcon,
 } from "@heroicons/react/24/outline";
+import { createPortal } from "react-dom";
 
 interface EnhancedImageGalleryProps {
   images: string[];
@@ -16,251 +18,295 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
   images,
   title,
 }) => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [showFullGallery, setShowFullGallery] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
 
-  // Preload image
+  // Check client-side mounting status and device type
   useEffect(() => {
-    const img = new Image();
-    img.onload = () => setIsLoaded(true);
-    img.src = images[currentImageIndex];
-  }, [currentImageIndex, images]);
+    setMounted(true);
 
-  const nextImage = () => {
-    setCurrentImageIndex((prevIndex) =>
-      prevIndex === images.length - 1 ? 0 : prevIndex + 1
-    );
+    const checkDeviceType = () => {
+      setIsMobile(window.innerWidth < 640);
+      setIsTablet(window.innerWidth >= 640 && window.innerWidth < 1024);
+    };
+
+    checkDeviceType();
+    window.addEventListener("resize", checkDeviceType);
+
+    return () => window.removeEventListener("resize", checkDeviceType);
+  }, []);
+
+  // Handle keyboard navigation in fullscreen mode
+  useEffect(() => {
+    if (!fullscreen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setFullscreen(false);
+      } else if (e.key === "ArrowLeft") {
+        navigateGallery(-1);
+      } else if (e.key === "ArrowRight") {
+        navigateGallery(1);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [fullscreen, currentIndex]);
+
+  // Helper function to navigate through gallery
+  const navigateGallery = (direction: number) => {
+    const newIndex =
+      (currentIndex + direction + uniqueImages.length) % uniqueImages.length;
+    setCurrentIndex(newIndex);
   };
 
-  const prevImage = () => {
-    setCurrentImageIndex((prevIndex) =>
-      prevIndex === 0 ? images.length - 1 : prevIndex - 1
-    );
-  };
-
-  const selectImage = (index: number) => {
-    setCurrentImageIndex(index);
-  };
-
-  // Determine optimal layout based on image count
-  const getGalleryLayout = () => {
-    if (images.length <= 1) {
-      return (
-        <div className="h-[400px] relative">
-          <NextImage
-            src={images[0]}
-            alt={title}
-            fill
-            sizes="(max-width: 1024px) 100vw, 1024px"
-            className="object-cover"
-            priority
-          />
-        </div>
-      );
+  // Handle fullscreen toggle - prevent body scroll when in fullscreen
+  const toggleFullscreen = () => {
+    if (fullscreen) {
+      document.body.style.overflow = "auto";
+    } else {
+      document.body.style.overflow = "hidden";
     }
+    setFullscreen(!fullscreen);
+  };
 
-    if (images.length <= 3) {
-      return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 h-[400px]">
-          {/* Main image */}
-          <div className="md:col-span-1 h-full relative">
-            <NextImage
-              src={images[currentImageIndex]}
-              alt={title}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover rounded-l-lg"
-              priority
-            />
+  // Filter images to remove duplicates
+  const uniqueImages = [...new Set(images)];
+
+  // Limit thumbnail images based on screen size
+  const maxThumbnails = isMobile ? 2 : isTablet ? 3 : 5;
+  const visibleThumbnails = uniqueImages.slice(0, maxThumbnails);
+  const remainingCount = uniqueImages.length - maxThumbnails;
+
+  // Early return if no images
+  if (!uniqueImages.length) return null;
+
+  // Render fullscreen gallery
+  const renderFullscreenGallery = () => {
+    if (!mounted || !fullscreen) return null;
+
+    return createPortal(
+      <div className="fixed inset-0 bg-black z-[9999] flex flex-col">
+        {/* Header with navigation - improved for better accessibility */}
+        <div className="px-4 py-3 flex justify-between items-center bg-black/80">
+          <button
+            onClick={toggleFullscreen}
+            className="text-white p-2 rounded-full hover:bg-white/10"
+            aria-label="Close fullscreen gallery"
+          >
+            <XMarkIcon className="h-5 w-5 sm:h-6 sm:w-6" />
+          </button>
+          <div className="text-white text-xs sm:text-sm font-medium">
+            {currentIndex + 1} / {uniqueImages.length}
           </div>
+          <div className="w-8"></div> {/* Empty space for alignment */}
+        </div>
 
-          {/* Thumbnails column */}
-          <div className="hidden md:grid grid-rows-2 gap-2 h-full">
-            {images
-              .filter((_, index) => index !== currentImageIndex)
-              .slice(0, 2)
-              .map((image, index) => (
-                <div
-                  key={index}
-                  className="relative cursor-pointer h-full"
-                  onClick={() => selectImage(images.indexOf(image))}
-                >
-                  <NextImage
-                    src={image}
-                    alt={`${title} - Image ${index + 1}`}
+        {/* Main image area */}
+        <div className="flex-grow flex items-center justify-center relative">
+          {/* Previous button */}
+          <button
+            onClick={() => navigateGallery(-1)}
+            className="absolute left-2 sm:left-4 z-10 p-1 sm:p-2 rounded-full bg-black/30 text-white hover:bg-black/50 transition-colors"
+            aria-label="Previous image"
+          >
+            <ArrowLeftIcon className="h-4 w-4 sm:h-6 sm:w-6" />
+          </button>
+
+          {/* Current image with fade transition */}
+          <div className="w-full h-full relative flex justify-center items-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentIndex}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="relative w-full h-full max-w-4xl mx-auto flex items-center justify-center"
+              >
+                <div className="relative w-full h-full p-4 sm:p-8">
+                  <Image
+                    src={uniqueImages[currentIndex]}
+                    alt={`${title} - image ${currentIndex + 1}`}
+                    className="object-contain"
                     fill
-                    sizes="(max-width: 768px) 100vw, 25vw"
-                    className="object-cover"
+                    sizes="100vw"
+                    priority
                   />
                 </div>
-              ))}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Next button */}
+          <button
+            onClick={() => navigateGallery(1)}
+            className="absolute right-2 sm:right-4 z-10 p-1 sm:p-2 rounded-full bg-black/30 text-white hover:bg-black/50 transition-colors"
+            aria-label="Next image"
+          >
+            <ArrowRightIcon className="h-4 w-4 sm:h-6 sm:w-6" />
+          </button>
+        </div>
+
+        {/* Thumbnails navigation - responsive sizing and spacing */}
+        <div className="h-14 sm:h-16 md:h-20 bg-black/80 flex items-center px-2 sm:px-4 overflow-x-auto hide-scrollbar">
+          <div className="flex space-x-1 sm:space-x-2 md:space-x-3">
+            {uniqueImages.map((image, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentIndex(index)}
+                className={`h-10 sm:h-12 md:h-16 w-14 sm:w-16 md:w-24 flex-shrink-0 rounded-md overflow-hidden border-2 transition-colors ${
+                  currentIndex === index
+                    ? "border-white"
+                    : "border-transparent opacity-60 hover:opacity-100"
+                }`}
+                aria-label={`View image ${index + 1}`}
+                aria-current={currentIndex === index ? "true" : "false"}
+              >
+                <div className="relative h-full w-full">
+                  <Image
+                    src={image}
+                    alt={`Thumbnail ${index + 1}`}
+                    className="object-cover"
+                    fill
+                    sizes="96px"
+                  />
+                </div>
+              </button>
+            ))}
           </div>
         </div>
-      );
-    }
-
-    // For 4+ images
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 h-[400px]">
-        {/* Main image */}
-        <div className="md:col-span-2 h-full relative">
-          <NextImage
-            src={images[currentImageIndex]}
-            alt={title}
-            fill
-            sizes="(max-width: 768px) 100vw, 66vw"
-            className="object-cover rounded-l-lg"
-            priority
-          />
-        </div>
-
-        {/* Thumbnails column */}
-        <div className="hidden md:grid grid-rows-3 gap-2 h-full">
-          {images
-            .filter((_, index) => index !== currentImageIndex)
-            .slice(0, 3)
-            .map((image, index) => (
-              <div
-                key={index}
-                className="relative cursor-pointer h-full"
-                onClick={() => selectImage(images.indexOf(image))}
-              >
-                <NextImage
-                  src={image}
-                  alt={`${title} - Image ${index + 1}`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 25vw"
-                  className="object-cover"
-                />
-                {index === 2 && images.length > 4 && (
-                  <div
-                    className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShowFullGallery(true);
-                    }}
-                  >
-                    <div className="text-white text-center">
-                      <PhotoIcon className="h-6 w-6 mx-auto mb-1" />
-                      <span>+{images.length - 4} ảnh</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-        </div>
-      </div>
+      </div>,
+      document.body
     );
   };
 
   return (
     <div className="relative">
-      {/* Loading State */}
-      {!isLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-200 z-10">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3">
+        {/* Main featured image - larger */}
+        <div className="md:col-span-2 relative h-56 sm:h-72 md:h-80 lg:h-96 rounded-lg overflow-hidden">
+          <Image
+            src={uniqueImages[0]}
+            alt={title}
+            fill
+            className="object-cover hover:scale-105 transition-transform duration-500"
+            sizes="(max-width: 768px) 100vw, 66vw"
+            priority
+          />
+
+          {/* Fullscreen button - improved for mobile */}
+          <button
+            onClick={toggleFullscreen}
+            className="absolute bottom-3 right-3 bg-black/60 text-white rounded-lg px-2 py-1 text-xs sm:text-sm flex items-center hover:bg-black/80 transition-colors"
+            aria-label="View in fullscreen"
+          >
+            <ArrowsPointingOutIcon className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+            <span className="hidden xs:inline">Xem tất cả ảnh</span>
+            <span className="xs:hidden">Xem ảnh</span>
+          </button>
         </div>
-      )}
 
-      {/* Gallery layout */}
-      <div className="relative">
-        {getGalleryLayout()}
-
-        {/* Navigation controls - always visible on mobile, visible on hover for desktop */}
-        <button
-          onClick={prevImage}
-          className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full shadow-md hover:bg-white z-10 md:opacity-70 md:hover:opacity-100"
-          aria-label="Previous image"
-        >
-          <ChevronLeftIcon className="h-5 w-5 text-gray-800" />
-        </button>
-        <button
-          onClick={nextImage}
-          className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full shadow-md hover:bg-white z-10 md:opacity-70 md:hover:opacity-100"
-          aria-label="Next image"
-        >
-          <ChevronRightIcon className="h-5 w-5 text-gray-800" />
-        </button>
-
-        {/* View all photos button */}
-        <button
-          onClick={() => setShowFullGallery(true)}
-          className="absolute right-4 bottom-4 bg-white rounded-full px-4 py-2 text-sm font-medium shadow-md flex items-center md:opacity-70 md:hover:opacity-100"
-        >
-          <PhotoIcon className="h-4 w-4 mr-1" />
-          Xem tất cả ảnh
-        </button>
-      </div>
-
-      {/* Full Gallery Modal */}
-      {showFullGallery && (
-        <div className="fixed inset-0 bg-black bg-opacity-90 z-50 flex flex-col">
-          <div className="flex justify-between items-center p-4 text-white">
-            <h3 className="text-xl font-medium">{title} - Bộ sưu tập ảnh</h3>
-            <button
-              onClick={() => setShowFullGallery(false)}
-              className="p-2 rounded-full hover:bg-gray-800"
+        {/* Smaller thumbnails - responsive grid - only visible on medium+ screens */}
+        <div className="hidden md:grid grid-rows-2 gap-3">
+          {visibleThumbnails.slice(1, 3).map((image, index) => (
+            <div
+              key={index}
+              className="relative h-full rounded-lg overflow-hidden cursor-pointer"
+              onClick={toggleFullscreen}
             >
-              <XMarkIcon className="h-6 w-6" />
-            </button>
-          </div>
-
-          <div className="flex-grow flex items-center justify-center p-4">
-            <div className="relative h-[70vh] w-full max-w-4xl">
-              <NextImage
-                src={images[currentImageIndex]}
-                alt={title}
+              <Image
+                src={image}
+                alt={`${title} - image ${index + 2}`}
                 fill
-                sizes="(max-width: 1024px) 100vw, 1024px"
-                className="object-contain"
+                className="object-cover hover:scale-105 transition-transform duration-500"
+                sizes="33vw"
               />
             </div>
-          </div>
+          ))}
 
-          <div className="p-4">
-            <div className="flex justify-between items-center mb-2">
-              <button
-                onClick={prevImage}
-                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white"
-              >
-                <ChevronLeftIcon className="h-6 w-6" />
-              </button>
-              <span className="text-white">
-                {currentImageIndex + 1} / {images.length}
-              </span>
-              <button
-                onClick={nextImage}
-                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white"
-              >
-                <ChevronRightIcon className="h-6 w-6" />
-              </button>
-            </div>
+          {/* Additional thumbnail that shows "More images" counter if needed */}
+          {remainingCount > 0 && uniqueImages.length > maxThumbnails && (
+            <div
+              className="relative row-span-1 rounded-lg overflow-hidden cursor-pointer"
+              onClick={toggleFullscreen}
+            >
+              <Image
+                src={uniqueImages[maxThumbnails]}
+                alt={`${title} - more images`}
+                fill
+                className="object-cover hover:scale-105 transition-transform duration-500 brightness-50"
+                sizes="33vw"
+              />
 
-            <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 overflow-x-auto">
-              {images.map((image, index) => (
-                <div
-                  key={index}
-                  className={`h-16 cursor-pointer relative ${
-                    currentImageIndex === index
-                      ? "ring-2 ring-blue-500"
-                      : "opacity-70"
-                  }`}
-                  onClick={() => selectImage(index)}
-                >
-                  <NextImage
-                    src={image}
-                    alt={`Thumbnail ${index + 1}`}
-                    fill
-                    sizes="(max-width: 640px) 20vw, (max-width: 1024px) 12vw, 10vw"
-                    className="object-cover"
-                  />
-                </div>
-              ))}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-white text-sm sm:text-base font-medium">
+                  +{remainingCount} ảnh
+                </span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
-      )}
+
+        {/* Mobile thumbnails row - only visible on small screens */}
+        <div className="flex md:hidden space-x-2 mt-2">
+          {uniqueImages.slice(1, 3).map((image, index) => (
+            <div
+              key={index}
+              className="relative h-28 flex-1 rounded-lg overflow-hidden cursor-pointer"
+              onClick={toggleFullscreen}
+            >
+              <Image
+                src={image}
+                alt={`${title} - image ${index + 2}`}
+                fill
+                className="object-cover"
+                sizes="50vw"
+              />
+            </div>
+          ))}
+
+          {/* Show more images thumbnail for mobile */}
+          {uniqueImages.length > 3 && (
+            <div
+              className="relative h-28 flex-1 rounded-lg overflow-hidden cursor-pointer"
+              onClick={toggleFullscreen}
+            >
+              <Image
+                src={uniqueImages[3]}
+                alt={`${title} - more images`}
+                fill
+                className="object-cover brightness-50"
+                sizes="50vw"
+              />
+
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-white text-sm font-medium">
+                  +{uniqueImages.length - 3} ảnh
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Render fullscreen gallery when active */}
+      {renderFullscreenGallery()}
+
+      {/* Custom scrollbar styling */}
+      <style jsx global>{`
+        .hide-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .hide-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
     </div>
   );
 };
