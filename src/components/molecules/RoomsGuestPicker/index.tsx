@@ -26,16 +26,22 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
   className = "",
   immediateUpdate = true,
 }) => {
+  // Éliminer l'initialisation redondante qui crée un état asynchrone
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+
+  // Initialiser les états locaux exclusivement lors du premier rendu
   const [localRooms, setLocalRooms] = useState(rooms);
   const [localGuests, setLocalGuests] = useState(guests);
+
+  // État de référence pour éviter les mises à jour inutiles
+  const initialMountRef = useRef(true);
 
   const setModalOpen = useModalStore((state) => state.setModalOpen);
   const ref = useRef<HTMLDivElement>(null);
 
-  // Detect if we're on mobile - change breakpoint to 1024px
+  // Détecter le mobile
   useEffect(() => {
     setIsMounted(true);
     const checkIfMobile = () => {
@@ -50,8 +56,24 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     };
   }, []);
 
+  // Mettre à jour les états locaux uniquement si les props changent depuis l'extérieur
+  // et non à cause de nos propres mises à jour
+  useEffect(() => {
+    // Ne pas exécuter au montage initial
+    if (initialMountRef.current) {
+      initialMountRef.current = false;
+      return;
+    }
+
+    // Ne mettre à jour que si le dropdown est fermé (pour éviter les sauts pendant l'interaction)
+    if (!isOpen) {
+      setLocalRooms(rooms);
+      setLocalGuests(guests);
+    }
+  }, [rooms, guests, isOpen]);
+
   const handleClose = useCallback(() => {
-    // For desktop dropdown, apply changes immediately
+    // Pour le dropdown desktop, appliquer les changements immédiatement
     if (!isMobile && !immediateUpdate) {
       onRoomsChange(localRooms);
       onGuestsChange(localGuests);
@@ -66,15 +88,15 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     onGuestsChange,
   ]);
 
-  // Handle click outside
+  // Gestion des clics extérieurs
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
-        // For desktop, close on click outside
+        // Pour desktop, fermer au clic extérieur
         if (!isMobile) {
           handleClose();
         }
-        // For mobile, we DON'T close on click outside - only via Confirm button
+        // Pour mobile, ne pas fermer au clic extérieur - seulement via le bouton Confirmer
       }
     };
 
@@ -82,7 +104,7 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
       document.addEventListener("mousedown", handleClickOutside);
       if (isMobile) {
         document.body.style.overflow = "hidden";
-        setModalOpen(true); // This hides FixedActionButtons
+        setModalOpen(true); // Masquer FixedActionButtons
       }
     }
 
@@ -90,24 +112,20 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
       document.removeEventListener("mousedown", handleClickOutside);
       if (isMobile && isOpen) {
         document.body.style.overflow = "";
-        setModalOpen(false); // Restore FixedActionButtons
+        setModalOpen(false); // Restaurer FixedActionButtons
       }
     };
   }, [isOpen, isMobile, setModalOpen, handleClose]);
 
-  // Initialize local state when props change
-  useEffect(() => {
+  const handleOpen = () => {
+    // Au moment de l'ouverture, synchroniser avec les props (optionnel)
     setLocalRooms(rooms);
     setLocalGuests(guests);
-  }, [rooms, guests]);
-
-  const handleOpen = () => {
     setIsOpen(true);
   };
 
-  // Close the modal and apply changes
+  // Fermer le modal et appliquer les changements
   const handleConfirm = () => {
-    // Apply all changes
     onRoomsChange(localRooms);
     onGuestsChange(localGuests);
     setIsOpen(false);
@@ -118,13 +136,18 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     if (newValue > 0 && newValue <= maxRooms) {
       setLocalRooms(newValue);
 
-      // If guests are less than rooms, increase guests to match
+      // Si le nombre de clients est inférieur au nombre de chambres, augmenter les clients
       if (localGuests < newValue) {
         setLocalGuests(newValue);
-        if (immediateUpdate) onGuestsChange(newValue);
+        if (immediateUpdate) {
+          // Envoyer les deux mises à jour dans le même cycle de rendu
+          onGuestsChange(newValue);
+        }
       }
 
-      if (immediateUpdate) onRoomsChange(newValue);
+      if (immediateUpdate) {
+        onRoomsChange(newValue);
+      }
     }
   };
 
@@ -133,13 +156,18 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     if (newValue >= minGuests && newValue <= maxGuests) {
       setLocalGuests(newValue);
 
-      // If guests are less than rooms, decrease rooms
+      // Si le nombre de clients est inférieur au nombre de chambres, diminuer les chambres
       if (newValue < localRooms && minGuests <= 1) {
         setLocalRooms(newValue);
-        if (immediateUpdate) onRoomsChange(newValue);
+        if (immediateUpdate) {
+          // Envoyer les deux mises à jour dans le même cycle de rendu
+          onRoomsChange(newValue);
+        }
       }
 
-      if (immediateUpdate) onGuestsChange(newValue);
+      if (immediateUpdate) {
+        onGuestsChange(newValue);
+      }
     }
   };
 
@@ -246,6 +274,7 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     );
   };
 
+  // Affichage: utiliser les valeurs locales pour éviter les sauts
   return (
     <div className={`relative ${className}`} ref={ref}>
       <div
@@ -256,7 +285,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
           <UserGroupIcon className="h-2 w-2 sm:h-2.5 sm:w-2.5 text-blue-700" />
         </div>
         <span className="block truncate">
-          {localRooms} phòng, {localGuests} khách
+          {isOpen ? localRooms : rooms} phòng, {isOpen ? localGuests : guests}{" "}
+          khách
         </span>
         <ChevronDownIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2" />
       </div>
