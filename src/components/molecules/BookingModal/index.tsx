@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef } from "react";
-import { AnimatePresence } from "framer-motion";
+import React, { useState, useEffect } from "react";
 import useModalStore from "@/store/useModalStore";
 import { RoomContent } from "@/types/content";
 import { calculateNights } from "@/utils/dateUtils";
-import ModalBackdrop from "./ModalBackdrop";
-import DesktopModalContent from "./DesktopModalContent";
-import MobileModalContent from "./MobileModalContent";
+import { CenterModal, SlideUpModal } from "@/components/atoms/Modal";
+import DesktopContent from "./DesktopContent";
+import MobileContent from "./MobileContent";
 
 interface SearchParamsType {
   checkInDate: string;
@@ -47,10 +46,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
   const [isDetailsExpanded, setIsDetailsExpanded] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
-
-  // Refs
-  const modalRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
 
   // Check if we're on desktop
   useEffect(() => {
@@ -101,25 +96,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
       setGuestCount(maxCapacity);
     }
   }, [isOpen, room, isGuestCountEditable, roomCount, searchParams]);
-
-  // Handle click outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (modalRef.current && !contentRef.current?.contains(e.target as Node)) {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.body.style.overflow = "hidden";
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.body.style.overflow = "auto";
-    };
-  }, [isOpen, onClose]);
 
   // Calculate number of nights
   const nights = calculateNights(checkInDate, checkOutDate);
@@ -180,60 +156,12 @@ const BookingModal: React.FC<BookingModalProps> = ({
       ...bookingData,
     });
 
-    // Set step to success - this is what was missing
+    // Set step to success
     setStep("success");
   };
 
-  // Modal animation variants for desktop and mobile
-  const modalVariants = isDesktop
-    ? {
-        hidden: {
-          opacity: 0,
-          scale: 0.95,
-        },
-        visible: {
-          opacity: 1,
-          scale: 1,
-          transition: {
-            type: "spring",
-            damping: 30,
-            stiffness: 500,
-          },
-        },
-        exit: {
-          opacity: 0,
-          scale: 0.95,
-          transition: {
-            duration: 0.2,
-          },
-        },
-      }
-    : {
-        hidden: {
-          y: "100%",
-          opacity: 0,
-        },
-        visible: {
-          y: 0,
-          opacity: 1,
-          transition: {
-            type: "spring",
-            damping: 25,
-            stiffness: 300,
-          },
-        },
-        exit: {
-          y: "100%",
-          opacity: 0,
-          transition: {
-            duration: 0.3,
-          },
-        },
-      };
-
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
-
   // Update modal context when modal opens/closes
+  const setModalOpen = useModalStore((state) => state.setModalOpen);
   useEffect(() => {
     setModalOpen(isOpen);
     return () => {
@@ -241,10 +169,8 @@ const BookingModal: React.FC<BookingModalProps> = ({
     };
   }, [isOpen, setModalOpen]);
 
-  if (!isOpen) return null;
-
-  // Shared props for both desktop and mobile modal
-  const sharedProps = {
+  // Common props for both mobile and desktop content
+  const contentProps = {
     room,
     hotelName,
     step,
@@ -259,39 +185,35 @@ const BookingModal: React.FC<BookingModalProps> = ({
     displayPrice,
     totalPrice,
     isBookingValid,
-    isDetailsExpanded,
-    setIsDetailsExpanded,
     onClose,
   };
 
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-[60]"
-          ref={modalRef}
-          style={{ zIndex: 9999 }}
-        >
-          {/* Backdrop */}
-          <ModalBackdrop onClose={onClose} />
+  // Mobile specific props
+  const mobileContentProps = {
+    ...contentProps,
+    isDetailsExpanded,
+    setIsDetailsExpanded,
+  };
 
-          {/* Modal Content - render desktop or mobile version */}
-          {isDesktop ? (
-            <DesktopModalContent
-              {...sharedProps}
-              contentRef={contentRef}
-              modalVariants={modalVariants}
-            />
-          ) : (
-            <MobileModalContent
-              {...sharedProps}
-              contentRef={contentRef}
-              modalVariants={modalVariants}
-            />
-          )}
-        </div>
-      )}
-    </AnimatePresence>
+  // Render modal based on device type
+  return isDesktop ? (
+    <CenterModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={step === "form" ? "Đặt phòng" : "Đặt phòng thành công"}
+      width="large"
+    >
+      <DesktopContent {...contentProps} />
+    </CenterModal>
+  ) : (
+    <SlideUpModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={step === "form" ? "Đặt phòng" : "Đặt phòng thành công"}
+      height="tall"
+    >
+      <MobileContent {...mobileContentProps} />
+    </SlideUpModal>
   );
 };
 

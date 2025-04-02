@@ -51,7 +51,7 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
     <>
       {/* Mobile optimized header */}
       <div className="sticky top-0 z-10 flex justify-between items-center p-3 border-b border-gray-100 bg-white">
-        <h3 className="font-medium text-gray-800 text-base">
+        <h3 className="font-semibold text-gray-800 text-base sm:text-lg">
           {mode === "range" ? "Chọn thời gian" : "Chọn ngày"}
         </h3>
         <button
@@ -125,7 +125,6 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
             endDate={endDate}
             hoveredDate={hoveredDate}
             selectionState={selectionState}
-            firstSelectedDate={firstSelectedDate}
             minDate={minDate}
             maxDate={maxDate}
             onDateClick={onSelectDay}

@@ -47,9 +47,9 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
   };
 
   return (
-    <>
+    <div className="flex flex-col h-full max-h-[calc(100vh-8rem)] overflow-hidden">
       {/* Fixed Header - Enhanced to be more prominent */}
-      <div className="sticky top-0 z-10 bg-white border-b border-gray-200 shadow-sm">
+      <div className="flex-shrink-0 bg-white border-b border-gray-200 shadow-sm">
         {/* Title and close button - larger font and stronger styling */}
         <div className="flex justify-between items-center p-3 bg-gray-50">
           <h3 className="font-semibold text-gray-800 text-base sm:text-lg">
@@ -121,7 +121,7 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
       </div>
 
       {/* Scrollable Calendar Grid */}
-      <div className="flex-1 overflow-y-auto px-3 py-1">
+      <div className="flex-1 overflow-y-auto px-3 py-2">
         <Calendar
           currentMonth={currentMonth}
           currentYear={currentYear}
@@ -129,7 +129,6 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
           endDate={endDate}
           hoveredDate={hoveredDate}
           selectionState={selectionState}
-          firstSelectedDate={firstSelectedDate}
           minDate={minDate}
           maxDate={maxDate}
           onDateClick={onSelectDay}
@@ -139,7 +138,7 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
       </div>
 
       {/* Fixed Footer - enhanced styling */}
-      <div className="border-t border-gray-200 px-3 pt-3 pb-4 bg-white sticky bottom-0 shadow-inner">
+      <div className="flex-shrink-0 border-t border-gray-200 px-3 pt-3 pb-4 bg-white">
         {/* Footer with helpful buttons - Adjusted sizing for mobile */}
         <div className="flex justify-between mb-3">
           <button
@@ -196,7 +195,7 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
           Xác nhận
         </button>
       </div>
-    </>
+    </div>
   );
 };
 

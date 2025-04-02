@@ -21,10 +21,6 @@ function MyApp({ Component, pageProps }: AppProps) {
   const buttonsPosition = useModalStore((state) => state.buttonsPosition);
 
   useEffect(() => {
-    console.log(`App navigated to: ${router.asPath}`);
-  }, [router.asPath]);
-
-  useEffect(() => {
     setIsMounted(true);
   }, []);
 
