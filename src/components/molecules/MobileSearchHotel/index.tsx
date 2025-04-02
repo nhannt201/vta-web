@@ -1,144 +1,142 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { format } from "date-fns";
-import { getDefaultSearchParams } from "@/utils/queryParamsUtils";
+import { useRouter } from "next/router";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import LocationInput from "@/components/molecules/LocationInput";
+import DateRangePicker from "@/components/molecules/DateRangePicker";
+import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
+
+interface SearchValues {
+  searchTerm: string;
+  checkInDate: Date;
+  checkOutDate: Date;
+  roomCount: number;
+  guestCount: number;
+}
 
 interface MobileSearchHotelProps {
-  initialValues: any;
-  onSubmit: (values: any) => void;
+  initialValues: SearchValues;
+  onSearch: (e: React.FormEvent) => void;
   onClose: () => void;
 }
 
 const MobileSearchHotel: React.FC<MobileSearchHotelProps> = ({
   initialValues,
-  onSubmit,
+  onSearch,
   onClose,
 }) => {
-  // Initialize state with safe default values
-  const [formValues, setFormValues] = useState(() => {
-    const defaults = getDefaultSearchParams();
-
-    return {
-      location: initialValues?.location || "",
-      checkInDate: initialValues?.checkInDate || defaults.checkIn,
-      checkOutDate: initialValues?.checkOutDate || defaults.checkOut,
-      rooms: initialValues?.rooms || defaults.rooms,
-      guests: initialValues?.guests || defaults.guests,
-    };
+  const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState(initialValues.searchTerm);
+  const [searchParams, setSearchParams] = useState({
+    checkInDate: initialValues.checkInDate,
+    checkOutDate: initialValues.checkOutDate,
+    roomCount: initialValues.roomCount,
+    guestCount: initialValues.guestCount,
   });
 
-  // Update our local state when initialValues changes
-  useEffect(() => {
-    if (initialValues) {
-      setFormValues((prev) => ({
-        ...prev,
-        location: initialValues.location || prev.location,
-        checkInDate: initialValues.checkInDate || prev.checkInDate,
-        checkOutDate: initialValues.checkOutDate || prev.checkOutDate,
-        rooms: initialValues.rooms || prev.rooms,
-        guests: initialValues.guests || prev.guests,
-      }));
-    }
-  }, [initialValues]);
+  // Handle date changes
+  const handleDateChange = (startDate: Date, endDate?: Date) => {
+    setSearchParams({
+      ...searchParams,
+      checkInDate: startDate,
+      checkOutDate: endDate || searchParams.checkOutDate,
+    });
+  };
 
-  // Simple form rendering with controlled inputs
+  // Handle room and guest changes
+  const handleRoomChange = (value: number) => {
+    setSearchParams({ ...searchParams, roomCount: value });
+  };
+
+  const handleGuestChange = (value: number) => {
+    setSearchParams({ ...searchParams, guestCount: value });
+  };
+
+  // Form submit handler
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Update URL parameters
+    router.push(
+      {
+        pathname: router.pathname,
+        query: {
+          ...router.query,
+          q: searchTerm,
+          checkIn: format(searchParams.checkInDate, "yyyy-MM-dd"),
+          checkOut: format(searchParams.checkOutDate, "yyyy-MM-dd"),
+          rooms: searchParams.roomCount,
+          guests: searchParams.guestCount,
+        },
+      },
+      undefined,
+      { shallow: true }
+    );
+
+    // Call the onSearch callback
+    onSearch(e);
+
+    // Close the modal
+    onClose();
+  };
+
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-auto p-4 pb-20">
-        <div className="space-y-4">
-          {/* Location input */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Địa điểm</label>
-            <input
-              type="text"
-              value={formValues.location}
-              onChange={(e) =>
-                setFormValues({ ...formValues, location: e.target.value })
-              }
-              className="w-full p-2 border rounded-lg"
-              placeholder="Nhập địa điểm"
-            />
-          </div>
+      <div className="flex-grow p-4 space-y-6">
+        {/* Location Input */}
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            Điểm đến
+          </label>
+          <LocationInput
+            value={searchTerm}
+            onChange={(value) => setSearchTerm(value)}
+            placeholder="Thành phố, địa điểm hoặc tên khách sạn"
+          />
+        </div>
 
-          {/* Date inputs */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Ngày nhận phòng
-              </label>
-              <input
-                type="date"
-                value={formValues.checkInDate}
-                onChange={(e) =>
-                  setFormValues({ ...formValues, checkInDate: e.target.value })
-                }
-                className="w-full p-2 border rounded-lg"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Ngày trả phòng
-              </label>
-              <input
-                type="date"
-                value={formValues.checkOutDate}
-                onChange={(e) =>
-                  setFormValues({ ...formValues, checkOutDate: e.target.value })
-                }
-                className="w-full p-2 border rounded-lg"
-              />
-            </div>
-          </div>
+        {/* Date Range Picker */}
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            Ngày nhận & trả phòng
+          </label>
+          <DateRangePicker
+            mode="range"
+            startDate={searchParams.checkInDate}
+            endDate={searchParams.checkOutDate}
+            onChange={handleDateChange}
+            minDate={new Date()}
+            startPlaceholder="Nhận phòng"
+            endPlaceholder="Trả phòng"
+          />
+        </div>
 
-          {/* Rooms and guests */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium mb-1">Số phòng</label>
-              <input
-                type="number"
-                min={1}
-                value={formValues.rooms}
-                onChange={(e) =>
-                  setFormValues({
-                    ...formValues,
-                    rooms: Number(e.target.value),
-                  })
-                }
-                className="w-full p-2 border rounded-lg"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Số khách</label>
-              <input
-                type="number"
-                min={1}
-                value={formValues.guests}
-                onChange={(e) =>
-                  setFormValues({
-                    ...formValues,
-                    guests: Number(e.target.value),
-                  })
-                }
-                className="w-full p-2 border rounded-lg"
-              />
-            </div>
-          </div>
-
-          {/* Search button */}
-          <button
-            onClick={() => onSubmit(formValues)}
-            className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg mt-4"
-          >
-            Tìm kiếm
-          </button>
+        {/* Rooms & Guests */}
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            Số phòng & khách
+          </label>
+          <RoomsGuestPicker
+            rooms={searchParams.roomCount}
+            guests={searchParams.guestCount}
+            onRoomsChange={handleRoomChange}
+            onGuestsChange={handleGuestChange}
+            maxRooms={5}
+            maxGuests={10}
+            minGuests={1}
+            immediateUpdate={false}
+          />
         </div>
       </div>
 
-      <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t mt-4">
+      {/* Bottom fixed search button */}
+      <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t">
         <button
-          onClick={onClose}
-          className="w-full py-3 border border-gray-300 text-gray-700 font-medium rounded-lg"
+          onClick={handleSubmit}
+          className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg flex items-center justify-center"
         >
-          Đóng
+          <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
+          Tìm kiếm
         </button>
       </div>
     </div>

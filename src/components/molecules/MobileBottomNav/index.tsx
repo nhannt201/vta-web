@@ -1,0 +1,112 @@
+import React, { useState } from "react";
+import {
+  MagnifyingGlassIcon,
+  AdjustmentsHorizontalIcon,
+} from "@heroicons/react/24/outline";
+import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
+import MobileSearchPanel from "@/components/molecules/MobileSearchPanel";
+import MobileFilterPanel from "@/components/molecules/MobileFilterPanel";
+import { FilterValues } from "@/components/molecules/FilterPanel";
+import { Dispatch, SetStateAction } from "react";
+
+interface MobileBottomNavProps {
+  onSearch: (e: React.FormEvent) => void;
+  initialSearchValues: {
+    searchTerm: string;
+    checkInDate: Date;
+    checkOutDate: Date;
+    roomCount: number;
+    guestCount: number;
+  };
+  filters: FilterValues;
+  setFilters: Dispatch<SetStateAction<FilterValues>>;
+  allAmenities: string[];
+  minPrice: number;
+  maxPrice: number;
+  activeFilterCount: number;
+  resetFilters: () => void;
+}
+
+const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
+  onSearch,
+  initialSearchValues,
+  filters,
+  setFilters,
+  allAmenities,
+  minPrice,
+  maxPrice,
+  activeFilterCount,
+  resetFilters,
+}) => {
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+
+  return (
+    <>
+      {/* Mobile Bottom Nav */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40">
+        <div className="grid grid-cols-2 divide-x divide-gray-200">
+          {/* Search Button */}
+          <button
+            onClick={() => setIsSearchModalOpen(true)}
+            className="flex items-center justify-center py-3 text-gray-700 hover:bg-gray-50"
+          >
+            <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
+            <span className="font-medium">Tìm kiếm</span>
+          </button>
+
+          {/* Filter Button */}
+          <button
+            onClick={() => setIsFilterModalOpen(true)}
+            className="flex items-center justify-center py-3 text-gray-700 hover:bg-gray-50"
+          >
+            <AdjustmentsHorizontalIcon className="h-5 w-5 mr-2" />
+            <span className="font-medium">Bộ lọc</span>
+            {activeFilterCount > 0 && (
+              <span className="ml-2 bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Search Modal */}
+      <SlideUpModal
+        isOpen={isSearchModalOpen}
+        onClose={() => setIsSearchModalOpen(false)}
+        title="Tìm kiếm khách sạn"
+        height="tall"
+      >
+        <MobileSearchPanel
+          initialValues={initialSearchValues}
+          onSearch={(e) => {
+            onSearch(e);
+            setIsSearchModalOpen(false);
+          }}
+        />
+      </SlideUpModal>
+
+      {/* Filter Modal */}
+      <SlideUpModal
+        isOpen={isFilterModalOpen}
+        onClose={() => setIsFilterModalOpen(false)}
+        title="Bộ lọc tìm kiếm"
+        height="tall"
+      >
+        <MobileFilterPanel
+          filters={filters}
+          setFilters={setFilters}
+          allAmenities={allAmenities}
+          minPrice={minPrice}
+          maxPrice={maxPrice}
+          activeFilterCount={activeFilterCount}
+          resetFilters={resetFilters}
+          onClose={() => setIsFilterModalOpen(false)}
+        />
+      </SlideUpModal>
+    </>
+  );
+};
+
+export default MobileBottomNav;

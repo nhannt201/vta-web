@@ -3,18 +3,18 @@ import { useRouter } from "next/router";
 import {
   CalendarDaysIcon,
   UserGroupIcon,
-  FunnelIcon,
   ArchiveBoxXMarkIcon,
 } from "@heroicons/react/24/outline";
 import { mockHotelData } from "@/data/mock/hotels";
 import { HotelContent } from "@/types/content";
 import { format, addDays, isValid, parseISO } from "date-fns";
 import HotelCard from "@/components/molecules/HotelCard";
-import FilterPanel from "@/components/molecules/FilterPanel";
+import FilterPanel, { FilterValues } from "@/components/molecules/FilterPanel";
 import ExploreStays from "@/components/templates/HotelDetailTemplate/ExploreStays";
 import SearchHotel from "@/components/templates/HotelSearchTemplate/SearchHotel";
 import HotelPreviewModal from "@/components/molecules/HotelPreviewModal";
 import useModalStore from "@/store/useModalStore";
+import MobileBottomNav from "@/components/molecules/MobileBottomNav";
 
 // Default search parameters
 const DEFAULT_SEARCH_PARAMS = {
@@ -50,16 +50,14 @@ const HotelSearchTemplate = () => {
   // Applied search parameters (that affect results)
   const [appliedSearchTerm, setAppliedSearchTerm] = useState("");
 
-  // Filters state
-  const [filters, setFilters] = useState({
+  // Filters state - Update to match FilterValues interface
+  const [filters, setFilters] = useState<FilterValues>({
     stars: [] as number[],
     amenities: [] as string[],
     priceRange: [0, 10000000] as [number, number],
-    sortByPrice: "asc" as "asc" | "desc",
     type: "",
   });
 
-  const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // UI search params state (not yet applied)
@@ -81,6 +79,21 @@ const HotelSearchTemplate = () => {
   // Add state for modal
   const [previewHotel, setPreviewHotel] = useState<HotelContent | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Add state for mobile view
+  const [isMobileView, setIsMobileView] = useState(false);
+
+  // Add this effect to check for mobile view
+  useEffect(() => {
+    const checkMobileView = () => {
+      setIsMobileView(window.innerWidth <= 1024);
+    };
+
+    checkMobileView();
+    window.addEventListener("resize", checkMobileView);
+
+    return () => window.removeEventListener("resize", checkMobileView);
+  }, []);
 
   // Get all hotels
   const hotels = mockHotelData.filter(
@@ -269,25 +282,25 @@ const HotelSearchTemplate = () => {
   };
 
   // Sort hotels
-  const getSortedHotels = () => {
-    const filtered = getFilteredHotels();
-    return [...filtered].sort((a, b) => {
-      // Calculate price with discount
-      const getEffectivePrice = (hotel: HotelContent) => {
-        const basePrice = hotel.priceRange.min;
-        return hotel.discount
-          ? basePrice * (1 - hotel.discount / 100)
-          : basePrice;
-      };
+  // const getSortedHotels = () => {
+  //   const filtered = getFilteredHotels();
+  //   return [...filtered].sort((a, b) => {
+  //     // Calculate price with discount
+  //     const getEffectivePrice = (hotel: HotelContent) => {
+  //       const basePrice = hotel.priceRange.min;
+  //       return hotel.discount
+  //         ? basePrice * (1 - hotel.discount / 100)
+  //         : basePrice;
+  //     };
 
-      const priceA = getEffectivePrice(a);
-      const priceB = getEffectivePrice(b);
+  //     const priceA = getEffectivePrice(a);
+  //     const priceB = getEffectivePrice(b);
 
-      return filters.sortByPrice === "asc" ? priceA - priceB : priceB - priceA;
-    });
-  };
+  //     return filters.sortByPrice === "asc" ? priceA - priceB : priceB - priceA;
+  //   });
+  // };
 
-  const filteredAndSortedHotels = getSortedHotels();
+  const filteredAndSortedHotels = getFilteredHotels();
 
   // Handle opening the preview modal
   const handleQuickView = (hotel: HotelContent) => {
@@ -325,7 +338,6 @@ const HotelSearchTemplate = () => {
       stars: [],
       amenities: [],
       priceRange: [minPrice, maxPrice],
-      sortByPrice: "asc",
       type: "",
     });
     setSearchTerm("");
@@ -360,63 +372,40 @@ const HotelSearchTemplate = () => {
 
   const activeFilterCount = getActiveFilterCount();
 
-  // Toggle mobile filters
-  const toggleMobileFilters = () => {
-    setShowFiltersOnMobile(!showFiltersOnMobile);
-  };
-
   return (
     <div className="min-h-screen">
       <div className="container mx-auto py-6 px-4">
-        {/* Search section - updated to horizontal layout */}
-        <div className="mb-8 bg-white p-4 rounded-xl shadow-md">
-          <SearchHotel
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            searchParams={searchParams}
-            setSearchParams={setSearchParams}
-            onSearch={handleSearch}
-          />
-        </div>
-
-        {/* Filter button for mobile - only visible on small screens */}
-        <div className="lg:hidden mb-4">
-          <button
-            onClick={toggleMobileFilters}
-            className="w-full flex items-center justify-center gap-2 bg-white p-3 rounded-lg shadow-md"
-          >
-            <FunnelIcon className="h-5 w-5 text-gray-600" />
-            <span className="font-medium">Bộ lọc</span>
-            {activeFilterCount > 0 && (
-              <span className="bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
-        </div>
-
-        <div className="lg:flex gap-6">
-          {/* Filter sidebar - hidden on mobile unless toggled */}
-          <div
-            className={`lg:w-1/4 mb-6 lg:mb-0 ${
-              showFiltersOnMobile ? "block" : "hidden lg:block"
-            }`}
-          >
-            <FilterPanel
-              filters={filters}
-              setFilters={setFilters}
-              allAmenities={allAmenities}
-              minPrice={minPrice}
-              maxPrice={maxPrice}
-              activeFilterCount={activeFilterCount}
-              resetFilters={resetFilters}
-              onClose={toggleMobileFilters}
-              isMobile={showFiltersOnMobile}
+        {/* Search section - only show on non-mobile */}
+        {!isMobileView && (
+          <div className="mb-8 bg-white p-4 rounded-xl shadow-md">
+            <SearchHotel
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              searchParams={searchParams}
+              setSearchParams={setSearchParams}
+              onSearch={handleSearch}
             />
           </div>
+        )}
+
+        <div className="lg:flex gap-6">
+          {/* Filter sidebar - hidden on mobile */}
+          {!isMobileView && (
+            <div className="lg:w-1/4 mb-6 lg:mb-0">
+              <FilterPanel
+                filters={filters}
+                setFilters={setFilters}
+                allAmenities={allAmenities}
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+                activeFilterCount={activeFilterCount}
+                resetFilters={resetFilters}
+              />
+            </div>
+          )}
 
           {/* Hotel list */}
-          <div className="lg:w-3/4">
+          <div className={isMobileView ? "w-full" : "lg:w-3/4"}>
             <div className="bg-white p-4 rounded-xl shadow-md mb-6">
               <div className="flex justify-between items-center">
                 <h1 className="text-xl font-bold">
@@ -525,6 +514,27 @@ const HotelSearchTemplate = () => {
         onPrevious={handlePreviousHotel}
         onNext={handleNextHotel}
       />
+
+      {/* Mobile Bottom Navigation - only visible on mobile screens */}
+      {isMobileView && (
+        <MobileBottomNav
+          onSearch={handleSearch}
+          initialSearchValues={{
+            searchTerm,
+            checkInDate: searchParams.checkInDate,
+            checkOutDate: searchParams.checkOutDate,
+            roomCount: searchParams.roomCount,
+            guestCount: searchParams.guestCount,
+          }}
+          filters={filters}
+          setFilters={setFilters}
+          allAmenities={allAmenities}
+          minPrice={minPrice}
+          maxPrice={maxPrice}
+          activeFilterCount={activeFilterCount}
+          resetFilters={resetFilters}
+        />
+      )}
 
       {/* Custom scrollbar styles */}
       <style jsx global>{`
