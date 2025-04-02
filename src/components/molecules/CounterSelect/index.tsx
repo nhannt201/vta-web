@@ -49,7 +49,7 @@ const CounterSelect: React.FC<CounterSelectProps> = ({
       }, 3000); // Tự động đóng sau 3 giây nếu không có tương tác
       return () => clearTimeout(timer);
     }
-  }, [rooms, guests]);
+  }, [rooms, guests, isOpen]);
 
   const handleRoomChange = (change: number) => {
     const newValue = rooms + change;

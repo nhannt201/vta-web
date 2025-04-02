@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -39,6 +39,29 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
     return () => window.removeEventListener("resize", checkDeviceType);
   }, []);
 
+  // Filter images to remove duplicates
+  const uniqueImages = [...new Set(images)];
+
+  // Helper function to navigate through gallery
+  const navigateGallery = useCallback(
+    (direction: number) => {
+      const newIndex =
+        (currentIndex + direction + uniqueImages.length) % uniqueImages.length;
+      setCurrentIndex(newIndex);
+    },
+    [currentIndex, uniqueImages.length]
+  );
+
+  // Handle fullscreen toggle - prevent body scroll when in fullscreen
+  const toggleFullscreen = () => {
+    if (fullscreen) {
+      document.body.style.overflow = "auto";
+    } else {
+      document.body.style.overflow = "hidden";
+    }
+    setFullscreen(!fullscreen);
+  };
+
   // Handle keyboard navigation in fullscreen mode
   useEffect(() => {
     if (!fullscreen) return;
@@ -55,27 +78,7 @@ const EnhancedImageGallery: React.FC<EnhancedImageGalleryProps> = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [fullscreen, currentIndex]);
-
-  // Helper function to navigate through gallery
-  const navigateGallery = (direction: number) => {
-    const newIndex =
-      (currentIndex + direction + uniqueImages.length) % uniqueImages.length;
-    setCurrentIndex(newIndex);
-  };
-
-  // Handle fullscreen toggle - prevent body scroll when in fullscreen
-  const toggleFullscreen = () => {
-    if (fullscreen) {
-      document.body.style.overflow = "auto";
-    } else {
-      document.body.style.overflow = "hidden";
-    }
-    setFullscreen(!fullscreen);
-  };
-
-  // Filter images to remove duplicates
-  const uniqueImages = [...new Set(images)];
+  }, [fullscreen, currentIndex, navigateGallery]);
 
   // Limit thumbnail images based on screen size
   const maxThumbnails = isMobile ? 2 : isTablet ? 3 : 5;

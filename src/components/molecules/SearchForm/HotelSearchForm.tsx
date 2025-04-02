@@ -65,7 +65,7 @@ const HotelSearchForm: React.FC = () => {
       if (typeof checkIn === "string" && checkIn) {
         try {
           setCheckInDate(new Date(checkIn));
-        } catch (error) {
+        } catch {
           console.warn("Invalid checkIn date format in URL");
         }
       }
@@ -73,7 +73,7 @@ const HotelSearchForm: React.FC = () => {
       if (typeof checkOut === "string" && checkOut) {
         try {
           setCheckOutDate(new Date(checkOut));
-        } catch (error) {
+        } catch {
           console.warn("Invalid checkOut date format in URL");
         }
       }

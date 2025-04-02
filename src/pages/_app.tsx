@@ -18,22 +18,16 @@ function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
 
-  // Use the position from store instead of screen size
   const buttonsPosition = useModalStore((state) => state.buttonsPosition);
-  // const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
 
-  // Reset position to default "bottom" on route change
   useEffect(() => {
-    // Simple analytics tracking (would be replaced with real analytics)
     console.log(`App navigated to: ${router.asPath}`);
   }, [router.asPath]);
 
-  // Wait for component to mount for client-side rendering
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  // Only render client-side
   if (!isMounted) return null;
 
   return (
@@ -55,7 +49,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         )}
       </main>
       <Footer />
-      {/* Position action buttons based on store setting */}
+
       <FixedActionButtons customPosition={buttonsPosition} />
     </>
   );

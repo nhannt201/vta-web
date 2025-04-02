@@ -6,7 +6,7 @@ import LocationInput from "@/components/molecules/LocationInput";
 import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
 import { format } from "date-fns";
 
-interface HotelSearchFormHorizontalProps {
+interface SearchHotelProps {
   searchTerm: string;
   setSearchTerm: (value: string) => void;
   searchParams: {
@@ -27,7 +27,7 @@ interface HotelSearchFormHorizontalProps {
   layout?: "vertical" | "horizontal"; // Add layout prop
 }
 
-const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
+const SearchHotel: React.FC<SearchHotelProps> = ({
   searchTerm,
   setSearchTerm,
   searchParams,
@@ -203,4 +203,4 @@ const HotelSearchFormHorizontal: React.FC<HotelSearchFormHorizontalProps> = ({
   );
 };
 
-export default HotelSearchFormHorizontal;
+export default SearchHotel;

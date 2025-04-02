@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   UserGroupIcon,
   ChevronDownIcon,
@@ -55,6 +55,22 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     };
   }, []);
 
+  const handleClose = useCallback(() => {
+    // For desktop dropdown, apply changes immediately
+    if (!isMobile && !immediateUpdate) {
+      onRoomsChange(localRooms);
+      onGuestsChange(localGuests);
+    }
+    setIsOpen(false);
+  }, [
+    isMobile,
+    immediateUpdate,
+    localRooms,
+    localGuests,
+    onRoomsChange,
+    onGuestsChange,
+  ]);
+
   // Handle click outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -82,7 +98,7 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
         setModalOpen(false); // Restore FixedActionButtons
       }
     };
-  }, [isOpen, isMobile, setModalOpen]);
+  }, [isOpen, isMobile, setModalOpen, handleClose]);
 
   // Initialize local state when props change
   useEffect(() => {
@@ -99,15 +115,6 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     // Apply all changes
     onRoomsChange(localRooms);
     onGuestsChange(localGuests);
-    setIsOpen(false);
-  };
-
-  const handleClose = () => {
-    // For desktop dropdown, apply changes immediately
-    if (!isMobile && !immediateUpdate) {
-      onRoomsChange(localRooms);
-      onGuestsChange(localGuests);
-    }
     setIsOpen(false);
   };
 

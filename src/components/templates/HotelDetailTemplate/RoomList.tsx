@@ -5,14 +5,10 @@ import {
   UserGroupIcon,
   ArrowRightIcon,
   ArrowsPointingOutIcon,
-  XMarkIcon,
   HomeModernIcon,
   CheckBadgeIcon,
-  ExclamationTriangleIcon,
-  PhoneIcon,
 } from "@heroicons/react/24/outline";
 import { RoomContent } from "@/types/content";
-import { calculateNights } from "@/utils/dateUtils";
 import BookingModal from "@/components/molecules/BookingModal";
 import { AnimatePresence } from "framer-motion";
 import useModalStore from "@/store/useModalStore";
@@ -37,9 +33,7 @@ const RoomList: React.FC<RoomListProps> = ({
   searchParams,
 }) => {
   const router = useRouter();
-  // State for search parameters retrieved from URL
-  const [checkInDate, setCheckInDate] = useState(searchParams.checkInDate);
-  const [checkOutDate, setCheckOutDate] = useState(searchParams.checkOutDate);
+
   const [roomCount, setRoomCount] = useState(searchParams.roomCount);
   const [guestCount, setGuestCount] = useState(searchParams.guestCount);
 
@@ -61,7 +55,6 @@ const RoomList: React.FC<RoomListProps> = ({
   const [activeRoomForDetail, setActiveRoomForDetail] =
     useState<RoomContent | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
   const detailModalRef = useRef<HTMLDivElement>(null);
 
   // Use global modal state
@@ -69,7 +62,6 @@ const RoomList: React.FC<RoomListProps> = ({
 
   // Check if we're on mobile - change threshold to 1024px
   useEffect(() => {
-    setIsMounted(true);
     const checkIfMobile = () => {
       setIsMobile(window.innerWidth <= 1024); // Changed from 768 to 1024
     };
@@ -84,14 +76,9 @@ const RoomList: React.FC<RoomListProps> = ({
 
   // Update local state when searchParams changes
   useEffect(() => {
-    setCheckInDate(searchParams.checkInDate);
-    setCheckOutDate(searchParams.checkOutDate);
     setRoomCount(searchParams.roomCount);
     setGuestCount(searchParams.guestCount);
   }, [searchParams]);
-
-  // Tính số đêm lưu trú
-  const nights = calculateNights(checkInDate, checkOutDate);
 
   // Tính tỷ lệ khách/phòng mong muốn
   const desiredGuestsPerRoom = guestCount / roomCount;

@@ -48,3 +48,5 @@ export interface RoomContent {
   checkInTime?: string; // Giờ nhận phòng cụ thể cho loại phòng (nếu khác với khách sạn)
   checkOutTime?: string; // Giờ trả phòng cụ thể cho loại phòng (nếu khác với khách sạn)
 }
+
+export type ContentItem = HotelContent;

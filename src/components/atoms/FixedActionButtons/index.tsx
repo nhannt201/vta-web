@@ -68,7 +68,6 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
-  const isAnyModalOpen = useModalStore((state) => state.isAnyModalOpen);
   const isModalOpen = useModalStore((state) => state.isModalOpen);
 
   // Contact options with optimized icons and colors including chat

@@ -1,5 +1,5 @@
 import React, { RefObject } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, Variants } from "framer-motion";
 import Image from "next/image";
 import {
   XMarkIcon,
@@ -12,7 +12,7 @@ import { formatDate } from "@/utils/dateUtils";
 
 interface MobileModalContentProps {
   contentRef: RefObject<HTMLDivElement>;
-  modalVariants: any;
+  modalVariants: Variants;
   room: RoomContent;
   hotelName: string;
   step: "form" | "success";

@@ -1,17 +1,15 @@
-import React from 'react';
-import { ContentItem } from '@/types/content';
-import HotelDetailPage from './HotelDetailPage';
-
+import React from "react";
+import { ContentItem } from "@/types/content";
+import HotelDetailPage from "./HotelDetailTemplate";
 
 interface ContentTemplateProps {
   content: ContentItem;
 }
 
 const ContentTemplate: React.FC<ContentTemplateProps> = ({ content }) => {
-  
   // Handle other content types
   switch (content.contentType) {
-    case 'hotel':
+    case "hotel":
       return <HotelDetailPage content={content} />;
     default:
       return (

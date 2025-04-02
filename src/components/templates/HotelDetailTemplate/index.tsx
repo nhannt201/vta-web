@@ -56,7 +56,7 @@ const getAmenityIcon = (amenity: string) => {
   );
 };
 
-interface HotelDetailPageProps {
+interface HotelDetailTemplateProps {
   content: HotelContent;
 }
 
@@ -68,7 +68,7 @@ const DEFAULT_SEARCH_PARAMS = {
   guestCount: 1,
 };
 
-function HotelDetailPage({ content }: HotelDetailPageProps) {
+function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
   const router = useRouter();
   const { query } = router;
   const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
@@ -203,7 +203,7 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
         { shallow: true }
       );
     }
-  }, [router.isReady, query, router]);
+  }, [router.isReady, query, router, searchParams]);
 
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -391,4 +391,4 @@ function HotelDetailPage({ content }: HotelDetailPageProps) {
   );
 }
 
-export default HotelDetailPage;
+export default HotelDetailTemplate;
