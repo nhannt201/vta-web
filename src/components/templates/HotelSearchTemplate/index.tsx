@@ -9,6 +9,7 @@ import { mockHotelData } from "@/data/mock/hotels";
 import { HotelContent } from "@/types/content";
 import { format, addDays, isValid, parseISO } from "date-fns";
 import HotelCard from "@/components/molecules/HotelCard";
+import HotelCardSkeleton from "@/components/molecules/HotelCardSkeleton";
 import FilterPanel, { FilterValues } from "@/components/molecules/FilterPanel";
 import ExploreStays from "@/components/templates/HotelDetailTemplate/ExploreStays";
 import SearchHotel from "@/components/templates/HotelSearchTemplate/SearchHotel";
@@ -281,26 +282,7 @@ const HotelSearchTemplate = () => {
     });
   };
 
-  // Sort hotels
-  // const getSortedHotels = () => {
-  //   const filtered = getFilteredHotels();
-  //   return [...filtered].sort((a, b) => {
-  //     // Calculate price with discount
-  //     const getEffectivePrice = (hotel: HotelContent) => {
-  //       const basePrice = hotel.priceRange.min;
-  //       return hotel.discount
-  //         ? basePrice * (1 - hotel.discount / 100)
-  //         : basePrice;
-  //     };
-
-  //     const priceA = getEffectivePrice(a);
-  //     const priceB = getEffectivePrice(b);
-
-  //     return filters.sortByPrice === "asc" ? priceA - priceB : priceB - priceA;
-  //   });
-  // };
-
-  const filteredAndSortedHotels = getFilteredHotels();
+  const filteredHotels = getFilteredHotels();
 
   // Handle opening the preview modal
   const handleQuickView = (hotel: HotelContent) => {
@@ -312,11 +294,11 @@ const HotelSearchTemplate = () => {
   const handlePreviousHotel = () => {
     if (!previewHotel) return;
 
-    const currentIndex = filteredAndSortedHotels.findIndex(
+    const currentIndex = filteredHotels.findIndex(
       (h) => h.id === previewHotel.id
     );
     if (currentIndex > 0) {
-      setPreviewHotel(filteredAndSortedHotels[currentIndex - 1]);
+      setPreviewHotel(filteredHotels[currentIndex - 1]);
     }
   };
 
@@ -324,11 +306,11 @@ const HotelSearchTemplate = () => {
   const handleNextHotel = () => {
     if (!previewHotel) return;
 
-    const currentIndex = filteredAndSortedHotels.findIndex(
+    const currentIndex = filteredHotels.findIndex(
       (h) => h.id === previewHotel.id
     );
-    if (currentIndex < filteredAndSortedHotels.length - 1) {
-      setPreviewHotel(filteredAndSortedHotels[currentIndex + 1]);
+    if (currentIndex < filteredHotels.length - 1) {
+      setPreviewHotel(filteredHotels[currentIndex + 1]);
     }
   };
 
@@ -410,11 +392,11 @@ const HotelSearchTemplate = () => {
               <div className="flex justify-between items-center">
                 <h1 className="text-xl font-bold">
                   {appliedSearchTerm
-                    ? `Chỗ ở tại "${appliedSearchTerm}"`
+                    ? `Kết quả tìm kiếm cho "${appliedSearchTerm}"`
                     : "Kết quả tìm kiếm"}
                 </h1>
                 <div className="text-gray-600 text-sm">
-                  Tìm thấy {filteredAndSortedHotels.length} khách sạn
+                  Tìm thấy {filteredHotels.length} khách sạn
                 </div>
               </div>
 
@@ -439,35 +421,15 @@ const HotelSearchTemplate = () => {
             </div>
 
             {loading ? (
-              // Loading skeleton
-              <div className="space-y-6">
-                {[...Array(4)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="bg-white rounded-lg overflow-hidden shadow-md animate-pulse"
-                  >
-                    <div className="w-full h-48 bg-gray-200" />
-                    <div className="p-4">
-                      <div className="h-4 bg-gray-200 rounded w-1/4 mb-2" />
-                      <div className="h-6 bg-gray-200 rounded w-3/4 mb-2" />
-                      <div className="h-4 bg-gray-200 rounded w-1/2 mb-3" />
-                      <div className="flex gap-1 mb-3">
-                        <div className="h-4 bg-gray-200 rounded w-16" />
-                        <div className="h-4 bg-gray-200 rounded w-16" />
-                        <div className="h-4 bg-gray-200 rounded w-16" />
-                      </div>
-                      <div className="h-px bg-gray-200 mb-3" />
-                      <div className="flex justify-between">
-                        <div className="h-6 bg-gray-200 rounded w-20" />
-                        <div className="h-8 bg-gray-200 rounded w-24" />
-                      </div>
-                    </div>
-                  </div>
+              // Loading skeleton grid - matches the actual content grid
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <HotelCardSkeleton key={i} />
                 ))}
               </div>
-            ) : filteredAndSortedHotels.length > 0 ? (
+            ) : filteredHotels.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredAndSortedHotels.map((hotel) => (
+                {filteredHotels.map((hotel) => (
                   <HotelCard
                     key={hotel.id}
                     hotel={hotel}
@@ -510,7 +472,7 @@ const HotelSearchTemplate = () => {
           setModalOpen(false);
         }}
         hotel={previewHotel}
-        hotels={filteredAndSortedHotels}
+        hotels={filteredHotels}
         onPrevious={handlePreviousHotel}
         onNext={handleNextHotel}
       />

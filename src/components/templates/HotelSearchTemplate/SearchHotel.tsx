@@ -125,7 +125,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
           maxRooms={5}
           maxGuests={10}
           minGuests={1}
-          immediateUpdate={false}
+          // immediateUpdate={false}
         />
       </div>
 
@@ -133,7 +133,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
       <div className="md:w-auto">
         <button
           type="submit"
-          className="w-full md:w-auto cursor-pointer bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 md:px-4 text-sm rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center whitespace-nowrap"
+          className="w-full md:w-auto cursor-pointer bg-blue-600 hover:bg-blue-700 text-white py-3 px-3 md:px-6 text-sm rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center whitespace-nowrap h-[42px] md:h-[46px]"
         >
           <MagnifyingGlassIcon className="h-4 w-4 mr-1" />
           Tìm kiếm

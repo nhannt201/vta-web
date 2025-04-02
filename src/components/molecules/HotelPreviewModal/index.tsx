@@ -398,7 +398,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
           isOpen={isOpen}
           onClose={onClose}
           title={hotel.title}
-          width="large"
+          width="xlarge"
           contentClassName="p-0"
         >
           <div className="flex flex-col h-full max-h-[85vh]">
