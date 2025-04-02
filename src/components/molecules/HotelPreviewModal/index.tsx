@@ -105,14 +105,12 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
       : hotel.priceRange.min;
 
   // Create query params for detail link using the utility
-  const detailUrl = `/hotels/${formatSlugPath(hotel?.slug)}?${createQueryString(
-    {
-      checkIn: checkIn as string,
-      checkOut: checkOut as string,
-      rooms: rooms as string,
-      guests: guests as string,
-    }
-  )}`;
+  const detailUrl = `/${formatSlugPath(hotel?.slug)}?${createQueryString({
+    checkIn: checkIn as string,
+    checkOut: checkOut as string,
+    rooms: rooms as string,
+    guests: guests as string,
+  })}`;
 
   // Image viewer handler
   const openImageViewer = (index: number) => {
@@ -338,6 +336,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
               className={`${
                 isMobile ? "w-1/2" : "w-1/3"
               } py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-center`}
+              target="_blank"
             >
               Xem chi tiết
             </Link>

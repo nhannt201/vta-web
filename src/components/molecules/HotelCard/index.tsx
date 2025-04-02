@@ -55,7 +55,7 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
   };
 
   // Create detail URL with query params
-  const detailUrl = `/hotels/${formatSlugPath(hotel.slug)}?${createQueryString({
+  const detailUrl = `/${formatSlugPath(hotel.slug)}?${createQueryString({
     checkIn: checkIn as string,
     checkOut: checkOut as string,
     rooms: rooms as string,
@@ -136,7 +136,7 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
           <Link
             href={detailUrl}
             className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-            onClick={(e) => e.stopPropagation()}
+            target="_blank"
           >
             Xem chi tiết
           </Link>
