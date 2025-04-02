@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   MagnifyingGlassIcon,
   AdjustmentsHorizontalIcon,
@@ -8,6 +8,7 @@ import MobileSearchPanel from "@/components/molecules/MobileSearchPanel";
 import MobileFilterPanel from "@/components/molecules/MobileFilterPanel";
 import { FilterValues } from "@/components/molecules/FilterPanel";
 import { Dispatch, SetStateAction } from "react";
+import useModalStore from "@/store/useModalStore";
 
 interface MobileBottomNavProps {
   onSearch: (e: React.FormEvent) => void;
@@ -40,6 +41,11 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 }) => {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+
+  const setModalOpen = useModalStore((state) => state.setModalOpen);
+  useEffect(() => {
+    setModalOpen(isSearchModalOpen || isFilterModalOpen);
+  }, [setModalOpen, isFilterModalOpen, isSearchModalOpen]);
 
   return (
     <>
