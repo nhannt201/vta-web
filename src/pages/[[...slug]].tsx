@@ -91,13 +91,6 @@ export const getStaticProps: GetStaticProps<DynamicPageProps> = async ({
   // Handle all other paths
   const slugArray = Array.isArray(params.slug) ? params.slug : [params.slug];
 
-  //   // Block access to internal template structure
-  //   if (slugArray[0] === 'templates') {
-  //     return {
-  //       notFound: true
-  //     };
-  //   }
-
   const content = findContentBySlug(slugArray);
 
   if (!content) {
