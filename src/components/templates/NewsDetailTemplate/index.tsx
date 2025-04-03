@@ -130,7 +130,7 @@ const NewsDetailTemplate: React.FC = () => {
     <MainLayout>
       {/* Mobile Table of Contents Toggle Button - Positioned right below header */}
       {tableOfContents.length > 0 && (
-        <div className="lg:hidden sticky top-16 md:top-20 z-40 bg-white shadow-sm border-b border-gray-200">
+        <div className="lg:hidden sticky top-16 md:top-20 z-40 bg-white shadow-sm border-b border-gray-200 border border-gray-200">
           <div className="container mx-auto px-4">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

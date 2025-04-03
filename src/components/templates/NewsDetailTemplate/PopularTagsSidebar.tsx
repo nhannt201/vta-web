@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { Subtitle } from "@/components/atoms/Typography";
 
 interface PopularTagsSidebarProps {
   tags: string[];
@@ -8,9 +7,11 @@ interface PopularTagsSidebarProps {
 
 const PopularTagsSidebar: React.FC<PopularTagsSidebarProps> = ({ tags }) => {
   return (
-    <div className="bg-white rounded-xl shadow-sm overflow-hidden z-10 relative">
-      <div className="p-4 sm:p-6">
-        <Subtitle className="mb-3 sm:mb-4">Tags phổ biến</Subtitle>
+    <div className="bg-white rounded-xl shadow-sm overflow-hidden z-10 relative border border-gray-200">
+      <div className="p-4 sm:p-5">
+        <h3 className="text-base font-semibold mb-2 text-gray-800">
+          Tags phổ biến
+        </h3>
         <div className="flex flex-wrap gap-2">
           {tags.map((tag) => (
             <Link

@@ -11,10 +11,10 @@ import {
   StarIcon,
   MapPinIcon,
   TagIcon,
-  WifiIcon,
-  TvIcon,
+  // WifiIcon,
+  // TvIcon,
   HomeModernIcon,
-  SparklesIcon,
+  // SparklesIcon,
   HeartIcon,
   ShareIcon,
 } from "@heroicons/react/24/solid";
@@ -24,26 +24,26 @@ import useModalStore from "@/store/useModalStore";
 // Improved amenity icon mapping with better visual styling
 const getAmenityIcon = (amenity: string) => {
   const iconMap: Record<string, JSX.Element> = {
-    "Wifi miễn phí": (
-      <div className="h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-        <WifiIcon className="h-4 w-4 text-blue-600" />
-      </div>
-    ),
-    "Hồ bơi": (
-      <div className="h-8 w-8 bg-cyan-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-        <SparklesIcon className="h-4 w-4 text-cyan-600" />
-      </div>
-    ),
-    "TV màn hình phẳng": (
-      <div className="h-8 w-8 bg-purple-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-        <TvIcon className="h-4 w-4 text-purple-600" />
-      </div>
-    ),
-    "Điều hòa": (
-      <div className="h-8 w-8 bg-green-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-        <HomeModernIcon className="h-4 w-4 text-green-600" />
-      </div>
-    ),
+    // "Wifi miễn phí": (
+    //   <div className="h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+    //     <WifiIcon className="h-4 w-4 text-blue-600" />
+    //   </div>
+    // ),
+    // "Hồ bơi": (
+    //   <div className="h-8 w-8 bg-cyan-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+    //     <SparklesIcon className="h-4 w-4 text-cyan-600" />
+    //   </div>
+    // ),
+    // "TV màn hình phẳng": (
+    //   <div className="h-8 w-8 bg-purple-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+    //     <TvIcon className="h-4 w-4 text-purple-600" />
+    //   </div>
+    // ),
+    // "Điều hòa": (
+    //   <div className="h-8 w-8 bg-green-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+    //     <HomeModernIcon className="h-4 w-4 text-green-600" />
+    //   </div>
+    // ),
     // Add more amenity icons as needed
   };
 
@@ -341,7 +341,7 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
             {/* Amenities in separate card - improved UI */}
             <div className="bg-white rounded-xl shadow-md p-6 mb-6">
               <h2 className="text-xl font-semibold mb-5 flex items-center">
-                <HomeModernIcon className="h-5 w-5 text-blue-500 mr-2" />
+                <HomeModernIcon className="h-5 w-5  mr-2" />
                 Tiện ích khách sạn
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">

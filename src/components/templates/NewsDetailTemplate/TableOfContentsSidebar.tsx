@@ -25,13 +25,17 @@ const TableOfContentsSidebar: React.FC<TableOfContentsSidebarProps> = ({
   return (
     <div
       className={`${
-        isMobileDropdown ? "" : "bg-white rounded-xl shadow-sm overflow-hidden"
+        isMobileDropdown
+          ? ""
+          : "bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200"
       } ${className}`}
     >
       {/* Completely removed padding when in mobile dropdown mode */}
       <div className={isMobileDropdown ? "" : "p-4 sm:p-5"}>
         {!hideHeading && (
-          <h3 className="text-lg font-semibold mb-3 sm:mb-4">Mục lục</h3>
+          <h3 className="text-base font-semibold mb-2 text-gray-800">
+            Mục lục
+          </h3>
         )}
         {/* Increased max height and added padding only to the sides */}
         <nav

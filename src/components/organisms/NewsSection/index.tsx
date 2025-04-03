@@ -191,7 +191,7 @@ const NewsSection = () => {
           <div className="mt-6 md:mt-0">
             <Button
               variant="outline"
-              href="/news"
+              href="/tin-tuc"
               className="border-blue-500 text-blue-600 hover:bg-blue-50"
             >
               Xem tất cả tin tức

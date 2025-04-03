@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { NearbyPlace } from "@/types/content";
 import {
-  MapPinIcon,
   ArrowPathRoundedSquareIcon,
   BuildingStorefrontIcon,
   BeakerIcon,
@@ -9,6 +8,8 @@ import {
   SparklesIcon,
   GlobeAsiaAustraliaIcon,
 } from "@heroicons/react/24/outline";
+
+import { MapPinIcon } from "@heroicons/react/24/solid";
 
 interface NearbyPlacesProps {
   nearbyPlaces: NearbyPlace[];

@@ -1,7 +1,6 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Subtitle } from "@/components/atoms/Typography";
 import { NewsContentItem } from "@/types/content";
 
 interface RelatedArticlesSidebarProps {
@@ -12,9 +11,11 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
   articles,
 }) => {
   return (
-    <div className="bg-white rounded-xl shadow-sm overflow-hidden z-10 relative">
-      <div className="p-4 sm:p-6">
-        <Subtitle className="mb-3 sm:mb-4">Bài viết liên quan</Subtitle>
+    <div className="bg-white rounded-xl shadow-sm overflow-hidden z-10 relative border border-gray-200">
+      <div className="p-4 sm:p-5">
+        <h3 className="text-base font-semibold mb-2 text-gray-800">
+          Bài viết liên quan
+        </h3>
         <div className="space-y-4">
           {articles.map((item) => (
             <div key={item.id} className="flex items-start gap-3">
