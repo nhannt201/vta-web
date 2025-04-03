@@ -14,7 +14,7 @@ interface StayType {
 
 const stayTypes: StayType[] = [
   {
-    id: "hotels",
+    id: "hotel",
     title: "Khách sạn",
     description: "Nghỉ dưỡng thoải mái với đầy đủ tiện nghi",
     image: "https://picsum.photos/id/1031/600/400",
@@ -22,7 +22,7 @@ const stayTypes: StayType[] = [
     color: "from-blue-500/70 to-blue-700/70",
   },
   {
-    id: "resorts",
+    id: "resort",
     title: "Resort",
     description: "Trải nghiệm nghỉ dưỡng cao cấp",
     image: "https://picsum.photos/id/1039/600/400",
@@ -30,7 +30,7 @@ const stayTypes: StayType[] = [
     color: "from-green-500/70 to-green-700/70",
   },
   {
-    id: "homestays",
+    id: "homestay",
     title: "Homestay",
     description: "Không gian ấm cúng như ở nhà",
     image: "https://picsum.photos/id/184/600/400",
@@ -38,7 +38,7 @@ const stayTypes: StayType[] = [
     color: "from-amber-500/70 to-amber-700/70",
   },
   {
-    id: "villas",
+    id: "villa",
     title: "Biệt thự",
     description: "Không gian riêng tư và sang trọng",
     image: "https://picsum.photos/id/238/600/400",
