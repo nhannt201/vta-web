@@ -1,7 +1,7 @@
-export type ContentType = "hotel";
+export type ContentType = "hotel" | "news";
 
 export interface BaseContent {
-  id: string;
+  id: string | number;
   slug: string[];
   title: string;
   keywords: string[];
@@ -49,4 +49,20 @@ export interface RoomContent {
   checkOutTime?: string; // Giờ trả phòng cụ thể cho loại phòng (nếu khác với khách sạn)
 }
 
-export type ContentItem = HotelContent;
+export interface NewsContentItem extends BaseContent {
+  excerpt: string;
+  content: string;
+  date: string;
+  category: string;
+  author: string;
+  authorAvatar: string;
+  authorPosition: string;
+  readTime: string;
+  viewCount: number;
+  commentCount: number;
+  tags: string[];
+  relatedNews: number[];
+  image: string;
+}
+
+export type ContentItem = HotelContent | NewsContentItem;

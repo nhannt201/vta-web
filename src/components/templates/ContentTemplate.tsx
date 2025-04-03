@@ -1,16 +1,20 @@
 import React from "react";
-import { ContentItem } from "@/types/content";
+import { ContentItem, NewsContentItem, HotelContent } from "@/types/content";
 import HotelDetailPage from "./HotelDetailTemplate";
+import NewsDetailTemplate from "./NewsDetailTemplate";
 
 interface ContentTemplateProps {
   content: ContentItem;
 }
 
 const ContentTemplate: React.FC<ContentTemplateProps> = ({ content }) => {
-  // Handle other content types
+  // Handle different content types
   switch (content.contentType) {
     case "hotel":
-      return <HotelDetailPage content={content} />;
+      return <HotelDetailPage content={content as HotelContent} />;
+    case "news":
+      // Cast to NewsContentItem to access newsItem
+      return <NewsDetailTemplate content={content as NewsContentItem} />;
     default:
       return (
         <div className="container mx-auto px-4 py-8 text-center">

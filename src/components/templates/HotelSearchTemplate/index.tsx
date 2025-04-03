@@ -355,7 +355,7 @@ const HotelSearchTemplate = () => {
       <div className="container mx-auto py-6 px-4">
         {/* Search section - only show on non-mobile */}
         {!isMobileView && (
-          <div className="mb-8 bg-white p-4 rounded-xl shadow-md">
+          <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
             <SearchHotel
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
