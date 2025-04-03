@@ -43,6 +43,7 @@ const MobileFilterPanel: React.FC<MobileFilterPanelProps> = ({
           resetFilters={resetFilters}
           showResetButton={false}
           className="border-0 p-0 rounded-none"
+          isMobileView={true}
         />
       </div>
 

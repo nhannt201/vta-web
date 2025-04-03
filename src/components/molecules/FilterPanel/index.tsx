@@ -29,9 +29,9 @@ interface FilterPanelProps {
   showResetButton?: boolean;
   showApplyButton?: boolean;
   onApply?: () => void;
-
-  // Optional className for styling
+  title?: string;
   className?: string;
+  isMobileView?: boolean;
 }
 
 const FilterPanel: React.FC<FilterPanelProps> = ({
@@ -46,6 +46,8 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   showApplyButton = false,
   onApply,
   className = "",
+  title = "Bộ lọc tìm kiếm",
+  isMobileView = false,
 }) => {
   // Toggle star filter
   const toggleStar = (star: number) => {
@@ -94,10 +96,31 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
     );
   };
 
+  console.log(isMobileView, "isMobileViewzz");
+
   return (
     <div
       className={`bg-white rounded-lg shadow-md border border-gray-200 p-4 ${className}`}
     >
+      {/* Title section */}
+      {!isMobileView && (
+        <div className="mb-4 pb-3 border-b border-gray-200">
+          <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
+          <p className="text-xs text-gray-600 mt-1">
+            {activeFilterCount > 0 ? (
+              <span className="inline-flex items-center">
+                <span className="bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">
+                  {activeFilterCount}
+                </span>
+                bộ lọc đang được áp dụng
+              </span>
+            ) : (
+              "Tùy chỉnh kết quả tìm kiếm theo nhu cầu của bạn"
+            )}
+          </p>
+        </div>
+      )}
+
       <div className="space-y-6">
         {/* Star Rating Filter */}
         <div className="filter-section">

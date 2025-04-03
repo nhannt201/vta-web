@@ -24,6 +24,7 @@ interface SearchHotelProps {
     }>
   >;
   onSearch: (e: React.FormEvent) => void;
+  title?: string; // Add optional title prop
 }
 
 const SearchHotel: React.FC<SearchHotelProps> = ({
@@ -32,6 +33,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
   searchParams,
   setSearchParams,
   onSearch,
+  title = "Tìm kiếm khách sạn", // Default title if not provided
 }) => {
   const router = useRouter();
 
@@ -87,59 +89,69 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
 
   // Only horizontal layout
   return (
-    <form
-      onSubmit={handleSearch}
-      className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-3"
-    >
-      {/* Location input */}
-      <div className="md:w-1/3">
-        <LocationInput
-          value={searchTerm}
-          onChange={(value) => {
-            setSearchTerm(value);
-          }}
-          placeholder="Thành phố, địa điểm hoặc tên khách sạn"
-        />
+    <div className="w-full">
+      {/* Title section */}
+      <div className="mb-4">
+        <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
+        <p className="text-sm text-gray-600 mt-1">
+          Nhập thông tin để tìm khách sạn phù hợp với chuyến đi của bạn
+        </p>
       </div>
 
-      {/* Date Range Picker */}
-      <div className="md:w-1/3">
-        <DateRangePicker
-          mode="range"
-          startDate={searchParams.checkInDate}
-          endDate={searchParams.checkOutDate}
-          onChange={handleDateChange}
-          minDate={new Date()}
-          startPlaceholder="Nhận phòng"
-          endPlaceholder="Trả phòng"
-        />
-      </div>
+      <form
+        onSubmit={handleSearch}
+        className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-3"
+      >
+        {/* Location input */}
+        <div className="md:w-1/3">
+          <LocationInput
+            value={searchTerm}
+            onChange={(value) => {
+              setSearchTerm(value);
+            }}
+            placeholder="Thành phố, địa điểm hoặc tên khách sạn"
+          />
+        </div>
 
-      {/* Rooms & Guests - Set immediateUpdate to false */}
-      <div className="md:w-1/4">
-        <RoomsGuestPicker
-          rooms={searchParams.roomCount}
-          guests={searchParams.guestCount}
-          onRoomsChange={handleRoomChange}
-          onGuestsChange={handleGuestChange}
-          maxRooms={5}
-          maxGuests={10}
-          minGuests={1}
-          // immediateUpdate={false}
-        />
-      </div>
+        {/* Date Range Picker */}
+        <div className="md:w-1/3">
+          <DateRangePicker
+            mode="range"
+            startDate={searchParams.checkInDate}
+            endDate={searchParams.checkOutDate}
+            onChange={handleDateChange}
+            minDate={new Date()}
+            startPlaceholder="Nhận phòng"
+            endPlaceholder="Trả phòng"
+          />
+        </div>
 
-      {/* Search button */}
-      <div className="md:w-auto">
-        <button
-          type="submit"
-          className="w-full md:w-auto cursor-pointer bg-blue-600 hover:bg-blue-700 text-white py-3 px-3 md:px-6 text-sm rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center whitespace-nowrap h-[42px] md:h-[46px]"
-        >
-          <MagnifyingGlassIcon className="h-4 w-4 mr-1" />
-          Tìm kiếm
-        </button>
-      </div>
-    </form>
+        {/* Rooms & Guests - Set immediateUpdate to false */}
+        <div className="md:w-1/4">
+          <RoomsGuestPicker
+            rooms={searchParams.roomCount}
+            guests={searchParams.guestCount}
+            onRoomsChange={handleRoomChange}
+            onGuestsChange={handleGuestChange}
+            maxRooms={5}
+            maxGuests={10}
+            minGuests={1}
+            // immediateUpdate={false}
+          />
+        </div>
+
+        {/* Search button */}
+        <div className="md:w-auto">
+          <button
+            type="submit"
+            className="w-full md:w-auto cursor-pointer bg-blue-600 hover:bg-blue-700 text-white py-3 px-3 md:px-6 text-sm rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center whitespace-nowrap h-[42px] md:h-[46px]"
+          >
+            <MagnifyingGlassIcon className="h-4 w-4 mr-1" />
+            Tìm kiếm
+          </button>
+        </div>
+      </form>
+    </div>
   );
 };
 
