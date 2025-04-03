@@ -85,7 +85,7 @@ const CenterModal: React.FC<CenterModalProps> = ({
           >
             {/* Modal header */}
             {(title || showCloseButton) && (
-              <div className="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+              <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
                 {title && (
                   <h2 className="text-xl font-semibold text-gray-800">
                     {title}

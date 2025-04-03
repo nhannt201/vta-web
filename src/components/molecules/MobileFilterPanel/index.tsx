@@ -47,7 +47,7 @@ const MobileFilterPanel: React.FC<MobileFilterPanelProps> = ({
       </div>
 
       {/* Bottom action buttons */}
-      <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t">
+      <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
         <div className="flex gap-3">
           <button
             onClick={resetFilters}

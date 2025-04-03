@@ -50,9 +50,9 @@ const DesktopContent: React.FC<DesktopContentProps> = ({
   onClose,
 }) => {
   return step === "form" ? (
-    <div className="p-6 grid grid-cols-5 gap-6">
+    <div className=" grid grid-cols-5 gap-6">
       {/* Left side - Room info */}
-      <div className="col-span-2 border-r pr-6">
+      <div className="col-span-2 border-r border-gray-200 pr-6  pt-6 pl-6 pb-6">
         <div className="mb-6">
           <div className="rounded-lg overflow-hidden mb-4 h-48 relative">
             <Image
@@ -102,7 +102,7 @@ const DesktopContent: React.FC<DesktopContentProps> = ({
       </div>
 
       {/* Right side - Booking form */}
-      <div className="col-span-3">
+      <div className="col-span-3  pt-6 pr-6 pb-6">
         <form onSubmit={handleSubmit}>
           <h3 className="font-semibold text-lg mb-4">Thông tin người đặt</h3>
 

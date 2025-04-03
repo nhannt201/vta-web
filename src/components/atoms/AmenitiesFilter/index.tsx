@@ -1,5 +1,11 @@
-import React, { useState, useRef } from "react";
-import { MagnifyingGlassIcon, CheckIcon } from "@heroicons/react/24/outline";
+import React, { useState, useRef, useEffect } from "react";
+import {
+  MagnifyingGlassIcon,
+  CheckIcon,
+  XMarkIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+} from "@heroicons/react/24/outline";
 
 interface AmenitiesFilterProps {
   selectedAmenities: string[];
@@ -13,7 +19,10 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
   onChange,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [useSingleColumn, setUseSingleColumn] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // Filter amenities by search term
   const filteredAmenities = availableAmenities.filter((amenity) =>
@@ -29,61 +38,89 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
     onChange(newAmenities);
   };
 
-  // Clear all selected amenities
-  const clearAllAmenities = (e: React.MouseEvent) => {
-    e.preventDefault();
-    onChange([]);
+  // Clear search input
+  const clearSearch = () => {
+    setSearchTerm("");
+    searchInputRef.current?.focus();
   };
 
+  // Check if we have any long amenity names that need single column layout
+  useEffect(() => {
+    // Check if any amenity name is longer than 18 characters
+    const hasLongAmenities = availableAmenities.some(
+      (name) => name.length > 18
+    );
+
+    // Check container width to determine if we need single column
+    const checkWidth = () => {
+      if (containerRef.current) {
+        const containerWidth = containerRef.current.offsetWidth;
+        setUseSingleColumn(containerWidth < 220 || hasLongAmenities);
+      }
+    };
+
+    checkWidth();
+    window.addEventListener("resize", checkWidth);
+
+    return () => {
+      window.removeEventListener("resize", checkWidth);
+    };
+  }, [availableAmenities]);
+
+  // Determine how many amenities to show in collapsed state
+  const visibleAmenities = isExpanded
+    ? filteredAmenities
+    : filteredAmenities.slice(0, 5);
+  const hasMoreAmenities = filteredAmenities.length > 5;
+
   return (
-    <div className="w-full">
-      {/* Header with counter and search */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="text-sm font-medium">
-          {selectedAmenities.length > 0 ? (
-            <span className="text-blue-600">
-              {selectedAmenities.length} tiện nghi đã chọn
-            </span>
-          ) : (
-            <span className="text-gray-600">Chọn tiện nghi</span>
-          )}
+    <div className="w-full" ref={containerRef}>
+      {/* Search box - only visible when expanded or no amenities selected */}
+      {(isExpanded || selectedAmenities.length === 0) && (
+        <div className="mb-2">
+          <div className="relative">
+            <MagnifyingGlassIcon className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-3 w-3" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder="Tìm tiện nghi..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-7 pr-7 py-1.5 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent"
+            />
+            {searchTerm && (
+              <button
+                onClick={clearSearch}
+                type="button"
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                aria-label="Clear search"
+              >
+                <XMarkIcon className="h-3 w-3" />
+              </button>
+            )}
+          </div>
         </div>
+      )}
 
-        {selectedAmenities.length > 0 && (
-          <button
-            type="button"
-            onClick={clearAllAmenities}
-            className="text-sm text-red-600 hover:text-red-800 py-1 px-2 rounded hover:bg-red-50"
-          >
-            Bỏ chọn tất cả
-          </button>
-        )}
-      </div>
-
-      {/* Search box */}
-      <div className="mb-3">
-        <div className="relative">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            placeholder="Tìm tiện nghi..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
-        </div>
-      </div>
-
-      {/* Amenities grid - directly visible */}
-      <div className="max-h-[300px] overflow-y-auto border border-gray-200 rounded-lg p-2">
+      {/* Compact amenity list */}
+      <div
+        className={`rounded-lg ${
+          isExpanded
+            ? "border border-gray-200 p-2 max-h-[200px] overflow-y-auto"
+            : ""
+        }`}
+      >
         {filteredAmenities.length > 0 ? (
-          <div className="grid grid-cols-1 gap-2">
-            {filteredAmenities.map((amenity) => (
+          <div
+            className={`grid ${
+              useSingleColumn ? "grid-cols-1" : "grid-cols-2"
+            } gap-1 text-xs`}
+          >
+            {visibleAmenities.map((amenity) => (
               <div
                 key={amenity}
                 onClick={() => toggleAmenity(amenity)}
-                className={`flex items-center px-3 py-2 rounded-md cursor-pointer transition-colors ${
+                className={`flex items-center px-2 py-1.5 rounded-md cursor-pointer transition-colors ${
                   selectedAmenities.includes(amenity)
                     ? "bg-blue-50 text-blue-700"
                     : "hover:bg-gray-50"
@@ -92,26 +129,48 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
                 aria-checked={selectedAmenities.includes(amenity)}
               >
                 <div
-                  className={`w-5 h-5 mr-3 flex-shrink-0 rounded border ${
+                  className={`w-3 h-3 mr-1.5 flex-shrink-0 rounded-sm border ${
                     selectedAmenities.includes(amenity)
                       ? "border-blue-500 bg-blue-500"
                       : "border-gray-300"
                   } flex items-center justify-center`}
                 >
                   {selectedAmenities.includes(amenity) && (
-                    <CheckIcon className="h-3 w-3 text-white" />
+                    <CheckIcon className="h-2 w-2 text-white" />
                   )}
                 </div>
-                <span className="text-sm">{amenity}</span>
+                <span className={useSingleColumn ? "" : "truncate"}>
+                  {amenity}
+                </span>
               </div>
             ))}
           </div>
         ) : (
-          <div className="p-4 text-sm text-gray-500 text-center">
+          <div className="p-2 text-xs text-gray-500 text-center">
             Không tìm thấy tiện nghi
           </div>
         )}
       </div>
+
+      {/* Show more/less button */}
+      {hasMoreAmenities && (
+        <button
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="mt-2 text-xs text-blue-600 hover:text-blue-800 flex items-center"
+        >
+          {isExpanded ? (
+            <>
+              <ChevronUpIcon className="h-3 w-3 mr-1" />
+              Thu gọn
+            </>
+          ) : (
+            <>
+              <ChevronDownIcon className="h-3 w-3 mr-1" />
+              Xem thêm ({filteredAmenities.length - 5} tiện nghi khác)
+            </>
+          )}
+        </button>
+      )}
     </div>
   );
 };

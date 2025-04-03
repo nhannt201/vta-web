@@ -69,6 +69,14 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
     });
   };
 
+  // Reset price range
+  const resetPriceRange = () => {
+    setFilters({
+      ...filters,
+      priceRange: [minPrice, maxPrice],
+    });
+  };
+
   // Reset Filters Button
   const ResetFiltersButton = () => {
     if (activeFilterCount === 0 || !showResetButton) return null;
@@ -88,25 +96,25 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
 
   return (
     <div
-      className={`bg-white rounded-lg border border-gray-200 p-4 ${className}`}
+      className={`bg-white rounded-lg shadow-md border border-gray-200 p-4 ${className}`}
     >
       <div className="space-y-6">
         {/* Star Rating Filter */}
         <div className="filter-section">
-          <h3 className="text-lg font-medium mb-3">Hạng sao</h3>
+          <h3 className="text-sm font-medium text-gray-700 mb-2">Hạng sao</h3>
           <div className="flex flex-wrap gap-2">
             {[5, 4, 3, 2, 1].map((star) => (
               <button
                 key={star}
                 onClick={() => toggleStar(star)}
-                className={`flex items-center px-3 py-2 rounded-lg border ${
+                className={`flex items-center px-2.5 py-1.5 rounded-lg border ${
                   filters.stars.includes(star)
                     ? "bg-blue-50 border-blue-500 text-blue-700"
                     : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
                 }`}
               >
-                <span className="mr-1">{star}</span>
-                <StarIcon className="h-4 w-4 text-yellow-400" />
+                <span className="mr-1 text-xs">{star}</span>
+                <StarIcon className="h-3 w-3 text-yellow-400" />
               </button>
             ))}
           </div>
@@ -114,7 +122,16 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
 
         {/* Price Range Filter */}
         <div className="filter-section">
-          <h3 className="text-lg font-medium mb-3">Khoảng giá</h3>
+          <div className="flex justify-between items-center mb-2">
+            <h3 className="text-sm font-medium text-gray-700">Khoảng giá</h3>
+            <button
+              onClick={resetPriceRange}
+              className="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center cursor-pointer"
+              title="Đặt lại khoảng giá"
+            >
+              Đặt lại
+            </button>
+          </div>
           <div className="px-2">
             <PriceRangeSlider
               min={minPrice}
@@ -131,7 +148,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
 
         {/* Amenities Filter */}
         <div className="filter-section">
-          <h3 className="text-lg font-medium mb-3">Tiện nghi</h3>
+          <h3 className="text-sm font-medium text-gray-700 mb-2">Tiện nghi</h3>
           <AmenitiesFilter
             selectedAmenities={filters.amenities}
             availableAmenities={allAmenities}

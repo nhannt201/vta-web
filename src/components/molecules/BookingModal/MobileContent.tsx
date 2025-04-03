@@ -287,7 +287,7 @@ const MobileContent: React.FC<MobileContentProps> = ({
       </div>
 
       {/* Fixed bottom action bar */}
-      <div className="px-4 sm:px-6 py-4 border-t sticky bottom-0 bg-white z-10">
+      <div className="px-4 sm:px-6 py-4 border-t border-gray-200 sticky bottom-0 bg-white z-10">
         {step === "form" ? (
           <div className="flex flex-col sm:flex-row gap-3 justify-between items-center">
             <div className="text-center sm:text-left w-full sm:w-auto">

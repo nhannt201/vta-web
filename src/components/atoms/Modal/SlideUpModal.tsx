@@ -84,7 +84,7 @@ const SlideUpModal: React.FC<SlideUpModalProps> = ({
 
           {/* Header with title and close button */}
           {(title || showCloseButton) && (
-            <div className="px-4 sm:px-6 py-3 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+            <div className="px-4 sm:px-6 py-3 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
               {title && (
                 <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
               )}

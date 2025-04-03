@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import {
-  CalendarDaysIcon,
-  UserGroupIcon,
-  ArchiveBoxXMarkIcon,
-} from "@heroicons/react/24/outline";
+import { ArchiveBoxXMarkIcon } from "@heroicons/react/24/outline";
 import { mockHotelData } from "@/data/mock/hotels";
 import { HotelContent } from "@/types/content";
 import { format, addDays, isValid, parseISO } from "date-fns";
@@ -388,36 +384,14 @@ const HotelSearchTemplate = () => {
 
           {/* Hotel list */}
           <div className={isMobileView ? "w-full" : "lg:w-3/4"}>
-            <div className="bg-white p-4 rounded-xl shadow-md mb-6">
+            <div className="bg-white pb-4">
               <div className="flex justify-between items-center">
-                <h1 className="text-xl font-bold">
+                <h1 className="text-base font-medium text-gray-700">
                   {appliedSearchTerm
-                    ? `Kết quả tìm kiếm cho "${appliedSearchTerm}"`
-                    : "Kết quả tìm kiếm"}
+                    ? `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
+                    : "Tất cả khách sạn mới cập nhật"}
                 </h1>
-                <div className="text-gray-600 text-sm">
-                  Tìm thấy {filteredHotels.length} khách sạn
-                </div>
               </div>
-
-              {/* Show applied search params, not UI search params */}
-              {appliedSearchParams.checkInDate &&
-                appliedSearchParams.checkOutDate && (
-                  <div className="mt-2 text-sm text-gray-600 flex flex-wrap items-center">
-                    <CalendarDaysIcon className="h-4 w-4 mr-1" />
-                    <span>
-                      {format(appliedSearchParams.checkInDate, "dd/MM/yyyy")}{" "}
-                      đến{" "}
-                      {format(appliedSearchParams.checkOutDate, "dd/MM/yyyy")}
-                    </span>
-                    <span className="mx-2">•</span>
-                    <UserGroupIcon className="h-4 w-4 mr-1" />
-                    <span>
-                      {appliedSearchParams.roomCount} phòng,{" "}
-                      {appliedSearchParams.guestCount} khách
-                    </span>
-                  </div>
-                )}
             </div>
 
             {loading ? (

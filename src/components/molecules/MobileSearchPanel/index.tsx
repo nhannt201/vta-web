@@ -125,7 +125,7 @@ const MobileSearchPanel: React.FC<MobileSearchPanelProps> = ({
       </div>
 
       {/* Bottom fixed search button */}
-      <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t">
+      <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border- border-gray-200">
         <button
           onClick={handleSubmit}
           className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg flex items-center justify-center"
