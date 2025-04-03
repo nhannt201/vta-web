@@ -26,42 +26,54 @@ export const extractTableOfContents = (content: string) => {
   });
 };
 
-/**
- * Group TOC items into a hierarchical tree structure
- */
-export const buildTableOfContentsTree = (
-  items: Array<{ id: string; text: string | null; level: number }>
-) => {
-  if (!items.length) return [];
+import { TableOfContentsItem } from "@/components/templates/NewsDetailTemplate/types";
 
-  const result: any[] = [];
-  const stack: { item: any; level: number }[] = [];
+interface HeadingData {
+  id: string;
+  text: string;
+  level: number;
+}
 
-  items.forEach((item) => {
-    const node = {
-      ...item,
-      children: [],
+export function buildTableOfContentsTree(
+  headings: HeadingData[]
+): TableOfContentsItem[] {
+  const result: TableOfContentsItem[] = [];
+  const stack: TableOfContentsItem[] = [];
+
+  headings.forEach((heading) => {
+    const item: TableOfContentsItem = {
+      id: heading.id,
+      text: heading.text,
+      level: heading.level,
     };
 
-    // Find where to add this node
-    while (stack.length > 0 && stack[stack.length - 1].level >= item.level) {
+    if (stack.length === 0) {
+      // First item
+      stack.push(item);
+      result.push(item);
+      return;
+    }
+
+    // Find the appropriate parent for this heading
+    while (stack.length > 0 && stack[stack.length - 1].level >= heading.level) {
       stack.pop();
     }
 
     if (stack.length === 0) {
-      // Add to root level
-      result.push(node);
+      // No parent, add to root
+      result.push(item);
     } else {
-      // Add as child to the item on top of the stack
-      stack[stack.length - 1].item.children.push(node);
+      // Add as child to the current parent
+      const parent = stack[stack.length - 1];
+      parent.children = parent.children || [];
+      parent.children.push(item);
     }
 
-    // Push this node to the stack
-    stack.push({ item: node, level: item.level });
+    stack.push(item);
   });
 
   return result;
-};
+}
 
 /**
  * Scroll to heading when TOC item is clicked

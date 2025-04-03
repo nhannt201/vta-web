@@ -8,79 +8,103 @@ export const newsItems: NewsContentItem[] = [
     title: "Việt Nam mở cửa đón khách du lịch quốc tế",
     excerpt:
       "Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.",
+
     content: `<div class="prose max-w-none">
-  <!-- Tiêu đề chính -->
-  <h1 class="text-3xl font-bold mb-4">Mở Cửa Du Lịch Quốc Tế Tại Việt Nam</h1>
-
-  <!-- Nội dung mở bài -->
-  <p>Từ ngày 15/3/2023, Việt Nam chính thức mở cửa hoàn toàn cho du lịch quốc tế sau hơn 2 năm áp dụng các biện pháp hạn chế đi lại do đại dịch COVID-19. Theo quyết định mới nhất của Chính phủ Việt Nam, du khách quốc tế đến Việt Nam sẽ không phải cách ly nếu đáp ứng các điều kiện về tiêm chủng và xét nghiệm.</p>
-
-  <!-- Heading cho phần điều kiện nhập cảnh -->
-  <h2 class="text-2xl font-semibold mt-6 mb-3">Điều Kiện Nhập Cảnh</h2>
-  <p>Cụ thể, du khách chỉ cần đáp ứng một trong hai điều kiện sau:</p>
-  <ul class="list-disc ml-5">
-    <li>Có chứng nhận tiêm đủ liều vaccine COVID-19 được Việt Nam công nhận, với liều cuối cùng được tiêm ít nhất 14 ngày và không quá 12 tháng trước khi nhập cảnh.</li>
-    <li>Có giấy chứng nhận đã khỏi bệnh COVID-19 hoặc các giấy tờ tương đương xác nhận đã khỏi bệnh do cơ quan có thẩm quyền tại quốc gia/vùng lãnh thổ điều trị cấp trong vòng 6 tháng trước khi nhập cảnh.</li>
-  </ul>
-
-  <hr class="my-6 border-gray-300"/>
-
-  <!-- Heading cho phần video -->
-  <h2 class="text-2xl font-semibold mt-6 mb-3">Video Giới Thiệu</h2>
-  <div class="my-6">
-    <video controls class="w-full rounded shadow-lg">
-      <source src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
-      Trình duyệt của bạn không hỗ trợ video.
-    </video>
-  </div>
-
-  <!-- Heading cho phần ảnh minh họa -->
-  <h2 class="text-2xl font-semibold mt-6 mb-3">Ảnh Minh Họa</h2>
-  <div class="my-6">
-    <img src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg" alt="Ảnh minh họa" class="w-full rounded shadow-lg"/>
-    <p class="text-center text-sm text-gray-500 mt-2">Hình ảnh minh họa du lịch tại Việt Nam</p>
-  </div>
-
-  <!-- Heading cho phần thống kê -->
-  <h2 class="text-2xl font-semibold mt-6 mb-3">Thống Kê Du Khách</h2>
-  <div class="my-6 overflow-x-auto">
-    <table class="min-w-full divide-y divide-gray-200">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Thành phố</th>
-          <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Số lượng du khách</th>
-          <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tỉ lệ tăng trưởng</th>
-        </tr>
-      </thead>
-      <tbody class="bg-white divide-y divide-gray-200">
-        <tr>
-          <td class="px-4 py-2">Hà Nội</td>
-          <td class="px-4 py-2">1,200,000</td>
-          <td class="px-4 py-2">15%</td>
-        </tr>
-        <tr>
-          <td class="px-4 py-2">Hồ Chí Minh</td>
-          <td class="px-4 py-2">1,800,000</td>
-          <td class="px-4 py-2">20%</td>
-        </tr>
-        <tr>
-          <td class="px-4 py-2">Đà Nẵng</td>
-          <td class="px-4 py-2">900,000</td>
-          <td class="px-4 py-2">10%</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Heading cho phần trích dẫn -->
-  <h2 class="text-2xl font-semibold mt-6 mb-3">Trích Dẫn</h2>
-  <blockquote class="border-l-4 border-blue-500 pl-4 italic text-gray-600 my-6">
-    "Du lịch không chỉ giúp chúng ta khám phá thế giới bên ngoài mà còn giúp hiểu rõ hơn về chính bản thân mình."
-    <cite class="block mt-2 text-right text-sm text-gray-500">- Tác giả không rõ</cite>
-  </blockquote>
-</div>
-
-`,
+        <!-- Tiêu đề chính -->
+        <h2 class="text-3xl font-bold mb-4">Mở Cửa Du Lịch Quốc Tế Tại Việt Nam</h2>
+      
+        <!-- Nội dung mở bài -->
+        <p>Từ ngày 15/3/2023, Việt Nam chính thức mở cửa hoàn toàn cho du lịch quốc tế sau hơn 2 năm áp dụng các biện pháp hạn chế đi lại do đại dịch COVID-19. Theo quyết định mới nhất của Chính phủ Việt Nam, du khách quốc tế đến Việt Nam sẽ không phải cách ly nếu đáp ứng các điều kiện về tiêm chủng và xét nghiệm.</p>
+      
+        <!-- Heading cho phần điều kiện nhập cảnh -->
+        <h2 class="text-2xl font-semibold mt-6 mb-3">Điều Kiện Nhập Cảnh</h2>
+        <p>Cụ thể, du khách chỉ cần đáp ứng một trong hai điều kiện sau:</p>
+        <ul class="list-disc ml-5">
+          <li>Có chứng nhận tiêm đủ liều vaccine COVID-19 được Việt Nam công nhận, với liều cuối cùng được tiêm ít nhất 14 ngày và không quá 12 tháng trước khi nhập cảnh.</li>
+          <li>Có giấy chứng nhận đã khỏi bệnh COVID-19 hoặc các giấy tờ tương đương xác nhận đã khỏi bệnh do cơ quan có thẩm quyền tại quốc gia/vùng lãnh thổ điều trị cấp trong vòng 6 tháng trước khi nhập cảnh.</li>
+        </ul>
+      
+        <hr class="my-6 border-gray-300"/>
+      
+        <!-- Heading cho phần video -->
+        <h2 class="text-2xl font-semibold mt-6 mb-3">Video Giới Thiệu</h2>
+        <div class="my-6">
+          <video controls class="w-full rounded shadow-lg">
+            <source src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+            Trình duyệt của bạn không hỗ trợ video.
+          </video>
+        </div>
+      
+        <!-- Heading cho phần ảnh minh họa -->
+        <h2 class="text-2xl font-semibold mt-6 mb-3">Ảnh Minh Họa</h2>
+        <div class="my-6">
+          <img src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg" alt="Ảnh minh họa" class="w-full rounded shadow-lg"/>
+          <p class="text-center text-sm text-gray-500 mt-2">Hình ảnh minh họa du lịch tại Việt Nam</p>
+        </div>
+      
+        <!-- Phần thống kê du khách -->
+        <h2 class="text-2xl font-semibold mt-6 mb-3">Thống Kê Du Khách</h2>
+        <div class="my-6 overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Thành phố</th>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Số lượng du khách</th>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tỉ lệ tăng trưởng</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr>
+                <td class="px-4 py-2">Hà Nội</td>
+                <td class="px-4 py-2">1,200,000</td>
+                <td class="px-4 py-2">15%</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2">Hồ Chí Minh</td>
+                <td class="px-4 py-2">1,800,000</td>
+                <td class="px-4 py-2">20%</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2">Đà Nẵng</td>
+                <td class="px-4 py-2">900,000</td>
+                <td class="px-4 py-2">10%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      
+        <!-- Phần trích dẫn -->
+        <h2 class="text-2xl font-semibold mt-6 mb-3">Trích Dẫn</h2>
+        <blockquote class="border-l-4 border-blue-500 pl-4 italic text-gray-600 my-6">
+          "Du lịch không chỉ giúp chúng ta khám phá thế giới bên ngoài mà còn giúp hiểu rõ hơn về chính bản thân mình."
+          <cite class="block mt-2 text-right text-sm text-gray-500">- Tác giả không rõ</cite>
+        </blockquote>
+      
+        <!-- Phần mở rộng bài viết -->
+        <h2 class="text-2xl font-semibold mt-6 mb-3">Khám Phá Văn Hóa Và Ẩm Thực</h2>
+        <p>Việt Nam không chỉ nổi tiếng với những danh lam thắng cảnh mà còn với nền ẩm thực phong phú. Mỗi vùng miền đều có những món ăn đặc trưng như phở, bún chả, bánh mì, và những món ăn đường phố hấp dẫn. Các tour du lịch kết hợp trải nghiệm ẩm thực đang ngày càng trở nên phổ biến, tạo nên sự giao thoa giữa truyền thống và hiện đại.</p>
+      
+        <h2 class="text-2xl font-semibold mt-6 mb-3">Hướng Dẫn Du Lịch Từng Bước</h2>
+        <ol class="list-decimal ml-5">
+          <li>Lên kế hoạch chi tiết và đặt vé máy bay sớm để có giá ưu đãi.</li>
+          <li>Tìm hiểu văn hóa, phong tục địa phương để chuẩn bị tâm lý và hành trang du lịch.</li>
+          <li>Lựa chọn điểm tham quan phù hợp, từ các danh lam thắng cảnh đến những quán ăn nổi tiếng.</li>
+          <li>Sắp xếp lịch trình hợp lý, đảm bảo thời gian khám phá và nghỉ ngơi đầy đủ.</li>
+        </ol>
+      
+        <h2 class="text-2xl font-semibold mt-6 mb-3">Những Lưu Ý Khi Du Lịch</h2>
+        <p>Khi đến với Việt Nam, du khách cần lưu ý một số điều sau để có chuyến đi an toàn và thú vị:</p>
+        <ul class="list-disc ml-5">
+          <li>Luôn kiểm tra thông tin về thời tiết và tình hình giao thông địa phương.</li>
+          <li>Mang theo các giấy tờ cần thiết như hộ chiếu, visa và bảo hiểm du lịch.</li>
+          <li>Tôn trọng văn hóa, phong tục tập quán của địa phương.</li>
+          <li>Luôn giữ gìn vệ sinh cá nhân và môi trường xung quanh.</li>
+        </ul>
+      
+        <!-- Phần kết bài -->
+        <h2 class="text-2xl font-semibold mt-6 mb-3">Kết Luận</h2>
+        <p>Việc mở cửa du lịch quốc tế tại Việt Nam không chỉ là cơ hội để du khách trải nghiệm những điều mới mẻ mà còn thúc đẩy sự phát triển của nền kinh tế và giao lưu văn hóa giữa các quốc gia. Với sự chuẩn bị kỹ càng và tinh thần khám phá, mỗi chuyến đi đến Việt Nam hứa hẹn sẽ mang lại những trải nghiệm đáng nhớ.</p>
+      </div>`,
     date: "15/03/2023",
     category: "Tin tức",
     author: "Nguyễn Văn An",

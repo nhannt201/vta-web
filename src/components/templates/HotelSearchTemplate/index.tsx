@@ -386,11 +386,11 @@ const HotelSearchTemplate = () => {
           <div className={isMobileView ? "w-full" : "lg:w-3/4"}>
             <div className="bg-white pb-4">
               <div className="flex justify-between items-center">
-                <h1 className="text-base font-medium text-gray-700">
+                <p className="text-base font-medium text-gray-700">
                   {appliedSearchTerm
                     ? `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
                     : "Khách sạn mới cập nhật"}
-                </h1>
+                </p>
               </div>
             </div>
 

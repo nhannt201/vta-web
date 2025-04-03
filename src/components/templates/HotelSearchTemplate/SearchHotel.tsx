@@ -92,7 +92,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
     <div className="w-full">
       {/* Title section */}
       <div className="mb-4">
-        <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
+        <h1 className="text-xl font-semibold text-gray-800">{title}</h1>
         <p className="text-sm text-gray-600 mt-1">
           Nhập thông tin để tìm khách sạn phù hợp với chuyến đi của bạn
         </p>
