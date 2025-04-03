@@ -1,7 +1,7 @@
 import React, { useState, useEffect, JSX } from "react";
 import { useRouter } from "next/router";
 import { HotelContent } from "@/types/content";
-import EnhancedImageGallery from "./EnhancedImageGallery";
+import ImageGalleryViewer from "@/components/molecules/ImageGalleryViewer";
 import BookingForm from "./BookingForm";
 import RoomList from "./RoomList";
 import HotelPolicies from "./HotelPolicies";
@@ -260,9 +260,9 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
   return (
     <div className="bg-white min-h-screen">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Gallery - Full width at top */}
+        {/* Gallery - Full width at top - Using ImageGalleryViewer instead of EnhancedImageGallery */}
         <div className="mb-6 rounded-xl overflow-hidden shadow-md">
-          <EnhancedImageGallery images={allImages} title={content.title} />
+          <ImageGalleryViewer images={allImages} title={content.title} />
         </div>
 
         {/* Two-column layout for content and booking form */}

@@ -71,7 +71,7 @@ const ExploreStays: React.FC = () => {
                 src={type.image}
                 alt={type.title}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                sizes="(max-width: 640px) 95vw, (max-width: 768px) 45vw, (max-width: 1024px) 30vw, 23vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               {/* Gradient overlay */}

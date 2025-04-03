@@ -489,7 +489,7 @@ const RoomList: React.FC<RoomListProps> = ({
                       alt={room.name}
                       className="object-cover"
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
 
                     {/* Discount badge */}

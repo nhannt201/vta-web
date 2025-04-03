@@ -135,7 +135,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
                 fill
                 className="object-cover"
                 priority
-                sizes="100vw"
+                sizes="(max-width: 1024px) 100vw, 0vw"
               />
               {hotel.discount && hotel.discount > 0 && (
                 <div className="absolute top-3 left-3 bg-red-600 text-white px-2 py-1 rounded-md text-xs font-semibold">
@@ -158,6 +158,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
                       alt={`${hotel.title} - ảnh ${index + 1}`}
                       fill
                       className="object-cover hover:opacity-90 transition-opacity"
+                      sizes="(max-width: 1024px) 64px, 0vw"
                     />
                   </div>
                 ))}
@@ -181,7 +182,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
                     fill
                     className="object-cover hover:opacity-90 transition-opacity"
                     priority
-                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 80vw, 50vw"
                   />
                   {hotel.discount && hotel.discount > 0 && (
                     <div className="absolute top-3 left-3 bg-red-600 text-white px-2 py-1 rounded-md text-xs font-semibold">
@@ -204,7 +205,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
                           alt={`${hotel.title} - ảnh ${index + 1}`}
                           fill
                           className="object-cover hover:opacity-90 transition-opacity"
-                          sizes="25vw"
+                          sizes="(max-width: 768px) 0vw, (max-width: 1024px) 0vw, 25vw"
                         />
                       </div>
                     ))}
@@ -407,14 +408,18 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
         </CenterModal>
       )}
 
-      {/* Use the new image gallery viewer component */}
-      <ImageGalleryViewer
-        isOpen={viewerOpen}
-        onClose={() => setViewerOpen(false)}
-        images={roomImages}
-        initialIndex={currentImageIndex}
-        altText={hotel?.title || "Hotel image"}
-      />
+      {/* Use the enhanced image gallery viewer component */}
+      {viewerOpen && (
+        <ImageGalleryViewer
+          images={roomImages}
+          title={hotel.title}
+          initialIndex={currentImageIndex}
+          altText={hotel.title || "Hotel image"}
+          isFullscreenModal={true}
+          onClose={() => setViewerOpen(false)}
+          zIndex={80}
+        />
+      )}
     </>
   );
 };
