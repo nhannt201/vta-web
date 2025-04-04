@@ -256,4 +256,674 @@ export const newsItems: NewsContentItem[] = [
     createdAt: "",
     updatedAt: "",
   },
+  {
+    id: 6,
+    slug: ["xu-huong-du-lich-ben-vung-dang-phat-trien-tai-viet-nam6"],
+    image: "https://picsum.photos/800/400?random=35",
+    title: "Xu hướng du lịch bền vững đang phát triển tại Việt Nam6",
+    excerpt:
+      "Du lịch xanh và bền vững đang trở thành xu hướng lớn, thu hút nhiều du khách có ý thức về môi trường.",
+    content: `<p>Trong những năm gần đây, xu hướng du lịch bền vững (sustainable tourism) đang ngày càng phát triển mạnh mẽ tại Việt Nam, đáp ứng nhu cầu của du khách có ý thức về môi trường và mong muốn đóng góp tích cực cho cộng đồng địa phương khi đi du lịch.</p>
+    
+    <h3>Du lịch bền vững là gì?</h3>
+    <p>Du lịch bền vững là hình thức du lịch có trách nhiệm, tôn trọng môi trường tự nhiên, văn hóa địa phương và đảm bảo lợi ích kinh tế cho cộng đồng sở tại. Mục tiêu của du lịch bền vững là tối thiểu hóa tác động tiêu cực đến môi trường và xã hội, đồng thời tối đa hóa lợi ích cho cộng đồng địa phương.</p>
+    
+    <h3>Các mô hình du lịch bền vững nổi bật tại Việt Nam</h3>
+    <p>Tại các tỉnh như Lào Cai, Hà Giang, Cao Bằng, mô hình du lịch cộng đồng (homestay) đã và đang phát triển mạnh mẽ. Du khách lưu trú tại nhà của người dân địa phương, trải nghiệm cuộc sống hàng ngày, thưởng thức ẩm thực dân tộc và tham gia các hoạt động văn hóa truyền thống.</p>`,
+    date: "22/07/2023",
+    category: "Xu hướng",
+    author: "Hoàng Thị Mai",
+    authorAvatar: "https://i.pravatar.cc/100?img=5",
+    authorPosition: "Nhà nghiên cứu du lịch bền vững",
+    readTime: "5 phút đọc",
+    viewCount: 2190,
+    commentCount: 29,
+    tags: [
+      "du lịch bền vững",
+      "du lịch xanh",
+      "bảo vệ môi trường",
+      "cộng đồng địa phương",
+    ],
+    relatedNews: [1, 2, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 7,
+    slug: ["xu-huong-du-lich-ben-vung-dang-phat-trien-tai-viet-7"],
+    image: "https://picsum.photos/800/400?random=35",
+    title: "Xu hướng du lịch bền vững đang phát triển tại Việt Nam7",
+    excerpt:
+      "Du lịch xanh và bền vững đang trở thành xu hướng lớn, thu hút nhiều du khách có ý thức về môi trường.",
+    content: `<p>Trong những năm gần đây, xu hướng du lịch bền vững (sustainable tourism) đang ngày càng phát triển mạnh mẽ tại Việt Nam, đáp ứng nhu cầu của du khách có ý thức về môi trường và mong muốn đóng góp tích cực cho cộng đồng địa phương khi đi du lịch.</p>
+    
+    <h3>Du lịch bền vững là gì?</h3>
+    <p>Du lịch bền vững là hình thức du lịch có trách nhiệm, tôn trọng môi trường tự nhiên, văn hóa địa phương và đảm bảo lợi ích kinh tế cho cộng đồng sở tại. Mục tiêu của du lịch bền vững là tối thiểu hóa tác động tiêu cực đến môi trường và xã hội, đồng thời tối đa hóa lợi ích cho cộng đồng địa phương.</p>
+    
+    <h3>Các mô hình du lịch bền vững nổi bật tại Việt Nam</h3>
+    <p>Tại các tỉnh như Lào Cai, Hà Giang, Cao Bằng, mô hình du lịch cộng đồng (homestay) đã và đang phát triển mạnh mẽ. Du khách lưu trú tại nhà của người dân địa phương, trải nghiệm cuộc sống hàng ngày, thưởng thức ẩm thực dân tộc và tham gia các hoạt động văn hóa truyền thống.</p>`,
+    date: "22/07/2023",
+    category: "Xu hướng",
+    author: "Hoàng Thị Mai",
+    authorAvatar: "https://i.pravatar.cc/100?img=5",
+    authorPosition: "Nhà nghiên cứu du lịch bền vững",
+    readTime: "5 phút đọc",
+    viewCount: 2190,
+    commentCount: 29,
+    tags: [
+      "du lịch bền vững",
+      "du lịch xanh",
+      "bảo vệ môi trường",
+      "cộng đồng địa phương",
+    ],
+    relatedNews: [1, 2, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 8,
+    slug: ["xu-huong-du-lich-ben-vung-dang-phat-trien-tai-viet-8"],
+    image: "https://picsum.photos/800/400?random=35",
+    title: "Xu hướng du lịch bền vững đang phát triển tại Việt Nam8",
+    excerpt:
+      "Du lịch xanh và bền vững đang trở thành xu hướng lớn, thu hút nhiều du khách có ý thức về môi trường.",
+    content: `<p>Trong những năm gần đây, xu hướng du lịch bền vững (sustainable tourism) đang ngày càng phát triển mạnh mẽ tại Việt Nam, đáp ứng nhu cầu của du khách có ý thức về môi trường và mong muốn đóng góp tích cực cho cộng đồng địa phương khi đi du lịch.</p>
+    
+    <h3>Du lịch bền vững là gì?</h3>
+    <p>Du lịch bền vững là hình thức du lịch có trách nhiệm, tôn trọng môi trường tự nhiên, văn hóa địa phương và đảm bảo lợi ích kinh tế cho cộng đồng sở tại. Mục tiêu của du lịch bền vững là tối thiểu hóa tác động tiêu cực đến môi trường và xã hội, đồng thời tối đa hóa lợi ích cho cộng đồng địa phương.</p>
+    
+    <h3>Các mô hình du lịch bền vững nổi bật tại Việt Nam</h3>
+    <p>Tại các tỉnh như Lào Cai, Hà Giang, Cao Bằng, mô hình du lịch cộng đồng (homestay) đã và đang phát triển mạnh mẽ. Du khách lưu trú tại nhà của người dân địa phương, trải nghiệm cuộc sống hàng ngày, thưởng thức ẩm thực dân tộc và tham gia các hoạt động văn hóa truyền thống.</p>`,
+    date: "22/07/2023",
+    category: "Xu hướng",
+    author: "Hoàng Thị Mai",
+    authorAvatar: "https://i.pravatar.cc/100?img=5",
+    authorPosition: "Nhà nghiên cứu du lịch bền vững",
+    readTime: "5 phút đọc",
+    viewCount: 2190,
+    commentCount: 29,
+    tags: [
+      "du lịch bền vững",
+      "du lịch xanh",
+      "bảo vệ môi trường",
+      "cộng đồng địa phương",
+    ],
+    relatedNews: [1, 2, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 9,
+    slug: ["xu-huong-du-lich-ben-vung-dang-phat-trien-tai-viet-9"],
+    image: "https://picsum.photos/800/400?random=35",
+    title: "Xu hướng du lịch bền vững đang phát triển tại Việt Nam9",
+    excerpt:
+      "Du lịch xanh và bền vững đang trở thành xu hướng lớn, thu hút nhiều du khách có ý thức về môi trường.",
+    content: `<p>Trong những năm gần đây, xu hướng du lịch bền vững (sustainable tourism) đang ngày càng phát triển mạnh mẽ tại Việt Nam, đáp ứng nhu cầu của du khách có ý thức về môi trường và mong muốn đóng góp tích cực cho cộng đồng địa phương khi đi du lịch.</p>
+    
+    <h3>Du lịch bền vững là gì?</h3>
+    <p>Du lịch bền vững là hình thức du lịch có trách nhiệm, tôn trọng môi trường tự nhiên, văn hóa địa phương và đảm bảo lợi ích kinh tế cho cộng đồng sở tại. Mục tiêu của du lịch bền vững là tối thiểu hóa tác động tiêu cực đến môi trường và xã hội, đồng thời tối đa hóa lợi ích cho cộng đồng địa phương.</p>
+    
+    <h3>Các mô hình du lịch bền vững nổi bật tại Việt Nam</h3>
+    <p>Tại các tỉnh như Lào Cai, Hà Giang, Cao Bằng, mô hình du lịch cộng đồng (homestay) đã và đang phát triển mạnh mẽ. Du khách lưu trú tại nhà của người dân địa phương, trải nghiệm cuộc sống hàng ngày, thưởng thức ẩm thực dân tộc và tham gia các hoạt động văn hóa truyền thống.</p>`,
+    date: "22/07/2023",
+    category: "Xu hướng",
+    author: "Hoàng Thị Mai",
+    authorAvatar: "https://i.pravatar.cc/100?img=5",
+    authorPosition: "Nhà nghiên cứu du lịch bền vững",
+    readTime: "5 phút đọc",
+    viewCount: 2190,
+    commentCount: 29,
+    tags: [
+      "du lịch bền vững",
+      "du lịch xanh",
+      "bảo vệ môi trường",
+      "cộng đồng địa phương",
+    ],
+    relatedNews: [1, 2, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 10,
+    slug: ["xu-huong-du-lich-ben-vung-dang-phat-trien-tai-viet-10"],
+    image: "https://picsum.photos/800/400?random=35",
+    title: "Xu hướng du lịch bền vững đang phát triển tại Việt Nam10",
+    excerpt:
+      "Du lịch xanh và bền vững đang trở thành xu hướng lớn, thu hút nhiều du khách có ý thức về môi trường.",
+    content: `<p>Trong những năm gần đây, xu hướng du lịch bền vững (sustainable tourism) đang ngày càng phát triển mạnh mẽ tại Việt Nam, đáp ứng nhu cầu của du khách có ý thức về môi trường và mong muốn đóng góp tích cực cho cộng đồng địa phương khi đi du lịch.</p>
+    
+    <h3>Du lịch bền vững là gì?</h3>
+    <p>Du lịch bền vững là hình thức du lịch có trách nhiệm, tôn trọng môi trường tự nhiên, văn hóa địa phương và đảm bảo lợi ích kinh tế cho cộng đồng sở tại. Mục tiêu của du lịch bền vững là tối thiểu hóa tác động tiêu cực đến môi trường và xã hội, đồng thời tối đa hóa lợi ích cho cộng đồng địa phương.</p>
+    
+    <h3>Các mô hình du lịch bền vững nổi bật tại Việt Nam</h3>
+    <p>Tại các tỉnh như Lào Cai, Hà Giang, Cao Bằng, mô hình du lịch cộng đồng (homestay) đã và đang phát triển mạnh mẽ. Du khách lưu trú tại nhà của người dân địa phương, trải nghiệm cuộc sống hàng ngày, thưởng thức ẩm thực dân tộc và tham gia các hoạt động văn hóa truyền thống.</p>`,
+    date: "22/07/2023",
+    category: "Xu hướng",
+    author: "Hoàng Thị Mai",
+    authorAvatar: "https://i.pravatar.cc/100?img=5",
+    authorPosition: "Nhà nghiên cứu du lịch bền vững",
+    readTime: "5 phút đọc",
+    viewCount: 2190,
+    commentCount: 29,
+    tags: [
+      "du lịch bền vững",
+      "du lịch xanh",
+      "bảo vệ môi trường",
+      "cộng đồng địa phương",
+    ],
+    relatedNews: [1, 2, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 11,
+    slug: ["cac-quoc-gia-mien-visa-cho-du-khach-viet-nam-11"],
+    image: "https://picsum.photos/800/400?random=33",
+    title: "Các quốc gia miễn visa cho du khách Việt Nam 11",
+    excerpt:
+      "Cập nhật danh sách các quốc gia miễn visa và thủ tục đơn giản cho hộ chiếu Việt Nam trong năm 2023.",
+    content: `<p>Năm 2023 chứng kiến sự phục hồi mạnh mẽ của ngành du lịch toàn cầu sau đại dịch, và nhiều quốc gia đã nới lỏng chính sách thị thực để thu hút du khách quốc tế. Dưới đây là danh sách cập nhật các quốc gia và vùng lãnh thổ miễn visa cho người mang hộ chiếu Việt Nam trong năm 2023.</p>
+    
+    <h3>Các nước Đông Nam Á</h3>
+    <ul>
+      <li><strong>Campuchia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Indonesia:</strong> Miễn visa đến 30 ngày (không gia hạn).</li>
+      <li><strong>Lào:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Malaysia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Philippines:</strong> Miễn visa đến 21 ngày.</li>
+      <li><strong>Singapore:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Thái Lan:</strong> Miễn visa đến 30 ngày.</li>
+    </ul>`,
+    date: "03/04/2023",
+    category: "Cẩm nang",
+    author: "Phạm Quốc Việt",
+    authorAvatar: "https://i.pravatar.cc/100?img=4",
+    authorPosition: "Chuyên gia lữ hành quốc tế",
+    readTime: "7 phút đọc",
+    viewCount: 4820,
+    commentCount: 65,
+    tags: ["visa", "du lịch quốc tế", "miễn visa", "hộ chiếu Việt Nam"],
+    relatedNews: [1, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "hotel",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 12,
+    slug: ["cac-quoc-gia-mien-visa-cho-du-khach-viet-nam-12"],
+    image: "https://picsum.photos/800/400?random=33",
+    title: "Các quốc gia miễn visa cho du khách Việt Nam 12",
+    excerpt:
+      "Cập nhật danh sách các quốc gia miễn visa và thủ tục đơn giản cho hộ chiếu Việt Nam trong năm 2023.",
+    content: `<p>Năm 2023 chứng kiến sự phục hồi mạnh mẽ của ngành du lịch toàn cầu sau đại dịch, và nhiều quốc gia đã nới lỏng chính sách thị thực để thu hút du khách quốc tế. Dưới đây là danh sách cập nhật các quốc gia và vùng lãnh thổ miễn visa cho người mang hộ chiếu Việt Nam trong năm 2023.</p>
+    
+    <h3>Các nước Đông Nam Á</h3>
+    <ul>
+      <li><strong>Campuchia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Indonesia:</strong> Miễn visa đến 30 ngày (không gia hạn).</li>
+      <li><strong>Lào:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Malaysia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Philippines:</strong> Miễn visa đến 21 ngày.</li>
+      <li><strong>Singapore:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Thái Lan:</strong> Miễn visa đến 30 ngày.</li>
+    </ul>`,
+    date: "03/04/2023",
+    category: "Cẩm nang",
+    author: "Phạm Quốc Việt",
+    authorAvatar: "https://i.pravatar.cc/100?img=4",
+    authorPosition: "Chuyên gia lữ hành quốc tế",
+    readTime: "7 phút đọc",
+    viewCount: 4820,
+    commentCount: 65,
+    tags: ["visa", "du lịch quốc tế", "miễn visa", "hộ chiếu Việt Nam"],
+    relatedNews: [1, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "hotel",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 13,
+    slug: ["cac-quoc-gia-mien-visa-cho-du-khach-viet-nam-13"],
+    image: "https://picsum.photos/800/400?random=33",
+    title: "Các quốc gia miễn visa cho du khách Việt Nam 13",
+    excerpt:
+      "Cập nhật danh sách các quốc gia miễn visa và thủ tục đơn giản cho hộ chiếu Việt Nam trong năm 2023.",
+    content: `<p>Năm 2023 chứng kiến sự phục hồi mạnh mẽ của ngành du lịch toàn cầu sau đại dịch, và nhiều quốc gia đã nới lỏng chính sách thị thực để thu hút du khách quốc tế. Dưới đây là danh sách cập nhật các quốc gia và vùng lãnh thổ miễn visa cho người mang hộ chiếu Việt Nam trong năm 2023.</p>
+    
+    <h3>Các nước Đông Nam Á</h3>
+    <ul>
+      <li><strong>Campuchia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Indonesia:</strong> Miễn visa đến 30 ngày (không gia hạn).</li>
+      <li><strong>Lào:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Malaysia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Philippines:</strong> Miễn visa đến 21 ngày.</li>
+      <li><strong>Singapore:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Thái Lan:</strong> Miễn visa đến 30 ngày.</li>
+    </ul>`,
+    date: "03/04/2023",
+    category: "Cẩm nang",
+    author: "Phạm Quốc Việt",
+    authorAvatar: "https://i.pravatar.cc/100?img=4",
+    authorPosition: "Chuyên gia lữ hành quốc tế",
+    readTime: "7 phút đọc",
+    viewCount: 4820,
+    commentCount: 65,
+    tags: ["visa", "du lịch quốc tế", "miễn visa", "hộ chiếu Việt Nam"],
+    relatedNews: [1, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "hotel",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 14,
+    slug: ["cac-quoc-gia-mien-visa-cho-du-khach-viet-nam-14"],
+    image: "https://picsum.photos/800/400?random=33",
+    title: "Các quốc gia miễn visa cho du khách Việt Nam 14",
+    excerpt:
+      "Cập nhật danh sách các quốc gia miễn visa và thủ tục đơn giản cho hộ chiếu Việt Nam trong năm 2023.",
+    content: `<p>Năm 2023 chứng kiến sự phục hồi mạnh mẽ của ngành du lịch toàn cầu sau đại dịch, và nhiều quốc gia đã nới lỏng chính sách thị thực để thu hút du khách quốc tế. Dưới đây là danh sách cập nhật các quốc gia và vùng lãnh thổ miễn visa cho người mang hộ chiếu Việt Nam trong năm 2023.</p>
+    
+    <h3>Các nước Đông Nam Á</h3>  
+    <ul>
+      <li><strong>Campuchia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Indonesia:</strong> Miễn visa đến 30 ngày (không gia hạn).</li>
+      <li><strong>Lào:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Malaysia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Philippines:</strong> Miễn visa đến 21 ngày.</li>
+      <li><strong>Singapore:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Thái Lan:</strong> Miễn visa đến 30 ngày.</li>
+    </ul>`,
+    date: "03/04/2023",
+    category: "Cẩm nang",
+    author: "Phạm Quốc Việt",
+    authorAvatar: "https://i.pravatar.cc/100?img=4",
+    authorPosition: "Chuyên gia lữ hành quốc tế",
+    readTime: "7 phút đọc",
+    viewCount: 4820,
+    commentCount: 65,
+    tags: ["visa", "du lịch quốc tế", "miễn visa", "hộ chiếu Việt Nam"],
+    relatedNews: [1, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "hotel",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 15,
+    slug: ["cac-quoc-gia-mien-visa-cho-du-khach-viet-nam-15"],
+    image: "https://picsum.photos/800/400?random=33",
+    title: "Các quốc gia miễn visa cho du khách Việt Nam 15",
+    excerpt:
+      "Cập nhật danh sách các quốc gia miễn visa và thủ tục đơn giản cho hộ chiếu Việt Nam trong năm 2023.",
+    content: `<p>Năm 2023 chứng kiến sự phục hồi mạnh mẽ của ngành du lịch toàn cầu sau đại dịch, và nhiều quốc gia đã nới lỏng chính sách thị thực để thu hút du khách quốc tế. Dưới đây là danh sách cập nhật các quốc gia và vùng lãnh thổ miễn visa cho người mang hộ chiếu Việt Nam trong năm 2023.</p>
+    
+    <h3>Các nước Đông Nam Á</h3>
+    <ul>
+      <li><strong>Campuchia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Indonesia:</strong> Miễn visa đến 30 ngày (không gia hạn).</li>
+      <li><strong>Lào:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Malaysia:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Philippines:</strong> Miễn visa đến 21 ngày.</li>
+      <li><strong>Singapore:</strong> Miễn visa đến 30 ngày.</li>
+      <li><strong>Thái Lan:</strong> Miễn visa đến 30 ngày.</li>
+    </ul>`,
+    date: "03/04/2023",
+    category: "Cẩm nang",
+    author: "Phạm Quốc Việt",
+    authorAvatar: "https://i.pravatar.cc/100?img=4",
+    authorPosition: "Chuyên gia lữ hành quốc tế",
+    readTime: "7 phút đọc",
+    viewCount: 4820,
+    commentCount: 65,
+    tags: ["visa", "du lịch quốc tế", "miễn visa", "hộ chiếu Việt Nam"],
+    relatedNews: [1, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "hotel",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 16,
+    slug: ["huong-dan-dat-ve-may-bay-gia-re-mua-cao-diem16"],
+    image: "https://picsum.photos/800/400?random=32",
+    title: "Hướng dẫn đặt vé máy bay giá rẻ mùa cao điểm16",
+    excerpt:
+      "Những bí quyết để săn vé máy bay giá rẻ trong mùa du lịch cao điểm từ các chuyên gia du lịch hàng đầu.",
+    content: `<p>Mùa cao điểm du lịch là thời điểm giá vé máy bay thường tăng cao do nhu cầu đi lại gia tăng. Tuy nhiên, với những mẹo dưới đây, bạn vẫn có thể săn được vé máy bay giá rẻ để tiết kiệm chi phí cho chuyến đi của mình.</p>
+    
+    <h3>1. Đặt vé sớm</h3>
+    <p>Một trong những bí quyết quan trọng nhất để có được vé máy bay giá rẻ trong mùa cao điểm là đặt vé càng sớm càng tốt. Các chuyên gia du lịch khuyên bạn nên đặt vé trước ít nhất 2-3 tháng để có được mức giá tốt nhất.</p>
+    
+    <h3>2. Sử dụng các công cụ so sánh giá</h3>
+    <p>Các trang web so sánh giá vé máy bay như Skyscanner, Google Flights hay Kayak sẽ giúp bạn tìm được mức giá tốt nhất từ nhiều hãng hàng không khác nhau.</p>`,
+    date: "10/05/2023",
+    category: "Hướng dẫn",
+    author: "Lê Thị Hương",
+    authorAvatar: "https://i.pravatar.cc/100?img=3",
+    authorPosition: "Chuyên gia du lịch",
+    readTime: "5 phút đọc",
+    viewCount: 3250,
+    commentCount: 36,
+    tags: ["vé máy bay", "đặt vé", "tiết kiệm", "mùa cao điểm"],
+    relatedNews: [1, 4, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 17,
+    slug: ["huong-dan-dat-ve-may-bay-gia-re-mua-cao-diem17"],
+    image: "https://picsum.photos/800/400?random=32",
+    title: "Hướng dẫn đặt vé máy bay giá rẻ mùa cao điểm17",
+    excerpt:
+      "Những bí quyết để săn vé máy bay giá rẻ trong mùa du lịch cao điểm từ các chuyên gia du lịch hàng đầu.",
+    content: `<p>Mùa cao điểm du lịch là thời điểm giá vé máy bay thường tăng cao do nhu cầu đi lại gia tăng. Tuy nhiên, với những mẹo dưới đây, bạn vẫn có thể săn được vé máy bay giá rẻ để tiết kiệm chi phí cho chuyến đi của mình.</p>
+    
+    <h3>1. Đặt vé sớm</h3>
+    <p>Một trong những bí quyết quan trọng nhất để có được vé máy bay giá rẻ trong mùa cao điểm là đặt vé càng sớm càng tốt. Các chuyên gia du lịch khuyên bạn nên đặt vé trước ít nhất 2-3 tháng để có được mức giá tốt nhất.</p>
+    
+    <h3>2. Sử dụng các công cụ so sánh giá</h3>
+    <p>Các trang web so sánh giá vé máy bay như Skyscanner, Google Flights hay Kayak sẽ giúp bạn tìm được mức giá tốt nhất từ nhiều hãng hàng không khác nhau.</p>`,
+    date: "10/05/2023",
+    category: "Hướng dẫn",
+    author: "Lê Thị Hương",
+    authorAvatar: "https://i.pravatar.cc/100?img=3",
+    authorPosition: "Chuyên gia du lịch",
+    readTime: "5 phút đọc",
+    viewCount: 3250,
+    commentCount: 36,
+    tags: ["vé máy bay", "đặt vé", "tiết kiệm", "mùa cao điểm"],
+    relatedNews: [1, 4, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 18,
+    slug: ["huong-dan-dat-ve-may-bay-gia-re-mua-cao-diem18"],
+    image: "https://picsum.photos/800/400?random=32",
+    title: "Hướng dẫn đặt vé máy bay giá rẻ mùa cao điểm18",
+    excerpt:
+      "Những bí quyết để săn vé máy bay giá rẻ trong mùa du lịch cao điểm từ các chuyên gia du lịch hàng đầu.",
+    content: `<p>Mùa cao điểm du lịch là thời điểm giá vé máy bay thường tăng cao do nhu cầu đi lại gia tăng. Tuy nhiên, với những mẹo dưới đây, bạn vẫn có thể săn được vé máy bay giá rẻ để tiết kiệm chi phí cho chuyến đi của mình.</p>
+    
+    <h3>1. Đặt vé sớm</h3>
+    <p>Một trong những bí quyết quan trọng nhất để có được vé máy bay giá rẻ trong mùa cao điểm là đặt vé càng sớm càng tốt. Các chuyên gia du lịch khuyên bạn nên đặt vé trước ít nhất 2-3 tháng để có được mức giá tốt nhất.</p>
+    
+    <h3>2. Sử dụng các công cụ so sánh giá</h3>
+    <p>Các trang web so sánh giá vé máy bay như Skyscanner, Google Flights hay Kayak sẽ giúp bạn tìm được mức giá tốt nhất từ nhiều hãng hàng không khác nhau.</p>`,
+    date: "10/05/2023",
+    category: "Hướng dẫn",
+    author: "Lê Thị Hương",
+    authorAvatar: "https://i.pravatar.cc/100?img=3",
+    authorPosition: "Chuyên gia du lịch",
+    readTime: "5 phút đọc",
+    viewCount: 3250,
+    commentCount: 36,
+    tags: ["vé máy bay", "đặt vé", "tiết kiệm", "mùa cao điểm"],
+    relatedNews: [1, 4, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 19,
+    slug: ["huong-dan-dat-ve-may-bay-gia-re-mua-cao-diem19"],
+    image: "https://picsum.photos/800/400?random=32",
+    title: "Hướng dẫn đặt vé máy bay giá rẻ mùa cao điểm19",
+    excerpt:
+      "Những bí quyết để săn vé máy bay giá rẻ trong mùa du lịch cao điểm từ các chuyên gia du lịch hàng đầu.",
+    content: `<p>Mùa cao điểm du lịch là thời điểm giá vé máy bay thường tăng cao do nhu cầu đi lại gia tăng. Tuy nhiên, với những mẹo dưới đây, bạn vẫn có thể săn được vé máy bay giá rẻ để tiết kiệm chi phí cho chuyến đi của mình.</p>
+    
+    <h3>1. Đặt vé sớm</h3>
+    <p>Một trong những bí quyết quan trọng nhất để có được vé máy bay giá rẻ trong mùa cao điểm là đặt vé càng sớm càng tốt. Các chuyên gia du lịch khuyên bạn nên đặt vé trước ít nhất 2-3 tháng để có được mức giá tốt nhất.</p>
+    
+    <h3>2. Sử dụng các công cụ so sánh giá</h3>
+    <p>Các trang web so sánh giá vé máy bay như Skyscanner, Google Flights hay Kayak sẽ giúp bạn tìm được mức giá tốt nhất từ nhiều hãng hàng không khác nhau.</p>`,
+    date: "10/05/2023",
+    category: "Hướng dẫn",
+    author: "Lê Thị Hương",
+    authorAvatar: "https://i.pravatar.cc/100?img=3",
+    authorPosition: "Chuyên gia du lịch",
+    readTime: "5 phút đọc",
+    viewCount: 3250,
+    commentCount: 36,
+    tags: ["vé máy bay", "đặt vé", "tiết kiệm", "mùa cao điểm"],
+    relatedNews: [1, 4, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 20,
+    slug: ["huong-dan-dat-ve-may-bay-gia-re-mua-cao-diem20"],
+    image: "https://picsum.photos/800/400?random=32",
+    title: "Hướng dẫn đặt vé máy bay giá rẻ mùa cao điểm20",
+    excerpt:
+      "Những bí quyết để săn vé máy bay giá rẻ trong mùa du lịch cao điểm từ các chuyên gia du lịch hàng đầu.",
+    content: `<p>Mùa cao điểm du lịch là thời điểm giá vé máy bay thường tăng cao do nhu cầu đi lại gia tăng. Tuy nhiên, với những mẹo dưới đây, bạn vẫn có thể săn được vé máy bay giá rẻ để tiết kiệm chi phí cho chuyến đi của mình.</p>
+    
+    <h3>1. Đặt vé sớm</h3>
+    <p>Một trong những bí quyết quan trọng nhất để có được vé máy bay giá rẻ trong mùa cao điểm là đặt vé càng sớm càng tốt. Các chuyên gia du lịch khuyên bạn nên đặt vé trước ít nhất 2-3 tháng để có được mức giá tốt nhất.</p>
+    
+    <h3>2. Sử dụng các công cụ so sánh giá</h3>
+    <p>Các trang web so sánh giá vé máy bay như Skyscanner, Google Flights hay Kayak sẽ giúp bạn tìm được mức giá tốt nhất từ nhiều hãng hàng không khác nhau.</p>`,
+    date: "10/05/2023",
+    category: "Hướng dẫn",
+    author: "Lê Thị Hương",
+    authorAvatar: "https://i.pravatar.cc/100?img=3",
+    authorPosition: "Chuyên gia du lịch",
+    readTime: "5 phút đọc",
+    viewCount: 3250,
+    commentCount: 36,
+    tags: ["vé máy bay", "đặt vé", "tiết kiệm", "mùa cao điểm"],
+    relatedNews: [1, 4, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 21,
+    slug: ["top-10-bai-bien-dep-nhat-viet-nam-21"],
+    image: "https://picsum.photos/800/400?random=31",
+    title: "Top 10 bãi biển đẹp nhất Việt Nam 21",
+    excerpt:
+      "Mùa hè này, hãy cùng VietName Tickets khám phá những bãi biển tuyệt vời nhất Việt Nam, từ Vân Đồn tới Phú Quốc.",
+    content: `<p>Việt Nam với hơn 3.000 km bờ biển trải dài từ Bắc vào Nam sở hữu nhiều bãi biển tuyệt đẹp, nước trong xanh cùng cát trắng mịn. Dưới đây là 10 bãi biển đẹp nhất Việt Nam năm 2023 mà bạn không nên bỏ lỡ trong mùa hè này.</p>
+    
+    <h3>1. Bãi Sao - Phú Quốc</h3>
+    <p>Được mệnh danh là một trong những bãi biển đẹp nhất Việt Nam, Bãi Sao ở phía đông nam đảo Phú Quốc thu hút du khách bởi bờ cát trắng mịn như kem, làn nước trong vắt màu ngọc bích và hàng dừa xanh ngắt bao quanh.</p>
+    
+    <h3>2. Bãi Dài - Cam Ranh, Khánh Hòa</h3>
+    <p>Bãi Dài Cam Ranh sở hữu đường bờ biển dài hơn 15 km, nổi tiếng với vẻ đẹp hoang sơ, nước biển trong xanh và cát trắng mịn.</p>`,
+    date: "01/06/2023",
+    category: "Du lịch",
+    author: "Trần Minh Đức",
+    authorAvatar: "https://i.pravatar.cc/100?img=2",
+    authorPosition: "Nhà phê bình du lịch",
+    readTime: "6 phút đọc",
+    viewCount: 2541,
+    commentCount: 42,
+    tags: ["bãi biển", "Việt Nam", "du lịch biển", "mùa hè"],
+    relatedNews: [1, 3, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 22,
+    slug: ["top-10-bai-bien-dep-nhat-viet-nam-22"],
+    image: "https://picsum.photos/800/400?random=31",
+    title: "Top 10 bãi biển đẹp nhất Việt Nam 22",
+    excerpt:
+      "Mùa hè này, hãy cùng VietName Tickets khám phá những bãi biển tuyệt vời nhất Việt Nam, từ Vân Đồn tới Phú Quốc.",
+    content: `<p>Việt Nam với hơn 3.000 km bờ biển trải dài từ Bắc vào Nam sở hữu nhiều bãi biển tuyệt đẹp, nước trong xanh cùng cát trắng mịn. Dưới đây là 10 bãi biển đẹp nhất Việt Nam năm 2023 mà bạn không nên bỏ lỡ trong mùa hè này.</p>
+    
+    <h3>1. Bãi Sao - Phú Quốc</h3>
+    <p>Được mệnh danh là một trong những bãi biển đẹp nhất Việt Nam, Bãi Sao ở phía đông nam đảo Phú Quốc thu hút du khách bởi bờ cát trắng mịn như kem, làn nước trong vắt màu ngọc bích và hàng dừa xanh ngắt bao quanh.</p>
+    
+    <h3>2. Bãi Dài - Cam Ranh, Khánh Hòa</h3>
+    <p>Bãi Dài Cam Ranh sở hữu đường bờ biển dài hơn 15 km, nổi tiếng với vẻ đẹp hoang sơ, nước biển trong xanh và cát trắng mịn.</p>`,
+    date: "01/06/2023",
+    category: "Du lịch",
+    author: "Trần Minh Đức",
+    authorAvatar: "https://i.pravatar.cc/100?img=2",
+    authorPosition: "Nhà phê bình du lịch",
+    readTime: "6 phút đọc",
+    viewCount: 2541,
+    commentCount: 42,
+    tags: ["bãi biển", "Việt Nam", "du lịch biển", "mùa hè"],
+    relatedNews: [1, 3, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 23,
+    slug: ["top-10-bai-bien-dep-nhat-viet-nam-23"],
+    image: "https://picsum.photos/800/400?random=31",
+    title: "Top 10 bãi biển đẹp nhất Việt Nam 23",
+    excerpt:
+      "Mùa hè này, hãy cùng VietName Tickets khám phá những bãi biển tuyệt vời nhất Việt Nam, từ Vân Đồn tới Phú Quốc.",
+    content: `<p>Việt Nam với hơn 3.000 km bờ biển trải dài từ Bắc vào Nam sở hữu nhiều bãi biển tuyệt đẹp, nước trong xanh cùng cát trắng mịn. Dưới đây là 10 bãi biển đẹp nhất Việt Nam năm 2023 mà bạn không nên bỏ lỡ trong mùa hè này.</p>
+    
+    <h3>1. Bãi Sao - Phú Quốc</h3>
+    <p>Được mệnh danh là một trong những bãi biển đẹp nhất Việt Nam, Bãi Sao ở phía đông nam đảo Phú Quốc thu hút du khách bởi bờ cát trắng mịn như kem, làn nước trong vắt màu ngọc bích và hàng dừa xanh ngắt bao quanh.</p>
+    
+    <h3>2. Bãi Dài - Cam Ranh, Khánh Hòa</h3>
+    <p>Bãi Dài Cam Ranh sở hữu đường bờ biển dài hơn 15 km, nổi tiếng với vẻ đẹp hoang sơ, nước biển trong xanh và cát trắng mịn.</p>`,
+    date: "01/06/2023",
+    category: "Du lịch",
+    author: "Trần Minh Đức",
+    authorAvatar: "https://i.pravatar.cc/100?img=2",
+    authorPosition: "Nhà phê bình du lịch",
+    readTime: "6 phút đọc",
+    viewCount: 2541,
+    commentCount: 42,
+    tags: ["bãi biển", "Việt Nam", "du lịch biển", "mùa hè"],
+    relatedNews: [1, 3, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 24,
+    slug: ["top-10-bai-bien-dep-nhat-viet-nam-24"],
+    image: "https://picsum.photos/800/400?random=31",
+    title: "Top 10 bãi biển đẹp nhất Việt Nam 24",
+    excerpt:
+      "Mùa hè này, hãy cùng VietName Tickets khám phá những bãi biển tuyệt vời nhất Việt Nam, từ Vân Đồn tới Phú Quốc.",
+    content: `<p>Việt Nam với hơn 3.000 km bờ biển trải dài từ Bắc vào Nam sở hữu nhiều bãi biển tuyệt đẹp, nước trong xanh cùng cát trắng mịn. Dưới đây là 10 bãi biển đẹp nhất Việt Nam năm 2023 mà bạn không nên bỏ lỡ trong mùa hè này.</p>
+    
+    <h3>1. Bãi Sao - Phú Quốc</h3>
+    <p>Được mệnh danh là một trong những bãi biển đẹp nhất Việt Nam, Bãi Sao ở phía đông nam đảo Phú Quốc thu hút du khách bởi bờ cát trắng mịn như kem, làn nước trong vắt màu ngọc bích và hàng dừa xanh ngắt bao quanh.</p>
+    
+    <h3>2. Bãi Dài - Cam Ranh, Khánh Hòa</h3>
+    <p>Bãi Dài Cam Ranh sở hữu đường bờ biển dài hơn 15 km, nổi tiếng với vẻ đẹp hoang sơ, nước biển trong xanh và cát trắng mịn.</p>`,
+    date: "01/06/2023",
+    category: "Du lịch",
+    author: "Trần Minh Đức",
+    authorAvatar: "https://i.pravatar.cc/100?img=2",
+    authorPosition: "Nhà phê bình du lịch",
+    readTime: "6 phút đọc",
+    viewCount: 2541,
+    commentCount: 42,
+    tags: ["bãi biển", "Việt Nam", "du lịch biển", "mùa hè"],
+    relatedNews: [1, 3, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 25,
+    slug: ["top-10-bai-bien-dep-nhat-viet-nam-25"],
+    image: "https://picsum.photos/800/400?random=31",
+    title: "Top 10 bãi biển đẹp nhất Việt Nam 25",
+    excerpt:
+      "Mùa hè này, hãy cùng VietName Tickets khám phá những bãi biển tuyệt vời nhất Việt Nam, từ Vân Đồn tới Phú Quốc.",
+    content: `<p>Việt Nam với hơn 3.000 km bờ biển trải dài từ Bắc vào Nam sở hữu nhiều bãi biển tuyệt đẹp, nước trong xanh cùng cát trắng mịn. Dưới đây là 10 bãi biển đẹp nhất Việt Nam năm 2023 mà bạn không nên bỏ lỡ trong mùa hè này.</p>
+    
+    <h3>1. Bãi Sao - Phú Quốc</h3>
+    <p>Được mệnh danh là một trong những bãi biển đẹp nhất Việt Nam, Bãi Sao ở phía đông nam đảo Phú Quốc thu hút du khách bởi bờ cát trắng mịn như kem, làn nước trong vắt màu ngọc bích và hàng dừa xanh ngắt bao quanh.</p>
+    
+    <h3>2. Bãi Dài - Cam Ranh, Khánh Hòa</h3>
+    <p>Bãi Dài Cam Ranh sở hữu đường bờ biển dài hơn 15 km, nổi tiếng với vẻ đẹp hoang sơ, nước biển trong xanh và cát trắng mịn.</p>`,
+    date: "01/06/2023",
+    category: "Du lịch",
+    author: "Trần Minh Đức",
+    authorAvatar: "https://i.pravatar.cc/100?img=2",
+    authorPosition: "Nhà phê bình du lịch",
+    readTime: "6 phút đọc",
+    viewCount: 2541,
+    commentCount: 42,
+    tags: ["bãi biển", "Việt Nam", "du lịch biển", "mùa hè"],
+    relatedNews: [1, 3, 4],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
 ];
