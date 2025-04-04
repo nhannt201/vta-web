@@ -5,12 +5,14 @@ import { formatCurrency } from "@/utils/formatCurrency";
 import PriceRangeSlider from "@/components/atoms/PriceRangeSlider";
 import AmenitiesFilter from "@/components/atoms/AmenitiesFilter";
 import { SetStateAction, Dispatch } from "react";
+import { accommodationTypes, AccommodationType } from "@/config/site";
 
 // Define proper interfaces for filter values
 export interface FilterValues {
   stars: number[];
   priceRange: [number, number]; // Tuple for min and max price
   amenities: string[];
+  accommodationTypes: string[]; // New property for accommodation types
   type: string; // Changed to match HotelSearchTemplate state
 }
 
@@ -21,12 +23,12 @@ interface FilterPanelProps {
     | Dispatch<SetStateAction<FilterValues>>
     | ((filters: FilterValues) => void);
   allAmenities: string[];
+  availableAccommodationTypes?: AccommodationType[]; // Optional prop to override default types
   minPrice: number;
   maxPrice: number;
   activeFilterCount: number;
   resetFilters: () => void;
   onClose?: () => void;
-  showResetButton?: boolean;
   showApplyButton?: boolean;
   onApply?: () => void;
   title?: string;
@@ -38,11 +40,11 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   filters,
   setFilters,
   allAmenities,
+  availableAccommodationTypes = accommodationTypes, // Use global types as default
   minPrice,
   maxPrice,
   activeFilterCount,
   resetFilters,
-  showResetButton = true,
   showApplyButton = false,
   onApply,
   className = "",
@@ -56,6 +58,15 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
       : [...filters.stars, star];
 
     setFilters({ ...filters, stars: newStars });
+  };
+
+  // Toggle accommodation type filter
+  const toggleAccommodationType = (typeId: string) => {
+    const newTypes = filters.accommodationTypes.includes(typeId)
+      ? filters.accommodationTypes.filter((t) => t !== typeId)
+      : [...filters.accommodationTypes, typeId];
+
+    setFilters({ ...filters, accommodationTypes: newTypes });
   };
 
   // Handle amenities changes
@@ -79,23 +90,6 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
     });
   };
 
-  // Reset Filters Button
-  const ResetFiltersButton = () => {
-    if (activeFilterCount === 0 || !showResetButton) return null;
-
-    return (
-      <div className="mt-6 pt-3 border-t">
-        <button
-          onClick={resetFilters}
-          className="w-full flex items-center justify-center text-sm text-red-600 hover:text-red-800 bg-red-50 py-2 rounded-lg"
-        >
-          <XMarkIcon className="h-4 w-4 mr-1" />
-          Xóa tất cả bộ lọc
-        </button>
-      </div>
-    );
-  };
-
   return (
     <div
       className={`bg-white rounded-lg shadow-md border border-gray-200 p-4 ${className}`}
@@ -104,22 +98,57 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
       {!isMobileView && (
         <div className="mb-4 pb-3 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
-          <p className="text-xs text-gray-600 mt-1">
-            {activeFilterCount > 0 ? (
-              <span className="inline-flex items-center">
-                <span className="bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">
-                  {activeFilterCount}
+          <div className="flex items-center justify-between mt-1">
+            <p className="text-xs text-gray-600">
+              {activeFilterCount > 0 ? (
+                <span className="inline-flex items-center">
+                  <span className="bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">
+                    {activeFilterCount}
+                  </span>
+                  bộ lọc đang được áp dụng
                 </span>
-                bộ lọc đang được áp dụng
-              </span>
-            ) : (
-              "Tùy chỉnh kết quả tìm kiếm theo nhu cầu của bạn"
+              ) : (
+                "Tùy chỉnh kết quả tìm kiếm theo nhu cầu của bạn"
+              )}
+            </p>
+
+            {/* Add inline clear filters button */}
+            {activeFilterCount > 0 && (
+              <button
+                onClick={resetFilters}
+                className="text-xs text-red-600 hover:text-red-800 flex items-center"
+              >
+                <XMarkIcon className="h-3 w-3 mr-1" />
+                Xóa bộ lọc
+              </button>
             )}
-          </p>
+          </div>
         </div>
       )}
 
       <div className="space-y-6">
+        {/* Accommodation Type Filter - NEW SECTION */}
+        <div className="filter-section">
+          <h3 className="text-sm font-medium text-gray-700 mb-2">
+            Loại hình lưu trú
+          </h3>
+          <div className="grid grid-cols-2 gap-2">
+            {availableAccommodationTypes.map((type) => (
+              <button
+                key={type.id}
+                onClick={() => toggleAccommodationType(type.id)}
+                className={`flex items-center px-2.5 py-1.5 rounded-lg border text-xs ${
+                  filters.accommodationTypes.includes(type.id)
+                    ? "bg-blue-50 border-blue-500 text-blue-700"
+                    : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                {type.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Star Rating Filter */}
         <div className="filter-section">
           <h3 className="text-sm font-medium text-gray-700 mb-2">Hạng sao</h3>
@@ -177,9 +206,6 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
           />
         </div>
       </div>
-
-      {/* Reset Filters Button */}
-      <ResetFiltersButton />
 
       {/* Apply button if needed */}
       {showApplyButton && onApply && (

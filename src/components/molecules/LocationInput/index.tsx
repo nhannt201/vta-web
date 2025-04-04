@@ -1,32 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
-import { MapPinIcon, XMarkIcon, HomeIcon } from "@heroicons/react/24/outline";
-
-// Define a proper interface for location items
-interface LocationItem {
-  id: string;
-  name: string;
-  type: "city" | "category"; // Union type to restrict possible values
-}
-
-// Dữ liệu cho các địa điểm phổ biến - giữ nguyên như đã có
-const popularLocations: LocationItem[] = [
-  { id: "hanoi", name: "Hà Nội", type: "city" },
-  { id: "hochiminh", name: "TP. Hồ Chí Minh", type: "city" },
-  { id: "danang", name: "Đà Nẵng", type: "city" },
-  { id: "nhatrang", name: "Nha Trang", type: "city" },
-  { id: "phuquoc", name: "Phú Quốc", type: "city" },
-  { id: "dalat", name: "Đà Lạt", type: "city" },
-  { id: "halong", name: "Hạ Long", type: "city" },
-  { id: "hoian", name: "Hội An", type: "city" },
-];
-
-// Dữ liệu cho các loại hình du lịch - giữ nguyên như đã có
-const travelTypes: LocationItem[] = [
-  { id: "beach", name: "Biển", type: "category" },
-  { id: "mountain", name: "Núi", type: "category" },
-  { id: "countryside", name: "Nông thôn", type: "category" },
-  { id: "city", name: "Thành phố", type: "category" },
-];
+import {
+  MapPinIcon,
+  XMarkIcon,
+  HomeIcon,
+  GlobeAsiaAustraliaIcon,
+} from "@heroicons/react/24/outline";
+import LocationPickerModal from "./LocationPickerModal";
+import { getAllLocations, LocationItem, searchLocations } from "./locationData";
 
 interface LocationInputProps {
   value: string;
@@ -47,29 +27,43 @@ const LocationInput: React.FC<LocationInputProps> = ({
 }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [searchResults, setSearchResults] = useState<LocationItem[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Mô phỏng xử lý tìm kiếm
+  // Check if we're on mobile
+  useEffect(() => {
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth <= 1024);
+    };
+
+    // Initial check
+    checkIfMobile();
+
+    // Add listener for window resize
+    window.addEventListener("resize", checkIfMobile);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener("resize", checkIfMobile);
+    };
+  }, []);
+
+  // Handle search when value changes
   useEffect(() => {
     if (value.length > 0) {
-      // Lọc kết quả từ cả địa điểm và loại hình
-      const filtered = [
-        ...popularLocations.filter((loc) =>
-          loc.name.toLowerCase().includes(value.toLowerCase())
-        ),
-        ...travelTypes.filter((type) =>
-          type.name.toLowerCase().includes(value.toLowerCase())
-        ),
-      ];
-      setSearchResults(filtered);
+      // Search across all location types
+      const results = searchLocations(value);
+      setSearchResults(results.slice(0, 8)); // Limit to 8 results
     } else {
-      // Nếu không có giá trị tìm kiếm, hiển thị tất cả các địa điểm phổ biến
-      setSearchResults([...popularLocations]);
+      // Return popular/featured items when no search term
+      setSearchResults(getAllLocations().slice(0, 8));
     }
   }, [value]);
 
-  // Xử lý click bên ngoài để đóng dropdown
+  // Handle clicks outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -89,7 +83,13 @@ const LocationInput: React.FC<LocationInputProps> = ({
   }, []);
 
   const handleFocus = () => {
-    setIsFocused(true);
+    if (isMobile) {
+      // Open modal on mobile
+      setIsModalOpen(true);
+    } else {
+      // Show dropdown on desktop
+      setIsFocused(true);
+    }
   };
 
   const handleClear = () => {
@@ -104,6 +104,44 @@ const LocationInput: React.FC<LocationInputProps> = ({
     setIsFocused(false);
   };
 
+  // Get icon based on location type
+  const getIconForType = (type: string) => {
+    switch (type) {
+      case "continent":
+      case "country":
+      case "region":
+        return (
+          <GlobeAsiaAustraliaIcon className="h-5 w-5 text-gray-400 mr-2" />
+        );
+      case "city":
+        return <MapPinIcon className="h-5 w-5 text-gray-400 mr-2" />;
+      case "hotel":
+        return <HomeIcon className="h-5 w-5 text-gray-400 mr-2" />;
+      default:
+        return <MapPinIcon className="h-5 w-5 text-gray-400 mr-2" />;
+    }
+  };
+
+  // Get descriptive text based on location type
+  const getLabelForType = (type: string): string => {
+    switch (type) {
+      case "continent":
+        return "Châu lục";
+      case "country":
+        return "Quốc gia";
+      case "region":
+        return "Vùng miền";
+      case "city":
+        return "Thành phố";
+      case "hotel":
+        return "Khách sạn";
+      case "category":
+        return "Thể loại du lịch";
+      default:
+        return type;
+    }
+  };
+
   return (
     <div className={`relative ${className}`}>
       <div className="relative">
@@ -112,7 +150,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
           <HomeIcon className="h-2 w-2 sm:h-2.5 sm:w-2.5 text-blue-700" />
         </div>
 
-        {/* Standardized Floating Label - align precisely with the top border */}
+        {/* Floating Label */}
         <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-[50%] z-20 pointer-events-none">
           <span className="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-sm text-[8px] sm:text-[10px] font-medium whitespace-nowrap">
             {labelText}
@@ -128,9 +166,10 @@ const LocationInput: React.FC<LocationInputProps> = ({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onFocus={handleFocus}
+          onClick={handleFocus}
         />
 
-        {/* Clear button - fixed positioning for mobile */}
+        {/* Clear button */}
         {value && (
           <button
             type="button"
@@ -143,20 +182,20 @@ const LocationInput: React.FC<LocationInputProps> = ({
         )}
       </div>
 
-      {/* Dropdown kết quả tìm kiếm */}
-      {isFocused && (
+      {/* Dropdown for desktop */}
+      {isFocused && !isMobile && (
         <div
           ref={dropdownRef}
-          className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto"
+          className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-72 overflow-y-auto"
         >
-          {/* Phần tiêu đề */}
+          {/* Section title */}
           {value.length === 0 && (
             <div className="px-4 py-2 text-xs font-medium text-gray-500 bg-gray-50 border-b border-gray-100">
               Địa điểm phổ biến
             </div>
           )}
 
-          {/* Danh sách kết quả */}
+          {/* Results list */}
           <div className="py-1">
             {searchResults.length > 0 ? (
               searchResults.map((item) => (
@@ -165,15 +204,11 @@ const LocationInput: React.FC<LocationInputProps> = ({
                   className="px-4 py-2 hover:bg-gray-50 cursor-pointer flex items-center"
                   onClick={() => handleSelect(item)}
                 >
-                  {item.type === "city" ? (
-                    <MapPinIcon className="h-5 w-5 text-gray-400 mr-2" />
-                  ) : (
-                    <HomeIcon className="h-5 w-5 text-gray-400 mr-2" />
-                  )}
+                  {getIconForType(item.type)}
                   <div>
                     <div className="text-sm text-gray-700">{item.name}</div>
                     <div className="text-xs text-gray-500">
-                      {item.type === "city" ? "Thành phố" : "Loại hình du lịch"}
+                      {getLabelForType(item.type)}
                     </div>
                   </div>
                 </div>
@@ -186,6 +221,17 @@ const LocationInput: React.FC<LocationInputProps> = ({
           </div>
         </div>
       )}
+
+      {/* Mobile modal */}
+      <LocationPickerModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSelect={(item) => {
+          onChange(item.name);
+          setIsModalOpen(false);
+        }}
+        initialValue={value}
+      />
     </div>
   );
 };

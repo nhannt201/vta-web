@@ -21,8 +21,11 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
   const [useSingleColumn, setUseSingleColumn] = useState(false);
+  const [isSearchActive, setIsSearchActive] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const SHOW_LIMIT = 3;
 
   // Filter amenities by search term
   const filteredAmenities = availableAmenities.filter((amenity) =>
@@ -36,9 +39,12 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
       : [...selectedAmenities, amenity];
 
     onChange(newAmenities);
+
+    // Don't reset search term or change expanded state when selecting an item
+    // This keeps the search context active
   };
 
-  // Clear search input
+  // Clear search input but maintain expanded state
   const clearSearch = () => {
     setSearchTerm("");
     searchInputRef.current?.focus();
@@ -67,16 +73,24 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
     };
   }, [availableAmenities]);
 
+  // Handle search activation - track when search is active
+  const handleSearchFocus = () => {
+    setIsSearchActive(true);
+    if (!isExpanded) {
+      setIsExpanded(true);
+    }
+  };
+
   // Determine how many amenities to show in collapsed state
   const visibleAmenities = isExpanded
     ? filteredAmenities
-    : filteredAmenities.slice(0, 5);
-  const hasMoreAmenities = filteredAmenities.length > 5;
+    : filteredAmenities.slice(0, SHOW_LIMIT);
+  const hasMoreAmenities = filteredAmenities.length > SHOW_LIMIT;
 
   return (
     <div className="w-full" ref={containerRef}>
-      {/* Search box - only visible when expanded or no amenities selected */}
-      {(isExpanded || selectedAmenities.length === 0) && (
+      {/* Search box - always visible when expanded or searching */}
+      {(isExpanded || isSearchActive || selectedAmenities.length === 0) && (
         <div className="mb-2">
           <div className="relative">
             <MagnifyingGlassIcon className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-3 w-3" />
@@ -86,6 +100,7 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
               placeholder="Tìm tiện nghi..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              onFocus={handleSearchFocus}
               className="w-full pl-7 pr-7 py-1.5 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent"
             />
             {searchTerm && (
@@ -152,7 +167,7 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
         )}
       </div>
 
-      {/* Show more/less button */}
+      {/* Show more/less button - always visible when there are more amenities */}
       {hasMoreAmenities && (
         <button
           onClick={() => setIsExpanded(!isExpanded)}
@@ -166,7 +181,7 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
           ) : (
             <>
               <ChevronDownIcon className="h-3 w-3 mr-1" />
-              Xem thêm ({filteredAmenities.length - 5} tiện nghi khác)
+              Xem thêm ({filteredAmenities.length - SHOW_LIMIT} tiện nghi khác)
             </>
           )}
         </button>

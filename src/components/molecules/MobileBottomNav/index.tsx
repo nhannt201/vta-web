@@ -9,6 +9,7 @@ import MobileFilterPanel from "@/components/molecules/MobileFilterPanel";
 import { FilterValues } from "@/components/molecules/FilterPanel";
 import { Dispatch, SetStateAction } from "react";
 import useModalStore from "@/store/useModalStore";
+import { AccommodationType } from "@/config/site";
 
 interface MobileBottomNavProps {
   onSearch: (e: React.FormEvent) => void;
@@ -22,6 +23,7 @@ interface MobileBottomNavProps {
   filters: FilterValues;
   setFilters: Dispatch<SetStateAction<FilterValues>>;
   allAmenities: string[];
+  availableAccommodationTypes?: AccommodationType[]; // Add this prop
   minPrice: number;
   maxPrice: number;
   activeFilterCount: number;
@@ -34,6 +36,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   filters,
   setFilters,
   allAmenities,
+  availableAccommodationTypes, // Use this prop
   minPrice,
   maxPrice,
   activeFilterCount,
@@ -104,6 +107,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           filters={filters}
           setFilters={setFilters}
           allAmenities={allAmenities}
+          availableAccommodationTypes={availableAccommodationTypes} // Pass the prop here
           minPrice={minPrice}
           maxPrice={maxPrice}
           activeFilterCount={activeFilterCount}

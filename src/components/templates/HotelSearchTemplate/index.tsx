@@ -12,6 +12,7 @@ import SearchHotel from "@/components/templates/HotelSearchTemplate/SearchHotel"
 import HotelPreviewModal from "@/components/molecules/HotelPreviewModal";
 import useModalStore from "@/store/useModalStore";
 import MobileBottomNav from "@/components/molecules/MobileBottomNav";
+import { accommodationTypes } from "@/config/site";
 
 // Default search parameters
 const DEFAULT_SEARCH_PARAMS = {
@@ -47,10 +48,11 @@ const HotelSearchTemplate = () => {
   // Applied search parameters (that affect results)
   const [appliedSearchTerm, setAppliedSearchTerm] = useState("");
 
-  // Filters state - Update to match FilterValues interface
+  // Filters state - Update to match FilterValues interface with accommodationTypes
   const [filters, setFilters] = useState<FilterValues>({
     stars: [] as number[],
     amenities: [] as string[],
+    accommodationTypes: [] as string[], // Initialize empty array for accommodation types
     priceRange: [0, 10000000] as [number, number],
     type: "",
   });
@@ -253,6 +255,18 @@ const HotelSearchTemplate = () => {
         return false;
       }
 
+      // Accommodation type filter - check if hotel has any of the selected accommodation types
+      if (filters.accommodationTypes.length > 0) {
+        const hotelAccommodationTypes = hotel.keywords.filter((keyword) =>
+          filters.accommodationTypes.includes(
+            keyword.toLowerCase().replace(/\s+/g, "")
+          )
+        );
+        if (hotelAccommodationTypes.length === 0) {
+          return false;
+        }
+      }
+
       // Price range filter
       if (
         hotel.priceRange.min > filters.priceRange[1] ||
@@ -315,6 +329,7 @@ const HotelSearchTemplate = () => {
     setFilters({
       stars: [],
       amenities: [],
+      accommodationTypes: [], // Reset accommodation types
       priceRange: [minPrice, maxPrice],
       type: "",
     });
@@ -342,6 +357,7 @@ const HotelSearchTemplate = () => {
     let count = 0;
     if (filters.stars.length > 0) count++;
     if (filters.amenities.length > 0) count++;
+    if (filters.accommodationTypes.length > 0) count++; // Count accommodationTypes
     if (filters.priceRange[0] > minPrice || filters.priceRange[1] < maxPrice)
       count++;
     if (filters.type) count++;
@@ -374,6 +390,7 @@ const HotelSearchTemplate = () => {
                 filters={filters}
                 setFilters={setFilters}
                 allAmenities={allAmenities}
+                availableAccommodationTypes={accommodationTypes}
                 minPrice={minPrice}
                 maxPrice={maxPrice}
                 activeFilterCount={activeFilterCount}
@@ -388,8 +405,13 @@ const HotelSearchTemplate = () => {
               <div className="flex justify-between items-center">
                 <p className="text-base font-medium text-gray-700">
                   {appliedSearchTerm
-                    ? `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
-                    : "Khách sạn mới cập nhật"}
+                    ? // Case 1: Has search term
+                      `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
+                    : activeFilterCount > 0
+                    ? // Case 2: No search term but has active filters
+                      `Đã lọc: tìm thấy ${filteredHotels.length} khách sạn phù hợp`
+                    : // Case 3: No search term and no filters
+                      `Có ${filteredHotels.length} khách sạn mới cập nhật`}
                 </p>
               </div>
             </div>
@@ -465,6 +487,7 @@ const HotelSearchTemplate = () => {
           filters={filters}
           setFilters={setFilters}
           allAmenities={allAmenities}
+          availableAccommodationTypes={accommodationTypes}
           minPrice={minPrice}
           maxPrice={maxPrice}
           activeFilterCount={activeFilterCount}

@@ -24,7 +24,6 @@ interface SearchHotelProps {
     }>
   >;
   onSearch: (e: React.FormEvent) => void;
-  title?: string; // Add optional title prop
 }
 
 const SearchHotel: React.FC<SearchHotelProps> = ({
@@ -33,7 +32,6 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
   searchParams,
   setSearchParams,
   onSearch,
-  title = "Tìm kiếm khách sạn", // Default title if not provided
 }) => {
   const router = useRouter();
 
@@ -90,8 +88,6 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
   // Only horizontal layout
   return (
     <div className="w-full">
-      {/* Title section omitted */}
-
       <form
         onSubmit={handleSearch}
         className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-3"
@@ -112,7 +108,6 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
         {/* Date Range Picker */}
         <div className="md:w-1/3">
           <DateRangePicker
-            id="date-range"
             mode="range"
             startDate={searchParams.checkInDate}
             endDate={searchParams.checkOutDate}

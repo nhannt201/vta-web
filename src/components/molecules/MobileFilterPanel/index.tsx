@@ -1,12 +1,13 @@
 import React from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
 import FilterPanel, { FilterValues } from "@/components/molecules/FilterPanel";
 import { Dispatch, SetStateAction } from "react";
+import { AccommodationType } from "@/config/site";
 
 interface MobileFilterPanelProps {
   filters: FilterValues;
   setFilters: Dispatch<SetStateAction<FilterValues>>;
   allAmenities: string[];
+  availableAccommodationTypes?: AccommodationType[]; // Add this prop
   minPrice: number;
   maxPrice: number;
   activeFilterCount: number;
@@ -18,6 +19,7 @@ const MobileFilterPanel: React.FC<MobileFilterPanelProps> = ({
   filters,
   setFilters,
   allAmenities,
+  availableAccommodationTypes, // Pass this prop
   minPrice,
   maxPrice,
   activeFilterCount,
@@ -37,11 +39,11 @@ const MobileFilterPanel: React.FC<MobileFilterPanelProps> = ({
           filters={filters}
           setFilters={setFilters}
           allAmenities={allAmenities}
+          availableAccommodationTypes={availableAccommodationTypes}
           minPrice={minPrice}
           maxPrice={maxPrice}
           activeFilterCount={activeFilterCount}
           resetFilters={resetFilters}
-          showResetButton={false}
           className="border-0 p-0 rounded-none"
           isMobileView={true}
         />
@@ -54,10 +56,7 @@ const MobileFilterPanel: React.FC<MobileFilterPanelProps> = ({
             onClick={resetFilters}
             className="flex-1 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg"
           >
-            <div className="flex items-center justify-center">
-              <XMarkIcon className="h-5 w-5 mr-1" />
-              Xóa bộ lọc
-            </div>
+            <div className="flex items-center justify-center">Xóa bộ lọc</div>
           </button>
           <button
             onClick={handleApplyFilters}

@@ -5,7 +5,15 @@ export const mockHotelData: ContentItem[] = [
     id: "hotel-001",
     slug: ["khach-san-vinpearl-ha-long"],
     title: "Vinpearl Resort & Spa Ha Long",
-    keywords: ["Vinpearl", "Hạ Long", "Resort", "hotel"],
+    keywords: [
+      "Vinpearl",
+      "Hạ Long",
+      "Resort",
+      "hotel",
+      "việt nam",
+      "miền bắc",
+      "châu á",
+    ],
     location: "Hạ Long, Quảng Ninh",
     description:
       "Khu nghỉ dưỡng 5 sao nằm trên bán đảo Rều, tầm nhìn tuyệt đẹp ra vịnh Hạ Long.",

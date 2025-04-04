@@ -64,6 +64,25 @@ export interface Airport {
   country: string;
 }
 
+// New type for accommodation type data
+export interface AccommodationType {
+  id: string;
+  name: string;
+  icon?: string; // Optional icon reference
+}
+
+// Define global accommodation types
+export const accommodationTypes: AccommodationType[] = [
+  { id: "hotel", name: "Khách sạn" },
+  { id: "resort", name: "Resort" },
+  { id: "villa", name: "Biệt thự" },
+  { id: "homestay", name: "Homestay" },
+  { id: "apartment", name: "Căn hộ" },
+  { id: "hostel", name: "Nhà nghỉ" },
+  { id: "motel", name: "Nhà trọ" },
+  { id: "guesthouse", name: "Nhà khách" },
+];
+
 export const siteConfig: SiteConfig = {
   name: "Vietnam Tickets",
   description:
