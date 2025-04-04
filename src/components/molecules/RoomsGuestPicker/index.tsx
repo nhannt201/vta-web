@@ -13,6 +13,8 @@ interface RoomsGuestPickerProps {
   minGuests?: number;
   className?: string;
   immediateUpdate?: boolean;
+  id?: string; // Add id prop for accessibility
+  labelText?: string; // Add label text prop
 }
 
 const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
@@ -25,6 +27,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
   minGuests = 1,
   className = "",
   immediateUpdate = true,
+  id = "room-guest",
+  labelText = "Phòng & Khách",
 }) => {
   // Éliminer l'initialisation redondante qui crée un état asynchrone
   const [isOpen, setIsOpen] = useState(false);
@@ -171,6 +175,17 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     }
   };
 
+  // Updated floating label function with better centering
+  const renderFloatingLabel = () => {
+    return (
+      <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-[50%] z-20 pointer-events-none">
+        <span className="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-sm text-[8px] sm:text-[10px] font-medium whitespace-nowrap">
+          {labelText}
+        </span>
+      </div>
+    );
+  };
+
   // Mobile slide-up modal content
   const renderMobileModalContent = () => {
     return (
@@ -277,7 +292,11 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
   // Affichage: utiliser les valeurs locales pour éviter les sauts
   return (
     <div className={`relative ${className}`} ref={ref}>
+      {/* Add floating label */}
+      {renderFloatingLabel()}
+
       <div
+        id={id}
         onClick={handleOpen}
         className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 rounded-lg cursor-pointer flex items-center"
       >

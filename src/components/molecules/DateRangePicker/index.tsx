@@ -189,15 +189,15 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     }
 
     return (
-      <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-2.5 z-10 flex space-x-1 text-[8px] sm:text-[10px]">
+      <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-[50%] z-20 flex space-x-1 text-[8px] sm:text-[10px] pointer-events-none">
         <span
-          className={`bg-blue-100 text-blue-700 px-1 py-0.5 rounded-sm font-medium`}
+          className={`bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-sm font-medium whitespace-nowrap`}
         >
           {startPlaceholder}
         </span>
         {endDate && (
           <span
-            className={`bg-red-100 text-red-700 px-1 py-0.5 rounded-sm font-medium`}
+            className={`bg-red-100 text-red-700 px-1.5 py-0.5 rounded-sm font-medium whitespace-nowrap`}
           >
             {endPlaceholder}
           </span>

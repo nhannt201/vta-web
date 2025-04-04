@@ -33,6 +33,8 @@ interface LocationInputProps {
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
+  id?: string;
+  labelText?: string;
 }
 
 const LocationInput: React.FC<LocationInputProps> = ({
@@ -40,9 +42,11 @@ const LocationInput: React.FC<LocationInputProps> = ({
   onChange,
   placeholder = "Địa điểm, khách sạn hoặc từ khóa...",
   className = "",
+  id = "location-input",
+  labelText = "Điểm đến",
 }) => {
   const [isFocused, setIsFocused] = useState(false);
-  const [searchResults, setSearchResults] = useState<LocationItem[]>([]); // Use the proper type instead of any[]
+  const [searchResults, setSearchResults] = useState<LocationItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -96,7 +100,6 @@ const LocationInput: React.FC<LocationInputProps> = ({
   };
 
   const handleSelect = (location: LocationItem) => {
-    // Updated parameter type
     onChange(location.name);
     setIsFocused(false);
   };
@@ -104,10 +107,20 @@ const LocationInput: React.FC<LocationInputProps> = ({
   return (
     <div className={`relative ${className}`}>
       <div className="relative">
+        {/* Icon */}
         <div className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 bg-blue-100 rounded-full">
           <HomeIcon className="h-2 w-2 sm:h-2.5 sm:w-2.5 text-blue-700" />
         </div>
+
+        {/* Standardized Floating Label - align precisely with the top border */}
+        <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-[50%] z-20 pointer-events-none">
+          <span className="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-sm text-[8px] sm:text-[10px] font-medium whitespace-nowrap">
+            {labelText}
+          </span>
+        </div>
+
         <input
+          id={id}
           ref={inputRef}
           type="text"
           className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 focus:border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-gray-500 transition-all"
@@ -116,13 +129,16 @@ const LocationInput: React.FC<LocationInputProps> = ({
           onChange={(e) => onChange(e.target.value)}
           onFocus={handleFocus}
         />
+
+        {/* Clear button - fixed positioning for mobile */}
         {value && (
           <button
             type="button"
-            className="absolute inset-y-0 right-0 pr-3 flex items-center"
+            className="absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 flex items-center justify-center w-6 h-6"
             onClick={handleClear}
+            aria-label="Xóa tìm kiếm"
           >
-            <XMarkIcon className="h-5 w-5 text-gray-400" />
+            <XMarkIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
           </button>
         )}
       </div>

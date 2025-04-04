@@ -78,24 +78,21 @@ const MobileSearchPanel: React.FC<MobileSearchPanelProps> = ({
   return (
     <div className="flex flex-col h-full">
       <div className="flex-grow p-4 space-y-6">
-        {/* Location Input */}
+        {/* Location Input - replaced label with labelText prop */}
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700">
-            Điểm đến
-          </label>
           <LocationInput
+            id="mobile-location"
             value={searchTerm}
             onChange={(value) => setSearchTerm(value)}
             placeholder="Thành phố, địa điểm hoặc tên khách sạn"
+            labelText="Điểm đến"
           />
         </div>
 
-        {/* Date Range Picker */}
+        {/* Date Range Picker - using built-in labels */}
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700">
-            Ngày nhận & trả phòng
-          </label>
           <DateRangePicker
+            id="mobile-date-range"
             mode="range"
             startDate={searchParams.checkInDate}
             endDate={searchParams.checkOutDate}
@@ -106,12 +103,10 @@ const MobileSearchPanel: React.FC<MobileSearchPanelProps> = ({
           />
         </div>
 
-        {/* Rooms & Guests */}
+        {/* Rooms & Guests - using labelText prop */}
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700">
-            Số phòng & khách
-          </label>
           <RoomsGuestPicker
+            id="mobile-room-guest"
             rooms={searchParams.roomCount}
             guests={searchParams.guestCount}
             onRoomsChange={handleRoomChange}
@@ -120,12 +115,13 @@ const MobileSearchPanel: React.FC<MobileSearchPanelProps> = ({
             maxGuests={10}
             minGuests={1}
             immediateUpdate={false}
+            labelText="Phòng & Khách"
           />
         </div>
       </div>
 
       {/* Bottom fixed search button */}
-      <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border- border-gray-200">
+      <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
         <button
           onClick={handleSubmit}
           className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg flex items-center justify-center"

@@ -90,32 +90,29 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
   // Only horizontal layout
   return (
     <div className="w-full">
-      {/* Title section */}
-      <div className="mb-4">
-        <h1 className="text-xl font-semibold text-gray-800">{title}</h1>
-        <p className="text-sm text-gray-600 mt-1">
-          Nhập thông tin để tìm khách sạn phù hợp với chuyến đi của bạn
-        </p>
-      </div>
+      {/* Title section omitted */}
 
       <form
         onSubmit={handleSearch}
         className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-3"
       >
-        {/* Location input */}
+        {/* Location input - Now with labelText */}
         <div className="md:w-1/3">
           <LocationInput
+            id="location-search"
             value={searchTerm}
             onChange={(value) => {
               setSearchTerm(value);
             }}
             placeholder="Thành phố, địa điểm hoặc tên khách sạn"
+            labelText="Điểm đến"
           />
         </div>
 
         {/* Date Range Picker */}
         <div className="md:w-1/3">
           <DateRangePicker
+            id="date-range"
             mode="range"
             startDate={searchParams.checkInDate}
             endDate={searchParams.checkOutDate}
@@ -126,9 +123,10 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
           />
         </div>
 
-        {/* Rooms & Guests - Set immediateUpdate to false */}
+        {/* Rooms & Guests - Now with labelText */}
         <div className="md:w-1/4">
           <RoomsGuestPicker
+            id="room-guest"
             rooms={searchParams.roomCount}
             guests={searchParams.guestCount}
             onRoomsChange={handleRoomChange}
@@ -136,7 +134,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
             maxRooms={5}
             maxGuests={10}
             minGuests={1}
-            // immediateUpdate={false}
+            labelText="Phòng & Khách"
           />
         </div>
 
