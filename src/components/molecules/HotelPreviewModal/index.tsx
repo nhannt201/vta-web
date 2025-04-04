@@ -16,7 +16,6 @@ import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { createQueryString, formatSlugPath } from "@/utils/queryParamsUtils";
 import { HotelContent } from "@/types/content";
-import useModalStore from "@/store/useModalStore";
 
 interface HotelPreviewModalProps {
   isOpen: boolean;
@@ -38,7 +37,6 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
   const router = useRouter();
   const { checkIn, checkOut, rooms, guests } = router.query;
   const [isMobile, setIsMobile] = useState(false);
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
 
   // State for image viewer
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -50,13 +48,8 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
     checkScreenSize();
     window.addEventListener("resize", checkScreenSize);
 
-    // For mobile, close the main modal when opening this preview
-    if (isOpen && isMobile) {
-      setModalOpen(true);
-    }
-
     return () => window.removeEventListener("resize", checkScreenSize);
-  }, [isOpen, isMobile, setModalOpen]);
+  }, [isOpen, isMobile]);
 
   // Get all room images
   const roomImages = useMemo(() => {

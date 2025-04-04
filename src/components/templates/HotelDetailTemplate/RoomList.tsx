@@ -11,7 +11,6 @@ import {
 import { RoomContent } from "@/types/content";
 import BookingModal from "@/components/molecules/BookingModal";
 import { AnimatePresence } from "framer-motion";
-import useModalStore from "@/store/useModalStore";
 import RoomDetailModal from "@/components/molecules/RoomDetailModal";
 
 interface SearchParamsType {
@@ -56,9 +55,6 @@ const RoomList: React.FC<RoomListProps> = ({
     useState<RoomContent | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const detailModalRef = useRef<HTMLDivElement>(null);
-
-  // Use global modal state
-  const setGlobalModalOpen = useModalStore((state) => state.setModalOpen);
 
   // Check if we're on mobile - change threshold to 1024px
   useEffect(() => {
@@ -175,30 +171,15 @@ const RoomList: React.FC<RoomListProps> = ({
       document.addEventListener("mousedown", handleClickOutside);
       // Lock body scroll when modal is open
       document.body.style.overflow = "hidden";
-      // Update global modal state
-      setGlobalModalOpen(true);
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       if (isDetailModalOpen) {
         document.body.style.overflow = "";
-        setGlobalModalOpen(false);
       }
     };
-  }, [isDetailModalOpen, isMobile, setGlobalModalOpen]);
-
-  // Similar effect for booking modal
-  useEffect(() => {
-    if (isModalOpen) {
-      setGlobalModalOpen(true);
-    }
-    return () => {
-      if (isModalOpen) {
-        setGlobalModalOpen(false);
-      }
-    };
-  }, [isModalOpen, setGlobalModalOpen]);
+  }, [isDetailModalOpen, isMobile]);
 
   // Open the detail modal
   const openDetailModal = (room: RoomContent) => {

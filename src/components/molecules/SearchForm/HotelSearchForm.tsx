@@ -9,13 +9,7 @@ import LocationInput from "@/components/molecules/LocationInput";
 import Button from "@/components/atoms/Button";
 import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
 
-interface HotelSearchFormProps {
-  isInModal?: boolean;
-}
-
-const HotelSearchForm: React.FC<HotelSearchFormProps> = ({
-  isInModal = false,
-}) => {
+const HotelSearchForm: React.FC = () => {
   const router = useRouter();
 
   // Use the hook to get state and actions

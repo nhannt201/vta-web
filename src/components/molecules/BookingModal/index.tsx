@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import useModalStore from "@/store/useModalStore";
 import { RoomContent } from "@/types/content";
 import { calculateNights } from "@/utils/dateUtils";
 import { CenterModal, SlideUpModal } from "@/components/atoms/Modal";
@@ -160,15 +159,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
     // Set step to success
     setStep("success");
   };
-
-  // Update modal context when modal opens/closes
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
-  useEffect(() => {
-    setModalOpen(isOpen);
-    return () => {
-      setModalOpen(false);
-    };
-  }, [isOpen, setModalOpen]);
 
   // Common props for both mobile and desktop content
   const contentProps = {

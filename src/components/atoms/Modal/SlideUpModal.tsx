@@ -38,10 +38,6 @@ const SlideUpModal: React.FC<SlideUpModalProps> = ({
       document.body.style.overflow = "";
       setModalOpen(false);
     }
-    return () => {
-      document.body.style.overflow = "";
-      setModalOpen(false);
-    };
   }, [isOpen, setModalOpen]);
 
   // Only render on client-side

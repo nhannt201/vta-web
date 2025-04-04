@@ -20,7 +20,6 @@ interface FlightSearchFormProps {
 
 const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
   showTripType = false,
-  isInModal = false,
 }) => {
   const router = useRouter();
   const {

@@ -9,13 +9,7 @@ import { formStyles } from "@/styles/formStyles";
 import LocationInput from "@/components/molecules/LocationInput";
 import TravelersSelect from "./TravelersSelect";
 
-interface TourSearchFormProps {
-  isInModal?: boolean;
-}
-
-const TourSearchForm: React.FC<TourSearchFormProps> = ({
-  isInModal = false,
-}) => {
+const TourSearchForm: React.FC = () => {
   const router = useRouter();
   const {
     tourDestination,
