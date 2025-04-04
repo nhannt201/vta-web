@@ -92,7 +92,6 @@ const MobileSearchPanel: React.FC<MobileSearchPanelProps> = ({
         {/* Date Range Picker - using built-in labels */}
         <div className="space-y-2">
           <DateRangePicker
-            id="mobile-date-range"
             mode="range"
             startDate={searchParams.checkInDate}
             endDate={searchParams.checkOutDate}
