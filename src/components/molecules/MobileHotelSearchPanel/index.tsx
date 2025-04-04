@@ -14,12 +14,12 @@ interface SearchValues {
   guestCount: number;
 }
 
-interface MobileSearchPanelProps {
+interface MobileHotelSearchPanelProps {
   initialValues: SearchValues;
   onSearch: (e: React.FormEvent) => void;
 }
 
-const MobileSearchPanel: React.FC<MobileSearchPanelProps> = ({
+const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
   initialValues,
   onSearch,
 }) => {
@@ -133,4 +133,4 @@ const MobileSearchPanel: React.FC<MobileSearchPanelProps> = ({
   );
 };
 
-export default MobileSearchPanel;
+export default MobileHotelSearchPanel;

@@ -3,7 +3,7 @@ import FilterPanel, { FilterValues } from "@/components/molecules/FilterPanel";
 import { Dispatch, SetStateAction } from "react";
 import { AccommodationType } from "@/config/site";
 
-interface MobileFilterPanelProps {
+interface MobileHotelFilterPanelProps {
   filters: FilterValues;
   setFilters: Dispatch<SetStateAction<FilterValues>>;
   allAmenities: string[];
@@ -15,7 +15,7 @@ interface MobileFilterPanelProps {
   onClose: () => void;
 }
 
-const MobileFilterPanel: React.FC<MobileFilterPanelProps> = ({
+const MobileHotelFilterPanel: React.FC<MobileHotelFilterPanelProps> = ({
   filters,
   setFilters,
   allAmenities,
@@ -70,4 +70,4 @@ const MobileFilterPanel: React.FC<MobileFilterPanelProps> = ({
   );
 };
 
-export default MobileFilterPanel;
+export default MobileHotelFilterPanel;

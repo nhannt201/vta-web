@@ -9,7 +9,7 @@ export const formStyles = {
 
   // Input style chung
   input:
-    "w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 focus:border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-gray-500 transition-all",
+    "w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all",
 
   // Icon container bên trái input
   iconContainer:
@@ -20,7 +20,7 @@ export const formStyles = {
 
   // Dropdown style
   dropdown:
-    "w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 rounded-lg cursor-pointer flex items-center",
+    "w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 rounded-lg cursor-pointer flex items-center focus:border-blue-500 transition-all",
 
   // Dropdown container
   dropdownContainer:
@@ -37,7 +37,7 @@ export const formStyles = {
 
   // Search button
   searchButton:
-    "cursor-pointer bg-blue-500 hover:bg-blue-600 text-white py-2 sm:py-3 px-4 sm:px-8 text-sm sm:text-base rounded-full shadow-md hover:shadow-lg transition-all flex items-center justify-center",
+    "w-full px-4 sm:px-6 py-2 sm:py-2.5 bg-blue-600 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-blue-700 flex items-center justify-center transition-colors",
 
   // Label style
   label: "block text-sm font-medium text-gray-700 mb-1",
@@ -46,7 +46,7 @@ export const formStyles = {
 // Style cho các nút tăng/giảm số lượng
 export const counterButtonStyles = {
   enabled:
-    "w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-100 border border-gray-300",
+    "h-6 w-6 sm:h-8 sm:w-8 flex items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 border border-gray-300 transition-colors",
   disabled:
-    "w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-gray-300 cursor-not-allowed border border-gray-200",
+    "h-6 w-6 sm:h-8 sm:w-8 flex items-center justify-center rounded-full text-gray-300 cursor-not-allowed border border-gray-200",
 };

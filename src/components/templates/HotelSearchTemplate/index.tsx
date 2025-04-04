@@ -11,7 +11,7 @@ import ExploreStays from "@/components/templates/HotelDetailTemplate/ExploreStay
 import SearchHotel from "@/components/templates/HotelSearchTemplate/SearchHotel";
 import HotelPreviewModal from "@/components/molecules/HotelPreviewModal";
 import useModalStore from "@/store/useModalStore";
-import MobileBottomNav from "@/components/molecules/MobileBottomNav";
+import MobileHotelBottomNav from "@/components/molecules/MobileHotelBottomNav";
 import { accommodationTypes } from "@/config/site";
 
 // Default search parameters
@@ -475,7 +475,7 @@ const HotelSearchTemplate = () => {
 
       {/* Mobile Bottom Navigation - only visible on mobile screens */}
       {isMobileView && (
-        <MobileBottomNav
+        <MobileHotelBottomNav
           onSearch={handleSearch}
           initialSearchValues={{
             searchTerm,

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import ModalBackdrop from "./ModalBackdrop";
+import useModalStore from "@/store/useModalStore";
 
 interface SlideUpModalProps {
   isOpen: boolean;
@@ -26,18 +27,22 @@ const SlideUpModal: React.FC<SlideUpModalProps> = ({
   contentClassName = "",
 }) => {
   const contentRef = useRef<HTMLDivElement>(null);
+  const setModalOpen = useModalStore((state) => state.setModalOpen);
 
-  // Handle body scroll locking
+  // Set modal state in store and handle body scroll locking
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
+      setModalOpen(true);
     } else {
       document.body.style.overflow = "";
+      setModalOpen(false);
     }
     return () => {
       document.body.style.overflow = "";
+      setModalOpen(false);
     };
-  }, [isOpen]);
+  }, [isOpen, setModalOpen]);
 
   // Only render on client-side
   const [isMounted, setIsMounted] = React.useState(false);

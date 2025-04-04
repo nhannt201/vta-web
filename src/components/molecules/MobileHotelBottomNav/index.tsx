@@ -4,14 +4,14 @@ import {
   AdjustmentsHorizontalIcon,
 } from "@heroicons/react/24/outline";
 import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
-import MobileSearchPanel from "@/components/molecules/MobileSearchPanel";
-import MobileFilterPanel from "@/components/molecules/MobileFilterPanel";
+import MobileHotelSearchPanel from "@/components/molecules/MobileHotelSearchPanel";
+import MobileHotelFilterPanel from "@/components/molecules/MobileHotelFilterPanel";
 import { FilterValues } from "@/components/molecules/FilterPanel";
 import { Dispatch, SetStateAction } from "react";
 import useModalStore from "@/store/useModalStore";
 import { AccommodationType } from "@/config/site";
 
-interface MobileBottomNavProps {
+interface MobileHotelBottomNavProps {
   onSearch: (e: React.FormEvent) => void;
   initialSearchValues: {
     searchTerm: string;
@@ -30,7 +30,7 @@ interface MobileBottomNavProps {
   resetFilters: () => void;
 }
 
-const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
+const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
   onSearch,
   initialSearchValues,
   filters,
@@ -87,7 +87,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         title="Tìm kiếm khách sạn"
         height="tall"
       >
-        <MobileSearchPanel
+        <MobileHotelSearchPanel
           initialValues={initialSearchValues}
           onSearch={(e) => {
             onSearch(e);
@@ -103,7 +103,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         title="Bộ lọc tìm kiếm"
         height="tall"
       >
-        <MobileFilterPanel
+        <MobileHotelFilterPanel
           filters={filters}
           setFilters={setFilters}
           allAmenities={allAmenities}
@@ -119,4 +119,4 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   );
 };
 
-export default MobileBottomNav;
+export default MobileHotelBottomNav;
