@@ -184,8 +184,20 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   // Add a function to render date badges within the input
   const renderDateLabels = () => {
-    if (mode === "single" || !startDate) {
+    if (!startDate) {
       return null;
+    }
+
+    if (mode === "single") {
+      return (
+        <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-[50%] z-20 flex space-x-1 text-[8px] sm:text-[10px] pointer-events-none">
+          <span
+            className={`bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-sm font-medium whitespace-nowrap`}
+          >
+            {placeholder}
+          </span>
+        </div>
+      );
     }
 
     return (
