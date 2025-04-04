@@ -101,7 +101,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
               setSearchTerm(value);
             }}
             placeholder="Thành phố, địa điểm hoặc tên khách sạn"
-            labelText="Điểm đến"
+            labelText="Điểm đến, loại hình lưu trú"
           />
         </div>
 
@@ -129,7 +129,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
             maxRooms={5}
             maxGuests={10}
             minGuests={1}
-            labelText="Phòng & Khách"
+            labelText="Số phòng & Khách"
           />
         </div>
 

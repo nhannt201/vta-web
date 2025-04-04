@@ -85,7 +85,7 @@ const MobileSearchPanel: React.FC<MobileSearchPanelProps> = ({
             value={searchTerm}
             onChange={(value) => setSearchTerm(value)}
             placeholder="Thành phố, địa điểm hoặc tên khách sạn"
-            labelText="Điểm đến"
+            labelText="Điểm đến, loại hình lưu trú"
           />
         </div>
 
@@ -114,7 +114,7 @@ const MobileSearchPanel: React.FC<MobileSearchPanelProps> = ({
             maxGuests={10}
             minGuests={1}
             immediateUpdate={false}
-            labelText="Phòng & Khách"
+            labelText="Số phòng & Khách"
           />
         </div>
       </div>
