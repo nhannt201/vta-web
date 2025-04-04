@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const isProd = process.env.NODE_ENV === "production";
+
 const nextConfig: NextConfig = {
   /* config options here */
   images: {
@@ -31,6 +33,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  distDir: isProd ? ".next-prod" : ".next-dev",
 };
 
 export default nextConfig;

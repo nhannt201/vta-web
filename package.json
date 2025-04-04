@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev --turbopack -p 3001",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3000",
     "lint": "next lint"
   },
   "dependencies": {
@@ -34,7 +34,20 @@
     "eslint": "^9",
     "eslint-config-next": "15.2.3",
     "postcss": "^8.5.3",
+    "postcss-preset-env": "^10.1.5",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    ">0.3%",
+    "last 2 versions",
+    "not dead",
+    "iOS >= 10",
+    "Android >= 5",
+    "Safari >= 10",
+    "Chrome >= 60",
+    "Firefox >= 60",
+    "not IE 11",
+    "not op_mini all"
+  ]
 }
