@@ -26,6 +26,8 @@ function MyApp({ Component, pageProps }: AppProps) {
 
   if (!isMounted) return null;
 
+  const cleanPath = router.asPath.split("?")[0];
+
   return (
     <>
       <Head>
@@ -36,7 +38,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       </Head>
       <Header />
       <main className={inter.className}>
-        {router.asPath === "/" ? (
+        {cleanPath === "/" ? (
           <Component {...pageProps} />
         ) : (
           <LayoutWrapper>

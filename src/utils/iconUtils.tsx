@@ -230,31 +230,35 @@ export const getAmenityIcon = (
 
   // Size classes based on parameter
   let containerClasses = "";
-  let iconClasses = "";
+  let iconSize = "";
 
   switch (size) {
     case "sm":
       containerClasses = "h-6 w-6 mr-2";
-      iconClasses = "h-3 w-3";
+      iconSize = "h-3 w-3";
       break;
     case "lg":
       containerClasses = "h-10 w-10 mr-3";
-      iconClasses = "h-5 w-5";
+      iconSize = "h-5 w-5";
       break;
     case "md":
     default:
       containerClasses = "h-8 w-8 mr-3";
-      iconClasses = "h-4 w-4";
+      iconSize = "h-4 w-4";
       break;
   }
 
-  // Return JSX directly
+  // Return JSX directly with a new instance of the icon instead of cloning
   return (
     <div
       className={`${bgColor} ${containerClasses} rounded-full flex items-center justify-center flex-shrink-0`}
     >
       <div className={textColor}>
-        {React.cloneElement(icon, { className: iconClasses })}
+        {/* Recreate the icon based on type rather than cloning */}
+        {React.isValidElement(icon) &&
+          React.createElement(icon.type, {
+            className: iconSize,
+          })}
       </div>
     </div>
   );

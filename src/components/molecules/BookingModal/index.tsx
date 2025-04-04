@@ -119,7 +119,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const maxAllowedGuests = room ? room.maxGuests * roomCount : 0;
   const isGuestCountValid = guestCount <= maxAllowedGuests;
   const isRoomGuestRatioValid = guestCount >= roomCount;
-  const isBookingValid =
+  const isBookingValid = !!(
     isGuestCountValid &&
     isRoomGuestRatioValid &&
     checkInDate &&
@@ -127,7 +127,8 @@ const BookingModal: React.FC<BookingModalProps> = ({
     checkInDate !== checkOutDate &&
     bookingData.fullName &&
     bookingData.email &&
-    bookingData.phone;
+    bookingData.phone
+  );
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>

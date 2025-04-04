@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode } from "react";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -7,9 +7,7 @@ interface MainLayoutProps {
 const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   return (
     <div className="min-h-screen relative">
-      <main>
-        {children}
-      </main>
+      <main>{children}</main>
     </div>
   );
 };

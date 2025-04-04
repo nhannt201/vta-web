@@ -9,15 +9,11 @@ export const getAdjacentArticles = (currentArticleId: number | string) => {
   );
 
   // If article not found, return empty
-  if (currentIndex === -1)
-    return { prevArticle: undefined, nextArticle: undefined };
+  if (currentIndex === -1) return { prevArticle: null, nextArticle: null };
 
-  const prevArticle =
-    currentIndex > 0 ? newsItems[currentIndex - 1] : undefined;
+  const prevArticle = currentIndex > 0 ? newsItems[currentIndex - 1] : null;
   const nextArticle =
-    currentIndex < newsItems.length - 1
-      ? newsItems[currentIndex + 1]
-      : undefined;
+    currentIndex < newsItems.length - 1 ? newsItems[currentIndex + 1] : null;
 
   return { prevArticle, nextArticle };
 };
