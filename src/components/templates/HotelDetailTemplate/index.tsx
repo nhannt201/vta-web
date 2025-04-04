@@ -15,7 +15,6 @@ import {
   // TvIcon,
   HomeModernIcon,
   // SparklesIcon,
-  HeartIcon,
   ShareIcon,
 } from "@heroicons/react/24/solid";
 import { format, addDays, isValid, parseISO } from "date-fns";
@@ -205,12 +204,6 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
     }
   }, [router.isReady, query, router, searchParams]);
 
-  const [isFavorite, setIsFavorite] = useState(false);
-
-  const toggleFavorite = () => {
-    setIsFavorite(!isFavorite);
-  };
-
   const shareHotel = () => {
     if (navigator.share) {
       navigator
@@ -271,45 +264,40 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
           <div className="w-full lg:w-2/3">
             {/* Hotel overview - with title, stars, tags and location */}
             <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-              <div className="flex justify-between items-start">
-                <div className="flex-1">
-                  <div className="flex items-baseline mb-2">
-                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mr-3">
+              <div className="flex flex-col sm:flex-row gap-4">
+                {/* Hotel info section */}
+                <div className="flex-grow">
+                  <div className="flex justify-between items-center mb-2">
+                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
                       {content.title}
                     </h1>
-                    <div className="flex items-center">
-                      {[...Array(content.starHotel)].map((_, i) => (
-                        <StarIcon key={i} className="h-4 w-4 text-yellow-400" />
-                      ))}
-                    </div>
+
+                    {/* Share button - positioned cleanly at top right */}
+                    <button
+                      onClick={shareHotel}
+                      className="ml-4 p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex-shrink-0"
+                      title="Chia sẻ"
+                      aria-label="Chia sẻ"
+                    >
+                      <ShareIcon className="h-5 w-5 text-gray-600" />
+                    </button>
                   </div>
 
+                  {/* Star rating */}
+                  <div className="flex items-center mb-3">
+                    {[...Array(content.starHotel)].map((_, i) => (
+                      <StarIcon key={i} className="h-4 w-4 text-yellow-400" />
+                    ))}
+                    <span className="text-gray-500 text-sm ml-2">
+                      {content.starHotel} sao
+                    </span>
+                  </div>
+
+                  {/* Location */}
                   <p className="flex items-center text-gray-600 mb-4">
                     <MapPinIcon className="h-5 w-5 mr-1 text-red-500" />
                     {content.location}
                   </p>
-                </div>
-
-                {/* Buttons for favorite and share */}
-                <div className="flex space-x-2">
-                  <button
-                    onClick={toggleFavorite}
-                    className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
-                    title="Lưu vào danh sách yêu thích"
-                  >
-                    <HeartIcon
-                      className={`h-5 w-5 ${
-                        isFavorite ? "text-red-500" : "text-gray-400"
-                      }`}
-                    />
-                  </button>
-                  <button
-                    onClick={shareHotel}
-                    className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
-                    title="Chia sẻ"
-                  >
-                    <ShareIcon className="h-5 w-5 text-gray-600" />
-                  </button>
                 </div>
               </div>
 
