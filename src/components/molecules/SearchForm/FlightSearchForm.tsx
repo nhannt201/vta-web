@@ -15,7 +15,6 @@ import PassengersSelect from "./PassengersSelect";
 
 interface FlightSearchFormProps {
   showTripType?: boolean;
-  isInModal?: boolean; // Prop to know if in modal
 }
 
 const FlightSearchForm: React.FC<FlightSearchFormProps> = ({

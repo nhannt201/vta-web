@@ -97,7 +97,7 @@ const MobileSearchFormNav: React.FC = () => {
           height="auto"
         >
           <div className="p-5 pt-2">
-            <FlightSearchForm showTripType isInModal={true} />
+            <FlightSearchForm showTripType />
           </div>
         </SlideUpModal>
 
@@ -108,7 +108,7 @@ const MobileSearchFormNav: React.FC = () => {
           height="auto"
         >
           <div className="p-5 pt-2">
-            <HotelSearchForm isInModal={true} />
+            <HotelSearchForm />
           </div>
         </SlideUpModal>
 
@@ -119,7 +119,7 @@ const MobileSearchFormNav: React.FC = () => {
           height="auto"
         >
           <div className="p-5 pt-2">
-            <TourSearchForm isInModal={true} />
+            <TourSearchForm />
           </div>
         </SlideUpModal>
       </SearchFormContextProvider>
