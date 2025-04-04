@@ -9,7 +9,13 @@ import LocationInput from "@/components/molecules/LocationInput";
 import Button from "@/components/atoms/Button";
 import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
 
-const HotelSearchForm: React.FC = ({}) => {
+interface HotelSearchFormProps {
+  isInModal?: boolean;
+}
+
+const HotelSearchForm: React.FC<HotelSearchFormProps> = ({
+  isInModal = false,
+}) => {
   const router = useRouter();
 
   // Use the hook to get state and actions
@@ -116,9 +122,9 @@ const HotelSearchForm: React.FC = ({}) => {
   };
 
   return (
-    <form onSubmit={handleSearch} className="flex flex-col">
+    <form onSubmit={handleSearch} className="flex flex-col space-y-4">
       {/* Hotel location input with floating label */}
-      <div className="mb-2 sm:mb-4 relative">
+      <div>
         <LocationInput
           id="hotel-location"
           value={hotelLocation}
@@ -128,8 +134,7 @@ const HotelSearchForm: React.FC = ({}) => {
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 mb-3 sm:mb-6">
-        {/* Date Range Picker - simplified to use our enhanced component */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 space-y-1">
         <div className="relative">
           <DateRangePicker
             mode="range"

@@ -15,11 +15,12 @@ import PassengersSelect from "./PassengersSelect";
 
 interface FlightSearchFormProps {
   showTripType?: boolean;
-  isInModal?: boolean; // Add prop to know if in modal
+  isInModal?: boolean; // Prop to know if in modal
 }
 
 const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
   showTripType = false,
+  isInModal = false,
 }) => {
   const router = useRouter();
   const {
@@ -112,10 +113,10 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSearch} className="flex flex-col">
+    <form onSubmit={handleSearch} className="flex flex-col space-y-4">
       {/* Trip Type Selection - only if needed */}
       {showTripType && (
-        <div className="mb-3 sm:mb-4">
+        <div>
           <div className="flex space-x-3 sm:space-x-4">
             <label className="flex items-center">
               <input
@@ -144,7 +145,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
       )}
 
       {/* Origin and Destination with standardized borders */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 mb-2 sm:mb-4 relative">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 relative">
         {/* Origin - using AirportInput component with isDeparture flag */}
         <AirportInput
           value={origin}
@@ -189,7 +190,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
       </div>
 
       {/* Dates & Passengers with standardized colors and borders */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 mb-3 sm:mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
         {/* Date Range Picker */}
         <div className="relative">
           <DateRangePicker

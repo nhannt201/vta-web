@@ -9,7 +9,13 @@ import { formStyles } from "@/styles/formStyles";
 import LocationInput from "@/components/molecules/LocationInput";
 import TravelersSelect from "./TravelersSelect";
 
-const TourSearchForm: React.FC = () => {
+interface TourSearchFormProps {
+  isInModal?: boolean;
+}
+
+const TourSearchForm: React.FC<TourSearchFormProps> = ({
+  isInModal = false,
+}) => {
   const router = useRouter();
   const {
     tourDestination,
@@ -64,9 +70,9 @@ const TourSearchForm: React.FC = () => {
   };
 
   return (
-    <form onSubmit={handleSearch} className="flex flex-col">
+    <form onSubmit={handleSearch} className="flex flex-col space-y-4">
       {/* Tour destination input using LocationInput component */}
-      <div className="mb-2 sm:mb-4 relative">
+      <div>
         <LocationInput
           id="tour-destination"
           value={tourDestination}
@@ -76,8 +82,7 @@ const TourSearchForm: React.FC = () => {
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 mb-3 sm:mb-6">
-        {/* Tour dates - simplified to use our enhanced component */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 space-y-1">
         <div className="relative">
           <DateRangePicker
             mode="range"

@@ -52,11 +52,9 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
   const maxThumbPosition = valueToPercent(localValue[1]);
 
   // Start dragging a thumb
-  const startDrag =
-    (type: "min" | "max") => (e: React.MouseEvent | React.TouchEvent) => {
-      e.preventDefault();
-      setDragging(type);
-    };
+  const startDrag = (type: "min" | "max") => () => {
+    setDragging(type);
+  };
 
   // Handle mouse move during drag
   const handleDrag = useCallback(
@@ -111,7 +109,9 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
 
     if (dragging) {
       document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("touchmove", handleTouchMove);
+      document.addEventListener("touchmove", handleTouchMove, {
+        passive: true,
+      });
       document.addEventListener("mouseup", endDrag);
       document.addEventListener("touchend", endDrag);
     }
@@ -127,6 +127,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
   // Track click handler
   const handleTrackClick = (e: React.MouseEvent) => {
     if (!trackRef.current) return;
+    e.preventDefault(); // This is fine for mouse events
 
     // Determine if click is closer to min or max thumb
     const rect = trackRef.current.getBoundingClientRect();

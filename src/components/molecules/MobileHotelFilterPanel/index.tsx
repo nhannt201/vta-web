@@ -44,7 +44,7 @@ const MobileHotelFilterPanel: React.FC<MobileHotelFilterPanelProps> = ({
           maxPrice={maxPrice}
           activeFilterCount={activeFilterCount}
           resetFilters={resetFilters}
-          className="border-0 p-0 rounded-none"
+          className="border-0 p-0 rounded-none shadow-none"
           isMobileView={true}
         />
       </div>
