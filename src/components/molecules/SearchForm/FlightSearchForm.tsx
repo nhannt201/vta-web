@@ -214,7 +214,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
         />
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex justify-center mt-1">
         <Button type="submit" className={formStyles.searchButton}>
           <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
           Tìm kiếm
