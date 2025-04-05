@@ -14,6 +14,10 @@ const NewsTemplate: React.FC = () => {
   const [contentHeight, setContentHeight] = useState(0);
   const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const contentRef = useRef<HTMLDivElement>(null);
+  const mobileCategoryRefs = useRef<Record<string, HTMLButtonElement | null>>(
+    {}
+  );
+  const mobileCategoryContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Check for mobile view
   useEffect(() => {
@@ -48,6 +52,35 @@ const NewsTemplate: React.FC = () => {
       resizeObserver.disconnect();
     };
   }, []);
+
+  // Auto-scroll mobile category into view when active category changes
+  useEffect(() => {
+    if (
+      isMobileView &&
+      mobileCategoryRefs.current[activeCategory] &&
+      mobileCategoryContainerRef.current
+    ) {
+      const container = mobileCategoryContainerRef.current;
+      const activeButton = mobileCategoryRefs.current[activeCategory];
+
+      if (container && activeButton) {
+        const containerRect = container.getBoundingClientRect();
+        const buttonRect = activeButton.getBoundingClientRect();
+
+        // Calculate the scroll position to center the active category button
+        const scrollLeft =
+          activeButton.offsetLeft -
+          containerRect.width / 2 +
+          buttonRect.width / 2;
+
+        // Smooth scroll to the position
+        container.scrollTo({
+          left: scrollLeft,
+          behavior: "smooth",
+        });
+      }
+    }
+  }, [activeCategory, isMobileView]);
 
   // Group news by category
   const newsByCategory: Record<string, NewsContentItem[]> = {};
@@ -116,36 +149,28 @@ const NewsTemplate: React.FC = () => {
     <MainLayout>
       <div className="pt-4 sm:pt-6 md:pt-8 pb-12">
         <div className="container mx-auto px-4">
+          {/* Page Header moved outside grid for better SEO - will be first in the HTML order */}
+          <div className="mb-6">
+            <PageHeader />
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-            {/* Left sidebar with category navigation - hidden on mobile */}
-            <div className="hidden lg:block lg:col-span-3">
-              <div className="sticky top-24">
-                <CategorySidebar
-                  categories={allCategories}
-                  activeCategory={activeCategory}
-                  onCategoryClick={(category: string) => {
-                    setActiveCategory(category);
-                    scrollToCategory(category);
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Right content area with PageHeader and article content */}
-            <div className="lg:col-span-9" ref={contentRef}>
-              {/* Page Header */}
-              <div className="mb-6">
-                <PageHeader />
-              </div>
-
+            {/* Main content area with article content - rendered first for SEO */}
+            <div className="lg:col-span-9 lg:order-2" ref={contentRef}>
               {/* Mobile Category selector - sticky and full-width */}
               {isMobileView && (
                 <div className="lg:hidden sticky top-16 md:top-20 z-30 bg-white pb-2 pt-3 border-b border-gray-100 mb-6 w-full left-0 right-0">
-                  <div className="overflow-x-auto hide-scrollbar">
+                  <div
+                    className="overflow-x-auto hide-scrollbar"
+                    ref={mobileCategoryContainerRef}
+                  >
                     <div className="flex space-x-2 min-w-max pb-1">
                       {allCategories.map((category) => (
                         <button
                           key={category}
+                          ref={(el) => {
+                            mobileCategoryRefs.current[category] = el;
+                          }}
                           onClick={() => {
                             setActiveCategory(category);
                             scrollToCategory(category);
@@ -189,6 +214,20 @@ const NewsTemplate: React.FC = () => {
                   <NewsByCategorySection category={category} news={news} />
                 </div>
               ))}
+            </div>
+
+            {/* Left sidebar with category navigation - hidden on mobile and visually shown on the left */}
+            <div className="hidden lg:block lg:col-span-3 lg:order-1">
+              <div className="sticky top-24">
+                <CategorySidebar
+                  categories={allCategories}
+                  activeCategory={activeCategory}
+                  onCategoryClick={(category: string) => {
+                    setActiveCategory(category);
+                    scrollToCategory(category);
+                  }}
+                />
+              </div>
             </div>
           </div>
         </div>

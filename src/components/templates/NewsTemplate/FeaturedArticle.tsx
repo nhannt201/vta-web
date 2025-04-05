@@ -41,7 +41,7 @@ const FeaturedArticle: React.FC<FeaturedArticleProps> = ({ article }) => {
             </div>
           </div>
 
-          <h2 className="text-2xl md:text-3xl font-bold mb-4 text-gray-800">
+          <h2 className="text-xl md:text-2xl font-bold mb-4 text-gray-800">
             <Link
               href={`/${article.slug.join("/")}`}
               className="hover:text-blue-600 transition-colors"

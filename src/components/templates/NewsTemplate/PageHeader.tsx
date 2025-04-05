@@ -15,7 +15,7 @@ const PageHeader: React.FC = () => {
           className="flex-shrink-0"
         >
           <div className="bg-blue-100/80 p-3 rounded-full">
-            <NewspaperIcon className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" />
+            <NewspaperIcon className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
           </div>
         </motion.div>
 
@@ -28,9 +28,9 @@ const PageHeader: React.FC = () => {
           >
             <Title
               variant="h1"
-              className="text-xl sm:text-2xl text-gray-900 mb-1"
+              className="text-2xl sm:text-3xl md:text-4xl text-gray-900 font-bold mb-2"
             >
-              Tin tức du lịch
+              Tin tức du lịch trong và ngoài nước
             </Title>
           </motion.div>
 
@@ -39,7 +39,7 @@ const PageHeader: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.2 }}
           >
-            <Paragraph className="text-gray-600 text-sm sm:text-base">
+            <Paragraph className="text-sm sm:text-base text-gray-600">
               Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ
               Vietnam Tickets
             </Paragraph>
