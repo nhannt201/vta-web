@@ -5,7 +5,7 @@ interface ArticleContentProps {
 }
 
 const ArticleContent = forwardRef<HTMLDivElement, ArticleContentProps>(
-  ({}, ref) => {
+  ({ content }, ref) => {
     return (
       <div
         ref={ref}
@@ -14,7 +14,9 @@ const ArticleContent = forwardRef<HTMLDivElement, ArticleContentProps>(
         prose-img:rounded-lg prose-img:shadow-sm prose-strong:font-semibold
         prose-code:text-gray-800 prose-code:bg-gray-100 prose-code:px-1 prose-code:py-0.5 prose-code:rounded
         prose-pre:bg-gray-800 prose-pre:text-gray-100 prose-li:text-gray-700 max-w-none"
-      />
+      >
+        {content}
+      </div>
     );
   }
 );

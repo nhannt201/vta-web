@@ -5,47 +5,54 @@ import { NewspaperIcon } from "@heroicons/react/24/outline";
 
 const PageHeader: React.FC = () => {
   return (
-    <section className="container mx-auto px-4 py-8 mb-8 relative">
-      <div className="max-w-3xl mx-auto text-center relative z-10">
+    <section className="bg-white rounded-xl shadow-sm border border-gray-100 mb-6 overflow-hidden">
+      <div className="p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4 relative">
+        {/* Icon container */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="flex justify-center mb-4"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+          className="flex-shrink-0"
         >
-          <div className="bg-blue-100/80 p-4 rounded-full">
-            <NewspaperIcon className="h-8 w-8 sm:h-10 sm:w-10 text-blue-600" />
+          <div className="bg-blue-100/80 p-3 rounded-full">
+            <NewspaperIcon className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" />
           </div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          <Title variant="h1" className="mb-4 text-gray-900">
-            Tin tức du lịch
-          </Title>
-        </motion.div>
+        {/* Text content */}
+        <div className="text-center sm:text-left flex-grow">
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+          >
+            <Title
+              variant="h1"
+              className="text-xl sm:text-2xl text-gray-900 mb-1"
+            >
+              Tin tức du lịch
+            </Title>
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: -5 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-        >
-          <Paragraph className="text-gray-600 text-lg">
-            Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ Vietnam
-            Tickets
-          </Paragraph>
-        </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: -5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
+          >
+            <Paragraph className="text-gray-600 text-sm sm:text-base">
+              Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ
+              Vietnam Tickets
+            </Paragraph>
+          </motion.div>
+        </div>
 
-        {/* Decorative dots */}
-        <div className="absolute -left-4 -top-4 opacity-10 z-0">
-          <div className="grid grid-cols-3 gap-2">
-            {Array.from({ length: 9 }).map((_, i) => (
+        {/* Decorative dots - made smaller and more subtle */}
+        <div className="absolute right-2 bottom-2 opacity-10 z-0">
+          <div className="grid grid-cols-3 gap-1">
+            {Array.from({ length: 6 }).map((_, i) => (
               <motion.div
                 key={i}
-                className="w-1.5 h-1.5 rounded-full bg-blue-500"
+                className="w-1 h-1 rounded-full bg-blue-500"
                 initial={{ opacity: 0.3 }}
                 animate={{ opacity: [0.3, 0.8, 0.3] }}
                 transition={{
@@ -57,28 +64,10 @@ const PageHeader: React.FC = () => {
             ))}
           </div>
         </div>
-
-        <div className="absolute -right-4 -bottom-4 opacity-10 z-0">
-          <div className="grid grid-cols-3 gap-2">
-            {Array.from({ length: 9 }).map((_, i) => (
-              <motion.div
-                key={i}
-                className="w-1.5 h-1.5 rounded-full bg-blue-500"
-                initial={{ opacity: 0.3 }}
-                animate={{ opacity: [0.3, 0.8, 0.3] }}
-                transition={{
-                  duration: 3,
-                  delay: i * 0.1 + 0.5,
-                  repeat: Infinity,
-                }}
-              />
-            ))}
-          </div>
-        </div>
       </div>
 
-      {/* Bottom border with gradient */}
-      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-blue-300 to-transparent"></div>
+      {/* Bottom border with gradient - made thinner */}
+      <div className="h-0.5 bg-gradient-to-r from-transparent via-blue-300 to-transparent"></div>
     </section>
   );
 };

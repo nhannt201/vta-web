@@ -15,6 +15,8 @@ const NewsDetailTemplate: React.FC = () => {
   const { prevArticle, nextArticle } = getAdjacentArticles(article.id);
   const contentInitialized = useRef(false);
   const articleContentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [contentHeight, setContentHeight] = React.useState(0);
 
   // Initialize article content
   useEffect(() => {
@@ -37,13 +39,36 @@ const NewsDetailTemplate: React.FC = () => {
     }
   }, [article.content]);
 
+  // Calculate content height for sticky sidebar
+  useEffect(() => {
+    const updateContentHeight = () => {
+      if (contentRef.current) {
+        setContentHeight(contentRef.current.scrollHeight);
+      }
+    };
+
+    updateContentHeight();
+    // Update after images and content are fully loaded
+    window.addEventListener("load", updateContentHeight);
+    const resizeObserver = new ResizeObserver(updateContentHeight);
+
+    if (contentRef.current) {
+      resizeObserver.observe(contentRef.current);
+    }
+
+    return () => {
+      window.removeEventListener("load", updateContentHeight);
+      resizeObserver.disconnect();
+    };
+  }, []);
+
   return (
     <MainLayout>
       <div className="bg-white pt-4 md:pt-8 pb-12">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Main content area - Comes first in HTML for SEO */}
-            <div className="lg:col-span-9 order-1">
+            <div className="lg:col-span-9 order-1" ref={contentRef}>
               <div className="bg-white rounded-xl shadow-sm overflow-hidden">
                 <ArticleHeader article={article} />
 
@@ -85,13 +110,26 @@ const NewsDetailTemplate: React.FC = () => {
 
             {/* Right sidebar */}
             <div className="lg:col-span-3 order-2">
-              <div className="lg:sticky lg:top-24 space-y-6">
-                <BookingCTA
-                  title="Đặt vé du lịch ngay"
-                  subtitle="Tìm vé tham quan, tour du lịch và vé máy bay giá tốt"
-                  compact={true}
-                />
-                <RelatedArticlesSidebar articles={newsItems.slice(1, 4)} />
+              <div
+                className="lg:sticky lg:top-24"
+                style={{
+                  maxHeight: `calc(100vh - 6rem)`,
+                  height:
+                    contentHeight > 0
+                      ? `min(${contentHeight}px, calc(100vh - 6rem))`
+                      : "auto",
+                  overflowY:
+                    contentHeight > window.innerHeight ? "auto" : "visible",
+                }}
+              >
+                <div className="space-y-6">
+                  <BookingCTA
+                    title="Đặt vé du lịch ngay"
+                    subtitle="Tìm vé tham quan, tour du lịch và vé máy bay giá tốt"
+                    compact={true}
+                  />
+                  <RelatedArticlesSidebar articles={newsItems.slice(1, 4)} />
+                </div>
               </div>
             </div>
           </div>

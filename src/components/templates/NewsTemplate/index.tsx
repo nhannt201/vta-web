@@ -11,7 +11,9 @@ import PageHeader from "./PageHeader";
 const NewsTemplate: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState("Tất cả");
   const [isMobileView, setIsMobileView] = useState(false);
+  const [contentHeight, setContentHeight] = useState(0);
   const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const contentRef = useRef<HTMLDivElement>(null);
 
   // Check for mobile view
   useEffect(() => {
@@ -22,6 +24,29 @@ const NewsTemplate: React.FC = () => {
     checkViewport();
     window.addEventListener("resize", checkViewport);
     return () => window.removeEventListener("resize", checkViewport);
+  }, []);
+
+  // Calculate content height for sticky sidebar
+  useEffect(() => {
+    const updateContentHeight = () => {
+      if (contentRef.current) {
+        setContentHeight(contentRef.current.scrollHeight);
+      }
+    };
+
+    updateContentHeight();
+    // Update after images and content are fully loaded
+    window.addEventListener("load", updateContentHeight);
+    const resizeObserver = new ResizeObserver(updateContentHeight);
+
+    if (contentRef.current) {
+      resizeObserver.observe(contentRef.current);
+    }
+
+    return () => {
+      window.removeEventListener("load", updateContentHeight);
+      resizeObserver.disconnect();
+    };
   }, []);
 
   // Group news by category
@@ -89,37 +114,7 @@ const NewsTemplate: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="pt-4 sm:pt-6 md:pt-8">
-        <PageHeader />
-
-        {/* Mobile Category selector - sticky and full-width */}
-        {isMobileView && (
-          <div className="lg:hidden sticky top-16 md:top-20 z-30 bg-white pb-2 pt-3 border-b border-gray-100 mb-6 w-full left-0 right-0">
-            <div className="container mx-auto px-4">
-              <div className="overflow-x-auto hide-scrollbar">
-                <div className="flex space-x-2 min-w-max pb-1">
-                  {allCategories.map((category) => (
-                    <button
-                      key={category}
-                      onClick={() => {
-                        setActiveCategory(category);
-                        scrollToCategory(category);
-                      }}
-                      className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                        activeCategory === category
-                          ? "bg-blue-600 text-white"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
+      <div className="pt-4 sm:pt-6 md:pt-8 pb-12">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Left sidebar with category navigation - hidden on mobile */}
@@ -136,17 +131,48 @@ const NewsTemplate: React.FC = () => {
               </div>
             </div>
 
-            {/* Main content area */}
-            <div className="lg:col-span-9">
+            {/* Right content area with PageHeader and article content */}
+            <div className="lg:col-span-9" ref={contentRef}>
+              {/* Page Header */}
+              <div className="mb-6">
+                <PageHeader />
+              </div>
+
+              {/* Mobile Category selector - sticky and full-width */}
+              {isMobileView && (
+                <div className="lg:hidden sticky top-16 md:top-20 z-30 bg-white pb-2 pt-3 border-b border-gray-100 mb-6 w-full left-0 right-0">
+                  <div className="overflow-x-auto hide-scrollbar">
+                    <div className="flex space-x-2 min-w-max pb-1">
+                      {allCategories.map((category) => (
+                        <button
+                          key={category}
+                          onClick={() => {
+                            setActiveCategory(category);
+                            scrollToCategory(category);
+                          }}
+                          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                            activeCategory === category
+                              ? "bg-blue-600 text-white"
+                              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                          }`}
+                        >
+                          {category}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Featured Article */}
               {featuredNews && (
-                <div className="mb-8 sm:mb-10 lg:mb-16">
+                <div className="mb-8 sm:mb-10">
                   <FeaturedArticle article={featuredNews} />
                 </div>
               )}
 
               {/* Email Subscription */}
-              <div className="mb-8 sm:mb-10 lg:mb-16">
+              <div className="mb-8 sm:mb-10">
                 <EmailSubscription />
               </div>
 
@@ -155,16 +181,9 @@ const NewsTemplate: React.FC = () => {
                 <div
                   key={category}
                   ref={(el: HTMLDivElement | null) => {
-                    if (el) {
-                      categoryRefs.current[category] = el;
-                    } else {
-                      // Handle element being removed
-                      if (categoryRefs.current[category]) {
-                        categoryRefs.current[category] = null;
-                      }
-                    }
+                    categoryRefs.current[category] = el;
                   }}
-                  className="mb-10 lg:mb-16 scroll-mt-24"
+                  className="mb-10 scroll-mt-24"
                   id={`category-${category}`}
                 >
                   <NewsByCategorySection category={category} news={news} />
@@ -175,7 +194,7 @@ const NewsTemplate: React.FC = () => {
         </div>
       </div>
 
-      {/* Add animations and scrollbar hiding utility */}
+      {/* Add animations and scrollbar styles */}
       <style jsx global>{`
         .hide-scrollbar::-webkit-scrollbar {
           display: none;
