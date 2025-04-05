@@ -42,7 +42,7 @@ const BookingCTA: React.FC<BookingCTAProps> = ({
         >
           <Link
             href="/tickets"
-            className="flex items-center justify-center border border-blue-600 bg-white text-blue-600 hover:bg-blue-50 transition-all duration-200 font-medium rounded-lg py-2 px-3 hover:shadow-md"
+            className="flex items-center justify-center bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 font-medium rounded-lg py-2 px-3 hover:shadow-md"
           >
             <TicketIcon className="h-5 w-5 mr-2" />
             <span>Vé tham quan</span>
@@ -50,7 +50,7 @@ const BookingCTA: React.FC<BookingCTAProps> = ({
 
           <Link
             href="/tours"
-            className="flex items-center justify-center border border-blue-500 bg-white text-blue-500 hover:bg-blue-50 transition-all duration-200 font-medium rounded-lg py-2 px-3 hover:shadow-md"
+            className="flex items-center justify-center bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 font-medium rounded-lg py-2 px-3 hover:shadow-md"
           >
             <MapIcon className="h-5 w-5 mr-2" />
             <span>Tour du lịch</span>
@@ -58,7 +58,7 @@ const BookingCTA: React.FC<BookingCTAProps> = ({
 
           <Link
             href="/hotels"
-            className="flex items-center justify-center border border-sky-600 bg-white text-sky-600 hover:bg-sky-50 transition-all duration-200 font-medium rounded-lg py-2 px-3 hover:shadow-md"
+            className="flex items-center justify-center bg-blue-600 text-white hover:bg-blue-700 transition-all duration-200 font-medium rounded-lg py-2 px-3 hover:shadow-md"
           >
             <BuildingOffice2Icon className="h-5 w-5 mr-2" />
             <span>Khách sạn</span>
