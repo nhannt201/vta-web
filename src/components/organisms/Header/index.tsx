@@ -24,6 +24,7 @@ const Header = () => {
   const [isSearchHovered, setIsSearchHovered] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
   const [isTabletView, setIsTabletView] = useState(false);
+  const [isShortScreen, setIsShortScreen] = useState(false);
   const submenuTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchFormRef = useRef<HTMLFormElement>(null);
@@ -43,6 +44,7 @@ const Header = () => {
     const checkViewports = () => {
       setIsMobileView(window.innerWidth < 768);
       setIsTabletView(window.innerWidth >= 768 && window.innerWidth < 1024);
+      setIsShortScreen(window.innerHeight <= 660);
     };
 
     checkViewports();
@@ -183,6 +185,44 @@ const Header = () => {
     !isSearchVisible &&
     !isSearchHovered;
 
+  // Get search button size classes based on screen height
+  const getSearchButtonClasses = () => {
+    if (isShortScreen) {
+      return {
+        input:
+          "h-7 sm:h-8 text-[10px] sm:text-xs px-2 sm:px-3 w-32 xl:w-44 lg:w-20 rounded-l-lg",
+        button: "h-7 sm:h-8 px-1 sm:px-2 rounded-r-lg",
+        icon: "h-3 w-3 sm:h-4 sm:w-4",
+      };
+    }
+    return {
+      input:
+        "h-9 sm:h-10 text-xs sm:text-sm px-3 sm:px-4 w-40 xl:w-56 lg:w-24 rounded-l-lg",
+      button: "h-9 sm:h-10 px-1.5 sm:px-3 rounded-r-lg",
+      icon: "h-3.5 w-3.5 sm:h-5 sm:w-5",
+    };
+  };
+
+  // Get mobile search button size classes
+  const getMobileSearchClasses = () => {
+    if (isShortScreen) {
+      return {
+        input:
+          "h-7 sm:h-9 text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-1 sm:py-2",
+        button: "h-7 sm:h-9 px-1 sm:px-2 min-w-[28px] sm:min-w-[36px]",
+        icon: "h-2.5 w-2.5 sm:h-3.5 sm:w-3.5",
+      };
+    }
+    return {
+      input: "h-8 sm:h-10 text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2.5",
+      button: "h-8 sm:h-10 px-1 sm:px-3 min-w-[32px] sm:min-w-[40px]",
+      icon: "h-3 w-3 sm:h-4 sm:w-4",
+    };
+  };
+
+  const searchClasses = getSearchButtonClasses();
+  const mobileSearchClasses = getMobileSearchClasses();
+
   return (
     <header
       className={`fixed w-full top-0 z-50 transition-all duration-300 ${
@@ -298,7 +338,7 @@ const Header = () => {
                     <input
                       type="text"
                       placeholder="Tìm kiếm..."
-                      className="bg-gray-800 border-none text-white placeholder-gray-400 rounded-l-lg px-3 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none w-40 xl:w-56 lg:w-24"
+                      className={`bg-gray-800 border-none text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none ${searchClasses.input}`}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onFocus={() => setIsSearchVisible(true)}
@@ -306,9 +346,9 @@ const Header = () => {
                     />
                     <button
                       type="submit"
-                      className="bg-blue-600 text-white px-1.5 sm:px-3 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-9 sm:h-10 search-button"
+                      className={`bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center search-button ${searchClasses.button}`}
                     >
-                      <MagnifyingGlassIcon className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
+                      <MagnifyingGlassIcon className={searchClasses.icon} />
                     </button>
                   </form>
                 )}
@@ -351,15 +391,17 @@ const Header = () => {
                       ref={searchInputRef}
                       type="text"
                       placeholder="Tìm kiếm..."
-                      className="bg-gray-700 border-none text-white placeholder-gray-400 rounded-l-lg px-2 sm:px-3 py-1.5 sm:py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none flex-grow h-8 sm:h-10"
+                      className={`bg-gray-700 border-none text-white placeholder-gray-400 rounded-l-lg focus:ring-2 focus:ring-blue-500 focus:outline-none flex-grow ${mobileSearchClasses.input}`}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
                     <button
                       type="submit"
-                      className="bg-blue-600 text-white px-1 sm:px-3 rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center h-8 sm:h-10 min-w-[32px] sm:min-w-[40px] search-button mobile-search-button"
+                      className={`bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center search-button mobile-search-button ${mobileSearchClasses.button}`}
                     >
-                      <MagnifyingGlassIcon className="h-3 w-3 sm:h-4 sm:w-4" />
+                      <MagnifyingGlassIcon
+                        className={mobileSearchClasses.icon}
+                      />
                     </button>
                   </div>
                 </form>
