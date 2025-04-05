@@ -11,7 +11,6 @@ import PageHeader from "./PageHeader";
 const NewsTemplate: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState("Tất cả");
   const [isMobileView, setIsMobileView] = useState(false);
-  const [contentHeight, setContentHeight] = useState(0);
   const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const contentRef = useRef<HTMLDivElement>(null);
   const mobileCategoryRefs = useRef<Record<string, HTMLButtonElement | null>>(
@@ -28,29 +27,6 @@ const NewsTemplate: React.FC = () => {
     checkViewport();
     window.addEventListener("resize", checkViewport);
     return () => window.removeEventListener("resize", checkViewport);
-  }, []);
-
-  // Calculate content height for sticky sidebar
-  useEffect(() => {
-    const updateContentHeight = () => {
-      if (contentRef.current) {
-        setContentHeight(contentRef.current.scrollHeight);
-      }
-    };
-
-    updateContentHeight();
-    // Update after images and content are fully loaded
-    window.addEventListener("load", updateContentHeight);
-    const resizeObserver = new ResizeObserver(updateContentHeight);
-
-    if (contentRef.current) {
-      resizeObserver.observe(contentRef.current);
-    }
-
-    return () => {
-      window.removeEventListener("load", updateContentHeight);
-      resizeObserver.disconnect();
-    };
   }, []);
 
   // Auto-scroll mobile category into view when active category changes
