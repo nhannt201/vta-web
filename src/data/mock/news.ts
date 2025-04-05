@@ -926,4 +926,174 @@ export const newsItems: NewsContentItem[] = [
     createdAt: "",
     updatedAt: "",
   },
+  {
+    id: 26,
+    slug: ["viet-nam-mo-cua-don-khach-du-lich-quoc-te26"],
+    image: "https://picsum.photos/800/400?random=30",
+    title: "Việt Nam mở cửa đón khách du lịch quốc tế26",
+    excerpt:
+      "Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.",
+
+    content: `<div class="prose max-w-none">
+        <!-- Tiêu đề chính -->
+        <h2 class="text-3xl font-bold mb-4">Mở Cửa Du Lịch Quốc Tế Tại Việt Nam</h2>
+      
+        <!-- Nội dung mở bài -->
+        <p>Từ ngày 15/3/2023, Việt Nam chính thức mở cửa hoàn toàn cho du lịch quốc tế sau hơn 2 năm áp dụng các biện pháp hạn chế đi lại do đại dịch COVID-19. Theo quyết định mới nhất của Chính phủ Việt Nam, du khách quốc tế đến Việt Nam sẽ không phải cách ly nếu đáp ứng các điều kiện về tiêm chủng và xét nghiệm.</p>
+      
+       <p>Việc mở cửa du lịch quốc tế tại Việt Nam không chỉ là cơ hội để du khách trải nghiệm những điều mới mẻ mà còn thúc đẩy sự phát triển của nền kinh tế và giao lưu văn hóa giữa các quốc gia. Với sự chuẩn bị kỹ càng và tinh thần khám phá, mỗi chuyến đi đến Việt Nam hứa hẹn sẽ mang lại những trải nghiệm đáng nhớ.</p>
+      </div>`,
+    date: "15/03/2023",
+    category: "Tin tức",
+    author: "Nguyễn Văn An",
+    authorAvatar: "https://i.pravatar.cc/100?img=1",
+    authorPosition: "Biên tập viên Du lịch",
+    readTime: "4 phút đọc",
+    viewCount: 1458,
+    commentCount: 25,
+    tags: ["du lịch quốc tế", "COVID-19", "mở cửa du lịch", "Việt Nam"],
+    relatedNews: [2, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 27,
+    slug: ["viet-nam-mo-cua-don-khach-du-lich-quoc-te27"],
+    image: "https://picsum.photos/800/400?random=30",
+    title: "Việt Nam mở cửa đón khách du lịch quốc tế27",
+    excerpt:
+      "Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.",
+
+    content: `<div class="prose max-w-none">
+        <!-- Tiêu đề chính -->
+        <h2 class="text-3xl font-bold mb-4">Mở Cửa Du Lịch Quốc Tế Tại Việt Nam</h2>
+      
+        <!-- Nội dung mở bài -->
+        <p>Từ ngày 15/3/2023, Việt Nam chính thức mở cửa hoàn toàn cho du lịch quốc tế sau hơn 2 năm áp dụng các biện pháp hạn chế đi lại do đại dịch COVID-19. Theo quyết định mới nhất của Chính phủ Việt Nam, du khách quốc tế đến Việt Nam sẽ không phải cách ly nếu đáp ứng các điều kiện về tiêm chủng và xét nghiệm.</p>
+      
+       <p>Việc mở cửa du lịch quốc tế tại Việt Nam không chỉ là cơ hội để du khách trải nghiệm những điều mới mẻ mà còn thúc đẩy sự phát triển của nền kinh tế và giao lưu văn hóa giữa các quốc gia. Với sự chuẩn bị kỹ càng và tinh thần khám phá, mỗi chuyến đi đến Việt Nam hứa hẹn sẽ mang lại những trải nghiệm đáng nhớ.</p>
+      </div>`,
+    date: "15/03/2023",
+    category: "Tin tức",
+    author: "Nguyễn Văn An",
+    authorAvatar: "https://i.pravatar.cc/100?img=1",
+    authorPosition: "Biên tập viên Du lịch",
+    readTime: "4 phút đọc",
+    viewCount: 1458,
+    commentCount: 25,
+    tags: ["du lịch quốc tế", "COVID-19", "mở cửa du lịch", "Việt Nam"],
+    relatedNews: [2, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 28,
+    slug: ["viet-nam-mo-cua-don-khach-du-lich-quoc-te28"],
+    image: "https://picsum.photos/800/400?random=30",
+    title: "Việt Nam mở cửa đón khách du lịch quốc tế28",
+    excerpt:
+      "Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.",
+
+    content: `<div class="prose max-w-none">
+        <!-- Tiêu đề chính -->
+        <h2 class="text-3xl font-bold mb-4">Mở Cửa Du Lịch Quốc Tế Tại Việt Nam</h2>
+      
+        <!-- Nội dung mở bài -->
+        <p>Từ ngày 15/3/2023, Việt Nam chính thức mở cửa hoàn toàn cho du lịch quốc tế sau hơn 2 năm áp dụng các biện pháp hạn chế đi lại do đại dịch COVID-19. Theo quyết định mới nhất của Chính phủ Việt Nam, du khách quốc tế đến Việt Nam sẽ không phải cách ly nếu đáp ứng các điều kiện về tiêm chủng và xét nghiệm.</p>
+      
+       <p>Việc mở cửa du lịch quốc tế tại Việt Nam không chỉ là cơ hội để du khách trải nghiệm những điều mới mẻ mà còn thúc đẩy sự phát triển của nền kinh tế và giao lưu văn hóa giữa các quốc gia. Với sự chuẩn bị kỹ càng và tinh thần khám phá, mỗi chuyến đi đến Việt Nam hứa hẹn sẽ mang lại những trải nghiệm đáng nhớ.</p>
+      </div>`,
+    date: "15/03/2023",
+    category: "Tin tức",
+    author: "Nguyễn Văn An",
+    authorAvatar: "https://i.pravatar.cc/100?img=1",
+    authorPosition: "Biên tập viên Du lịch",
+    readTime: "4 phút đọc",
+    viewCount: 1458,
+    commentCount: 25,
+    tags: ["du lịch quốc tế", "COVID-19", "mở cửa du lịch", "Việt Nam"],
+    relatedNews: [2, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 29,
+    slug: ["viet-nam-mo-cua-don-khach-du-lich-quoc-te29"],
+    image: "https://picsum.photos/800/400?random=30",
+    title: "Việt Nam mở cửa đón khách du lịch quốc tế29",
+    excerpt:
+      "Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.",
+
+    content: `<div class="prose max-w-none">
+        <!-- Tiêu đề chính -->
+        <h2 class="text-3xl font-bold mb-4">Mở Cửa Du Lịch Quốc Tế Tại Việt Nam</h2>
+      
+        <!-- Nội dung mở bài -->
+        <p>Từ ngày 15/3/2023, Việt Nam chính thức mở cửa hoàn toàn cho du lịch quốc tế sau hơn 2 năm áp dụng các biện pháp hạn chế đi lại do đại dịch COVID-19. Theo quyết định mới nhất của Chính phủ Việt Nam, du khách quốc tế đến Việt Nam sẽ không phải cách ly nếu đáp ứng các điều kiện về tiêm chủng và xét nghiệm.</p>
+      
+       <p>Việc mở cửa du lịch quốc tế tại Việt Nam không chỉ là cơ hội để du khách trải nghiệm những điều mới mẻ mà còn thúc đẩy sự phát triển của nền kinh tế và giao lưu văn hóa giữa các quốc gia. Với sự chuẩn bị kỹ càng và tinh thần khám phá, mỗi chuyến đi đến Việt Nam hứa hẹn sẽ mang lại những trải nghiệm đáng nhớ.</p>
+      </div>`,
+    date: "15/03/2023",
+    category: "Tin tức",
+    author: "Nguyễn Văn An",
+    authorAvatar: "https://i.pravatar.cc/100?img=1",
+    authorPosition: "Biên tập viên Du lịch",
+    readTime: "4 phút đọc",
+    viewCount: 1458,
+    commentCount: 25,
+    tags: ["du lịch quốc tế", "COVID-19", "mở cửa du lịch", "Việt Nam"],
+    relatedNews: [2, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 30,
+    slug: ["viet-nam-mo-cua-don-khach-du-lich-quoc-te30"],
+    image: "https://picsum.photos/800/400?random=30",
+    title: "Việt Nam mở cửa đón khách du lịch quốc tế30",
+    excerpt:
+      "Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.",
+
+    content: `<div class="prose max-w-none">
+        <!-- Tiêu đề chính -->
+        <h2 class="text-3xl font-bold mb-4">Mở Cửa Du Lịch Quốc Tế Tại Việt Nam</h2>
+      
+        <!-- Nội dung mở bài -->
+        <p>Từ ngày 15/3/2023, Việt Nam chính thức mở cửa hoàn toàn cho du lịch quốc tế sau hơn 2 năm áp dụng các biện pháp hạn chế đi lại do đại dịch COVID-19. Theo quyết định mới nhất của Chính phủ Việt Nam, du khách quốc tế đến Việt Nam sẽ không phải cách ly nếu đáp ứng các điều kiện về tiêm chủng và xét nghiệm.</p>
+      
+       <p>Việc mở cửa du lịch quốc tế tại Việt Nam không chỉ là cơ hội để du khách trải nghiệm những điều mới mẻ mà còn thúc đẩy sự phát triển của nền kinh tế và giao lưu văn hóa giữa các quốc gia. Với sự chuẩn bị kỹ càng và tinh thần khám phá, mỗi chuyến đi đến Việt Nam hứa hẹn sẽ mang lại những trải nghiệm đáng nhớ.</p>
+      </div>`,
+    date: "15/03/2023",
+    category: "Tin tức",
+    author: "Nguyễn Văn An",
+    authorAvatar: "https://i.pravatar.cc/100?img=1",
+    authorPosition: "Biên tập viên Du lịch",
+    readTime: "4 phút đọc",
+    viewCount: 1458,
+    commentCount: 25,
+    tags: ["du lịch quốc tế", "COVID-19", "mở cửa du lịch", "Việt Nam"],
+    relatedNews: [2, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
 ];

@@ -4,20 +4,26 @@ import { TagIcon, ShareIcon } from "@heroicons/react/24/outline";
 import ArticleNavigation from "@/components/organisms/ArticleNavigation";
 import { NewsContentItem } from "@/types/content";
 import ShareButtons from "./ShareButtons";
+import AuthorInfo from "./AuthorInfo";
 
 interface ArticleFooterProps {
   article: NewsContentItem;
   prevArticle: NewsContentItem | null;
   nextArticle: NewsContentItem | null;
+  showAuthor?: boolean;
 }
 
 const ArticleFooter: React.FC<ArticleFooterProps> = ({
   article,
   prevArticle,
   nextArticle,
+  showAuthor = true,
 }) => {
   return (
     <>
+      {/* Author info */}
+      {showAuthor && <AuthorInfo article={article} />}
+
       {/* Tags */}
       <div className="flex flex-wrap gap-2 mt-6 md:mt-8 pt-4 md:pt-6 border-t border-gray-100">
         <span className="text-gray-700 font-medium flex items-center mb-1 mr-2">

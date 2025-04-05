@@ -98,11 +98,12 @@ const NewsDetailTemplate: React.FC = () => {
                     tags={article.tags}
                   />
 
-                  {/* Article footer */}
+                  {/* Article footer with author info */}
                   <ArticleFooter
                     article={article}
                     prevArticle={prevArticle}
                     nextArticle={nextArticle}
+                    showAuthor={true}
                   />
                 </div>
               </div>
