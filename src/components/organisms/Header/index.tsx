@@ -129,7 +129,7 @@ const Header = () => {
 
   // Calculate the number of columns for the submenu based on items
   const getSubmenuColumnCount = (
-    submenu: (typeof mainNavItems)[0]["submenu"]
+    submenu: (typeof mainNavItems)[0]["submenu"],
   ) => {
     if (!submenu) return 1;
     // On mobile, just 1 column
@@ -299,7 +299,7 @@ const Header = () => {
                             className="grid gap-2 sm:gap-4 p-2 sm:p-4"
                             style={{
                               gridTemplateColumns: `repeat(${getSubmenuColumnCount(
-                                item.submenu
+                                item.submenu,
                               )}, minmax(160px, 1fr))`,
                             }}
                           >
@@ -411,15 +411,14 @@ const Header = () => {
 
               <nav className="pt-0 pb-3">
                 <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto">
-                  {mainNavItems
-                    .map((item, index, filteredItems) => (
-                      <MobileMenuItem
-                        key={item.title}
-                        item={item}
-                        isFirst={index === 0}
-                        isLast={index === filteredItems.length - 1}
-                      />
-                    ))}
+                  {mainNavItems.map((item, index, filteredItems) => (
+                    <MobileMenuItem
+                      key={item.title}
+                      item={item}
+                      isFirst={index === 0}
+                      isLast={index === filteredItems.length - 1}
+                    />
+                  ))}
                 </ul>
               </nav>
             </motion.div>

@@ -85,7 +85,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
   // Calculate nights between dates
   const nights = calculateNights(
     formattedDates.checkInDate,
-    formattedDates.checkOutDate
+    formattedDates.checkOutDate,
   );
 
   // Handle date changes

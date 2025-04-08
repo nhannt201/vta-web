@@ -120,7 +120,7 @@ const SearchTemplate: NextPage = () => {
     const results = allMockData.filter(
       (item) =>
         item.title.toLowerCase().includes(lowerQuery) ||
-        item.description.toLowerCase().includes(lowerQuery)
+        item.description.toLowerCase().includes(lowerQuery),
     ) as SearchResultItem[]; // Type assertion to fix the error
 
     setSearchResults(results);

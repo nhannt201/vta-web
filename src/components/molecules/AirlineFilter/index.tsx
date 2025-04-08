@@ -1,19 +1,25 @@
-import React from 'react';
-import Image from 'next/image';
-import { airlines } from '@/config/site';
+import React from "react";
+import Image from "next/image";
+import { airlines } from "@/config/site";
 
 interface AirlineFilterProps {
   selectedAirlines: string[];
   onChange: (airlineId: string) => void;
 }
 
-const AirlineFilter: React.FC<AirlineFilterProps> = ({ selectedAirlines, onChange }) => {
+const AirlineFilter: React.FC<AirlineFilterProps> = ({
+  selectedAirlines,
+  onChange,
+}) => {
   return (
     <div className="mb-6">
       <h4 className="font-medium mb-3">Hãng hàng không</h4>
       <div className="space-y-3">
         {airlines.map((airline) => (
-          <label key={airline.id} className="flex items-center cursor-pointer group">
+          <label
+            key={airline.id}
+            className="flex items-center cursor-pointer group"
+          >
             <input
               type="checkbox"
               className="form-checkbox h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
@@ -23,13 +29,13 @@ const AirlineFilter: React.FC<AirlineFilterProps> = ({ selectedAirlines, onChang
             <div className="ml-3 flex items-center">
               {airline.logo ? (
                 <div className="relative h-6 w-6 mr-2">
-                  <Image 
-                    src={airline.logo} 
+                  <Image
+                    src={airline.logo}
                     alt={airline.name}
                     width={24}
                     height={24}
                     className="object-contain"
-                    style={{ width: '24px', height: 'auto' }} // Maintain aspect ratio
+                    style={{ width: "24px", height: "auto" }} // Maintain aspect ratio
                   />
                 </div>
               ) : (
@@ -37,7 +43,9 @@ const AirlineFilter: React.FC<AirlineFilterProps> = ({ selectedAirlines, onChang
                   {airline.id}
                 </div>
               )}
-              <span className="text-sm text-gray-700 group-hover:text-blue-600">{airline.name}</span>
+              <span className="text-sm text-gray-700 group-hover:text-blue-600">
+                {airline.name}
+              </span>
             </div>
           </label>
         ))}

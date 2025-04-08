@@ -38,7 +38,6 @@ const HorizontalCategoryNav: React.FC<HorizontalCategoryNavProps> = ({
           ))}
         </div>
       </div>
-      
     </div>
   );
 };

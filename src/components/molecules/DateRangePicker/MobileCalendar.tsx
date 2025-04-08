@@ -29,7 +29,7 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
   // Get the current month and year from the component props
   const [currentMonth, setCurrentMonth] = React.useState(new Date().getMonth());
   const [currentYear, setCurrentYear] = React.useState(
-    new Date().getFullYear()
+    new Date().getFullYear(),
   );
 
   // Tạo các hàm xử lý riêng để sử dụng trong JSX
@@ -38,7 +38,7 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
       currentMonth,
       currentYear,
       setCurrentMonth,
-      setCurrentYear
+      setCurrentYear,
     );
   };
 

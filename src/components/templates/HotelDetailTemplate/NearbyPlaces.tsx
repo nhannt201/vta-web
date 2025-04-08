@@ -38,7 +38,7 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
         id: type,
         name: getCategoryName(type),
         icon: getCategoryIcon(type),
-      })
+      }),
     ),
   ];
 
@@ -170,7 +170,7 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
                 <div className="flex items-center">
                   <span
                     className={`text-xs px-2 py-0.5 rounded-full ${getDistanceColor(
-                      place.distance
+                      place.distance,
                     )}`}
                   >
                     {place.distance}

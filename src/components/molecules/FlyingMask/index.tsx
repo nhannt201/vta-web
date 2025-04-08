@@ -1,12 +1,12 @@
-import React from 'react';
-import Image from 'next/image';
-import { motion } from 'framer-motion';
+import React from "react";
+import Image from "next/image";
+import { motion } from "framer-motion";
 
 interface FlyingMaskProps {
   imagePath: string;
   width: number;
   height: number;
-  direction?: 'left' | 'right';
+  direction?: "left" | "right";
   customAnimation?: {
     x?: (number | string)[];
     y?: (number | string)[];
@@ -25,19 +25,20 @@ const FlyingMask: React.FC<FlyingMaskProps> = ({
   imagePath,
   width,
   height,
-  direction = 'left',
+  direction = "left",
   customAnimation,
 }) => {
   // Default animation based on direction
-  const defaultAnimation = direction === 'left'
-    ? {
-        x: [0, '-100%'],
-        duration: 30,
-      }
-    : {
-        x: [0, '100%'],
-        duration: 30,
-      };
+  const defaultAnimation =
+    direction === "left"
+      ? {
+          x: [0, "-100%"],
+          duration: 30,
+        }
+      : {
+          x: [0, "100%"],
+          duration: 30,
+        };
 
   // Animation values (use custom if provided, otherwise default)
   const animationX = customAnimation?.x || defaultAnimation.x;
@@ -53,7 +54,7 @@ const FlyingMask: React.FC<FlyingMaskProps> = ({
       style={{
         width: `${width}px`,
         height: `${height}px`,
-        position: 'relative',
+        position: "relative",
       }}
       animate={{
         x: animationX,

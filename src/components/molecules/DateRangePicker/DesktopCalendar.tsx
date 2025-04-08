@@ -27,10 +27,10 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
   onClose,
 }) => {
   const [currentMonth, setCurrentMonth] = useState(
-    startDate ? startDate.getMonth() : new Date().getMonth()
+    startDate ? startDate.getMonth() : new Date().getMonth(),
   );
   const [currentYear, setCurrentYear] = useState(
-    startDate ? startDate.getFullYear() : new Date().getFullYear()
+    startDate ? startDate.getFullYear() : new Date().getFullYear(),
   );
 
   // Tạo các hàm xử lý riêng để sử dụng trong JSX
@@ -39,7 +39,7 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
       currentMonth,
       currentYear,
       setCurrentMonth,
-      setCurrentYear
+      setCurrentYear,
     );
   };
 

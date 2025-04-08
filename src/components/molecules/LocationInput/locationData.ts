@@ -228,7 +228,7 @@ export const searchLocations = (query: string): LocationItem[] => {
 
     // Check keywords match
     return item.keywords.some((keyword) =>
-      keyword.toLowerCase().includes(lowerQuery)
+      keyword.toLowerCase().includes(lowerQuery),
     );
   });
 };

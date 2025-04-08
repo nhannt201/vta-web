@@ -26,7 +26,7 @@ const RoomDetail: React.FC<RoomDetailProps> = ({
   // Using consistent blue color for all amenity icons
   const renderAmenityIcon = (
     amenity: string,
-    size: "sm" | "md" | "lg" = "sm"
+    size: "sm" | "md" | "lg" = "sm",
   ) => {
     return getAmenityIcon(amenity, size, true); // true to use consistent colors
   };
@@ -135,7 +135,7 @@ const RoomDetail: React.FC<RoomDetailProps> = ({
                     </span>
                     <span className="text-lg font-bold text-red-600">
                       {Math.round(
-                        room.price * (1 - room.discount / 100)
+                        room.price * (1 - room.discount / 100),
                       ).toLocaleString()}
                       ₫
                     </span>
@@ -229,7 +229,7 @@ const RoomDetail: React.FC<RoomDetailProps> = ({
                       </span>
                       <span className="text-xl font-bold text-red-600">
                         {Math.round(
-                          room.price * (1 - room.discount / 100)
+                          room.price * (1 - room.discount / 100),
                         ).toLocaleString()}
                         ₫
                       </span>

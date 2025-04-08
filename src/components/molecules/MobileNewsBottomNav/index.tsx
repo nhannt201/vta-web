@@ -22,7 +22,9 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
   const [isVisible, setIsVisible] = useState(false);
   const setModalOpen = useModalStore((state) => state.setModalOpen);
   const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
-  const setShowFixedButtons = useModalStore((state) => state.setShowFixedButtons);
+  const setShowFixedButtons = useModalStore(
+    (state) => state.setShowFixedButtons,
+  );
 
   // Set buttons position to top when this component is mounted
   useEffect(() => {
@@ -94,7 +96,7 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
           <button
             onClick={() => setIsCategoryModalOpen(true)}
             className={`flex flex-col items-center justify-center text-xs ${
-              activeCategory !== "Tin hot" 
+              activeCategory !== "Tin hot"
                 ? "text-blue-400"
                 : "text-gray-300 hover:text-white"
             } transition-colors`}
@@ -139,7 +141,7 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
               ))}
             </div>
           </div>
-          
+
           {/* Bottom fixed apply button for better UX */}
           <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
             <button

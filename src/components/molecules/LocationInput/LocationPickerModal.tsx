@@ -159,7 +159,7 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
           <div className="divide-y divide-gray-200">
             {renderLocationList(
               categories.slice(0, 2),
-              "Thể loại du lịch phổ biến"
+              "Thể loại du lịch phổ biến",
             )}
             {renderLocationList(cities.slice(0, 3), "Thành phố nổi bật")}
             {renderLocationList(hotels.slice(0, 3), "Khách sạn nổi bật")}

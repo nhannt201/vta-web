@@ -2,13 +2,13 @@ import React, { useRef, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { 
-  FireIcon, 
+import {
+  FireIcon,
   ChevronRightIcon,
   ChevronLeftIcon,
   EyeIcon,
   ArrowRightIcon,
-  CalendarIcon
+  CalendarIcon,
 } from "@heroicons/react/24/outline";
 import { NewsContentItem } from "@/types/content";
 
@@ -16,7 +16,9 @@ interface MobileHotNewsCarouselProps {
   hotNews: NewsContentItem[];
 }
 
-const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }) => {
+const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
+  hotNews,
+}) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -26,21 +28,21 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
   useEffect(() => {
     // Don't run any logic if there are no news items
     if (!hotNews.length) return;
-    
+
     const startAutoPlay = () => {
       if (autoPlayTimerRef.current) {
         clearInterval(autoPlayTimerRef.current);
       }
-      
+
       if (isAutoPlaying && hotNews.length > 1) {
         autoPlayTimerRef.current = setInterval(() => {
           setActiveIndex((prev) => (prev + 1) % hotNews.length);
         }, 5000); // Change slide every 5 seconds
       }
     };
-    
+
     startAutoPlay();
-    
+
     // Clean up timer on component unmount
     return () => {
       if (autoPlayTimerRef.current) {
@@ -83,17 +85,19 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
           <motion.div
             initial={{ rotate: -10 }}
             animate={{ rotate: 10 }}
-            transition={{ 
-              repeat: Infinity, 
-              repeatType: "reverse", 
-              duration: 0.5 
+            transition={{
+              repeat: Infinity,
+              repeatType: "reverse",
+              duration: 0.5,
             }}
           >
             <FireIcon className="h-[1.25em] w-[1.25em] text-red-600" />
           </motion.div>
-          <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">Tin Hot</h2>
+          <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">
+            Tin Hot
+          </h2>
         </div>
-        
+
         <Link
           href="/tim-kiem?q=hot"
           className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-xs xs:text-sm font-medium"
@@ -104,16 +108,13 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
       </div>
 
       <div className="relative overflow-hidden rounded-xl shadow-md">
-        <div 
+        <div
           ref={carouselRef}
           className="flex transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${activeIndex * 100}%)` }}
         >
           {hotNews.map((news) => (
-            <div 
-              key={news.id} 
-              className="w-full flex-shrink-0 relative"
-            >
+            <div key={news.id} className="w-full flex-shrink-0 relative">
               <div className="relative h-60 sm:h-64 w-full">
                 <Image
                   src={news.image}
@@ -124,9 +125,9 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
                   priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-                
+
                 {/* Hot badge with animation */}
-                <motion.div 
+                <motion.div
                   animate={{ scale: [1, 1.1, 1] }}
                   transition={{ duration: 1.5, repeat: Infinity }}
                   className="absolute top-2.5 right-2.5 z-10 bg-red-600 text-white px-2 py-0.5 rounded-full text-xs font-medium flex items-center gap-0.5 shadow-md"
@@ -134,7 +135,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
                   <FireIcon className="h-2.5 w-2.5" />
                   <span>Hot</span>
                 </motion.div>
-                
+
                 <div className="absolute bottom-0 left-0 p-3 sm:p-4 w-full">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-white/90 text-xs mb-1.5 sm:mb-2">
                     <div className="bg-blue-600 px-1.5 py-0.5 rounded-md">
@@ -149,16 +150,16 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
                       <span>{news.date}</span>
                     </div>
                   </div>
-                  
+
                   <h3 className="text-xs xs:text-sm font-bold text-white mb-2 line-clamp-2">
                     {news.title}
                   </h3>
-                  
+
                   <div className="flex justify-between items-center">
                     <p className="text-white/80 text-xs line-clamp-1 hidden sm:block mr-2 max-w-[60%]">
                       {news.excerpt}
                     </p>
-                    
+
                     <Link
                       href={`/${news.slug.join("/")}`}
                       className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-medium hover:bg-white/30 transition-colors"
@@ -172,7 +173,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
             </div>
           ))}
         </div>
-        
+
         {/* Navigation dots - hidden on small screens */}
         <div className="absolute bottom-1.5 left-0 right-0 hidden sm:flex gap-1.5 justify-center">
           {hotNews.map((_, index) => (
@@ -181,16 +182,17 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
               onClick={() => goToSlide(index)}
               className={`
                 transition-all rounded-sm
-                ${activeIndex === index 
-                  ? "w-5 h-1 bg-white" 
-                  : "w-1.5 h-1 bg-white/40 hover:bg-white/60"
+                ${
+                  activeIndex === index
+                    ? "w-5 h-1 bg-white"
+                    : "w-1.5 h-1 bg-white/40 hover:bg-white/60"
                 }
               `}
               aria-label={`Go to slide ${index + 1}`}
             />
           ))}
         </div>
-        
+
         {/* Navigation buttons with consistent sizes */}
         {hotNews.length > 1 && (
           <>

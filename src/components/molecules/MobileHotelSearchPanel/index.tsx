@@ -68,7 +68,7 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
         },
       },
       undefined,
-      { shallow: true }
+      { shallow: true },
     );
 
     // Call the onSearch callback with the event

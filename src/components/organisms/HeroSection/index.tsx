@@ -66,7 +66,7 @@ const HeroSection = () => {
 
       // Check for mobile nav height (only visible on mobile)
       const mobileNav = document.querySelector(
-        ".fixed.bottom-0.left-0.right-0.bg-gray-900"
+        ".fixed.bottom-0.left-0.right-0.bg-gray-900",
       );
       const mobileNavHeightValue = mobileNav ? mobileNav.clientHeight : 0;
       setMobileNavHeight(mobileNavHeightValue);

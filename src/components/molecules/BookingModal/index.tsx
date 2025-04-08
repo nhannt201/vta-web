@@ -102,7 +102,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   // Calculate price with discount if available
   const calculateDiscountedPrice = (
     price: number,
-    discount?: number
+    discount?: number,
   ): number => {
     if (!discount) return price;
     return price * (1 - discount / 100);
@@ -110,7 +110,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
   const displayPrice = calculateDiscountedPrice(
     room?.price || 0,
-    room?.discount
+    room?.discount,
   );
   const totalPrice = displayPrice * nights * roomCount;
 
@@ -130,7 +130,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   );
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setBookingData((prev) => ({

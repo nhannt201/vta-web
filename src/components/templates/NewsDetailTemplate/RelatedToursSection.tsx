@@ -39,8 +39,9 @@ const RelatedToursSection: React.FC<RelatedToursSectionProps> = ({
     },
     {
       id: "tour2",
-      title: `${tags[0] || "Di sản"
-        } Tour - Khám phá di tích lịch sử ${location}`,
+      title: `${
+        tags[0] || "Di sản"
+      } Tour - Khám phá di tích lịch sử ${location}`,
       image: "https://picsum.photos/seed/tour2/600/400",
       price: "849.000₫",
       rating: 4.6,

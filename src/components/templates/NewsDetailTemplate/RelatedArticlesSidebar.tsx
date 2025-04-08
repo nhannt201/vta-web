@@ -16,7 +16,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
         <h3 className="text-base font-semibold mb-2 text-gray-800">
           Bài viết liên quan
         </h3>
-        
+
         {/* Mobile view: horizontal scrolling cards */}
         <div className="flex lg:hidden overflow-x-auto pb-3 -mx-3 px-3 space-x-3 scrollbar-hide">
           {articles.map((item) => (
@@ -44,7 +44,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
             </div>
           ))}
         </div>
-        
+
         {/* Desktop view: vertical list */}
         <div className="hidden lg:block space-y-3">
           {articles.map((item) => (

@@ -105,7 +105,7 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
     new Set([
       content.rooms[0].image,
       ...content.rooms.map((room) => room.image),
-    ])
+    ]),
   );
 
   // Initialize booking parameters from URL query params - critical to load before anything else
@@ -114,7 +114,7 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
 
     // Improved date validation and parsing
     const validateDateString = (
-      dateStr: string | string[] | undefined
+      dateStr: string | string[] | undefined,
     ): boolean => {
       if (typeof dateStr !== "string") return false;
 
@@ -199,7 +199,7 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
           },
         },
         undefined,
-        { shallow: true }
+        { shallow: true },
       );
     }
   }, [router.isReady, query, router, searchParams]);
@@ -246,7 +246,7 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
         query: updatedQuery,
       },
       undefined,
-      { shallow: true }
+      { shallow: true },
     );
   };
 

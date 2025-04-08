@@ -22,7 +22,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
   const [selectionState, setSelectionState] = useState<"start" | "end" | null>(
-    null
+    null,
   );
   // Track the first selected date for comparison
   const [firstSelectedDate, setFirstSelectedDate] = useState<Date | null>(null);

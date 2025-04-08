@@ -10,25 +10,25 @@ const ShareButtons: React.FC = () => {
       case "facebook":
         window.open(
           `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-            url
+            url,
           )}`,
-          "_blank"
+          "_blank",
         );
         break;
       case "twitter":
         window.open(
           `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-            title
+            title,
           )}&url=${encodeURIComponent(url)}`,
-          "_blank"
+          "_blank",
         );
         break;
       case "email":
         window.open(
           `mailto:?subject=${encodeURIComponent(
-            title
+            title,
           )}&body=${encodeURIComponent(url)}`,
-          "_blank"
+          "_blank",
         );
         break;
       default:

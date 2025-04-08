@@ -54,10 +54,10 @@ const SlideUpModal: React.FC<SlideUpModalProps> = ({
     height === "short"
       ? "max-h-[50vh]"
       : height === "medium"
-      ? "max-h-[70vh]"
-      : height === "tall"
-      ? "max-h-[90vh]"
-      : "max-h-[90vh]";
+        ? "max-h-[70vh]"
+        : height === "tall"
+          ? "max-h-[90vh]"
+          : "max-h-[90vh]";
 
   const modalContent = (
     <>

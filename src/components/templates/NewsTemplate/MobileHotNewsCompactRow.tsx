@@ -9,13 +9,13 @@ interface MobileHotNewsCompactRowProps {
   startIndex?: number;
 }
 
-const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({ 
+const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
   hotNews,
-  startIndex = 0 
+  startIndex = 0,
 }) => {
   // Select only a subset of hot news to display in compact format
   const displayNews = hotNews.slice(startIndex);
-  
+
   if (displayNews.length === 0) return null;
 
   return (
@@ -24,7 +24,7 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
         <FireIcon className="h-3.5 w-3.5 xs:h-4 xs:w-4 text-red-600 mr-1.5 flex-shrink-0" />
         <span className="truncate">Tin nổi bật khác</span>
       </h3>
-      
+
       {/* Horizontal scrollable row using NewsCard for consistency */}
       <div className="flex gap-3 overflow-x-auto pb-1 hide-scrollbar snap-x snap-mandatory">
         {displayNews.map((news) => (
@@ -48,11 +48,13 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
                   )}
                   <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-1">
                     <div className="flex items-center gap-1 text-white/90 text-[9px]">
-                      <span className="bg-blue-600 px-1 py-0.5 rounded-sm">{news.category}</span>
+                      <span className="bg-blue-600 px-1 py-0.5 rounded-sm">
+                        {news.category}
+                      </span>
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="p-2">
                   <h4
                     className="text-xs xs:text-sm font-medium text-gray-800 overflow-hidden line-clamp-2"

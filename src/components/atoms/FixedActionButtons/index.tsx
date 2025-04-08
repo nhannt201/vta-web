@@ -90,7 +90,7 @@ const contactOptions = [
     name: "Live Chat",
     icon: <ChatBubbleLeftRightIcon className="h-6 w-6 text-blue-600" />,
     bgColor: "bg-blue-100",
-    action: function() {
+    action: function () {
       toggleChat();
     },
   },
@@ -118,14 +118,20 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
-  
+
   // Get state from modal store
   const isModalOpen = useModalStore((state) => state.isModalOpen);
   const showFixedButtons = useModalStore((state) => state.showFixedButtons);
-  const showFixedButtonsMenu = useModalStore((state) => state.showFixedButtonsMenu);
+  const showFixedButtonsMenu = useModalStore(
+    (state) => state.showFixedButtonsMenu,
+  );
   const showChat = useModalStore((state) => state.showChat);
-  const setShowFixedButtonsMenu = useModalStore((state) => state.setShowFixedButtonsMenu);
-  const hideFixedButtonsInPage = useModalStore((state) => state.hideFixedButtonsInPage);
+  const setShowFixedButtonsMenu = useModalStore(
+    (state) => state.setShowFixedButtonsMenu,
+  );
+  const hideFixedButtonsInPage = useModalStore(
+    (state) => state.hideFixedButtonsInPage,
+  );
   const toggleChatFromStore = useModalStore((state) => state.toggleChat);
 
   // Set up toggleChat function to use in component and for contactOptions
@@ -172,7 +178,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
       return () => window.removeEventListener("resize", checkMobile);
     }
   }, [customPosition]);
-  
+
   // Cleanup class when component unmounts
   useEffect(() => {
     return () => {
@@ -245,7 +251,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
     // Toggle isOpen state
     const newIsOpen = !isOpen;
     setIsOpen(newIsOpen);
-    
+
     // Reset showFixedButtonsMenu in store when closing modal
     // This ensures we can open it again on next click
     if (!newIsOpen) {
@@ -344,7 +350,9 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
                       }
                     : undefined
                 }
-                target={option.url && option.id !== "call" ? "_blank" : undefined}
+                target={
+                  option.url && option.id !== "call" ? "_blank" : undefined
+                }
                 rel="noopener noreferrer"
                 className="bg-white/20 backdrop-blur-sm rounded-xl p-4 flex flex-col items-center text-center cursor-pointer shadow-lg touch-manipulation"
                 initial={{ opacity: 0, y: 20 }}
@@ -372,9 +380,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
                       />
                     </div>
                   ) : (
-                    <div className="scale-110">
-                      {option.icon}
-                    </div>
+                    <div className="scale-110">{option.icon}</div>
                   )}
                 </div>
                 <span className="text-white font-medium text-base mt-1">
@@ -398,7 +404,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
           </motion.button>
         </div>
       </div>,
-      document.body
+      document.body,
     );
   };
 
@@ -409,7 +415,11 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
       : "bottom-6"; // Keep the original bottom positioning
 
   // Instead of returning null when we shouldn't render, we'll return early with an empty fragment
-  if (!shouldRender || isBlockedByModal || (!forceShowContactMenu && hideFixedButtonsInPage)) {
+  if (
+    !shouldRender ||
+    isBlockedByModal ||
+    (!forceShowContactMenu && hideFixedButtonsInPage)
+  ) {
     return <></>;
   }
 
@@ -419,7 +429,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
         {/* Main contact button with dynamic icon and pulse effect */}
         <motion.button
           onClick={toggleContactPanel}
-          className="relative z-[1000] rounded-full bg-blue-600 p-4 sm:p-3.5 text-white shadow-lg flex items-center justify-center touch-manipulation" 
+          className="relative z-[1000] rounded-full bg-blue-600 p-4 sm:p-3.5 text-white shadow-lg flex items-center justify-center touch-manipulation"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
           initial={{ scale: 0.8, opacity: 0 }}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 interface InputProps {
   id: string;
@@ -15,17 +15,18 @@ interface InputProps {
 const Input = ({
   id,
   name,
-  type = 'text',
+  type = "text",
   placeholder,
   value,
   onChange,
-  className = '',
+  className = "",
   required = false,
   error,
 }: InputProps) => {
-  const baseStyle = "w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition";
+  const baseStyle =
+    "w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition";
   const errorStyle = error ? "border-red-500" : "border-gray-300";
-  
+
   return (
     <div className="w-full">
       <input

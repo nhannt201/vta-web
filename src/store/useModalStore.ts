@@ -3,11 +3,11 @@ import { create } from "zustand";
 interface ModalState {
   isModalOpen: boolean;
   buttonsPosition: "top" | "bottom";
-  showFixedButtons: boolean;  // Control visibility of FixedActionButtons
+  showFixedButtons: boolean; // Control visibility of FixedActionButtons
   showFixedButtonsMenu: boolean; // Control visibility of contact menu
   showChat: boolean; // Control visibility of chat window
   hideFixedButtonsInPage: boolean; // Track if we should hide buttons in current page (more generic)
-  
+
   setModalOpen: (isOpen: boolean) => void;
   setButtonsPosition: (position: "top" | "bottom") => void;
   setShowFixedButtons: (show: boolean) => void;
@@ -22,34 +22,28 @@ interface ModalState {
 const useModalStore = create<ModalState>((set, get) => ({
   isModalOpen: false,
   buttonsPosition: "bottom", // Default position is bottom
-  showFixedButtons: true,    // Default to show fixed buttons
+  showFixedButtons: true, // Default to show fixed buttons
   showFixedButtonsMenu: false, // Default to hide contact menu
   showChat: false, // Default to hide chat window
   hideFixedButtonsInPage: false, // Default not to hide in any page
-  
+
   // Regular setters
-  setModalOpen: (isOpen) =>
-    set({ isModalOpen: isOpen }),
-  setButtonsPosition: (position) => 
-    set({ buttonsPosition: position }),
-  setShowFixedButtons: (show) => 
-    set({ showFixedButtons: show }),
-  setShowFixedButtonsMenu: (show) => 
-    set({ showFixedButtonsMenu: show }),
-  setShowChat: (show) => 
-    set({ showChat: show }),
-  setHideFixedButtonsInPage: (hide) => 
-    set({ hideFixedButtonsInPage: hide }),
-  
+  setModalOpen: (isOpen) => set({ isModalOpen: isOpen }),
+  setButtonsPosition: (position) => set({ buttonsPosition: position }),
+  setShowFixedButtons: (show) => set({ showFixedButtons: show }),
+  setShowFixedButtonsMenu: (show) => set({ showFixedButtonsMenu: show }),
+  setShowChat: (show) => set({ showChat: show }),
+  setHideFixedButtonsInPage: (hide) => set({ hideFixedButtonsInPage: hide }),
+
   // Convenience method to directly open contact menu
   openContactMenu: () => {
     set({ showFixedButtonsMenu: true });
   },
-  
+
   // Toggle chat visibility
   toggleChat: () => {
     set({ showChat: !get().showChat });
-  }
+  },
 }));
 
 export default useModalStore;

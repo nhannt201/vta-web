@@ -94,7 +94,7 @@ export const isPreview = (
   date: Date,
   hoveredDate: Date | null,
   startDate?: Date,
-  selectionState: string | null = null
+  selectionState: string | null = null,
 ) => {
   if (!startDate || !hoveredDate || selectionState !== "end") {
     return false;
@@ -117,7 +117,7 @@ export const goToPreviousMonth = (
   currentMonth: number,
   currentYear: number,
   setCurrentMonth: (month: number) => void,
-  setCurrentYear: (year: number) => void
+  setCurrentYear: (year: number) => void,
 ) => {
   if (currentMonth === 0) {
     setCurrentMonth(11);
@@ -131,7 +131,7 @@ export const goToNextMonth = (
   currentMonth: number,
   currentYear: number,
   setCurrentMonth: (month: number) => void,
-  setCurrentYear: (year: number) => void
+  setCurrentYear: (year: number) => void,
 ) => {
   if (currentMonth === 11) {
     setCurrentMonth(0);

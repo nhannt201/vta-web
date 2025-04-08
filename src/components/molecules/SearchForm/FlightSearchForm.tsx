@@ -105,8 +105,8 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
 
     router.push(
       `/flights/search-results?data=${encodeURIComponent(
-        JSON.stringify(searchData)
-      )}`
+        JSON.stringify(searchData),
+      )}`,
     );
   };
 

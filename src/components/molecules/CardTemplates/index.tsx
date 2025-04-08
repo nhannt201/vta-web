@@ -27,7 +27,7 @@ export const BaseCard = ({
   // Find the special content slot components
   const childArray = React.Children.toArray(children);
   const bottomImageBar = childArray.find(
-    (child) => React.isValidElement(child) && child.type === BottomImageBar
+    (child) => React.isValidElement(child) && child.type === BottomImageBar,
   );
 
   const contentElements = childArray.filter(
@@ -35,15 +35,15 @@ export const BaseCard = ({
       React.isValidElement(child) &&
       child.type !== FeatureBadge &&
       child.type !== DiscountBadge &&
-      child.type !== BottomImageBar
+      child.type !== BottomImageBar,
   );
 
   const featureBadge = childArray.find(
-    (child) => React.isValidElement(child) && child.type === FeatureBadge
+    (child) => React.isValidElement(child) && child.type === FeatureBadge,
   );
 
   const discountBadge = childArray.find(
-    (child) => React.isValidElement(child) && child.type === DiscountBadge
+    (child) => React.isValidElement(child) && child.type === DiscountBadge,
   );
 
   return (
@@ -139,7 +139,7 @@ export const BaseCard = ({
                   Array.isArray(children) &&
                   children.some(
                     (child) =>
-                      React.isValidElement(child) && child.type === Button
+                      React.isValidElement(child) && child.type === Button,
                   )
                 ) {
                   return true;

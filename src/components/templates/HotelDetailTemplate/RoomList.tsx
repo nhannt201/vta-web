@@ -82,7 +82,7 @@ const RoomList: React.FC<RoomListProps> = ({
   // Phân tích khả năng phục vụ của mỗi loại phòng
   const analyzeRoomCapacity = useCallback(
     (
-      room: RoomContent
+      room: RoomContent,
     ): {
       isSuitable: boolean;
       roomsNeeded: number;
@@ -150,7 +150,7 @@ const RoomList: React.FC<RoomListProps> = ({
         capacityMatch,
       };
     },
-    [roomCount, guestCount, desiredGuestsPerRoom]
+    [roomCount, guestCount, desiredGuestsPerRoom],
   );
 
   // Handle clicks outside the detail modal
@@ -206,7 +206,7 @@ const RoomList: React.FC<RoomListProps> = ({
 
     // Lọc các phòng phù hợp
     const suitableRooms = analyzedRooms.filter(
-      (item) => item.analysis.isSuitable
+      (item) => item.analysis.isSuitable,
     );
 
     if (suitableRooms.length > 0) {
@@ -226,7 +226,7 @@ const RoomList: React.FC<RoomListProps> = ({
         sortedRooms.length > 1 &&
         Math.abs(
           sortedRooms[0].analysis.suitabilityScore -
-            sortedRooms[1].analysis.suitabilityScore
+            sortedRooms[1].analysis.suitabilityScore,
         ) < 10
       ) {
         // Tính giá sau khi giảm giá
@@ -370,7 +370,7 @@ const RoomList: React.FC<RoomListProps> = ({
 
   // Check if there are any suitable rooms
   const hasSuitableRooms = rooms.some(
-    (room) => analyzeRoomCapacity(room).isSuitable
+    (room) => analyzeRoomCapacity(room).isSuitable,
   );
 
   // Update NoSuitableRoomsMessage to have a consistent UI
@@ -562,7 +562,7 @@ const RoomList: React.FC<RoomListProps> = ({
                               </span>
                               <span className="text-lg sm:text-xl font-bold text-red-600">
                                 {Math.round(
-                                  room.price * (1 - room.discount / 100)
+                                  room.price * (1 - room.discount / 100),
                                 ).toLocaleString()}
                                 ₫
                               </span>

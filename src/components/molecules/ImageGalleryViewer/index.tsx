@@ -74,7 +74,7 @@ const ImageGalleryViewer: React.FC<ImageGalleryViewerProps> = ({
 
   const prevImage = useCallback(() => {
     setCurrentIndex(
-      (prev) => (prev - 1 + uniqueImages.length) % uniqueImages.length
+      (prev) => (prev - 1 + uniqueImages.length) % uniqueImages.length,
     );
   }, [uniqueImages.length]);
 
@@ -218,7 +218,7 @@ const ImageGalleryViewer: React.FC<ImageGalleryViewerProps> = ({
           </div>
         </div>
       </div>,
-      document.body
+      document.body,
     );
   };
 

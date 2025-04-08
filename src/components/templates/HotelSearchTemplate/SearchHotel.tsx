@@ -78,7 +78,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
         },
       },
       undefined,
-      { shallow: true }
+      { shallow: true },
     );
 
     // Then perform the search

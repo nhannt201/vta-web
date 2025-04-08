@@ -33,7 +33,7 @@ export const getDefaultSearchParams = (): HotelSearchParams => {
  * Returns valid parameters or defaults for invalid ones
  */
 export const parseHotelSearchParams = (
-  query: Record<string, string | string[] | undefined>
+  query: Record<string, string | string[] | undefined>,
 ): HotelSearchParams => {
   const defaults = getDefaultSearchParams();
 
@@ -76,7 +76,7 @@ export const parseHotelSearchParams = (
  * Removes undefined values to keep URLs clean
  */
 export const createSearchQuery = (
-  params: Partial<HotelSearchParams>
+  params: Partial<HotelSearchParams>,
 ): Record<string, string | number> => {
   const query: Record<string, string | number> = {};
 
@@ -95,7 +95,7 @@ export const createSearchQuery = (
  */
 export const updateQueryParams = (
   currentQuery: Record<string, string | string[] | undefined>,
-  updates: Partial<HotelSearchParams>
+  updates: Partial<HotelSearchParams>,
 ): Record<string, string | number | string[] | undefined> => {
   return {
     ...currentQuery,
@@ -107,7 +107,7 @@ export const updateQueryParams = (
  * Creates a query string from an object of parameters
  */
 export const createQueryString = (
-  params: Record<string, string | number | undefined | null>
+  params: Record<string, string | number | undefined | null>,
 ) => {
   const queryParams = new URLSearchParams();
 

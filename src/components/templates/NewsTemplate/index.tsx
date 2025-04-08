@@ -20,19 +20,19 @@ const NewsTemplate: React.FC = () => {
   const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
 
   // Filter hot news articles
-  const hotNews = newsItems.filter((item) => item.isHot === true).sort((a, b) =>
-    (b.viewCount || 0) - (a.viewCount || 0)
-  );
+  const hotNews = newsItems
+    .filter((item) => item.isHot === true)
+    .sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
 
   // Check for mobile/tablet view and manage FixedActionButtons visibility
   useEffect(() => {
     const checkViewport = () => {
       const mobileWidth = window.innerWidth <= 768;
       const tabletWidth = window.innerWidth <= 1024;
-      
+
       setIsMobileView(mobileWidth);
       setIsTablet(tabletWidth);
-      
+
       if (tabletWidth) {
         // Hide fixed buttons on tablet and mobile
         setButtonsPosition("top");
@@ -112,9 +112,9 @@ const NewsTemplate: React.FC = () => {
     <MainLayout>
       {/* Page Header with SEO-optimized hidden content */}
       <PageHeader />
-      
+
       {/* Horizontal category navigation - sticky below header and hidden on mobile*/}
-      <HorizontalCategoryNav 
+      <HorizontalCategoryNav
         categories={allCategories}
         activeCategory={activeCategory}
         onCategoryClick={(category) => {
@@ -129,7 +129,7 @@ const NewsTemplate: React.FC = () => {
           <>
             {/* Main hot news carousel with featured article */}
             <MobileHotNewsCarousel hotNews={hotNews.slice(0, 1)} />
-            
+
             {/* Compact row for secondary hot news */}
             {hotNews.length > 1 && (
               <MobileHotNewsCompactRow hotNews={hotNews.slice(1)} />
@@ -164,7 +164,7 @@ const NewsTemplate: React.FC = () => {
 
       {/* Mobile Bottom Navigation */}
       {isTablet && (
-        <MobileNewsBottomNav 
+        <MobileNewsBottomNav
           categories={Object.keys(newsByCategory)}
           activeCategory={activeCategory}
           onCategoryChange={(category) => {
@@ -194,7 +194,7 @@ const NewsTemplate: React.FC = () => {
         .animate-fadeIn {
           animation: fadeIn 0.5s ease-in-out;
         }
-        
+
         /* Add bottom padding to accommodate the mobile navigation */
         @media (max-width: 1024px) {
           body {

@@ -43,7 +43,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
           activeHeading === item.id
             ? "text-blue-600 font-medium bg-blue-50 font-semibold border-l-2 border-blue-500"
             : "text-gray-700",
-          depth > 0 && "ml-3"
+          depth > 0 && "ml-3",
         )}
         style={{ paddingLeft: `${depth * 8 + 8}px` }}
       >
@@ -55,7 +55,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
       {item.children && item.children.length > 0 && (
         <ul className="mt-1 space-y-1">
           {item.children.map((child: TOCItem) =>
-            renderTocItem(child, depth + 1)
+            renderTocItem(child, depth + 1),
           )}
         </ul>
       )}

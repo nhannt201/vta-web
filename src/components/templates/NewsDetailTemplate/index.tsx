@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, } from "react";
+import React, { useEffect, useRef } from "react";
 import MainLayout from "@/components/layouts/MainLayout";
 import { newsItems } from "@/data/mock/news";
 import { getAdjacentArticles } from "@/utils/article";
@@ -21,7 +21,9 @@ const NewsDetailTemplate: React.FC = () => {
   const [contentHeight, setContentHeight] = React.useState(0);
 
   // Set hide fixed buttons in page through modalStore
-  const setHideFixedButtonsInPage = useModalStore((state) => state.setHideFixedButtonsInPage);
+  const setHideFixedButtonsInPage = useModalStore(
+    (state) => state.setHideFixedButtonsInPage,
+  );
 
   // No longer need to hide fixed buttons completely, MobileNewsDetailBottomNav handles the visibility
   useEffect(() => {
@@ -81,7 +83,10 @@ const NewsDetailTemplate: React.FC = () => {
         <div className="container mx-auto px-3 sm:px-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6">
             {/* Main content area - Comes first in HTML for SEO */}
-            <div className="lg:col-span-8 xl:col-span-9 order-1" ref={contentRef}>
+            <div
+              className="lg:col-span-8 xl:col-span-9 order-1"
+              ref={contentRef}
+            >
               <div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden">
                 <ArticleHeader article={article} />
 
@@ -133,7 +138,8 @@ const NewsDetailTemplate: React.FC = () => {
                       ? `min(${contentHeight}px, calc(100vh - 5rem))`
                       : "auto",
                   overflowY:
-                    contentHeight > (typeof window !== 'undefined' ? window.innerHeight : 0)
+                    contentHeight >
+                    (typeof window !== "undefined" ? window.innerHeight : 0)
                       ? "auto"
                       : "visible",
                 }}
@@ -153,10 +159,7 @@ const NewsDetailTemplate: React.FC = () => {
       </div>
 
       {/* Mobile bottom navigation */}
-      <MobileNewsDetailBottomNav
-        title={article.title}
-
-      />
+      <MobileNewsDetailBottomNav title={article.title} />
     </MainLayout>
   );
 };

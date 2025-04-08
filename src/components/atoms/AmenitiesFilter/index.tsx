@@ -29,7 +29,7 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
 
   // Filter amenities by search term
   const filteredAmenities = availableAmenities.filter((amenity) =>
-    amenity.toLowerCase().includes(searchTerm.toLowerCase())
+    amenity.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   // Toggle selection of an amenity
@@ -54,7 +54,7 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
   useEffect(() => {
     // Check if any amenity name is longer than 18 characters
     const hasLongAmenities = availableAmenities.some(
-      (name) => name.length > 18
+      (name) => name.length > 18,
     );
 
     // Check container width to determine if we need single column

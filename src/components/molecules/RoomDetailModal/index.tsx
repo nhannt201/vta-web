@@ -117,7 +117,7 @@ const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                   </span>
                   <span className="text-lg font-bold text-red-600">
                     {Math.round(
-                      room.price * (1 - room.discount / 100)
+                      room.price * (1 - room.discount / 100),
                     ).toLocaleString()}
                     ₫
                   </span>
@@ -190,7 +190,7 @@ const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                   </span>
                   <span className="text-xl font-bold text-red-600">
                     {Math.round(
-                      room.price * (1 - room.discount / 100)
+                      room.price * (1 - room.discount / 100),
                     ).toLocaleString()}
                     ₫
                   </span>

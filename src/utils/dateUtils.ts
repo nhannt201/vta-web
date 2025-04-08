@@ -16,7 +16,7 @@ import { vi } from "date-fns/locale";
  */
 export const calculateNights = (
   checkInDate: string,
-  checkOutDate: string
+  checkOutDate: string,
 ): number => {
   try {
     const startDate = parseISO(checkInDate);
@@ -54,7 +54,7 @@ export const formatDate = (dateString: string): string => {
  */
 export const formatDateCustom = (
   date: string | Date,
-  formatStr: string
+  formatStr: string,
 ): string => {
   if (!date) return "";
 
@@ -102,7 +102,7 @@ export const parseDate = (dateString: string): Date => {
 
     // If all else fails, return current date
     console.warn(
-      `Invalid date string: ${dateString}, defaulting to current date`
+      `Invalid date string: ${dateString}, defaulting to current date`,
     );
     return new Date();
   } catch (e) {
@@ -121,7 +121,7 @@ export const getFutureDate = (days: number): Date => {
  */
 export const formatTime = (
   date: string | Date,
-  formatStr: string = "HH:mm"
+  formatStr: string = "HH:mm",
 ): string => {
   if (!date) return "";
 
@@ -193,7 +193,7 @@ export const isPastDate = (date: string | Date): boolean => {
  */
 export const getDateRangeString = (
   startDate: string | Date,
-  endDate: string | Date
+  endDate: string | Date,
 ): string => {
   if (!startDate || !endDate) return "";
 
@@ -210,7 +210,7 @@ export const getDateRangeString = (
     return `${format(start, "dd")} - ${format(end, "dd")} ${format(
       end,
       "MMM, yyyy",
-      { locale: vi }
+      { locale: vi },
     )}`;
   }
 

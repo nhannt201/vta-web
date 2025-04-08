@@ -1,11 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  CalendarIcon,
-  FireIcon,
-  EyeIcon
-} from "@heroicons/react/24/outline";
+import { CalendarIcon, FireIcon, EyeIcon } from "@heroicons/react/24/outline";
 import { NewsContentItem } from "@/types/content";
 import { getCategoryBgColor } from "@/config/site";
 
@@ -18,9 +14,9 @@ export const NewsCategoryBadge: React.FC<NewsCategoryBadgeProps> = ({
 }) => {
   return (
     <span
-      className={`${
-        getCategoryBgColor(category)
-      } text-white px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10px] xs:text-xs sm:text-sm font-medium rounded-md shadow-sm`}
+      className={`${getCategoryBgColor(
+        category,
+      )} text-white px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10px] xs:text-xs sm:text-sm font-medium rounded-md shadow-sm`}
     >
       {category}
     </span>
@@ -39,7 +35,6 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
     ? "text-sm sm:text-base font-medium"
     : "text-base sm:text-lg font-bold";
 
-
   const linkUrl = `/${news.slug.join("/")}`;
 
   // Compact version of card
@@ -57,7 +52,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
             />
             <div className="absolute top-0 left-0 w-full p-2 flex justify-between">
               <NewsCategoryBadge category={news.category} />
-              
+
               {news.isHot && (
                 <div className="bg-red-600 text-white px-1.5 py-0.5 rounded-sm text-[9px] font-medium flex items-center gap-0.5">
                   <FireIcon className="h-2 w-2" />
@@ -66,12 +61,14 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
               )}
             </div>
           </div>
-          
+
           <div className="p-3 flex flex-col flex-grow">
-            <h4 className={`${responsiveTitleClass} text-gray-800 overflow-hidden line-clamp-2 mb-2 group-hover:text-blue-700 transition-colors`}>
+            <h4
+              className={`${responsiveTitleClass} text-gray-800 overflow-hidden line-clamp-2 mb-2 group-hover:text-blue-700 transition-colors`}
+            >
               {news.title}
             </h4>
-            
+
             <div className="flex items-center justify-between text-gray-500 text-[9px] xs:text-xs gap-1 mt-auto pt-2 border-t border-gray-100">
               <span>{news.date}</span>
               <div className="flex items-center">
@@ -97,9 +94,9 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
             className="object-cover"
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
-          
+
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-70"></div>
-          
+
           <div className="absolute top-3 right-3 z-10">
             {news.isHot && (
               <div className="bg-red-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 shadow-md">
@@ -108,7 +105,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
               </div>
             )}
           </div>
-          
+
           <div className="absolute bottom-3 left-3">
             <NewsCategoryBadge category={news.category} />
           </div>
@@ -128,7 +125,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
               <CalendarIcon className="h-3.5 w-3.5" />
               <span>{news.date}</span>
             </div>
-            
+
             <div className="flex items-center gap-1">
               <EyeIcon className="h-3.5 w-3.5" />
               <span>{news.viewCount?.toLocaleString()}</span>

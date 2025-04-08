@@ -22,7 +22,7 @@ interface AmenityIconDetails {
 // Map amenity names to their appropriate Heroicon and color
 export const getAmenityDetails = (
   amenity: string,
-  useConsistentColors = false
+  useConsistentColors = false,
 ): AmenityIconDetails => {
   const amenityLower = amenity.toLowerCase();
 
@@ -221,11 +221,11 @@ export const getAmenityDetails = (
 export const getAmenityIcon = (
   amenity: string,
   size: "sm" | "md" | "lg" = "md",
-  useConsistentColors = false
+  useConsistentColors = false,
 ) => {
   const { icon, bgColor, textColor } = getAmenityDetails(
     amenity,
-    useConsistentColors
+    useConsistentColors,
   );
 
   // Size classes based on parameter

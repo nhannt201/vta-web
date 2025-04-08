@@ -83,68 +83,68 @@ export const categoryColors: Record<string, CategoryColorMap> = {
   "Tin hot": {
     background: "bg-red-600",
     text: "text-red-600",
-    gradient: "from-red-500 to-red-600"
+    gradient: "from-red-500 to-red-600",
   },
   "Du lịch": {
     background: "bg-green-600",
     text: "text-green-600",
-    gradient: "from-green-500 to-green-600"
+    gradient: "from-green-500 to-green-600",
   },
   "Khuyến mãi": {
     background: "bg-purple-600",
     text: "text-purple-600",
-    gradient: "from-purple-500 to-purple-600"
+    gradient: "from-purple-500 to-purple-600",
   },
   "Điểm đến": {
     background: "bg-blue-600",
     text: "text-blue-600",
-    gradient: "from-blue-500 to-blue-600"
+    gradient: "from-blue-500 to-blue-600",
   },
   "Khách sạn": {
     background: "bg-orange-600",
     text: "text-orange-600",
-    gradient: "from-orange-500 to-orange-600"
+    gradient: "from-orange-500 to-orange-600",
   },
   "Vé máy bay": {
     background: "bg-yellow-600",
     text: "text-yellow-600",
-    gradient: "from-yellow-500 to-yellow-600"
+    gradient: "from-yellow-500 to-yellow-600",
   },
-  "Tour": {
+  Tour: {
     background: "bg-teal-600",
     text: "text-teal-600",
-    gradient: "from-teal-500 to-teal-600"
+    gradient: "from-teal-500 to-teal-600",
   },
   "Văn hóa": {
     background: "bg-pink-600",
     text: "text-pink-600",
-    gradient: "from-pink-500 to-pink-600"
+    gradient: "from-pink-500 to-pink-600",
   },
   "Tin tức": {
     background: "bg-blue-600",
     text: "text-blue-600",
-    gradient: "from-blue-500 to-blue-600"
+    gradient: "from-blue-500 to-blue-600",
   },
   "Ẩm thực": {
     background: "bg-indigo-600",
     text: "text-indigo-600",
-    gradient: "from-indigo-500 to-indigo-600"
+    gradient: "from-indigo-500 to-indigo-600",
   },
   "Hướng dẫn": {
     background: "bg-purple-600",
     text: "text-purple-600",
-    gradient: "from-purple-500 to-purple-600"
+    gradient: "from-purple-500 to-purple-600",
   },
   "Cẩm nang": {
     background: "bg-cyan-600",
     text: "text-cyan-600",
-    gradient: "from-cyan-500 to-cyan-600"
+    gradient: "from-cyan-500 to-cyan-600",
   },
   "Xu hướng": {
     background: "bg-pink-600",
     text: "text-pink-600",
-    gradient: "from-pink-500 to-pink-600"
-  }
+    gradient: "from-pink-500 to-pink-600",
+  },
 };
 
 // Helper functions to get category colors
@@ -234,12 +234,10 @@ export const mainNavItems: NavItem[] = [
   {
     title: "Vé máy bay",
     href: "/dat-ve-may-bay",
-   
   },
   {
     title: "Tour du lịch",
     href: "/tour-du-lich",
-  
   },
   {
     title: "Khách sạn",

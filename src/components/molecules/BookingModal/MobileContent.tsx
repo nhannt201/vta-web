@@ -20,7 +20,7 @@ interface MobileContentProps {
     note: string;
   };
   handleChange: (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => void;
   handleSubmit: (e: React.FormEvent) => void;
   checkInDate: string;

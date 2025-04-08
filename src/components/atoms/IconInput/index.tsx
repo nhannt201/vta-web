@@ -19,7 +19,7 @@ const IconInput = forwardRef<HTMLInputElement, IconInputProps>(
       containerClassName = "",
       ...props
     },
-    ref
+    ref,
   ) => {
     return (
       <div className={`relative ${containerClassName}`}>
@@ -44,7 +44,7 @@ const IconInput = forwardRef<HTMLInputElement, IconInputProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 IconInput.displayName = "IconInput";

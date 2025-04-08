@@ -56,7 +56,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
   // Handle passenger type change
   const handlePassengerChange = (
     type: keyof PassengerCounts,
-    value: number
+    value: number,
   ): void => {
     const total =
       (type === "adults" ? value : localPassengers.adults) +
@@ -201,7 +201,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   onClick={() =>
                     handlePassengerChange(
                       "children",
-                      localPassengers.children - 1
+                      localPassengers.children - 1,
                     )
                   }
                   disabled={localPassengers.children <= 0}
@@ -224,7 +224,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   onClick={() =>
                     handlePassengerChange(
                       "children",
-                      localPassengers.children + 1
+                      localPassengers.children + 1,
                     )
                   }
                   disabled={
@@ -258,7 +258,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   onClick={() =>
                     handlePassengerChange(
                       "infants",
-                      localPassengers.infants - 1
+                      localPassengers.infants - 1,
                     )
                   }
                   disabled={localPassengers.infants <= 0}
@@ -282,7 +282,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   onClick={() =>
                     handlePassengerChange(
                       "infants",
-                      localPassengers.infants + 1
+                      localPassengers.infants + 1,
                     )
                   }
                   disabled={
@@ -382,7 +382,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   onClick={() =>
                     handlePassengerChange(
                       "children",
-                      localPassengers.children - 1
+                      localPassengers.children - 1,
                     )
                   }
                   disabled={localPassengers.children <= 0}
@@ -405,7 +405,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   onClick={() =>
                     handlePassengerChange(
                       "children",
-                      localPassengers.children + 1
+                      localPassengers.children + 1,
                     )
                   }
                   disabled={
@@ -439,7 +439,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   onClick={() =>
                     handlePassengerChange(
                       "infants",
-                      localPassengers.infants - 1
+                      localPassengers.infants - 1,
                     )
                   }
                   disabled={localPassengers.infants <= 0}
@@ -463,7 +463,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   onClick={() =>
                     handlePassengerChange(
                       "infants",
-                      localPassengers.infants + 1
+                      localPassengers.infants + 1,
                     )
                   }
                   disabled={

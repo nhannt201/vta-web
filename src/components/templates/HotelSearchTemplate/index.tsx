@@ -96,12 +96,12 @@ const HotelSearchTemplate = () => {
 
   // Get all hotels
   const hotels = mockHotelData.filter(
-    (item) => item.contentType === "hotel"
+    (item) => item.contentType === "hotel",
   ) as HotelContent[];
 
   // Extract all unique amenities for filters
   const allAmenities = Array.from(
-    new Set(hotels.flatMap((hotel) => hotel.amenities))
+    new Set(hotels.flatMap((hotel) => hotel.amenities)),
   ).sort();
 
   // Price range info
@@ -182,7 +182,7 @@ const HotelSearchTemplate = () => {
           },
         },
         undefined,
-        { shallow: true }
+        { shallow: true },
       );
     }
 
@@ -259,8 +259,8 @@ const HotelSearchTemplate = () => {
       if (filters.accommodationTypes.length > 0) {
         const hotelAccommodationTypes = hotel.keywords.filter((keyword) =>
           filters.accommodationTypes.includes(
-            keyword.toLowerCase().replace(/\s+/g, "")
-          )
+            keyword.toLowerCase().replace(/\s+/g, ""),
+          ),
         );
         if (hotelAccommodationTypes.length === 0) {
           return false;
@@ -305,7 +305,7 @@ const HotelSearchTemplate = () => {
     if (!previewHotel) return;
 
     const currentIndex = filteredHotels.findIndex(
-      (h) => h.id === previewHotel.id
+      (h) => h.id === previewHotel.id,
     );
     if (currentIndex > 0) {
       setPreviewHotel(filteredHotels[currentIndex - 1]);
@@ -317,7 +317,7 @@ const HotelSearchTemplate = () => {
     if (!previewHotel) return;
 
     const currentIndex = filteredHotels.findIndex(
-      (h) => h.id === previewHotel.id
+      (h) => h.id === previewHotel.id,
     );
     if (currentIndex < filteredHotels.length - 1) {
       setPreviewHotel(filteredHotels[currentIndex + 1]);
@@ -348,7 +348,7 @@ const HotelSearchTemplate = () => {
         },
       },
       undefined,
-      { shallow: true }
+      { shallow: true },
     );
   };
 
@@ -408,10 +408,10 @@ const HotelSearchTemplate = () => {
                     ? // Case 1: Has search term
                       `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
                     : activeFilterCount > 0
-                    ? // Case 2: No search term but has active filters
-                      `Đã lọc: tìm thấy ${filteredHotels.length} khách sạn phù hợp`
-                    : // Case 3: No search term and no filters
-                      `Có ${filteredHotels.length} khách sạn mới cập nhật`}
+                      ? // Case 2: No search term but has active filters
+                        `Đã lọc: tìm thấy ${filteredHotels.length} khách sạn phù hợp`
+                      : // Case 3: No search term and no filters
+                        `Có ${filteredHotels.length} khách sạn mới cập nhật`}
                 </p>
               </div>
             </div>

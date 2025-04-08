@@ -5,7 +5,7 @@ import { newsItems } from "@/data/mock/news";
  */
 export const getAdjacentArticles = (currentArticleId: number | string) => {
   const currentIndex = newsItems.findIndex(
-    (article) => article.id === currentArticleId
+    (article) => article.id === currentArticleId,
   );
 
   // If article not found, return empty

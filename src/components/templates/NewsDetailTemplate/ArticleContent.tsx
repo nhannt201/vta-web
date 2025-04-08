@@ -27,7 +27,7 @@ const ArticleContent = forwardRef<HTMLDivElement, ArticleContentProps>(
         {content}
       </div>
     );
-  }
+  },
 );
 
 ArticleContent.displayName = "ArticleContent";

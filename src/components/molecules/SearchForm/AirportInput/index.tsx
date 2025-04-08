@@ -74,7 +74,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
     // Filter out excluded airport (e.g., don't show origin in destination dropdown)
     if (filterOutAirport) {
       filtered = filtered.filter(
-        (airport) => airport.code !== filterOutAirport.code
+        (airport) => airport.code !== filterOutAirport.code,
       );
     }
 
@@ -84,7 +84,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
         (airport) =>
           airport.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
           airport.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          airport.code.toLowerCase().includes(searchTerm.toLowerCase())
+          airport.code.toLowerCase().includes(searchTerm.toLowerCase()),
       );
     }
 
@@ -129,7 +129,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
     if (showSuggestions) {
       const selectedItem = document.querySelector(".airport-item.bg-blue-50");
       const container = document.querySelector(
-        ".airport-suggestions-container"
+        ".airport-suggestions-container",
       );
       scrollIntoViewWithinContainer(selectedItem, container);
     }

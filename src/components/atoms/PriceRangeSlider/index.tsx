@@ -33,7 +33,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
     (val: number): number => {
       return ((val - min) / (max - min)) * 100;
     },
-    [min, max]
+    [min, max],
   );
 
   // Convert percentage to price value
@@ -44,7 +44,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
       // Round to nearest step
       return Math.round(rawValue / step) * step;
     },
-    [min, max, step]
+    [min, max, step],
   );
 
   // Calculate positions for rendering
@@ -68,7 +68,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
       // Calculate percentage and keep it within 0-100
       const percentage = Math.max(
         0,
-        Math.min(100, (offsetX / trackWidth) * 100)
+        Math.min(100, (offsetX / trackWidth) * 100),
       );
 
       // Get new value based on percentage
@@ -85,7 +85,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
         }
       }
     },
-    [dragging, localValue, percentToValue]
+    [dragging, localValue, percentToValue],
   );
 
   // Handle mouse/touch events

@@ -19,7 +19,7 @@ interface SearchFormProps {
 // Main SearchForm component that serves as a container for the form variants
 const SearchForm = ({ showTripType = false }: SearchFormProps) => {
   const [searchType, setSearchType] = useState<"flight" | "hotel" | "tour">(
-    "flight"
+    "flight",
   );
   const [isDesktop, setIsDesktop] = useState(false);
   const [isShortScreen, setIsShortScreen] = useState(false);
@@ -27,7 +27,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
   // Use useMemo to prevent unnecessary re-rendering of form components
   const flightForm = useMemo(
     () => <FlightSearchForm showTripType={showTripType} />,
-    [showTripType]
+    [showTripType],
   );
   const hotelForm = useMemo(() => <HotelSearchForm />, []);
   const tourForm = useMemo(() => <TourSearchForm />, []);

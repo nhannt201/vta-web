@@ -55,11 +55,11 @@ const TourSearchForm: React.FC = () => {
 
     router.push(
       `/tours/search-results?destination=${encodeURIComponent(
-        tourDestination
+        tourDestination,
       )}&startDate=${format(tourStartDate, "yyyy-MM-dd")}&endDate=${format(
         tourEndDate,
-        "yyyy-MM-dd"
-      )}&travelers=${tourTravelers}`
+        "yyyy-MM-dd",
+      )}&travelers=${tourTravelers}`,
     );
   };
 

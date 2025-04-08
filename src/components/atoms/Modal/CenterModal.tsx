@@ -57,10 +57,10 @@ const CenterModal: React.FC<CenterModalProps> = ({
     width === "small"
       ? "max-w-md"
       : width === "medium"
-      ? "max-w-2xl"
-      : width === "large"
-      ? "max-w-4xl"
-      : "max-w-6xl";
+        ? "max-w-2xl"
+        : width === "large"
+          ? "max-w-4xl"
+          : "max-w-6xl";
 
   const handleBackdropClick = preventBackdropClose ? undefined : onClose;
 

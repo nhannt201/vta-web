@@ -1,7 +1,12 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FireIcon, CalendarIcon, EyeIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import {
+  FireIcon,
+  CalendarIcon,
+  EyeIcon,
+  ChevronRightIcon,
+} from "@heroicons/react/24/outline";
 import { NewsCategoryBadge } from "./NewsCard";
 import { NewsContentItem } from "@/types/content";
 
@@ -19,7 +24,9 @@ const HotNewsSection: React.FC<HotNewsSectionProps> = ({ hotNews }) => {
     <div className="mb-8">
       <div className="flex items-center mb-4 gap-2">
         <FireIcon className="h-[1.25em] w-[1.25em] text-red-600" />
-        <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">Tin Hot</h2>
+        <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">
+          Tin Hot
+        </h2>
       </div>
 
       {/* Chỉ hiển thị 2 cột khi màn hình có proporciones height > width */}
@@ -69,12 +76,14 @@ const HotNewsSection: React.FC<HotNewsSectionProps> = ({ hotNews }) => {
                 </div>
               </div>
 
-              <p className="text-[10px] xs:text-xs sm:text-sm md:text-base text-gray-600 mb-3 sm:mb-4 line-clamp-2"
+              <p
+                className="text-[10px] xs:text-xs sm:text-sm md:text-base text-gray-600 mb-3 sm:mb-4 line-clamp-2"
                 style={{
                   display: "-webkit-box",
                   WebkitBoxOrient: "vertical",
                   WebkitLineClamp: 2,
-                }}>
+                }}
+              >
                 {news.excerpt}
               </p>
 
