@@ -130,16 +130,16 @@ const NewsDetailTemplate: React.FC = () => {
             {/* Right sidebar */}
             <div className="lg:col-span-4 xl:col-span-3 order-2">
               <div
-                className="lg:sticky lg:top-20"
+                className="lg:sticky lg:top-24"
                 style={{
-                  maxHeight: `calc(100vh - 5rem)`,
+                  maxHeight: `calc(100vh - 6rem)`,
                   height:
                     contentHeight > 0
-                      ? `min(${contentHeight}px, calc(100vh - 5rem))`
+                      ? `min(${contentHeight}px, calc(100vh - 6rem))`
                       : 'auto',
                   overflowY:
                     contentHeight >
-                    (typeof window !== 'undefined' ? window.innerHeight : 0)
+                      (typeof window !== 'undefined' ? window.innerHeight : 0)
                       ? 'auto'
                       : 'visible',
                 }}
