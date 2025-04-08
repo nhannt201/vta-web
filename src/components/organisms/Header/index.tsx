@@ -28,7 +28,6 @@ const Header = () => {
   const [isShortScreen, setIsShortScreen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const submenuTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const searchFormRef = useRef<HTMLFormElement>(null);
   const menuItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const pathname = usePathname();

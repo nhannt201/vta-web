@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   MagnifyingGlassIcon,
   AdjustmentsHorizontalIcon,
+  PhoneIcon,
 } from '@heroicons/react/24/outline';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import MobileHotelSearchPanel from '@/components/molecules/MobileHotelSearchPanel';
@@ -46,9 +47,27 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
   const setModalOpen = useModalStore(state => state.setModalOpen);
+  const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
+
   useEffect(() => {
     setModalOpen(isSearchModalOpen || isFilterModalOpen);
   }, [setModalOpen, isFilterModalOpen, isSearchModalOpen]);
+
+  // Hide fixed buttons when this component is mounted
+  useEffect(() => {
+    // Hide fixed buttons when this component is mounted
+    setShowFixedButtons(false);
+
+    return () => {
+      // Reset when unmounted
+      setShowFixedButtons(true);
+    };
+  }, [setShowFixedButtons]);
+
+  // Handle contact button click - show the fixed buttons menu
+  const handleContactClick = () => {
+    useModalStore.getState().openContactMenu();
+  };
 
   return (
     <>
@@ -57,7 +76,7 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
         className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
         style={{ height: '64px' }}
       >
-        <div className="grid grid-cols-2 divide-x divide-gray-700 h-full">
+        <div className="grid grid-cols-3 divide-x divide-gray-700 h-full">
           {/* Search Button */}
           <button
             onClick={() => setIsSearchModalOpen(true)}
@@ -81,6 +100,15 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
               )}
             </div>
             <span className="font-medium text-xs">Bộ lọc</span>
+          </button>
+
+          {/* Contact Button */}
+          <button
+            onClick={handleContactClick}
+            className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+          >
+            <PhoneIcon className="h-5 w-5 mb-1 text-white" />
+            <span className="font-medium text-xs">Liên hệ</span>
           </button>
         </div>
       </div>
