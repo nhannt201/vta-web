@@ -53,6 +53,57 @@ const initialMessages: Message[] = [
   },
 ];
 
+// Function reference that will be defined in the component
+let toggleChat: () => void;
+
+// Contact options
+const contactOptions = [
+  {
+    id: "call",
+    name: "Gọi điện",
+    icon: <PhoneIcon className="h-6 w-6 text-blue-600" />,
+    url: "tel:1900232389",
+    bgColor: "bg-blue-100",
+  },
+  {
+    id: "zalo",
+    name: "Chat Zalo",
+    icon: "/images/social/zalo.png",
+    url: "https://zalo.me/0987654321", // Update with real Zalo link
+    bgColor: "bg-blue-100",
+  },
+  {
+    id: "messenger",
+    name: "Messenger",
+    icon: "/images/social/messenger.png",
+    url: "https://m.me/vietnamtickets", // Update with real Messenger link
+    bgColor: "bg-blue-100",
+  },
+  {
+    id: "email",
+    name: "Email",
+    icon: <EnvelopeIcon className="h-6 w-6 text-blue-600" />,
+    url: "mailto:info@vietnamtickets.vn",
+    bgColor: "bg-blue-100",
+  },
+  {
+    id: "livechat",
+    name: "Live Chat",
+    icon: <ChatBubbleLeftRightIcon className="h-6 w-6 text-blue-600" />,
+    bgColor: "bg-blue-100",
+    action: function() {
+      toggleChat();
+    },
+  },
+  {
+    id: "skype",
+    name: "Skype",
+    icon: "/images/social/skype.png",
+    url: "skype:vietnamtickets?chat", // Update with real Skype username
+    bgColor: "bg-blue-100",
+  },
+];
+
 const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   className = "",
   customPosition,
@@ -68,53 +119,39 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
+  
+  // Get state from modal store
   const isModalOpen = useModalStore((state) => state.isModalOpen);
+  const showFixedButtons = useModalStore((state) => state.showFixedButtons);
+  const showFixedButtonsMenu = useModalStore((state) => state.showFixedButtonsMenu);
+  const showChat = useModalStore((state) => state.showChat);
+  const setShowFixedButtonsMenu = useModalStore((state) => state.setShowFixedButtonsMenu);
+  const setShowChat = useModalStore((state) => state.setShowChat);
+  const buttonsPosition = useModalStore((state) => state.buttonsPosition);
+  const hideFixedButtonsInPage = useModalStore((state) => state.hideFixedButtonsInPage);
+  const toggleChatFromStore = useModalStore((state) => state.toggleChat);
 
-  // Contact options with optimized icons and colors including chat
-  const contactOptions = [
-    {
-      id: "live-chat",
-      name: "Live Chat",
-      icon: <ChatBubbleLeftRightIcon className="h-5 w-5 text-white" />,
-      action: () => {
-        setIsChatOpen(true);
-        setIsOpen(false);
-      },
-      bgColor: "bg-blue-600", // Changed to a fixed blue color for better visibility
-    },
-    {
-      id: "messenger",
-      name: "Messenger",
-      icon: "/images/social/messenger.png",
-      url: "https://m.me/VietnamTicketGlobal/",
-    },
-    {
-      id: "zalo",
-      name: "Zalo",
-      icon: "/images/social/zalo.png",
-      url: "https://zalo.me/0984616129",
-    },
-    {
-      id: "skype",
-      name: "Skype",
-      icon: "/images/social/skype.png",
-      url: "skype:vanessbooking01?chat",
-    },
-    {
-      id: "email",
-      name: "Email",
-      icon: <EnvelopeIcon className="h-5 w-5 text-white" />,
-      url: "mailto:info@vietnam-tickets.com",
-      bgColor: "bg-red-500",
-    },
-    {
-      id: "call",
-      name: "Gọi ngay",
-      icon: <PhoneIcon className="h-5 w-5 text-white" />,
-      url: "tel:19003173",
-      bgColor: "bg-green-600",
-    },
-  ];
+  // Set up toggleChat function to use in component and for contactOptions
+  toggleChat = () => {
+    toggleChatFromStore();
+  };
+
+  // Check if the component should render based on conditions
+  const shouldRender = showFixedButtons || isOpen || showFixedButtonsMenu;
+  // Check if modal should block rendering of fixed buttons
+  const isBlockedByModal = isModalOpen;
+
+  // Special case: We should still show the contact menu even on pages where fixed buttons are hidden
+  const forceShowContactMenu = showFixedButtonsMenu && hideFixedButtonsInPage;
+
+  // If menu should be shown through external control, set isOpen
+  useEffect(() => {
+    if (showFixedButtonsMenu) {
+      setIsOpen(true);
+      // Không cần tự động reset flag sau một khoảng thời gian ngắn
+      // Chỉ reset khi người dùng đóng modal
+    }
+  }, [showFixedButtonsMenu]);
 
   // Wait for component to mount for client-side portal rendering
   useEffect(() => {
@@ -138,19 +175,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
       return () => window.removeEventListener("resize", checkMobile);
     }
   }, [customPosition]);
-
-  // Toggle contact options panel with proper handling
-  const toggleContactPanel = (e: React.MouseEvent) => {
-    // Prevent default behavior
-    e.preventDefault();
-    e.stopPropagation();
-
-    setIsOpen(!isOpen);
-
-    // Do not add any body classes or manipulate scrolling
-    // This is what's causing the jump to the top issue
-  };
-
+  
   // Cleanup class when component unmounts
   useEffect(() => {
     return () => {
@@ -165,13 +190,6 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
     }, 5000);
 
     return () => clearInterval(iconInterval);
-  }, []);
-
-  // Cleanup on unmount or when component updates
-  useEffect(() => {
-    return () => {
-      document.body.classList.remove("modal-open");
-    };
   }, []);
 
   // Handle chat functionality
@@ -216,6 +234,28 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Update isChatOpen to use the global state
+  useEffect(() => {
+    setIsChatOpen(showChat);
+  }, [showChat]);
+
+  // Toggle contact options panel with proper handling
+  const toggleContactPanel = (e: React.MouseEvent) => {
+    // Prevent default behavior
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Toggle isOpen state
+    const newIsOpen = !isOpen;
+    setIsOpen(newIsOpen);
+    
+    // Reset showFixedButtonsMenu in store when closing modal
+    // This ensures we can open it again on next click
+    if (!newIsOpen) {
+      setShowFixedButtonsMenu(false);
+    }
+  };
+
   // Add a new message to the chat
   const addMessage = (message: Message) => {
     setMessages((prev) => [...prev, message]);
@@ -240,8 +280,8 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   };
 
   // Toggle chat open/closed
-  const toggleChat = () => {
-    setIsChatOpen(!isChatOpen);
+  const handleLiveChatClick = () => {
+    toggleChat();
   };
 
   const userMessageBgColor = `bg-[${siteConfig.colors.primary[600]}]`;
@@ -268,7 +308,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
       >
         <div className="w-full max-w-md mx-auto my-auto">
           {/* Header */}
-          <div className="text-center mb-8">
+          <div className="text-center mb-6">
             <motion.div
               className="inline-flex rounded-full bg-blue-600/20 p-3 mb-4"
               initial={{ opacity: 0, scale: 0.5 }}
@@ -295,8 +335,8 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
             </motion.p>
           </div>
 
-          {/* Contact options grid with better spacing */}
-          <div className="grid grid-cols-2 gap-6 mb-8">
+          {/* Contact options grid - Improved for mobile touch */}
+          <div className="grid grid-cols-2 gap-4">
             {contactOptions.map((option, index) => (
               <motion.a
                 key={option.id}
@@ -305,62 +345,62 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
                   option.action
                     ? (e) => {
                         e.preventDefault();
-                        // Fix ESLint warning by properly calling the function
                         if (option.action) {
                           option.action();
                         }
+                        toggleContactPanel(e); // Close modal after selecting option
                       }
                     : undefined
                 }
-                target={
-                  option.url && option.id !== "call" ? "_blank" : undefined
-                }
+                target={option.url && option.id !== "call" ? "_blank" : undefined}
                 rel="noopener noreferrer"
-                className="bg-white/20 backdrop-blur-sm rounded-xl p-5 flex flex-col items-center text-center cursor-pointer shadow-lg"
+                className="bg-white/20 backdrop-blur-sm rounded-xl p-4 flex flex-col items-center text-center cursor-pointer shadow-lg touch-manipulation"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.15 + index * 0.08 }}
                 whileHover={{
-                  scale: 1.05,
+                  scale: 1.03,
                   backgroundColor: "rgba(255,255,255,0.3)",
                 }}
-                whileTap={{ scale: 0.95 }}
+                whileTap={{ scale: 0.97 }}
               >
                 <div
-                  className={`w-16 h-16 rounded-full flex items-center justify-center ${
+                  className={`w-14 h-14 rounded-full flex items-center justify-center ${
                     option.bgColor || "bg-white"
-                  } mb-3 shadow-md`}
+                  } mb-2 shadow-md`}
                 >
                   {typeof option.icon === "string" ? (
-                    <div className="w-8 h-8 relative">
+                    <div className="w-7 h-7 relative">
                       <Image
                         src={option.icon}
                         alt={option.name}
                         fill
-                        sizes="32px"
+                        sizes="28px"
                         className="object-contain"
                       />
                     </div>
                   ) : (
-                    option.icon
+                    <div className="scale-110">
+                      {option.icon}
+                    </div>
                   )}
                 </div>
-                <span className="text-white font-medium text-lg">
+                <span className="text-white font-medium text-base mt-1">
                   {option.name}
                 </span>
               </motion.a>
             ))}
           </div>
 
-          {/* Close button with improved styling */}
+          {/* Close button - Enhanced for better touch experience */}
           <motion.button
             onClick={toggleContactPanel}
-            className="mt-6 w-full bg-white/20 hover:bg-white/30 text-white py-4 rounded-xl font-medium shadow-lg"
+            className="mt-6 w-full bg-white/20 hover:bg-white/30 text-white py-4 rounded-xl font-medium shadow-lg text-lg touch-manipulation"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: 0.5 }}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
           >
             Đóng
           </motion.button>
@@ -370,16 +410,16 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
     );
   };
 
-  // Nếu có modal đang mở, không hiển thị fixed buttons
-  if (isModalOpen) {
-    return null;
-  }
-
   // Generate position classes based on customPosition
   const positionClasses =
     customPosition === "top"
       ? "top-20 sm:top-24" // Position below header with some margin, adjust values as needed
       : "bottom-6"; // Keep the original bottom positioning
+
+  // Instead of returning null when we shouldn't render, we'll return early with an empty fragment
+  if (!shouldRender || isBlockedByModal || (!forceShowContactMenu && hideFixedButtonsInPage)) {
+    return <></>;
+  }
 
   return (
     <>
@@ -387,11 +427,12 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
         {/* Main contact button with dynamic icon and pulse effect */}
         <motion.button
           onClick={toggleContactPanel}
-          className="relative z-[1000] rounded-full bg-blue-600 p-3.5 text-white shadow-lg flex items-center justify-center"
+          className="relative z-[1000] rounded-full bg-blue-600 p-4 sm:p-3.5 text-white shadow-lg flex items-center justify-center touch-manipulation" 
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
+          aria-label="Mở tùy chọn liên hệ"
         >
           {/* Animated content with fixed size to prevent button expansion */}
           <div className="relative h-6 w-6">
@@ -539,7 +580,7 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
               customPosition === "top"
                 ? "top-32 sm:top-36" // Position below the button when at top
                 : "bottom-24" // Keep original bottom positioning
-            } right-6 w-80 sm:w-96 h-96 sm:h-[28rem] bg-white rounded-xl shadow-2xl z-40 flex flex-col overflow-hidden border border-gray-200`}
+            } right-4 sm:right-6 w-[calc(100%-2rem)] sm:w-96 max-h-[70vh] sm:h-[28rem] bg-white rounded-xl shadow-2xl z-40 flex flex-col overflow-hidden border border-gray-200`}
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
@@ -571,14 +612,15 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
               </div>
               <button
                 onClick={toggleChat}
-                className="text-white hover:text-gray-200 transition-colors"
+                className="text-white hover:text-gray-200 p-2 -mr-2 transition-colors touch-manipulation"
+                aria-label="Đóng cửa sổ chat"
               >
                 <XMarkIcon className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Chat Messages */}
-            <div className="flex-1 p-4 overflow-y-auto bg-gray-50 custom-scrollbar">
+            {/* Chat Messages - Improved scrolling */}
+            <div className="flex-1 p-3 sm:p-4 overflow-y-auto bg-gray-50 custom-scrollbar">
               <div className="space-y-3">
                 {messages.map((message) => (
                   <div
@@ -651,30 +693,28 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
               </div>
             </div>
 
-            {/* Chat Input */}
+            {/* Chat Input - Enhanced for mobile */}
             <form
               onSubmit={handleSubmit}
-              className="border-t border-gray-200 p-3 bg-white"
+              className="p-2 sm:p-3 border-t border-gray-200 bg-white flex items-center gap-2"
             >
-              <div className="flex items-center">
-                <input
-                  type="text"
-                  placeholder="Nhập tin nhắn của bạn..."
-                  className="flex-1 border border-gray-300 rounded-l-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
-                />
-                <button
-                  type="submit"
-                  className="bg-blue-600 text-white px-3 py-2 rounded-r-lg hover:bg-blue-700 transition-colors"
-                >
-                  <PaperAirplaneIcon className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="mt-2 text-xs text-center text-gray-500 flex items-center justify-center">
-                <SparklesIcon className="h-3 w-3 mr-1 text-blue-500" />
-                <span>Vietnam Tickets Live Chat</span>
-              </div>
+              <input
+                type="text"
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                placeholder="Nhập tin nhắn của bạn..."
+                className="flex-1 bg-gray-100 border border-gray-200 rounded-full py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              <button
+                type="submit"
+                className={`rounded-full p-2.5 ${siteConfig.colors.primary[600]} text-white touch-manipulation ${
+                  !newMessage.trim() ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                disabled={!newMessage.trim()}
+                aria-label="Gửi tin nhắn"
+              >
+                <PaperAirplaneIcon className="h-5 w-5" />
+              </button>
             </form>
           </motion.div>
         )}

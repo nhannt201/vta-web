@@ -3,7 +3,7 @@ import type { AppProps } from "next/app";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { siteConfig } from "@/config/site";
-import "../app/globals.css";
+import "@/styles/globals.css";
 import FixedActionButtons from "../components/atoms/FixedActionButtons";
 import Footer from "@/components/organisms/Footer";
 import Header from "@/components/organisms/Header";

@@ -1,0 +1,74 @@
+import React from "react";
+import Link from "next/link";
+import { FireIcon } from "@heroicons/react/24/outline";
+import { NewsContentItem } from "@/types/content";
+import NewsCard from "./NewsCard";
+
+interface MobileHotNewsCompactRowProps {
+  hotNews: NewsContentItem[];
+  startIndex?: number;
+}
+
+const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({ 
+  hotNews,
+  startIndex = 0 
+}) => {
+  // Select only a subset of hot news to display in compact format
+  const displayNews = hotNews.slice(startIndex);
+  
+  if (displayNews.length === 0) return null;
+
+  return (
+    <div className="mb-4 md:hidden">
+      <h3 className="text-sm xs:text-base font-medium text-gray-800 mb-2 flex items-center whitespace-nowrap overflow-hidden text-ellipsis w-full">
+        <FireIcon className="h-3.5 w-3.5 xs:h-4 xs:w-4 text-red-600 mr-1.5 flex-shrink-0" />
+        <span className="truncate">Tin nổi bật khác</span>
+      </h3>
+      
+      {/* Horizontal scrollable row using NewsCard for consistency */}
+      <div className="flex gap-3 overflow-x-auto pb-1 hide-scrollbar snap-x snap-mandatory">
+        {displayNews.map((news) => (
+          <div key={news.id} className="flex-shrink-0 w-40 snap-start">
+            <Link href={`/${news.slug.join("/")}`} className="block">
+              <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md h-full">
+                <div className="relative h-24">
+                  <img
+                    src={news.image}
+                    alt={news.title}
+                    className="w-full h-full object-cover"
+                  />
+                  {news.isHot && (
+                    <div className="absolute top-1 right-1 bg-red-600 text-white px-1.5 py-0.5 rounded-sm text-[9px] font-medium flex items-center gap-0.5">
+                      <FireIcon className="h-2 w-2" />
+                      <span>Hot</span>
+                    </div>
+                  )}
+                  <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-1">
+                    <div className="flex items-center gap-1 text-white/90 text-[9px]">
+                      <span className="bg-blue-600 px-1 py-0.5 rounded-sm">{news.category}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="p-2">
+                  <h4
+                    className="text-xs xs:text-sm font-medium text-gray-800 overflow-hidden line-clamp-2"
+                    style={{
+                      display: "-webkit-box",
+                      WebkitBoxOrient: "vertical",
+                      WebkitLineClamp: 2,
+                    }}
+                  >
+                    {news.title}
+                  </h4>
+                </div>
+              </div>
+            </Link>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default MobileHotNewsCompactRow;

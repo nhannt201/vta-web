@@ -3,60 +3,54 @@ import { NewsContentItem } from "@/types/content";
 import MainLayout from "@/components/layouts/MainLayout";
 import { newsItems } from "@/data/mock/news";
 import CategorySidebar from "./CategorySidebar";
-import FeaturedArticle from "./FeaturedArticle";
 import EmailSubscription from "./EmailSubscription";
 import NewsByCategorySection from "./NewsByCategorySection";
 import PageHeader from "./PageHeader";
+import HotNewsSection from "./HotNewsSection";
+import MobileHotNewsCarousel from "./MobileHotNewsCarousel";
+import MobileHotNewsCompactRow from "./MobileHotNewsCompactRow";
+import useModalStore from "@/store/useModalStore";
+import MobileNewsBottomNav from "@/components/molecules/MobileNewsBottomNav";
 
 const NewsTemplate: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState("Tất cả");
+  const [activeCategory, setActiveCategory] = useState("Tin hot"); // Changed default from "Tất cả" to "Tin hot"
   const [isMobileView, setIsMobileView] = useState(false);
   const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const contentRef = useRef<HTMLDivElement>(null);
-  const mobileCategoryRefs = useRef<Record<string, HTMLButtonElement | null>>(
-    {}
-  );
-  const mobileCategoryContainerRef = useRef<HTMLDivElement | null>(null);
+  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
 
-  // Check for mobile view
+  // Filter hot news articles
+  const hotNews = newsItems.filter((item) => item.isHot === true).sort((a, b) =>
+    (b.viewCount || 0) - (a.viewCount || 0)
+  );
+
+  // Check for mobile view and manage FixedActionButtons visibility
   useEffect(() => {
     const checkViewport = () => {
-      setIsMobileView(window.innerWidth <= 1024);
+      const isMobile = window.innerWidth <= 768; // Breakpoint cho mobile view
+      const isTablet = window.innerWidth <= 1024; // Breakpoint cho tablet view
+      
+      setIsMobileView(isMobile);
+      
+      if (isTablet) {
+        // Ẩn fixed buttons trên tablet và mobile
+        setButtonsPosition("top");
+        useModalStore.getState().setShowFixedButtons(false);
+      } else {
+        // Hiện fixed buttons trên desktop (>1024px)
+        setButtonsPosition("bottom");
+        useModalStore.getState().setShowFixedButtons(true);
+      }
     };
 
     checkViewport();
     window.addEventListener("resize", checkViewport);
-    return () => window.removeEventListener("resize", checkViewport);
-  }, []);
-
-  // Auto-scroll mobile category into view when active category changes
-  useEffect(() => {
-    if (
-      isMobileView &&
-      mobileCategoryRefs.current[activeCategory] &&
-      mobileCategoryContainerRef.current
-    ) {
-      const container = mobileCategoryContainerRef.current;
-      const activeButton = mobileCategoryRefs.current[activeCategory];
-
-      if (container && activeButton) {
-        const containerRect = container.getBoundingClientRect();
-        const buttonRect = activeButton.getBoundingClientRect();
-
-        // Calculate the scroll position to center the active category button
-        const scrollLeft =
-          activeButton.offsetLeft -
-          containerRect.width / 2 +
-          buttonRect.width / 2;
-
-        // Smooth scroll to the position
-        container.scrollTo({
-          left: scrollLeft,
-          behavior: "smooth",
-        });
-      }
-    }
-  }, [activeCategory, isMobileView]);
+    return () => {
+      window.removeEventListener("resize", checkViewport);
+      // Reset về trạng thái mặc định khi unmount
+      useModalStore.getState().setShowFixedButtons(true);
+    };
+  }, [setButtonsPosition]);
 
   // Group news by category
   const newsByCategory: Record<string, NewsContentItem[]> = {};
@@ -68,19 +62,20 @@ const NewsTemplate: React.FC = () => {
   });
 
   // All unique categories
-  const allCategories = ["Tất cả", ...Object.keys(newsByCategory)];
+  const allCategories = [ "Tin hot", ...Object.keys(newsByCategory)];
 
-  // Filter news by active category for featured article
-  const filteredNews =
-    activeCategory === "Tất cả"
-      ? newsItems
-      : newsItems.filter((item) => item.category === activeCategory);
+  // Filter news by active category
+  const getFilteredNews = () => {
+    if (activeCategory === "Tin hot") return hotNews;
+    return newsItems.filter((item) => item.category === activeCategory);
+  };
 
+  const filteredNews = getFilteredNews();
   const featuredNews = filteredNews.length > 0 ? filteredNews[0] : null;
 
   // Scroll to category section when clicking on sidebar
   const scrollToCategory = (category: string) => {
-    if (category === "Tất cả") {
+    if ( category === "Tin hot" ) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -99,12 +94,15 @@ const NewsTemplate: React.FC = () => {
 
       // Check if we're at the top of the page
       if (scrollPosition < 300) {
-        setActiveCategory("Tất cả");
+        if (activeCategory === "Tin hot" ) {
+          // Keep hot or new articles selected if that's what was chosen
+          return;
+        }
         return;
       }
 
       // Find which category section is currently visible
-      let currentCategory = "Tất cả";
+      let currentCategory = "Tin hot";
       Object.entries(categoryRefs.current).forEach(([category, element]) => {
         if (element) {
           const { top, bottom } = element.getBoundingClientRect();
@@ -119,59 +117,43 @@ const NewsTemplate: React.FC = () => {
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [activeCategory]);
 
   return (
     <MainLayout>
       <div className="pt-4 sm:pt-6 md:pt-8 pb-12">
         <div className="container mx-auto px-4">
-          {/* Page Header moved outside grid for better SEO - will be first in the HTML order */}
-          <div className="mb-6">
+          {/* Page Header with SEO-optimized hidden content */}
+          
             <PageHeader />
-          </div>
+          
+
+          {/* Mobile version - Featured Hot News Carousel */}
+          {isMobileView && hotNews.length > 0 && (
+            <>
+              {/* Main hot news carousel with featured article */}
+              <MobileHotNewsCarousel hotNews={hotNews.slice(0, 1)} />
+              
+              {/* Compact row for secondary hot news */}
+              {hotNews.length > 1 && (
+                <MobileHotNewsCompactRow hotNews={hotNews.slice(1)} />
+              )}
+            </>
+          )}
+
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Main content area with article content - rendered first for SEO */}
             <div className="lg:col-span-9 lg:order-2" ref={contentRef}>
-              {/* Mobile Category selector - sticky and full-width */}
-              {isMobileView && (
-                <div className="lg:hidden sticky top-16 md:top-20 z-30 bg-white pb-2 pt-3 border-b border-gray-100 mb-6 w-full left-0 right-0">
-                  <div
-                    className="overflow-x-auto hide-scrollbar"
-                    ref={mobileCategoryContainerRef}
-                  >
-                    <div className="flex space-x-2 min-w-max pb-1">
-                      {allCategories.map((category) => (
-                        <button
-                          key={category}
-                          ref={(el) => {
-                            mobileCategoryRefs.current[category] = el;
-                          }}
-                          onClick={() => {
-                            setActiveCategory(category);
-                            scrollToCategory(category);
-                          }}
-                          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                            activeCategory === category
-                              ? "bg-blue-600 text-white"
-                              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                          }`}
-                        >
-                          {category}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+              {/* Hot News Section - Desktop version (hidden on mobile) */}
+              {!isMobileView && hotNews.length > 0  && (
+                <div className="mb-8">
+                  <HotNewsSection hotNews={hotNews} />
                 </div>
               )}
 
-              {/* Featured Article */}
-              {featuredNews && (
-                <div className="mb-8 sm:mb-10">
-                  <FeaturedArticle article={featuredNews} />
-                </div>
-              )}
 
+    
               {/* Email Subscription */}
               <div className="mb-8 sm:mb-10">
                 <EmailSubscription />
@@ -209,6 +191,16 @@ const NewsTemplate: React.FC = () => {
         </div>
       </div>
 
+      {/* Mobile Bottom Navigation - updated with new layout */}
+      <MobileNewsBottomNav 
+        categories={Object.keys(newsByCategory)}
+        activeCategory={activeCategory}
+        onCategoryChange={(category) => {
+          setActiveCategory(category);
+          scrollToCategory(category);
+        }}
+      />
+
       {/* Add animations and scrollbar styles */}
       <style jsx global>{`
         .hide-scrollbar::-webkit-scrollbar {
@@ -228,6 +220,13 @@ const NewsTemplate: React.FC = () => {
         }
         .animate-fadeIn {
           animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        /* Add bottom padding to accommodate the mobile navigation */
+        @media (max-width: 1024px) {
+          body {
+            padding-bottom: 4rem;
+          }
         }
       `}</style>
     </MainLayout>

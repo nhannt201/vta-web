@@ -34,7 +34,6 @@
     ".next-prod/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    "src/app/page.tsxzzz",
     ".next-dev/types/**/*.ts"
   ],
   "exclude": [

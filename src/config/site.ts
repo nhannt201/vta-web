@@ -145,118 +145,12 @@ export const mainNavItems: NavItem[] = [
   {
     title: "Vé máy bay",
     href: "/dat-ve-may-bay",
-    submenu: [
-      {
-        title: "Vé quốc tế",
-        href: "/dat-ve-quoc-te",
-        items: [
-          {
-            title: "Vé đi Châu Á",
-            href: "/ve-quoc-te-di-chau-a",
-          },
-          {
-            title: "Vé đi Nhật Bản",
-            href: "/ve-quoc-te-di-nhat-ban",
-          },
-          {
-            title: "Vé đi Hàn Quốc",
-            href: "/ve-quoc-te-di-han-quoc",
-          },
-          {
-            title: "Vé đi Singapore",
-            href: "/ve-quoc-te-di-singapore",
-          },
-          {
-            title: "Xem tất cả →",
-            href: "/dat-ve-quoc-te",
-          },
-        ],
-      },
-      {
-        title: "Vé trong nước",
-        href: "/dat-ve-trong-nuoc",
-        items: [
-          {
-            title: "Hà Nội",
-            href: "/ve-trong-nuoc-di-ha-noi",
-          },
-          {
-            title: "TP Hồ Chí Minh",
-            href: "/ve-trong-nuoc-di-tp-ho-chi-minh",
-          },
-          {
-            title: "Đà Nẵng",
-            href: "/ve-trong-nuoc-di-da-nang",
-          },
-          {
-            title: "Nha Trang",
-            href: "/ve-trong-nuoc-di-nha-trang",
-          },
-          {
-            title: "Phú Quốc",
-            href: "/ve-trong-nuoc-di-phu-quoc",
-          },
-          {
-            title: "Xem tất cả →",
-            href: "/dat-ve-trong-nuoc",
-          },
-        ],
-      },
-    ],
+   
   },
   {
     title: "Tour du lịch",
     href: "/tour-du-lich",
-    submenu: [
-      {
-        title: "Tour trong nước",
-        href: "/tour-trong-nuoc",
-        items: [
-          {
-            title: "Miền Bắc",
-            href: "/tour-mien-bac",
-          },
-          {
-            title: "Miền Trung",
-            href: "/tour-mien-trung",
-          },
-          {
-            title: "Miền Nam",
-            href: "/tour-mien-nam",
-          },
-          {
-            title: "Xem tất cả →",
-            href: "/tour-trong-nuoc",
-          },
-        ],
-      },
-      {
-        title: "Tour quốc tế",
-        href: "/tour-quoc-te",
-        items: [
-          {
-            title: "Châu Á",
-            href: "/tour-chau-a",
-          },
-          {
-            title: "Châu Âu",
-            href: "/tour-chau-au",
-          },
-          {
-            title: "Châu Mỹ",
-            href: "/tour-chau-my",
-          },
-          {
-            title: "Châu Úc",
-            href: "/tour-chau-uc",
-          },
-          {
-            title: "Xem tất cả →",
-            href: "/tour-quoc-te",
-          },
-        ],
-      },
-    ],
+  
   },
   {
     title: "Khách sạn",

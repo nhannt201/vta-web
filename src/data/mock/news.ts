@@ -8,7 +8,6 @@ export const newsItems: NewsContentItem[] = [
     title: "Việt Nam mở cửa đón khách du lịch quốc tế",
     excerpt:
       "Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.",
-
     content: `<div class="prose max-w-none">
         <!-- Tiêu đề chính -->
         <h2 class="text-3xl font-bold mb-4">Mở Cửa Du Lịch Quốc Tế Tại Việt Nam</h2>
@@ -111,7 +110,7 @@ export const newsItems: NewsContentItem[] = [
     authorAvatar: "https://i.pravatar.cc/100?img=1",
     authorPosition: "Biên tập viên Du lịch",
     readTime: "4 phút đọc",
-    viewCount: 1458,
+    viewCount: 12458,
     commentCount: 25,
     tags: ["du lịch quốc tế", "COVID-19", "mở cửa du lịch", "Việt Nam"],
     relatedNews: [2, 3, 5],
@@ -121,6 +120,7 @@ export const newsItems: NewsContentItem[] = [
     contentType: "news",
     createdAt: "",
     updatedAt: "",
+    isHot: true,
   },
   {
     id: 2,
@@ -160,20 +160,14 @@ export const newsItems: NewsContentItem[] = [
     title: "Hướng dẫn đặt vé máy bay giá rẻ mùa cao điểm",
     excerpt:
       "Những bí quyết để săn vé máy bay giá rẻ trong mùa du lịch cao điểm từ các chuyên gia du lịch hàng đầu.",
-    content: `<p>Mùa cao điểm du lịch là thời điểm giá vé máy bay thường tăng cao do nhu cầu đi lại gia tăng. Tuy nhiên, với những mẹo dưới đây, bạn vẫn có thể săn được vé máy bay giá rẻ để tiết kiệm chi phí cho chuyến đi của mình.</p>
-    
-    <h3>1. Đặt vé sớm</h3>
-    <p>Một trong những bí quyết quan trọng nhất để có được vé máy bay giá rẻ trong mùa cao điểm là đặt vé càng sớm càng tốt. Các chuyên gia du lịch khuyên bạn nên đặt vé trước ít nhất 2-3 tháng để có được mức giá tốt nhất.</p>
-    
-    <h3>2. Sử dụng các công cụ so sánh giá</h3>
-    <p>Các trang web so sánh giá vé máy bay như Skyscanner, Google Flights hay Kayak sẽ giúp bạn tìm được mức giá tốt nhất từ nhiều hãng hàng không khác nhau.</p>`,
+    content: `<p>Mùa cao điểm du lịch đồng nghĩa với giá vé máy bay tăng cao, nhưng vẫn có những bí quyết giúp bạn săn được vé giá tốt.</p>`,
     date: "10/05/2023",
     category: "Hướng dẫn",
     author: "Lê Thị Hương",
     authorAvatar: "https://i.pravatar.cc/100?img=3",
     authorPosition: "Chuyên gia du lịch",
     readTime: "5 phút đọc",
-    viewCount: 3250,
+    viewCount: 9850,
     commentCount: 36,
     tags: ["vé máy bay", "đặt vé", "tiết kiệm", "mùa cao điểm"],
     relatedNews: [1, 4, 5],
@@ -183,6 +177,7 @@ export const newsItems: NewsContentItem[] = [
     contentType: "news",
     createdAt: "",
     updatedAt: "",
+    isHot: true,
   },
   {
     id: 4,
@@ -209,16 +204,17 @@ export const newsItems: NewsContentItem[] = [
     authorAvatar: "https://i.pravatar.cc/100?img=4",
     authorPosition: "Chuyên gia lữ hành quốc tế",
     readTime: "7 phút đọc",
-    viewCount: 4820,
+    viewCount: 8450,
     commentCount: 65,
     tags: ["visa", "du lịch quốc tế", "miễn visa", "hộ chiếu Việt Nam"],
     relatedNews: [1, 3, 5],
     keywords: [],
     description: "",
     location: "",
-    contentType: "hotel",
+    contentType: "news",
     createdAt: "",
     updatedAt: "",
+    isHot: true,
   },
   {
     id: 5,
@@ -227,21 +223,15 @@ export const newsItems: NewsContentItem[] = [
     title: "Xu hướng du lịch bền vững đang phát triển tại Việt Nam",
     excerpt:
       "Du lịch xanh và bền vững đang trở thành xu hướng lớn, thu hút nhiều du khách có ý thức về môi trường.",
-    content: `<p>Trong những năm gần đây, xu hướng du lịch bền vững (sustainable tourism) đang ngày càng phát triển mạnh mẽ tại Việt Nam, đáp ứng nhu cầu của du khách có ý thức về môi trường và mong muốn đóng góp tích cực cho cộng đồng địa phương khi đi du lịch.</p>
-    
-    <h3>Du lịch bền vững là gì?</h3>
-    <p>Du lịch bền vững là hình thức du lịch có trách nhiệm, tôn trọng môi trường tự nhiên, văn hóa địa phương và đảm bảo lợi ích kinh tế cho cộng đồng sở tại. Mục tiêu của du lịch bền vững là tối thiểu hóa tác động tiêu cực đến môi trường và xã hội, đồng thời tối đa hóa lợi ích cho cộng đồng địa phương.</p>
-    
-    <h3>Các mô hình du lịch bền vững nổi bật tại Việt Nam</h3>
-    <p>Tại các tỉnh như Lào Cai, Hà Giang, Cao Bằng, mô hình du lịch cộng đồng (homestay) đã và đang phát triển mạnh mẽ. Du khách lưu trú tại nhà của người dân địa phương, trải nghiệm cuộc sống hàng ngày, thưởng thức ẩm thực dân tộc và tham gia các hoạt động văn hóa truyền thống.</p>`,
+    content: `<p>Trong những năm gần đây, xu hướng du lịch bền vững (sustainable tourism) đang ngày càng phát triển mạnh mẽ tại Việt Nam, đáp ứng nhu cầu của du khách có ý thức về môi trường và mong muốn đóng góp tích cực cho cộng đồng địa phương khi đi du lịch.</p>`,
     date: "22/07/2023",
     category: "Xu hướng",
     author: "Hoàng Thị Mai",
     authorAvatar: "https://i.pravatar.cc/100?img=5",
     authorPosition: "Nhà nghiên cứu du lịch bền vững",
     readTime: "5 phút đọc",
-    viewCount: 2190,
-    commentCount: 29,
+    viewCount: 8925, // Increased view count
+    commentCount: 42,
     tags: [
       "du lịch bền vững",
       "du lịch xanh",
@@ -255,6 +245,7 @@ export const newsItems: NewsContentItem[] = [
     contentType: "news",
     createdAt: "",
     updatedAt: "",
+    isHot: true, // Marked as hot
   },
   {
     id: 6,
@@ -1086,6 +1077,40 @@ export const newsItems: NewsContentItem[] = [
     authorPosition: "Biên tập viên Du lịch",
     readTime: "4 phút đọc",
     viewCount: 1458,
+    commentCount: 25,
+    tags: ["du lịch quốc tế", "COVID-19", "mở cửa du lịch", "Việt Nam"],
+    relatedNews: [2, 3, 5],
+    keywords: [],
+    description: "",
+    location: "",
+    contentType: "news",
+    createdAt: "",
+    updatedAt: "",
+  },
+  {
+    id: 31,
+    slug: ["viet-nam-mo-cua-don-khach-du-lich-quoc-te31"],
+    image: "https://picsum.photos/800/400?random=30",
+    title: "Việt Nam mở cửa đón khách du lịch quốc tế31",
+    excerpt:
+      "Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.",
+
+    content: `<div class="prose max-w-none">
+        <!-- Tiêu đề chính -->
+        <h2 class="text-3xl font-bold mb-4">Mở Cửa Du Lịch Quốc Tế Tại Việt Nam</h2>
+      
+        <!-- Nội dung mở bài -->
+        <p>Từ ngày 15/3/2023, Việt Nam chính thức mở cửa hoàn toàn cho du lịch quốc tế sau hơn 2 năm áp dụng các biện pháp hạn chế đi lại do đại dịch COVID-19. Theo quyết định mới nhất của Chính phủ Việt Nam, du khách quốc tế đến Việt Nam sẽ không phải cách ly nếu đáp ứng các điều kiện về tiêm chủng và xét nghiệm.</p>
+      
+       <p>Việc mở cửa du lịch quốc tế tại Việt Nam không chỉ là cơ hội để du khách trải nghiệm những điều mới mẻ mà còn thúc đẩy sự phát triển của nền kinh tế và giao lưu văn hóa giữa các quốc gia. Với sự chuẩn bị kỹ càng và tinh thần khám phá, mỗi chuyến đi đến Việt Nam hứa hẹn sẽ mang lại những trải nghiệm đáng nhớ.</p>
+      </div>`,
+    date: "15/03/2023",
+    category: "Tin tức",
+    author: "Nguyễn Văn An",
+    authorAvatar: "https://i.pravatar.cc/100?img=1",
+    authorPosition: "Biên tập viên Du lịch",
+    readTime: "4 phút đọc",
+    viewCount: 2458,
     commentCount: 25,
     tags: ["du lịch quốc tế", "COVID-19", "mở cửa du lịch", "Việt Nam"],
     relatedNews: [2, 3, 5],

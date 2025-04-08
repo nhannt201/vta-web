@@ -231,8 +231,23 @@ const Header = () => {
     >
       <div className="container mx-auto px-3 sm:px-4 lg:px-6">
         <div className="flex justify-between items-center h-16 md:h-20">
-          {/* Logo on the left */}
-          <div className="flex-shrink-0">
+          {/* Mobile menu button - Moved to the left side */}
+          <div className="flex items-center lg:hidden">
+            <button
+              className="text-white p-1.5 sm:p-2 rounded-md hover:bg-gray-800"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle mobile menu"
+            >
+              {isMobileMenuOpen ? (
+                <XMarkIcon className="h-5 w-5 sm:h-6 sm:w-6" />
+              ) : (
+                <Bars3Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+              )}
+            </button>
+          </div>
+
+          {/* Logo in the center on mobile, on the left on desktop */}
+          <div className="flex-shrink-0 lg:ml-0 absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0">
             <Logo variant="light" />
           </div>
 
@@ -319,7 +334,7 @@ const Header = () => {
             </nav>
           </div>
 
-          {/* Search and mobile menu buttons on the right */}
+          {/* Search on the right */}
           <div
             className="flex items-center flex-shrink-0"
             onMouseEnter={handleSearchMouseEnter}
@@ -354,19 +369,6 @@ const Header = () => {
                 )}
               </>
             )}
-
-            {/* Mobile menu button */}
-            <button
-              className="lg:hidden text-white p-1.5 sm:p-2 ml-1 sm:ml-2 rounded-md hover:bg-gray-800"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle mobile menu"
-            >
-              {isMobileMenuOpen ? (
-                <XMarkIcon className="h-5 w-5 sm:h-6 sm:w-6" />
-              ) : (
-                <Bars3Icon className="h-5 w-5 sm:h-6 sm:w-6" />
-              )}
-            </button>
           </div>
         </div>
 
@@ -409,14 +411,15 @@ const Header = () => {
 
               <nav className="pt-0 pb-3">
                 <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto">
-                  {mainNavItems.map((item, index) => (
-                    <MobileMenuItem
-                      key={item.title}
-                      item={item}
-                      isFirst={index === 0}
-                      isLast={index === mainNavItems.length - 1}
-                    />
-                  ))}
+                  {mainNavItems
+                    .map((item, index, filteredItems) => (
+                      <MobileMenuItem
+                        key={item.title}
+                        item={item}
+                        isFirst={index === 0}
+                        isLast={index === filteredItems.length - 1}
+                      />
+                    ))}
                 </ul>
               </nav>
             </motion.div>

@@ -1,7 +1,7 @@
 "use client";
 import React from 'react';
 import Lottie from "lottie-react";
-import salesAnimation from "@/app/animations/sales.json";
+import salesAnimation from "@/animations/sales.json";
 import { ClockIcon, UserGroupIcon } from '@heroicons/react/24/solid';
 import CarouselSection from '../../molecules/CarouselSection';
 import {

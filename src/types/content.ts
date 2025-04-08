@@ -63,6 +63,7 @@ export interface NewsContentItem extends BaseContent {
   tags: string[];
   relatedNews: number[];
   image: string;
+  isHot?: boolean; // New property to mark news as "hot"
 }
 
 export type ContentItem = HotelContent | NewsContentItem;

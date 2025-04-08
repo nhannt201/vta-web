@@ -16,31 +16,29 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
 }) => {
   return (
     <div>
-      <div className="flex justify-between items-center mb-4 sm:mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
+      <div className="flex justify-between items-center mb-4 gap-2 sm:mb-6">
+        <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">
           {category}
         </h2>
         <Link
           href={`/tim-kiem?q=${encodeURIComponent(category)}`}
-          className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm sm:text-base font-medium"
+          className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-xs xs:text-sm sm:text-base md:text-lg font-medium"
         >
           <span className="hidden xs:inline">Xem tất cả</span>
           <span className="xs:hidden">Xem thêm</span>
-          <ArrowRightIcon className="h-4 w-4" />
+          <ArrowRightIcon className="h-3 w-3 xs:h-3.5 xs:w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+      {/* Thêm aspect-[2/1] để kiểm tra tỉ lệ và điều chỉnh số cột */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 aspect-[2/1]:sm:grid-cols-2 lg:grid-cols-3 aspect-[3/1]:lg:grid-cols-3 gap-4 sm:gap-6">
         {news.slice(0, 6).map((item, index) => (
-          <motion.div
+          <div
             key={item.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            viewport={{ once: true }}
+            className="transition-all duration-300"
           >
             <NewsCard news={item} />
-          </motion.div>
+          </div>
         ))}
       </div>
     </div>
