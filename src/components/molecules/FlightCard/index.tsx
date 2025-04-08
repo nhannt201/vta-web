@@ -1,9 +1,9 @@
-import React from "react";
-import Image from "next/image";
-import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
-import Button from "../../atoms/Button";
-import { formatTime, formatDuration } from "@/utils/dateUtils";
-import { formatCurrency } from "@/utils/formatCurrency";
+import React from 'react';
+import Image from 'next/image';
+import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
+import Button from '../../atoms/Button';
+import { formatTime, formatDuration } from '@/utils/dateUtils';
+import { formatCurrency } from '@/utils/formatCurrency';
 
 interface FlightCardProps {
   flight: {
@@ -78,7 +78,7 @@ const FlightCard: React.FC<FlightCardProps> = ({ flight, onSelect }) => {
               )}
             </div>
             <div className="text-xs text-gray-500 mt-1">
-              {flight.stops === 0 ? "Bay thẳng" : `${flight.stops} điểm dừng`}
+              {flight.stops === 0 ? 'Bay thẳng' : `${flight.stops} điểm dừng`}
             </div>
             {flight.stops > 0 && flight.stopDetails && (
               <div className="text-xs text-gray-500">

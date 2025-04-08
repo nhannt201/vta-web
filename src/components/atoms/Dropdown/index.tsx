@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect } from 'react';
 
 interface DropdownProps {
   triggerElement: React.ReactNode;
@@ -13,7 +13,7 @@ const Dropdown: React.FC<DropdownProps> = ({
   children,
   isOpen,
   onToggle,
-  className = "",
+  className = '',
 }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -30,9 +30,9 @@ const Dropdown: React.FC<DropdownProps> = ({
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isOpen, onToggle]);
 

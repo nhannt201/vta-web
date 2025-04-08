@@ -1,16 +1,16 @@
-import React, { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { createPortal } from "react-dom";
-import { XMarkIcon } from "@heroicons/react/24/outline";
-import ModalBackdrop from "./ModalBackdrop";
-import useModalStore from "@/store/useModalStore";
+import React, { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import { XMarkIcon } from '@heroicons/react/24/outline';
+import ModalBackdrop from './ModalBackdrop';
+import useModalStore from '@/store/useModalStore';
 
 interface CenterModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
   showCloseButton?: boolean;
-  width?: "small" | "medium" | "large" | "xlarge";
+  width?: 'small' | 'medium' | 'large' | 'xlarge';
   children: React.ReactNode;
   contentClassName?: string;
   preventBackdropClose?: boolean;
@@ -21,25 +21,25 @@ const CenterModal: React.FC<CenterModalProps> = ({
   onClose,
   title,
   showCloseButton = true,
-  width = "medium",
+  width = 'medium',
   children,
-  contentClassName = "",
+  contentClassName = '',
   preventBackdropClose = false,
 }) => {
   const contentRef = useRef<HTMLDivElement>(null);
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
+  const setModalOpen = useModalStore(state => state.setModalOpen);
 
   // Handle body scroll locking
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = "hidden";
+      document.body.style.overflow = 'hidden';
       setModalOpen(true);
     } else {
-      document.body.style.overflow = "";
+      document.body.style.overflow = '';
       setModalOpen(false);
     }
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = '';
     };
   }, [isOpen, setModalOpen]);
 
@@ -54,13 +54,13 @@ const CenterModal: React.FC<CenterModalProps> = ({
   if (!isOpen) return null;
 
   const widthClass =
-    width === "small"
-      ? "max-w-md"
-      : width === "medium"
-        ? "max-w-2xl"
-        : width === "large"
-          ? "max-w-4xl"
-          : "max-w-6xl";
+    width === 'small'
+      ? 'max-w-md'
+      : width === 'medium'
+        ? 'max-w-2xl'
+        : width === 'large'
+          ? 'max-w-4xl'
+          : 'max-w-6xl';
 
   const handleBackdropClick = preventBackdropClose ? undefined : onClose;
 
@@ -78,11 +78,11 @@ const CenterModal: React.FC<CenterModalProps> = ({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{
-            type: "spring",
+            type: 'spring',
             damping: 30,
             stiffness: 500,
           }}
-          onClick={(e) => e.stopPropagation()}
+          onClick={e => e.stopPropagation()}
         >
           <div
             className={`bg-white rounded-xl shadow-xl overflow-hidden max-h-[85vh] flex flex-col ${contentClassName}`}

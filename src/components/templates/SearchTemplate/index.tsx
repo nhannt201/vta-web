@@ -1,81 +1,81 @@
-import React, { useEffect, useState } from "react";
-import { NextPage } from "next";
-import { useRouter } from "next/router";
-import Head from "next/head";
-import Image from "next/image";
-import Link from "next/link";
-import { Title, Paragraph } from "@/components/atoms/Typography";
-import Button from "@/components/atoms/Button";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { siteConfig } from "@/config/site";
+import React, { useEffect, useState } from 'react';
+import { NextPage } from 'next';
+import { useRouter } from 'next/router';
+import Head from 'next/head';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Title, Paragraph } from '@/components/atoms/Typography';
+import Button from '@/components/atoms/Button';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { siteConfig } from '@/config/site';
 
 // Mock data for search results
 const mockFlights = [
   {
-    id: "flight-1",
-    title: "Vé máy bay Hà Nội đi TP.HCM",
+    id: 'flight-1',
+    title: 'Vé máy bay Hà Nội đi TP.HCM',
     description:
-      "Bay thẳng, thời gian bay 2h, nhiều chuyến bay mỗi ngày với các hãng Vietnam Airlines, VietJet Air, Bamboo Airways.",
-    price: "1.290.000₫",
-    image: "https://picsum.photos/800/400?random=101",
-    url: "/flights/search-results?origin=HAN&destination=SGN",
-    type: "flight",
+      'Bay thẳng, thời gian bay 2h, nhiều chuyến bay mỗi ngày với các hãng Vietnam Airlines, VietJet Air, Bamboo Airways.',
+    price: '1.290.000₫',
+    image: 'https://picsum.photos/800/400?random=101',
+    url: '/flights/search-results?origin=HAN&destination=SGN',
+    type: 'flight',
   },
   {
-    id: "flight-2",
-    title: "Vé máy bay TP.HCM đi Đà Nẵng",
+    id: 'flight-2',
+    title: 'Vé máy bay TP.HCM đi Đà Nẵng',
     description:
-      "Khám phá Đà Nẵng với các chuyến bay thẳng chỉ từ 1 giờ bay, giá tốt nhất trên thị trường.",
-    price: "890.000₫",
-    image: "https://picsum.photos/800/400?random=102",
-    url: "/flights/search-results?origin=SGN&destination=DAD",
-    type: "flight",
+      'Khám phá Đà Nẵng với các chuyến bay thẳng chỉ từ 1 giờ bay, giá tốt nhất trên thị trường.',
+    price: '890.000₫',
+    image: 'https://picsum.photos/800/400?random=102',
+    url: '/flights/search-results?origin=SGN&destination=DAD',
+    type: 'flight',
   },
 ];
 
 const mockHotels = [
   {
-    id: "hotel-1",
-    title: "Khách sạn Mường Thanh Grand Hà Nội",
+    id: 'hotel-1',
+    title: 'Khách sạn Mường Thanh Grand Hà Nội',
     description:
-      "Khách sạn 4 sao sang trọng tại trung tâm Hà Nội, với đầy đủ tiện nghi hiện đại và dịch vụ đẳng cấp.",
-    price: "1.500.000₫/đêm",
-    image: "https://picsum.photos/800/400?random=201",
-    url: "/hotels/detail?id=hotel-1",
-    type: "hotel",
+      'Khách sạn 4 sao sang trọng tại trung tâm Hà Nội, với đầy đủ tiện nghi hiện đại và dịch vụ đẳng cấp.',
+    price: '1.500.000₫/đêm',
+    image: 'https://picsum.photos/800/400?random=201',
+    url: '/hotels/detail?id=hotel-1',
+    type: 'hotel',
   },
   {
-    id: "hotel-2",
-    title: "Vinpearl Resort & Spa Nha Trang",
+    id: 'hotel-2',
+    title: 'Vinpearl Resort & Spa Nha Trang',
     description:
-      "Khu nghỉ dưỡng 5 sao với bãi biển riêng, hồ bơi vô cực và spa đẳng cấp thế giới.",
-    price: "3.500.000₫/đêm",
-    image: "https://picsum.photos/800/400?random=202",
-    url: "/hotels/detail?id=hotel-2",
-    type: "hotel",
+      'Khu nghỉ dưỡng 5 sao với bãi biển riêng, hồ bơi vô cực và spa đẳng cấp thế giới.',
+    price: '3.500.000₫/đêm',
+    image: 'https://picsum.photos/800/400?random=202',
+    url: '/hotels/detail?id=hotel-2',
+    type: 'hotel',
   },
 ];
 
 const mockTours = [
   {
-    id: "tour-1",
-    title: "Tour Hạ Long 2 ngày 1 đêm",
+    id: 'tour-1',
+    title: 'Tour Hạ Long 2 ngày 1 đêm',
     description:
-      "Khám phá kỳ quan thiên nhiên thế giới với tour trọn gói bao gồm du thuyền, ăn uống và các hoạt động thú vị.",
-    price: "2.490.000₫",
-    image: "https://picsum.photos/800/400?random=301",
-    url: "/tours/detail?id=tour-1",
-    type: "tour",
+      'Khám phá kỳ quan thiên nhiên thế giới với tour trọn gói bao gồm du thuyền, ăn uống và các hoạt động thú vị.',
+    price: '2.490.000₫',
+    image: 'https://picsum.photos/800/400?random=301',
+    url: '/tours/detail?id=tour-1',
+    type: 'tour',
   },
   {
-    id: "tour-2",
-    title: "Tour Đà Lạt 3 ngày 2 đêm",
+    id: 'tour-2',
+    title: 'Tour Đà Lạt 3 ngày 2 đêm',
     description:
-      "Trải nghiệm thành phố ngàn hoa với tour trọn gói bao gồm khách sạn, xe đưa đón và hướng dẫn viên.",
-    price: "3.290.000₫",
-    image: "https://picsum.photos/800/400?random=302",
-    url: "/tours/detail?id=tour-2",
-    type: "tour",
+      'Trải nghiệm thành phố ngàn hoa với tour trọn gói bao gồm khách sạn, xe đưa đón và hướng dẫn viên.',
+    price: '3.290.000₫',
+    image: 'https://picsum.photos/800/400?random=302',
+    url: '/tours/detail?id=tour-2',
+    type: 'tour',
   },
 ];
 
@@ -89,21 +89,21 @@ interface SearchResultItem {
   price: string;
   image: string;
   url: string;
-  type: "flight" | "hotel" | "tour";
+  type: 'flight' | 'hotel' | 'tour';
 }
 
 const SearchTemplate: NextPage = () => {
   const router = useRouter();
   const { q } = router.query;
-  const [query, setQuery] = useState<string>("");
+  const [query, setQuery] = useState<string>('');
   const [searchResults, setSearchResults] = useState<SearchResultItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<
-    "all" | "flight" | "hotel" | "tour"
-  >("all");
+    'all' | 'flight' | 'hotel' | 'tour'
+  >('all');
 
   // Set query from URL
   useEffect(() => {
-    if (typeof q === "string") {
+    if (typeof q === 'string') {
       setQuery(q);
     }
   }, [q]);
@@ -118,7 +118,7 @@ const SearchTemplate: NextPage = () => {
     // Simulate search with mock data
     const lowerQuery = query.toLowerCase();
     const results = allMockData.filter(
-      (item) =>
+      item =>
         item.title.toLowerCase().includes(lowerQuery) ||
         item.description.toLowerCase().includes(lowerQuery),
     ) as SearchResultItem[]; // Type assertion to fix the error
@@ -128,9 +128,9 @@ const SearchTemplate: NextPage = () => {
 
   // Filter results by type
   const filteredResults =
-    activeFilter === "all"
+    activeFilter === 'all'
       ? searchResults
-      : searchResults.filter((item) => item.type === activeFilter);
+      : searchResults.filter(item => item.type === activeFilter);
 
   // Handle search form submit
   const handleSearch = (e: React.FormEvent) => {
@@ -141,14 +141,14 @@ const SearchTemplate: NextPage = () => {
   // Get title for result type
   const getTypeTitle = (type: string): string => {
     switch (type) {
-      case "flight":
-        return "Vé máy bay";
-      case "hotel":
-        return "Khách sạn";
-      case "tour":
-        return "Tour du lịch";
+      case 'flight':
+        return 'Vé máy bay';
+      case 'hotel':
+        return 'Khách sạn';
+      case 'tour':
+        return 'Tour du lịch';
       default:
-        return "";
+        return '';
     }
   };
 
@@ -171,7 +171,7 @@ const SearchTemplate: NextPage = () => {
                 <input
                   type="text"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={e => setQuery(e.target.value)}
                   placeholder="Tìm kiếm vé máy bay, khách sạn, tour du lịch..."
                   className="w-full pl-4 pr-10 py-3 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
@@ -202,65 +202,58 @@ const SearchTemplate: NextPage = () => {
                 <div className="mt-4 flex space-x-2">
                   <button
                     className={`px-4 py-2 rounded-full ${
-                      activeFilter === "all"
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-100 text-gray-700"
+                      activeFilter === 'all'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-100 text-gray-700'
                     }`}
-                    onClick={() => setActiveFilter("all")}
+                    onClick={() => setActiveFilter('all')}
                   >
                     Tất cả ({searchResults.length})
                   </button>
                   <button
                     className={`px-4 py-2 rounded-full ${
-                      activeFilter === "flight"
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-100 text-gray-700"
+                      activeFilter === 'flight'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-100 text-gray-700'
                     }`}
-                    onClick={() => setActiveFilter("flight")}
+                    onClick={() => setActiveFilter('flight')}
                   >
                     Vé máy bay (
                     {
-                      searchResults.filter((item) => item.type === "flight")
+                      searchResults.filter(item => item.type === 'flight')
                         .length
                     }
                     )
                   </button>
                   <button
                     className={`px-4 py-2 rounded-full ${
-                      activeFilter === "hotel"
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-100 text-gray-700"
+                      activeFilter === 'hotel'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-100 text-gray-700'
                     }`}
-                    onClick={() => setActiveFilter("hotel")}
+                    onClick={() => setActiveFilter('hotel')}
                   >
                     Khách sạn (
-                    {
-                      searchResults.filter((item) => item.type === "hotel")
-                        .length
-                    }
+                    {searchResults.filter(item => item.type === 'hotel').length}
                     )
                   </button>
                   <button
                     className={`px-4 py-2 rounded-full ${
-                      activeFilter === "tour"
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-100 text-gray-700"
+                      activeFilter === 'tour'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-100 text-gray-700'
                     }`}
-                    onClick={() => setActiveFilter("tour")}
+                    onClick={() => setActiveFilter('tour')}
                   >
                     Tour du lịch (
-                    {
-                      searchResults.filter((item) => item.type === "tour")
-                        .length
-                    }
-                    )
+                    {searchResults.filter(item => item.type === 'tour').length})
                   </button>
                 </div>
               </div>
 
               {filteredResults.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredResults.map((result) => (
+                  {filteredResults.map(result => (
                     <div
                       key={result.id}
                       className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"

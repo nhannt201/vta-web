@@ -1,44 +1,44 @@
-import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { airlines } from "@/config/site";
+import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { airlines } from '@/config/site';
 
 // New payment partners data - exported for Footer use only
 export const paymentPartners = [
   {
-    id: "visa",
-    name: "Visa",
-    logo: "/images/payments/visa.svg",
+    id: 'visa',
+    name: 'Visa',
+    logo: '/images/payments/visa.svg',
   },
   {
-    id: "mastercard",
-    name: "Mastercard",
-    logo: "/images/payments/mastercard.svg",
+    id: 'mastercard',
+    name: 'Mastercard',
+    logo: '/images/payments/mastercard.svg',
   },
   {
-    id: "paypal",
-    name: "PayPal",
-    logo: "/images/payments/paypal.svg",
+    id: 'paypal',
+    name: 'PayPal',
+    logo: '/images/payments/paypal.svg',
   },
   {
-    id: "momo",
-    name: "MoMo",
-    logo: "/images/payments/momo.webp",
+    id: 'momo',
+    name: 'MoMo',
+    logo: '/images/payments/momo.webp',
   },
   {
-    id: "vnpay",
-    name: "VNPay",
-    logo: "/images/payments/vnpay.jpg",
+    id: 'vnpay',
+    name: 'VNPay',
+    logo: '/images/payments/vnpay.jpg',
   },
 ];
 
 // Autoscrolling partners row with infinite loop effect
 const AutoScrollingPartners = ({
   partners,
-  direction = "left",
+  direction = 'left',
   speed = 30,
 }: {
   partners: Array<{ id: string; name: string; logo: string }>;
-  direction?: "left" | "right";
+  direction?: 'left' | 'right';
   speed?: number;
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -75,7 +75,7 @@ const AutoScrollingPartners = ({
       for (let i = 0; i < copiesNeeded; i++) {
         duplicated = [
           ...duplicated,
-          ...partners.map((partner) => ({
+          ...partners.map(partner => ({
             ...partner,
             key: `${partner.id}-${i}`,
           })),
@@ -89,7 +89,7 @@ const AutoScrollingPartners = ({
   // Animation keyframes for infinite scrolling
   // Slow down animation by increasing the duration (multiplied by 2.5 for slower speed)
   const animationDuration = `${Math.max(30, 250 / speed)}s`;
-  const animationName = direction === "left" ? "scrollLeft" : "scrollRight";
+  const animationName = direction === 'left' ? 'scrollLeft' : 'scrollRight';
 
   return (
     <div className="overflow-hidden w-full" ref={scrollRef}>
@@ -111,8 +111,8 @@ const AutoScrollingPartners = ({
                 fill
                 className="object-contain filter grayscale hover:grayscale-0 transition-all"
                 sizes="(max-width: 640px) 100px, (max-width: 768px) 150px, 200px"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
+                onError={e => {
+                  e.currentTarget.style.display = 'none';
                 }}
               />
             </div>

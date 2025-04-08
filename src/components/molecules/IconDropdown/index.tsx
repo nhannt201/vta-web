@@ -1,6 +1,6 @@
-import React from "react";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
-import Dropdown from "@/components/atoms/Dropdown";
+import React from 'react';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
+import Dropdown from '@/components/atoms/Dropdown';
 
 interface IconDropdownProps {
   icon: React.ReactNode;
@@ -17,7 +17,7 @@ const IconDropdown: React.FC<IconDropdownProps> = ({
   children,
   isOpen,
   onToggle,
-  className = "",
+  className = '',
 }) => {
   // Trigger element với icon và value - giữ nguyên style từ HotelSearchForm
   const triggerElement = (
@@ -30,7 +30,7 @@ const IconDropdown: React.FC<IconDropdownProps> = ({
       <span className="block truncate">{value}</span>
       <ChevronDownIcon
         className={`h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
-          isOpen ? "rotate-180" : ""
+          isOpen ? 'rotate-180' : ''
         }`}
       />
     </div>

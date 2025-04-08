@@ -1,6 +1,6 @@
-import React from "react";
-import { format, getMonth } from "date-fns";
-import { CalendarProps } from "./types";
+import React from 'react';
+import { format, getMonth } from 'date-fns';
+import { CalendarProps } from './types';
 import {
   getDaysArray,
   isDateDisabled,
@@ -8,7 +8,7 @@ import {
   isEndDate,
   isInRange,
   isPreview,
-} from "./utils";
+} from './utils';
 
 const Calendar: React.FC<CalendarProps> = ({
   currentMonth,
@@ -37,22 +37,22 @@ const Calendar: React.FC<CalendarProps> = ({
 
         // Determine classes based on state
         let cellClass =
-          "relative h-10 sm:h-12 flex items-center justify-center text-sm rounded-md calendar-day ";
+          'relative h-10 sm:h-12 flex items-center justify-center text-sm rounded-md calendar-day ';
 
         if (!isCurrentMonth) {
-          cellClass += "text-gray-300 ";
+          cellClass += 'text-gray-300 ';
         } else if (disabled) {
-          cellClass += "text-gray-300 cursor-not-allowed ";
+          cellClass += 'text-gray-300 cursor-not-allowed ';
         } else {
-          cellClass += "hover:bg-blue-50 cursor-pointer ";
+          cellClass += 'hover:bg-blue-50 cursor-pointer ';
         }
 
         if (isStart) {
-          cellClass += "bg-blue-500 text-white hover:bg-blue-600 ";
+          cellClass += 'bg-blue-500 text-white hover:bg-blue-600 ';
         } else if (isEnd) {
-          cellClass += "bg-red-500 text-white hover:bg-red-600 ";
+          cellClass += 'bg-red-500 text-white hover:bg-red-600 ';
         } else if (isRangeDay || isPrev) {
-          cellClass += "bg-blue-100 ";
+          cellClass += 'bg-blue-100 ';
         }
 
         return (
@@ -63,7 +63,7 @@ const Calendar: React.FC<CalendarProps> = ({
             onMouseEnter={() => onMouseEnter(date)}
             onMouseLeave={onMouseLeave}
           >
-            <span className="relative z-10">{format(date, "d")}</span>
+            <span className="relative z-10">{format(date, 'd')}</span>
 
             {/* Add small label indicators for start/end dates */}
             {isStart && (

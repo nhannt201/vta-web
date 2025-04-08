@@ -1,21 +1,21 @@
-import React, { useMemo, useEffect, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/router";
-import CenterModal from "@/components/atoms/Modal/CenterModal";
-import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
-import ImageGalleryViewer from "@/components/molecules/ImageGalleryViewer";
+import React, { useMemo, useEffect, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useRouter } from 'next/router';
+import CenterModal from '@/components/atoms/Modal/CenterModal';
+import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
+import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
 import {
   StarIcon,
   MapPinIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   UserIcon,
-} from "@heroicons/react/24/solid";
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
-import { formatCurrency } from "@/utils/formatCurrency";
-import { createQueryString, formatSlugPath } from "@/utils/queryParamsUtils";
-import { HotelContent } from "@/types/content";
+} from '@heroicons/react/24/solid';
+import { CheckCircleIcon } from '@heroicons/react/24/outline';
+import { formatCurrency } from '@/utils/formatCurrency';
+import { createQueryString, formatSlugPath } from '@/utils/queryParamsUtils';
+import { HotelContent } from '@/types/content';
 
 interface HotelPreviewModalProps {
   isOpen: boolean;
@@ -46,26 +46,26 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
   useEffect(() => {
     const checkScreenSize = () => setIsMobile(window.innerWidth <= 1024);
     checkScreenSize();
-    window.addEventListener("resize", checkScreenSize);
+    window.addEventListener('resize', checkScreenSize);
 
-    return () => window.removeEventListener("resize", checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
   }, [isOpen, isMobile]);
 
   // Get all room images
   const roomImages = useMemo(() => {
     if (!hotel || !hotel.rooms || hotel.rooms.length === 0) return [];
-    return hotel.rooms.map((room) => room.image).filter(Boolean);
+    return hotel.rooms.map(room => room.image).filter(Boolean);
   }, [hotel]);
 
   // Get the main display image
   const mainImage = useMemo(() => {
-    return roomImages.length > 0 ? roomImages[0] : "/images/placeholder.jpg";
+    return roomImages.length > 0 ? roomImages[0] : '/images/placeholder.jpg';
   }, [roomImages]);
 
   // Find current index and total count - moved before conditional return
   const currentIndex = useMemo(() => {
     if (!hotel || !hotels) return 0;
-    return hotels.findIndex((h) => h.id === hotel.id);
+    return hotels.findIndex(h => h.id === hotel.id);
   }, [hotel, hotels]);
 
   const totalHotels = hotels.length;
@@ -77,16 +77,16 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       // Only navigate if we're not in image viewer mode
       if (!viewerOpen) {
-        if (e.key === "ArrowLeft" && currentIndex > 0) {
+        if (e.key === 'ArrowLeft' && currentIndex > 0) {
           onPrevious();
-        } else if (e.key === "ArrowRight" && currentIndex < totalHotels - 1) {
+        } else if (e.key === 'ArrowRight' && currentIndex < totalHotels - 1) {
           onNext();
         }
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, viewerOpen, currentIndex, totalHotels, onPrevious, onNext]);
 
   if (!hotel) return null;
@@ -160,7 +160,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
           </div>
         )}
 
-        <div className={`px-4 md:px-6 ${isMobile ? "pt-2" : "py-6"}`}>
+        <div className={`px-4 md:px-6 ${isMobile ? 'pt-2' : 'py-6'}`}>
           <div className="flex flex-col md:flex-row gap-6">
             {/* Left side - Images (desktop only) */}
             {!isMobile && (
@@ -208,7 +208,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
             )}
 
             {/* Right side - Details */}
-            <div className={`w-full ${!isMobile ? "md:w-1/2" : ""}`}>
+            <div className={`w-full ${!isMobile ? 'md:w-1/2' : ''}`}>
               {/* Star rating */}
               <div className="flex items-center mb-2">
                 {[...Array(hotel.starHotel)].map((_, i) => (
@@ -235,7 +235,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
                     Loại phòng có sẵn:
                   </h3>
                   <div className="space-y-1">
-                    {hotel.rooms.slice(0, 3).map((room) => (
+                    {hotel.rooms.slice(0, 3).map(room => (
                       <div
                         key={room.id}
                         className="text-sm text-gray-700 flex items-center justify-between"
@@ -261,7 +261,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
               <div className="mb-4">
                 <h3 className="text-sm font-medium mb-1">Tiện nghi nổi bật:</h3>
                 <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-                  {hotel.amenities.slice(0, isMobile ? 4 : 6).map((amenity) => (
+                  {hotel.amenities.slice(0, isMobile ? 4 : 6).map(amenity => (
                     <div key={amenity} className="flex items-center text-sm">
                       <CheckCircleIcon className="h-4 w-4 text-green-500 mr-1" />
                       <span className="text-gray-700 truncate">{amenity}</span>
@@ -283,13 +283,13 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
                   <div className="grid grid-cols-2 gap-2">
                     {hotel.checkInTime && (
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Nhận phòng:</span>{" "}
+                        <span className="font-medium">Nhận phòng:</span>{' '}
                         {hotel.checkInTime}
                       </div>
                     )}
                     {hotel.checkOutTime && (
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Trả phòng:</span>{" "}
+                        <span className="font-medium">Trả phòng:</span>{' '}
                         {hotel.checkOutTime}
                       </div>
                     )}
@@ -328,7 +328,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
             <Link
               href={detailUrl}
               className={`${
-                isMobile ? "w-1/2" : "w-1/3"
+                isMobile ? 'w-1/2' : 'w-1/3'
               } py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-center`}
               target="_blank"
             >
@@ -343,8 +343,8 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
               disabled={currentIndex === 0}
               className={`flex items-center px-3 py-1.5 rounded ${
                 currentIndex === 0
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "text-blue-600 hover:bg-blue-50"
+                  ? 'text-gray-400 cursor-not-allowed'
+                  : 'text-blue-600 hover:bg-blue-50'
               }`}
             >
               <ArrowLeftIcon className="h-4 w-4 mr-1" />
@@ -360,8 +360,8 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
               disabled={currentIndex === totalHotels - 1}
               className={`flex items-center px-3 py-1.5 rounded ${
                 currentIndex === totalHotels - 1
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "text-blue-600 hover:bg-blue-50"
+                  ? 'text-gray-400 cursor-not-allowed'
+                  : 'text-blue-600 hover:bg-blue-50'
               }`}
             >
               Tiếp
@@ -407,7 +407,7 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
           images={roomImages}
           title={hotel.title}
           initialIndex={currentImageIndex}
-          altText={hotel.title || "Hotel image"}
+          altText={hotel.title || 'Hotel image'}
           isFullscreenModal={true}
           onClose={() => setViewerOpen(false)}
           zIndex={80}

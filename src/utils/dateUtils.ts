@@ -5,8 +5,8 @@ import {
   parseISO,
   isValid,
   formatDistance,
-} from "date-fns";
-import { vi } from "date-fns/locale";
+} from 'date-fns';
+import { vi } from 'date-fns/locale';
 
 /**
  * Tính số đêm dựa trên hai ngày
@@ -29,7 +29,7 @@ export const calculateNights = (
 
     return 0;
   } catch (e) {
-    console.error("Error calculating nights:", e);
+    console.error('Error calculating nights:', e);
     return 0;
   }
 };
@@ -40,10 +40,10 @@ export const calculateNights = (
  * @returns Chuỗi ngày đã được định dạng
  */
 export const formatDate = (dateString: string): string => {
-  if (!dateString) return "";
+  if (!dateString) return '';
 
   const date = new Date(dateString);
-  return format(date, "dd/MM/yyyy", { locale: vi });
+  return format(date, 'dd/MM/yyyy', { locale: vi });
 };
 
 /**
@@ -56,14 +56,14 @@ export const formatDateCustom = (
   date: string | Date,
   formatStr: string,
 ): string => {
-  if (!date) return "";
+  if (!date) return '';
 
   try {
-    const dateObj = typeof date === "string" ? new Date(date) : date;
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
     return format(dateObj, formatStr, { locale: vi });
   } catch (error) {
-    console.error("Error formatting date:", error);
-    return "";
+    console.error('Error formatting date:', error);
+    return '';
   }
 };
 
@@ -76,7 +76,7 @@ export const isValidDate = (date: string | Date): boolean => {
   if (!date) return false;
 
   try {
-    const dateObj = typeof date === "string" ? new Date(date) : date;
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
     return !isNaN(dateObj.getTime());
   } catch {
     return false;
@@ -106,7 +106,7 @@ export const parseDate = (dateString: string): Date => {
     );
     return new Date();
   } catch (e) {
-    console.error("Error parsing date:", e, dateString);
+    console.error('Error parsing date:', e, dateString);
     return new Date();
   }
 };
@@ -121,13 +121,13 @@ export const getFutureDate = (days: number): Date => {
  */
 export const formatTime = (
   date: string | Date,
-  formatStr: string = "HH:mm",
+  formatStr: string = 'HH:mm',
 ): string => {
-  if (!date) return "";
+  if (!date) return '';
 
-  const dateObj = typeof date === "string" ? parseISO(date) : date;
+  const dateObj = typeof date === 'string' ? parseISO(date) : date;
 
-  if (!isValid(dateObj)) return "";
+  if (!isValid(dateObj)) return '';
 
   return format(dateObj, formatStr, { locale: vi });
 };
@@ -136,7 +136,7 @@ export const formatTime = (
  * Calculate and format duration from minutes
  */
 export const formatDuration = (minutes: number): string => {
-  if (!minutes || minutes < 0) return "";
+  if (!minutes || minutes < 0) return '';
 
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
@@ -156,11 +156,11 @@ export const formatDuration = (minutes: number): string => {
  * Get relative time (e.g., "3 days ago", "in 5 hours")
  */
 export const getRelativeTime = (date: string | Date): string => {
-  if (!date) return "";
+  if (!date) return '';
 
-  const dateObj = typeof date === "string" ? parseISO(date) : date;
+  const dateObj = typeof date === 'string' ? parseISO(date) : date;
 
-  if (!isValid(dateObj)) return "";
+  if (!isValid(dateObj)) return '';
 
   return formatDistance(dateObj, new Date(), {
     addSuffix: true,
@@ -181,7 +181,7 @@ export const getTomorrow = (): Date => {
 export const isPastDate = (date: string | Date): boolean => {
   if (!date) return false;
 
-  const dateObj = typeof date === "string" ? parseISO(date) : date;
+  const dateObj = typeof date === 'string' ? parseISO(date) : date;
 
   if (!isValid(dateObj)) return false;
 
@@ -195,34 +195,34 @@ export const getDateRangeString = (
   startDate: string | Date,
   endDate: string | Date,
 ): string => {
-  if (!startDate || !endDate) return "";
+  if (!startDate || !endDate) return '';
 
-  const start = typeof startDate === "string" ? parseISO(startDate) : startDate;
-  const end = typeof endDate === "string" ? parseISO(endDate) : endDate;
+  const start = typeof startDate === 'string' ? parseISO(startDate) : startDate;
+  const end = typeof endDate === 'string' ? parseISO(endDate) : endDate;
 
-  if (!isValid(start) || !isValid(end)) return "";
+  if (!isValid(start) || !isValid(end)) return '';
 
   // If same month and year
   if (
     start.getMonth() === end.getMonth() &&
     start.getFullYear() === end.getFullYear()
   ) {
-    return `${format(start, "dd")} - ${format(end, "dd")} ${format(
+    return `${format(start, 'dd')} - ${format(end, 'dd')} ${format(
       end,
-      "MMM, yyyy",
+      'MMM, yyyy',
       { locale: vi },
     )}`;
   }
 
   // If same year
   if (start.getFullYear() === end.getFullYear()) {
-    return `${format(start, "dd MMM")} - ${format(end, "dd MMM, yyyy", {
+    return `${format(start, 'dd MMM')} - ${format(end, 'dd MMM, yyyy', {
       locale: vi,
     })}`;
   }
 
   // Different years
-  return `${format(start, "dd MMM, yyyy")} - ${format(end, "dd MMM, yyyy", {
+  return `${format(start, 'dd MMM, yyyy')} - ${format(end, 'dd MMM, yyyy', {
     locale: vi,
   })}`;
 };

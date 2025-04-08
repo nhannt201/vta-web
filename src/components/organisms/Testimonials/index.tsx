@@ -1,62 +1,62 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
-import { Title, Subtitle, Paragraph } from "../../atoms/Typography";
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
+import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import {
   ChevronRightIcon,
   ChevronLeftIcon,
   StarIcon,
-} from "@heroicons/react/24/solid";
+} from '@heroicons/react/24/solid';
 import {
   ChatBubbleLeftIcon,
   UserCircleIcon,
-} from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/outline';
 
 // Enhanced mock data for testimonials
 const testimonials = [
   {
     id: 1,
     content:
-      "VietNam Tickets mang đến trải nghiệm đặt vé máy bay tuyệt vời nhất mà tôi từng có. Giao diện trực quan, thanh toán nhanh chóng và luôn tìm được giá tốt nhất cho mọi chuyến đi của tôi.",
-    author: "Nguyễn Thị Minh",
-    position: "Product Manager, FPT Software",
-    avatar: "https://picsum.photos/100/100?random=1",
+      'VietNam Tickets mang đến trải nghiệm đặt vé máy bay tuyệt vời nhất mà tôi từng có. Giao diện trực quan, thanh toán nhanh chóng và luôn tìm được giá tốt nhất cho mọi chuyến đi của tôi.',
+    author: 'Nguyễn Thị Minh',
+    position: 'Product Manager, FPT Software',
+    avatar: 'https://picsum.photos/100/100?random=1',
     rating: 5,
-    location: "Hà Nội",
-    travelType: "Du lịch công tác",
+    location: 'Hà Nội',
+    travelType: 'Du lịch công tác',
   },
   {
     id: 2,
     content:
-      "Chuyến du lịch gia đình đến Đà Nẵng của chúng tôi thành công rực rỡ nhờ VietNam Tickets. Từ vé máy bay đến phòng khách sạn và tour tham quan, mọi thứ đều được sắp xếp hoàn hảo, không một sai sót.",
-    author: "Trần Văn Hùng",
-    position: "Giảng viên Đại học",
-    avatar: "https://picsum.photos/100/100?random=2",
+      'Chuyến du lịch gia đình đến Đà Nẵng của chúng tôi thành công rực rỡ nhờ VietNam Tickets. Từ vé máy bay đến phòng khách sạn và tour tham quan, mọi thứ đều được sắp xếp hoàn hảo, không một sai sót.',
+    author: 'Trần Văn Hùng',
+    position: 'Giảng viên Đại học',
+    avatar: 'https://picsum.photos/100/100?random=2',
     rating: 5,
-    location: "TP. Hồ Chí Minh",
-    travelType: "Du lịch gia đình",
+    location: 'TP. Hồ Chí Minh',
+    travelType: 'Du lịch gia đình',
   },
   {
     id: 3,
     content:
-      "Tôi đã tiết kiệm được hơn 35% chi phí cho chuyến du lịch châu Âu nhờ đặt combo qua VietNam Tickets. Dịch vụ hỗ trợ khách hàng 24/7 thực sự đáng tin cậy, đặc biệt khi tôi gặp vấn đề về lịch bay.",
-    author: "Phạm Thị Lan",
-    position: "Marketing Director, Shopee",
-    avatar: "https://picsum.photos/100/100?random=3",
+      'Tôi đã tiết kiệm được hơn 35% chi phí cho chuyến du lịch châu Âu nhờ đặt combo qua VietNam Tickets. Dịch vụ hỗ trợ khách hàng 24/7 thực sự đáng tin cậy, đặc biệt khi tôi gặp vấn đề về lịch bay.',
+    author: 'Phạm Thị Lan',
+    position: 'Marketing Director, Shopee',
+    avatar: 'https://picsum.photos/100/100?random=3',
     rating: 4,
-    location: "Đà Nẵng",
-    travelType: "Du lịch quốc tế",
+    location: 'Đà Nẵng',
+    travelType: 'Du lịch quốc tế',
   },
   {
     id: 4,
     content:
-      "VietNam Tickets không chỉ giúp tôi tìm được những chuyến bay giá rẻ mà còn gợi ý những điểm đến tuyệt vời phù hợp với ngân sách. Đặc biệt ấn tượng với tính năng so sánh giá và đặt phòng nhanh chóng.",
-    author: "Lê Thanh Tùng",
-    position: "Freelance Photographer",
-    avatar: "https://picsum.photos/100/100?random=4",
+      'VietNam Tickets không chỉ giúp tôi tìm được những chuyến bay giá rẻ mà còn gợi ý những điểm đến tuyệt vời phù hợp với ngân sách. Đặc biệt ấn tượng với tính năng so sánh giá và đặt phòng nhanh chóng.',
+    author: 'Lê Thanh Tùng',
+    position: 'Freelance Photographer',
+    avatar: 'https://picsum.photos/100/100?random=4',
     rating: 5,
-    location: "Nha Trang",
-    travelType: "Du lịch khám phá",
+    location: 'Nha Trang',
+    travelType: 'Du lịch khám phá',
   },
 ];
 
@@ -69,7 +69,7 @@ const Testimonials = () => {
     if (!autoplayEnabled) return;
 
     const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % testimonials.length);
+      setActiveIndex(prev => (prev + 1) % testimonials.length);
     }, 6000);
 
     return () => clearInterval(timer);
@@ -80,12 +80,12 @@ const Testimonials = () => {
   const handleMouseLeave = () => setAutoplayEnabled(true);
 
   const nextTestimonial = () => {
-    setActiveIndex((prev) => (prev + 1) % testimonials.length);
+    setActiveIndex(prev => (prev + 1) % testimonials.length);
   };
 
   const prevTestimonial = () => {
     setActiveIndex(
-      (prev) => (prev - 1 + testimonials.length) % testimonials.length,
+      prev => (prev - 1 + testimonials.length) % testimonials.length,
     );
   };
 
@@ -95,7 +95,7 @@ const Testimonials = () => {
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
           className="absolute w-48 h-48 rounded-full bg-blue-100 opacity-30 blur-xl"
-          style={{ top: "5%", left: "-5%" }}
+          style={{ top: '5%', left: '-5%' }}
           animate={{
             x: [0, 20, 0],
             y: [0, 15, 0],
@@ -103,13 +103,13 @@ const Testimonials = () => {
           transition={{
             duration: 8,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: 'easeInOut',
           }}
         />
 
         <motion.div
           className="absolute w-64 h-64 rounded-full bg-blue-200 opacity-20 blur-xl"
-          style={{ bottom: "-10%", right: "-5%" }}
+          style={{ bottom: '-10%', right: '-5%' }}
           animate={{
             x: [0, -20, 0],
             y: [0, -15, 0],
@@ -117,7 +117,7 @@ const Testimonials = () => {
           transition={{
             duration: 10,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: 'easeInOut',
           }}
         />
       </div>
@@ -212,8 +212,8 @@ const Testimonials = () => {
                                   key={i}
                                   className={`w-4 h-4 ${
                                     i < testimonials[activeIndex].rating
-                                      ? "text-yellow-500"
-                                      : "text-gray-300"
+                                      ? 'text-yellow-500'
+                                      : 'text-gray-300'
                                   }`}
                                 />
                               ))}
@@ -279,8 +279,8 @@ const Testimonials = () => {
                         key={item.id}
                         className={`rounded-full transition-all duration-300 ${
                           index === activeIndex
-                            ? "bg-blue-500 w-6 h-2.5"
-                            : "bg-gray-300 hover:bg-blue-300 w-2.5 h-2.5"
+                            ? 'bg-blue-500 w-6 h-2.5'
+                            : 'bg-gray-300 hover:bg-blue-300 w-2.5 h-2.5'
                         }`}
                         onClick={() => setActiveIndex(index)}
                         aria-label={`Xem đánh giá của ${item.author}`}

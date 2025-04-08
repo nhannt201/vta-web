@@ -1,16 +1,16 @@
-import React from "react";
-import Image from "next/image";
+import React from 'react';
+import Image from 'next/image';
 import {
   CheckCircleIcon,
   InformationCircleIcon,
-} from "@heroicons/react/24/outline";
-import { RoomContent } from "@/types/content";
-import { formatDate } from "@/utils/dateUtils";
+} from '@heroicons/react/24/outline';
+import { RoomContent } from '@/types/content';
+import { formatDate } from '@/utils/dateUtils';
 
 interface DesktopContentProps {
   room: RoomContent;
   hotelName: string;
-  step: "form" | "success";
+  step: 'form' | 'success';
   bookingData: {
     fullName: string;
     email: string;
@@ -49,7 +49,7 @@ const DesktopContent: React.FC<DesktopContentProps> = ({
   isBookingValid,
   onClose,
 }) => {
-  return step === "form" ? (
+  return step === 'form' ? (
     <div className=" grid grid-cols-5 gap-6">
       {/* Left side - Room info */}
       <div className="col-span-2 border-r border-gray-200 pr-6  pt-6 pl-6 pb-6">
@@ -185,7 +185,7 @@ const DesktopContent: React.FC<DesktopContentProps> = ({
                 {totalPrice.toLocaleString()}₫
               </div>
               <div className="text-gray-500 text-xs">
-                {roomCount} phòng × {nights} đêm ×{" "}
+                {roomCount} phòng × {nights} đêm ×{' '}
                 {displayPrice.toLocaleString()}₫
               </div>
             </div>
@@ -193,8 +193,8 @@ const DesktopContent: React.FC<DesktopContentProps> = ({
               type="submit"
               className={`px-6 py-3 rounded-lg ${
                 isBookingValid
-                  ? "bg-blue-600 text-white hover:bg-blue-700"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  ? 'bg-blue-600 text-white hover:bg-blue-700'
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               } transition-colors font-medium flex-shrink-0`}
               disabled={!isBookingValid}
             >
@@ -221,28 +221,28 @@ const DesktopContent: React.FC<DesktopContentProps> = ({
         <h4 className="font-medium text-green-800 mb-2">Chi tiết đặt phòng</h4>
         <div className="space-y-2 text-sm">
           <p>
-            <span className="text-gray-700">Khách sạn:</span>{" "}
+            <span className="text-gray-700">Khách sạn:</span>{' '}
             <span className="font-medium">{hotelName}</span>
           </p>
           <p>
-            <span className="text-gray-700">Loại phòng:</span>{" "}
+            <span className="text-gray-700">Loại phòng:</span>{' '}
             <span className="font-medium">{room.name}</span>
           </p>
           <p>
-            <span className="text-gray-700">Thời gian:</span>{" "}
+            <span className="text-gray-700">Thời gian:</span>{' '}
             <span className="font-medium">
-              {formatDate(checkInDate)} - {formatDate(checkOutDate)} ({nights}{" "}
+              {formatDate(checkInDate)} - {formatDate(checkOutDate)} ({nights}{' '}
               đêm)
             </span>
           </p>
           <p>
-            <span className="text-gray-700">Đặt cho:</span>{" "}
+            <span className="text-gray-700">Đặt cho:</span>{' '}
             <span className="font-medium">
               {roomCount} phòng, {guestCount} khách
             </span>
           </p>
           <p>
-            <span className="text-gray-700">Tổng tiền:</span>{" "}
+            <span className="text-gray-700">Tổng tiền:</span>{' '}
             <span className="font-medium text-blue-700">
               {totalPrice.toLocaleString()}₫
             </span>

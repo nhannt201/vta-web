@@ -1,10 +1,10 @@
-import React from "react";
-import Link from "next/link";
-import { TagIcon, ShareIcon } from "@heroicons/react/24/outline";
-import ArticleNavigation from "@/components/organisms/ArticleNavigation";
-import { NewsContentItem } from "@/types/content";
-import ShareButtons from "./ShareButtons";
-import AuthorInfo from "./AuthorInfo";
+import React from 'react';
+import Link from 'next/link';
+import { TagIcon, ShareIcon } from '@heroicons/react/24/outline';
+import ArticleNavigation from '@/components/organisms/ArticleNavigation';
+import { NewsContentItem } from '@/types/content';
+import ShareButtons from './ShareButtons';
+import AuthorInfo from './AuthorInfo';
 
 interface ArticleFooterProps {
   article: NewsContentItem;
@@ -31,7 +31,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
           Tags:
         </span>
         <div className="flex flex-wrap gap-2">
-          {article.tags.map((tag) => (
+          {article.tags.map(tag => (
             <Link
               key={tag}
               href={`/tin-tuc/tag/${encodeURIComponent(tag)}`}

@@ -1,1 +1,1 @@
-export * from "./getAdjacentArticles";
+export * from './getAdjacentArticles';

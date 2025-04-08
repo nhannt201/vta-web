@@ -1,22 +1,22 @@
-import React, { useEffect } from "react";
-import HeroSection from "../../organisms/HeroSection";
-import TrustSection from "../../organisms/TrustSection";
-import PromotionsSection from "../../organisms/PromotionsSection";
-import VNDestinationsSection from "../../organisms/VNDestinationsSection";
-import GlobalDestinationsSection from "../../organisms/GlobalDestinationsSection";
-import FeaturedStaysSection from "../../organisms/FeaturedStaysSection";
-import ExploreStaysSection from "../../organisms/ExploreStaysSection";
-import Testimonials from "../../organisms/Testimonials";
-import PartnersSections from "../../organisms/PartnersSections";
-import NewsSection from "../../organisms/NewsSection";
-import ContactSection from "../../organisms/ContactSection";
-import Newsletter from "../../organisms/Newsletter";
-import MainLayout from "../../layouts/MainLayout";
-import MobileSearchFormNav from "../../molecules/MobileSearchFormNav";
-import useModalStore from "@/store/useModalStore";
+import React, { useEffect } from 'react';
+import HeroSection from '../../organisms/HeroSection';
+import TrustSection from '../../organisms/TrustSection';
+import PromotionsSection from '../../organisms/PromotionsSection';
+import VNDestinationsSection from '../../organisms/VNDestinationsSection';
+import GlobalDestinationsSection from '../../organisms/GlobalDestinationsSection';
+import FeaturedStaysSection from '../../organisms/FeaturedStaysSection';
+import ExploreStaysSection from '../../organisms/ExploreStaysSection';
+import Testimonials from '../../organisms/Testimonials';
+import PartnersSections from '../../organisms/PartnersSections';
+import NewsSection from '../../organisms/NewsSection';
+import ContactSection from '../../organisms/ContactSection';
+import Newsletter from '../../organisms/Newsletter';
+import MainLayout from '../../layouts/MainLayout';
+import MobileSearchFormNav from '../../molecules/MobileSearchFormNav';
+import useModalStore from '@/store/useModalStore';
 
 const HomeTemplate: React.FC = () => {
-  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
+  const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
 
   // Check if we're on mobile view and set button position accordingly
   useEffect(() => {
@@ -24,15 +24,15 @@ const HomeTemplate: React.FC = () => {
       const isMobile = window.innerWidth < 1024;
 
       // Set buttons position based on screen size
-      setButtonsPosition(isMobile ? "top" : "bottom");
+      setButtonsPosition(isMobile ? 'top' : 'bottom');
     };
 
     // Check on mount and window resize
     checkIfMobile();
-    window.addEventListener("resize", checkIfMobile);
+    window.addEventListener('resize', checkIfMobile);
 
     return () => {
-      window.removeEventListener("resize", checkIfMobile);
+      window.removeEventListener('resize', checkIfMobile);
     };
   }, [setButtonsPosition]);
 

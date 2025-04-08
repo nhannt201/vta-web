@@ -1,17 +1,17 @@
-import React from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { motion } from "framer-motion";
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
 import {
   ArrowRightIcon,
   FireIcon,
   EyeIcon,
   CalendarIcon,
-} from "@heroicons/react/24/outline";
-import { NewsContentItem } from "@/types/content";
-import NewsCard from "./NewsCard";
-import { NewsCategoryBadge } from "./NewsCard";
-import { getCategoryBgColor, getCategoryGradient } from "@/config/site";
+} from '@heroicons/react/24/outline';
+import { NewsContentItem } from '@/types/content';
+import NewsCard from './NewsCard';
+import { NewsCategoryBadge } from './NewsCard';
+import { getCategoryBgColor, getCategoryGradient } from '@/config/site';
 
 interface NewsByCategorySectionProps {
   category: string;
@@ -40,7 +40,7 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
           <motion.div
             className={`absolute bottom-0 left-0 h-1 bg-gradient-to-r ${getCategoryGradient(category)} rounded-full`}
             initial={{ width: 0 }}
-            animate={{ width: "100%" }}
+            animate={{ width: '100%' }}
             transition={{ duration: 0.5 }}
           />
         </h2>
@@ -58,7 +58,7 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
         {/* Featured article - 5 columns on large screens */}
         <div className="lg:col-span-5 relative">
           <Link
-            href={`/${featuredArticle.slug.join("/")}`}
+            href={`/${featuredArticle.slug.join('/')}`}
             className="block h-full"
           >
             <div className="bg-white rounded-xl shadow-sm overflow-hidden h-full border border-gray-100 flex flex-col group">
@@ -114,7 +114,7 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
 
         {/* Secondary articles grid - 7 columns on large screens */}
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {secondaryArticles.map((article) => (
+          {secondaryArticles.map(article => (
             <NewsCard key={article.id} news={article} isCompact={true} />
           ))}
         </div>

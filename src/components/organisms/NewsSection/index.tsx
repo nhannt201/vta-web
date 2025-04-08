@@ -1,100 +1,100 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import Image from 'next/image';
 import {
   CalendarIcon,
   ClockIcon,
   ChevronRightIcon,
-} from "@heroicons/react/24/outline";
-import { Title, Subtitle, Paragraph } from "../../atoms/Typography";
-import Button from "../../atoms/Button";
+} from '@heroicons/react/24/outline';
+import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
+import Button from '../../atoms/Button';
 
 // Enhanced mock data for news
 const newsItems = [
   {
     id: 1,
-    image: "https://picsum.photos/800/400?random=30",
-    title: "Việt Nam mở cửa đón khách du lịch quốc tế",
+    image: 'https://picsum.photos/800/400?random=30',
+    title: 'Việt Nam mở cửa đón khách du lịch quốc tế',
     excerpt:
-      "Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.",
-    date: "15/03/2023",
-    category: "Tin tức",
-    url: "/news/1",
-    author: "Nguyễn Văn An",
-    readTime: "4 phút đọc",
+      'Từ ngày 15/3, Việt Nam chính thức mở cửa đón khách du lịch quốc tế, không yêu cầu cách ly với những người đáp ứng điều kiện.',
+    date: '15/03/2023',
+    category: 'Tin tức',
+    url: '/news/1',
+    author: 'Nguyễn Văn An',
+    readTime: '4 phút đọc',
     isFeatured: true,
   },
   {
     id: 2,
-    image: "https://picsum.photos/800/400?random=31",
-    title: "Top 10 bãi biển đẹp nhất Việt Nam 2023",
+    image: 'https://picsum.photos/800/400?random=31',
+    title: 'Top 10 bãi biển đẹp nhất Việt Nam 2023',
     excerpt:
-      "Mùa hè này, hãy cùng VietName Tickets khám phá những bãi biển tuyệt vời nhất Việt Nam, từ Vân Đồn tới Phú Quốc.",
-    date: "01/06/2023",
-    category: "Du lịch",
-    url: "/news/2",
-    author: "Trần Minh Đức",
-    readTime: "6 phút đọc",
+      'Mùa hè này, hãy cùng VietName Tickets khám phá những bãi biển tuyệt vời nhất Việt Nam, từ Vân Đồn tới Phú Quốc.',
+    date: '01/06/2023',
+    category: 'Du lịch',
+    url: '/news/2',
+    author: 'Trần Minh Đức',
+    readTime: '6 phút đọc',
   },
   {
     id: 3,
-    image: "https://picsum.photos/800/400?random=32",
-    title: "Hướng dẫn đặt vé máy bay giá rẻ mùa cao điểm",
+    image: 'https://picsum.photos/800/400?random=32',
+    title: 'Hướng dẫn đặt vé máy bay giá rẻ mùa cao điểm',
     excerpt:
-      "Những bí quyết để săn vé máy bay giá rẻ trong mùa du lịch cao điểm từ các chuyên gia du lịch hàng đầu.",
-    date: "10/05/2023",
-    category: "Hướng dẫn",
-    url: "/news/3",
-    author: "Lê Thị Hương",
-    readTime: "5 phút đọc",
+      'Những bí quyết để săn vé máy bay giá rẻ trong mùa du lịch cao điểm từ các chuyên gia du lịch hàng đầu.',
+    date: '10/05/2023',
+    category: 'Hướng dẫn',
+    url: '/news/3',
+    author: 'Lê Thị Hương',
+    readTime: '5 phút đọc',
   },
   {
     id: 4,
-    image: "https://picsum.photos/800/400?random=33",
-    title: "Các quốc gia miễn visa cho du khách Việt Nam 2023",
+    image: 'https://picsum.photos/800/400?random=33',
+    title: 'Các quốc gia miễn visa cho du khách Việt Nam 2023',
     excerpt:
-      "Cập nhật danh sách các quốc gia miễn visa và thủ tục đơn giản cho hộ chiếu Việt Nam trong năm 2023.",
-    date: "03/04/2023",
-    category: "Cẩm nang",
-    url: "/news/4",
-    author: "Phạm Quốc Việt",
-    readTime: "7 phút đọc",
+      'Cập nhật danh sách các quốc gia miễn visa và thủ tục đơn giản cho hộ chiếu Việt Nam trong năm 2023.',
+    date: '03/04/2023',
+    category: 'Cẩm nang',
+    url: '/news/4',
+    author: 'Phạm Quốc Việt',
+    readTime: '7 phút đọc',
   },
   {
     id: 5,
-    image: "https://picsum.photos/800/400?random=34",
-    title: "Xu hướng du lịch bền vững đang phát triển tại Việt Nam",
+    image: 'https://picsum.photos/800/400?random=34',
+    title: 'Xu hướng du lịch bền vững đang phát triển tại Việt Nam',
     excerpt:
-      "Du lịch xanh và bền vững đang trở thành xu hướng lớn, thu hút nhiều du khách có ý thức về môi trường.",
-    date: "22/07/2023",
-    category: "Xu hướng",
-    url: "/news/5",
-    author: "Hoàng Thị Mai",
-    readTime: "5 phút đọc",
+      'Du lịch xanh và bền vững đang trở thành xu hướng lớn, thu hút nhiều du khách có ý thức về môi trường.',
+    date: '22/07/2023',
+    category: 'Xu hướng',
+    url: '/news/5',
+    author: 'Hoàng Thị Mai',
+    readTime: '5 phút đọc',
   },
 ];
 
 // Get categories from news items
 const categories = [
-  "Tất cả",
-  ...Array.from(new Set(newsItems.map((item) => item.category))),
+  'Tất cả',
+  ...Array.from(new Set(newsItems.map(item => item.category))),
 ];
 
 // News category badge with dynamic colors
 const NewsCategoryBadge = ({ category }: { category: string }) => {
   const colorMap: Record<string, string> = {
-    "Tin tức": "bg-blue-600",
-    "Du lịch": "bg-green-600",
-    "Hướng dẫn": "bg-purple-600",
-    "Cẩm nang": "bg-orange-600",
-    "Xu hướng": "bg-pink-600",
-    "Khuyến mãi": "bg-red-600",
+    'Tin tức': 'bg-blue-600',
+    'Du lịch': 'bg-green-600',
+    'Hướng dẫn': 'bg-purple-600',
+    'Cẩm nang': 'bg-orange-600',
+    'Xu hướng': 'bg-pink-600',
+    'Khuyến mãi': 'bg-red-600',
   };
 
   return (
     <span
       className={`${
-        colorMap[category] || "bg-blue-600"
+        colorMap[category] || 'bg-blue-600'
       } text-white px-3 py-1.5 text-sm font-medium rounded-md shadow-sm`}
     >
       {category}
@@ -159,15 +159,13 @@ const NewsCard = ({ news }: { news: (typeof newsItems)[0] }) => {
 };
 
 const NewsSection = () => {
-  const [activeCategory, setActiveCategory] = useState("Tất cả");
+  const [activeCategory, setActiveCategory] = useState('Tất cả');
 
   // Filter news items by category and limit to a maximum of 4 items
   const filteredNews =
-    activeCategory === "Tất cả"
+    activeCategory === 'Tất cả'
       ? newsItems.slice(0, 4)
-      : newsItems
-          .filter((item) => item.category === activeCategory)
-          .slice(0, 4);
+      : newsItems.filter(item => item.category === activeCategory).slice(0, 4);
 
   return (
     <div className="relative bg-gradient-to-b from-blue-50 to-white py-16">
@@ -201,13 +199,13 @@ const NewsSection = () => {
 
         {/* Category filter buttons */}
         <div className="flex flex-wrap items-center gap-2 mb-8">
-          {categories.map((category) => (
+          {categories.map(category => (
             <button
               key={category}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 activeCategory === category
-                  ? "bg-blue-600 text-white shadow-md"
-                  : "bg-white text-gray-700 border border-gray-200 hover:bg-blue-50 hover:text-blue-600"
+                  ? 'bg-blue-600 text-white shadow-md'
+                  : 'bg-white text-gray-700 border border-gray-200 hover:bg-blue-50 hover:text-blue-600'
               }`}
               onClick={() => setActiveCategory(category)}
             >

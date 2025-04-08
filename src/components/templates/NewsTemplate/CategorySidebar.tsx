@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 interface CategorySidebarProps {
   categories: string[];
@@ -17,13 +17,13 @@ const CategorySidebar: React.FC<CategorySidebarProps> = ({
         Danh mục
       </h3>
       <div className="flex flex-col space-y-1.5">
-        {categories.map((category) => (
+        {categories.map(category => (
           <button
             key={category}
             className={`text-left px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
               activeCategory === category
-                ? "bg-blue-600 text-white"
-                : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-700 hover:bg-gray-50 hover:text-blue-600'
             }`}
             onClick={() => onCategoryClick(category)}
           >

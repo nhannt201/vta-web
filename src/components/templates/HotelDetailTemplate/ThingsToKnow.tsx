@@ -1,10 +1,10 @@
-import React from "react";
+import React from 'react';
 import {
   ClockIcon,
   ShieldExclamationIcon,
   BookmarkIcon,
   HomeIcon,
-} from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/outline';
 
 const ThingsToKnow: React.FC = () => {
   return (

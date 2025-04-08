@@ -1,6 +1,6 @@
-import React from "react";
-import Image from "next/image";
-import { NewsContentItem } from "@/types/content";
+import React from 'react';
+import Image from 'next/image';
+import { NewsContentItem } from '@/types/content';
 
 interface AuthorInfoProps {
   article: NewsContentItem;
@@ -12,7 +12,7 @@ const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
       <div className="flex items-start gap-4">
         <div className="relative h-16 w-16 rounded-full overflow-hidden flex-shrink-0">
           <Image
-            src={article.authorAvatar || "https://via.placeholder.com/80"}
+            src={article.authorAvatar || 'https://via.placeholder.com/80'}
             alt={article.author}
             fill
             className="object-cover"

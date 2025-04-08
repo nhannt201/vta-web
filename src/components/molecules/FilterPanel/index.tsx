@@ -1,11 +1,11 @@
-import React from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
-import { StarIcon } from "@heroicons/react/24/solid";
-import { formatCurrency } from "@/utils/formatCurrency";
-import PriceRangeSlider from "@/components/atoms/PriceRangeSlider";
-import AmenitiesFilter from "@/components/atoms/AmenitiesFilter";
-import { SetStateAction, Dispatch } from "react";
-import { accommodationTypes, AccommodationType } from "@/config/site";
+import React from 'react';
+import { XMarkIcon } from '@heroicons/react/24/outline';
+import { StarIcon } from '@heroicons/react/24/solid';
+import { formatCurrency } from '@/utils/formatCurrency';
+import PriceRangeSlider from '@/components/atoms/PriceRangeSlider';
+import AmenitiesFilter from '@/components/atoms/AmenitiesFilter';
+import { SetStateAction, Dispatch } from 'react';
+import { accommodationTypes, AccommodationType } from '@/config/site';
 
 // Define proper interfaces for filter values
 export interface FilterValues {
@@ -47,14 +47,14 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   resetFilters,
   showApplyButton = false,
   onApply,
-  className = "",
-  title = "Bộ lọc tìm kiếm",
+  className = '',
+  title = 'Bộ lọc tìm kiếm',
   isMobileView = false,
 }) => {
   // Toggle star filter
   const toggleStar = (star: number) => {
     const newStars = filters.stars.includes(star)
-      ? filters.stars.filter((s) => s !== star)
+      ? filters.stars.filter(s => s !== star)
       : [...filters.stars, star];
 
     setFilters({ ...filters, stars: newStars });
@@ -63,7 +63,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   // Toggle accommodation type filter
   const toggleAccommodationType = (typeId: string) => {
     const newTypes = filters.accommodationTypes.includes(typeId)
-      ? filters.accommodationTypes.filter((t) => t !== typeId)
+      ? filters.accommodationTypes.filter(t => t !== typeId)
       : [...filters.accommodationTypes, typeId];
 
     setFilters({ ...filters, accommodationTypes: newTypes });
@@ -108,7 +108,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
                   bộ lọc đang được áp dụng
                 </span>
               ) : (
-                "Tùy chỉnh kết quả tìm kiếm theo nhu cầu của bạn"
+                'Tùy chỉnh kết quả tìm kiếm theo nhu cầu của bạn'
               )}
             </p>
 
@@ -133,14 +133,14 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
             Loại hình lưu trú
           </h3>
           <div className="grid grid-cols-2 gap-2">
-            {availableAccommodationTypes.map((type) => (
+            {availableAccommodationTypes.map(type => (
               <button
                 key={type.id}
                 onClick={() => toggleAccommodationType(type.id)}
                 className={`flex items-center px-2.5 py-1.5 rounded-lg border text-xs ${
                   filters.accommodationTypes.includes(type.id)
-                    ? "bg-blue-50 border-blue-500 text-blue-700"
-                    : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                    ? 'bg-blue-50 border-blue-500 text-blue-700'
+                    : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
                 }`}
               >
                 {type.name}
@@ -153,14 +153,14 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
         <div className="filter-section">
           <h3 className="text-sm font-medium text-gray-700 mb-2">Hạng sao</h3>
           <div className="flex flex-wrap gap-2">
-            {[5, 4, 3, 2, 1].map((star) => (
+            {[5, 4, 3, 2, 1].map(star => (
               <button
                 key={star}
                 onClick={() => toggleStar(star)}
                 className={`flex items-center px-2.5 py-1.5 rounded-lg border ${
                   filters.stars.includes(star)
-                    ? "bg-blue-50 border-blue-500 text-blue-700"
-                    : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                    ? 'bg-blue-50 border-blue-500 text-blue-700'
+                    : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
                 }`}
               >
                 <span className="mr-1 text-xs">{star}</span>

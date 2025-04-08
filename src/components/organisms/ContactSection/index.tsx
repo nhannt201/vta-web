@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import {
   MapPinIcon,
   PhoneIcon,
@@ -9,31 +9,31 @@ import {
   BuildingOfficeIcon,
   ChatBubbleLeftEllipsisIcon,
   QuestionMarkCircleIcon,
-} from "@heroicons/react/24/outline";
-import { Title, Subtitle, Paragraph } from "../../atoms/Typography";
-import Link from "next/link";
+} from '@heroicons/react/24/outline';
+import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
+import Link from 'next/link';
 
 // Enhanced branch office data with images - reduced to only 2 HCM branches
 const branches = [
   {
     id: 1,
-    name: "Trụ sở chính",
-    address: "69 Võ Thị Sáu, P.6, Q.3, Hồ Chí Minh",
-    phone: "028 3936 2020",
-    email: "hcm@vietnam-tickets.com",
-    hours: "8:00 - 22:00 (T2-T7)",
-    image: "https://picsum.photos/600/400?random=201",
-    mapUrl: "https://maps.google.com/?q=69+Vo+Thi+Sau+Ho+Chi+Minh",
+    name: 'Trụ sở chính',
+    address: '69 Võ Thị Sáu, P.6, Q.3, Hồ Chí Minh',
+    phone: '028 3936 2020',
+    email: 'hcm@vietnam-tickets.com',
+    hours: '8:00 - 22:00 (T2-T7)',
+    image: 'https://picsum.photos/600/400?random=201',
+    mapUrl: 'https://maps.google.com/?q=69+Vo+Thi+Sau+Ho+Chi+Minh',
   },
   {
     id: 2,
-    name: "Chi nhánh 1",
-    address: "173 Nguyễn Thị Minh Khai, P.Phạm Ngũ Lão, Q.1, Hồ Chí Minh",
-    phone: "028 3925 6479",
-    email: "hcm1@vietnam-tickets.com",
-    hours: "8:00 - 20:00 (T2-T7)",
-    image: "https://picsum.photos/600/400?random=202",
-    mapUrl: "https://maps.google.com/?q=173+Nguyen+Thi+Minh+Khai+Ho+Chi+Minh",
+    name: 'Chi nhánh 1',
+    address: '173 Nguyễn Thị Minh Khai, P.Phạm Ngũ Lão, Q.1, Hồ Chí Minh',
+    phone: '028 3925 6479',
+    email: 'hcm1@vietnam-tickets.com',
+    hours: '8:00 - 20:00 (T2-T7)',
+    image: 'https://picsum.photos/600/400?random=202',
+    mapUrl: 'https://maps.google.com/?q=173+Nguyen+Thi+Minh+Khai+Ho+Chi+Minh',
   },
 ];
 
@@ -60,7 +60,7 @@ const ContactInfoItem = ({
 const ContactSection = () => {
   const [activeBranch, setActiveBranch] = useState(1);
   const currentBranch =
-    branches.find((branch) => branch.id === activeBranch) || branches[0];
+    branches.find(branch => branch.id === activeBranch) || branches[0];
 
   return (
     <section className="py-16 bg-gray-50 relative overflow-hidden">
@@ -87,12 +87,12 @@ const ContactSection = () => {
 
         {/* Branch offices - displayed side by side for only 2 branches */}
         <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto mb-12">
-          {branches.map((branch) => (
+          {branches.map(branch => (
             <motion.div
               key={branch.id}
               whileHover={{ y: -5 }}
               className={`bg-white rounded-2xl shadow-md overflow-hidden cursor-pointer ${
-                activeBranch === branch.id ? "ring-2 ring-blue-500" : ""
+                activeBranch === branch.id ? 'ring-2 ring-blue-500' : ''
               }`}
               onClick={() => setActiveBranch(branch.id)}
             >
@@ -187,7 +187,7 @@ const ContactSection = () => {
                   </a>
 
                   <a
-                    href={`tel:${currentBranch.phone.replace(/\s/g, "")}`}
+                    href={`tel:${currentBranch.phone.replace(/\s/g, '')}`}
                     className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-white border border-blue-500 text-blue-600 hover:bg-blue-50 transition-colors"
                   >
                     <PhoneIcon className="w-4 h-4" />

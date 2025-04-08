@@ -1,52 +1,52 @@
-import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import Button from "../../atoms/Button";
-import { Title, Subtitle, Paragraph } from "../../atoms/Typography";
+import React, { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
+import Button from '../../atoms/Button';
+import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import {
   ArrowRightIcon,
   BuildingOfficeIcon,
-} from "@heroicons/react/24/outline";
-import { MapPinIcon } from "@heroicons/react/24/solid";
+} from '@heroicons/react/24/outline';
+import { MapPinIcon } from '@heroicons/react/24/solid';
 
 // Featured destinations with hotel info
 const featuredDestinations = [
   {
     id: 1,
-    name: "Paris",
-    country: "Pháp",
-    hotel: "Từ 350 khách sạn",
-    price: "Từ 12,500,000 VND",
+    name: 'Paris',
+    country: 'Pháp',
+    hotel: 'Từ 350 khách sạn',
+    price: 'Từ 12,500,000 VND',
     image:
-      "https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+      'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
   },
   {
     id: 2,
-    name: "New York",
-    country: "Hoa Kỳ",
-    hotel: "Từ 510 khách sạn",
-    price: "Từ 25,800,000 VND",
+    name: 'New York',
+    country: 'Hoa Kỳ',
+    hotel: 'Từ 510 khách sạn',
+    price: 'Từ 25,800,000 VND',
     image:
-      "https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+      'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
   },
   {
     id: 3,
-    name: "London",
-    country: "Anh Quốc",
-    hotel: "Từ 480 khách sạn",
-    price: "Từ 21,300,000 VND",
+    name: 'London',
+    country: 'Anh Quốc',
+    hotel: 'Từ 480 khách sạn',
+    price: 'Từ 21,300,000 VND',
     image:
-      "https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+      'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
   },
   {
     id: 4,
-    name: "Dubai",
-    country: "UAE",
-    hotel: "Từ 320 khách sạn",
-    price: "Từ 18,900,000 VND",
+    name: 'Dubai',
+    country: 'UAE',
+    hotel: 'Từ 320 khách sạn',
+    price: 'Từ 18,900,000 VND',
     image:
-      "https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+      'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
   },
 ];
 
@@ -54,18 +54,18 @@ const featuredDestinations = [
 const AnimatedWorldMap = () => {
   const [mapInView, setMapInView] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
-  const [screenSize, setScreenSize] = useState<"sm" | "md" | "lg">("lg");
+  const [screenSize, setScreenSize] = useState<'sm' | 'md' | 'lg'>('lg');
 
   // Update screen size based on window width
   useEffect(() => {
     const handleResize = () => {
-      if (typeof window !== "undefined") {
+      if (typeof window !== 'undefined') {
         if (window.innerWidth < 640) {
-          setScreenSize("sm");
+          setScreenSize('sm');
         } else if (window.innerWidth < 1024) {
-          setScreenSize("md");
+          setScreenSize('md');
         } else {
-          setScreenSize("lg");
+          setScreenSize('lg');
         }
       }
     };
@@ -74,78 +74,78 @@ const AnimatedWorldMap = () => {
     handleResize();
 
     // Add event listener
-    window.addEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
 
     // Clean up
-    return () => window.removeEventListener("resize", handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   // Locations for the map with responsive positioning for different screen sizes
   const locations = [
     {
       id: 1,
-      name: "Vancouver",
+      name: 'Vancouver',
       image:
-        "https://images.pexels.com/photos/2382868/pexels-photo-2382868.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+        'https://images.pexels.com/photos/2382868/pexels-photo-2382868.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
       position: {
-        sm: { top: "25%", left: "15%" },
-        md: { top: "28%", left: "14%" },
-        lg: { top: "30%", left: "12%" },
+        sm: { top: '25%', left: '15%' },
+        md: { top: '28%', left: '14%' },
+        lg: { top: '30%', left: '12%' },
       },
     },
     {
       id: 2,
-      name: "New York",
+      name: 'New York',
       image:
-        "https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+        'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
       position: {
-        sm: { top: "28%", left: "27%" },
-        md: { top: "32%", left: "26%" },
-        lg: { top: "35%", left: "25%" },
+        sm: { top: '28%', left: '27%' },
+        md: { top: '32%', left: '26%' },
+        lg: { top: '35%', left: '25%' },
       },
     },
     {
       id: 3,
-      name: "London",
+      name: 'London',
       image:
-        "https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+        'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
       position: {
-        sm: { top: "22%", left: "45%" },
-        md: { top: "23%", left: "43%" },
-        lg: { top: "25%", left: "42%" },
+        sm: { top: '22%', left: '45%' },
+        md: { top: '23%', left: '43%' },
+        lg: { top: '25%', left: '42%' },
       },
     },
     {
       id: 4,
-      name: "Dubai",
+      name: 'Dubai',
       image:
-        "https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+        'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
       position: {
-        sm: { top: "35%", left: "60%" },
-        md: { top: "36%", left: "57%" },
-        lg: { top: "38%", left: "55%" },
+        sm: { top: '35%', left: '60%' },
+        md: { top: '36%', left: '57%' },
+        lg: { top: '38%', left: '55%' },
       },
     },
     {
       id: 5,
-      name: "Sydney",
+      name: 'Sydney',
       image:
-        "https://images.pexels.com/photos/1878293/pexels-photo-1878293.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+        'https://images.pexels.com/photos/1878293/pexels-photo-1878293.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
       position: {
-        sm: { top: "72%", left: "82%" },
-        md: { top: "71%", left: "80%" },
-        lg: { top: "70%", left: "78%" },
+        sm: { top: '72%', left: '82%' },
+        md: { top: '71%', left: '80%' },
+        lg: { top: '70%', left: '78%' },
       },
     },
     {
       id: 6,
-      name: "Tokyo",
+      name: 'Tokyo',
       image:
-        "https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+        'https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
       position: {
-        sm: { top: "29%", left: "86%" },
-        md: { top: "30%", left: "84%" },
-        lg: { top: "32%", left: "82%" },
+        sm: { top: '29%', left: '86%' },
+        md: { top: '30%', left: '84%' },
+        lg: { top: '32%', left: '82%' },
       },
     },
   ];
@@ -153,7 +153,7 @@ const AnimatedWorldMap = () => {
   // Set up intersection observer to detect when map is in view
   useEffect(() => {
     const observer = new IntersectionObserver(
-      (entries) => {
+      entries => {
         const [entry] = entries;
         if (entry.isIntersecting) {
           setMapInView(true);
@@ -202,7 +202,7 @@ const AnimatedWorldMap = () => {
                 top: location.position[screenSize].top,
                 left: location.position[screenSize].left,
                 // Ensure the location marker doesn't get cut off at the edges
-                transform: "translate(-50%, -50%)",
+                transform: 'translate(-50%, -50%)',
               }}
               initial={{ scale: 0, opacity: 0 }}
               animate={{
@@ -210,7 +210,7 @@ const AnimatedWorldMap = () => {
                 opacity: 1,
               }}
               transition={{
-                type: "spring",
+                type: 'spring',
                 stiffness: 260,
                 damping: 20,
                 delay: 0.2 + index * 0.1,
@@ -221,8 +221,8 @@ const AnimatedWorldMap = () => {
                 animate={{ scale: [1, 1.1, 1] }}
                 transition={{
                   duration: 0.5,
-                  type: "tween",
-                  ease: "easeInOut",
+                  type: 'tween',
+                  ease: 'easeInOut',
                   delay: 0.2 + index * 0.1,
                 }}
               >
@@ -244,7 +244,7 @@ const AnimatedWorldMap = () => {
                     transition={{
                       duration: 2,
                       repeat: Infinity,
-                      repeatType: "loop",
+                      repeatType: 'loop',
                     }}
                   />
                 </div>
@@ -282,7 +282,7 @@ const DestinationCard = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      whileHover={{ y: -5, boxShadow: "0 25px 30px -12px rgba(0, 0, 0, 0.2)" }}
+      whileHover={{ y: -5, boxShadow: '0 25px 30px -12px rgba(0, 0, 0, 0.2)' }}
     >
       <div className="p-2">
         <div className="relative aspect-[4/3] rounded-lg overflow-hidden">
@@ -346,7 +346,7 @@ const GlobalDestinationsSection = () => {
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
           >
             <motion.div
               initial={{ opacity: 0 }}
@@ -427,7 +427,7 @@ const GlobalDestinationsSection = () => {
         className="container mx-auto px-4"
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: "-100px" }}
+        viewport={{ once: true, margin: '-100px' }}
         transition={{ duration: 0.8 }}
       >
         <motion.div
@@ -461,7 +461,7 @@ const GlobalDestinationsSection = () => {
             className="lg:col-span-1 aspect-square relative overflow-hidden px-8 md:px-14"
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
+            viewport={{ once: true, margin: '-50px' }}
             transition={{ duration: 0.8 }}
           >
             <div className="relative h-full w-full">
@@ -479,12 +479,12 @@ const GlobalDestinationsSection = () => {
               {/* Animated dots on the map - Start with a delay after the map begins to appear */}
               <motion.div
                 className="absolute"
-                style={{ top: "37%", left: "7.5%" }}
+                style={{ top: '37%', left: '7.5%' }}
                 initial={{ scale: 0, opacity: 0 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{
-                  type: "spring",
+                  type: 'spring',
                   stiffness: 260,
                   damping: 20,
                   delay: 1.2,
@@ -498,8 +498,8 @@ const GlobalDestinationsSection = () => {
                   transition={{
                     duration: 3,
                     repeat: Infinity,
-                    repeatType: "reverse",
-                    ease: "easeInOut",
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
                   }}
                   className="w-5 h-5 bg-blue-500 rounded-full shadow-lg shadow-blue-200 flex items-center justify-center"
                 >
@@ -510,12 +510,12 @@ const GlobalDestinationsSection = () => {
               {/* Remaining dot animations with increased delays */}
               <motion.div
                 className="absolute"
-                style={{ top: "27%", left: "55%" }}
+                style={{ top: '27%', left: '55%' }}
                 initial={{ scale: 0, opacity: 0 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{
-                  type: "spring",
+                  type: 'spring',
                   stiffness: 260,
                   damping: 20,
                   delay: 1.5,
@@ -529,8 +529,8 @@ const GlobalDestinationsSection = () => {
                   transition={{
                     duration: 3,
                     repeat: Infinity,
-                    repeatType: "reverse",
-                    ease: "easeInOut",
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
                   }}
                   className="w-5 h-5 bg-orange-500 rounded-full shadow-lg shadow-orange-200 flex items-center justify-center"
                 >
@@ -540,12 +540,12 @@ const GlobalDestinationsSection = () => {
 
               <motion.div
                 className="absolute"
-                style={{ top: "57.5%", left: "50%" }}
+                style={{ top: '57.5%', left: '50%' }}
                 initial={{ scale: 0, opacity: 0 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{
-                  type: "spring",
+                  type: 'spring',
                   stiffness: 260,
                   damping: 20,
                   delay: 1.8,
@@ -559,8 +559,8 @@ const GlobalDestinationsSection = () => {
                   transition={{
                     duration: 3,
                     repeat: Infinity,
-                    repeatType: "reverse",
-                    ease: "easeInOut",
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
                   }}
                   className="w-5 h-5 bg-blue-500 rounded-full shadow-lg shadow-blue-200 flex items-center justify-center"
                 >
@@ -570,12 +570,12 @@ const GlobalDestinationsSection = () => {
 
               <motion.div
                 className="absolute"
-                style={{ top: "48%", left: "74%" }}
+                style={{ top: '48%', left: '74%' }}
                 initial={{ scale: 0, opacity: 0 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{
-                  type: "spring",
+                  type: 'spring',
                   stiffness: 260,
                   damping: 20,
                   delay: 2.1,
@@ -589,8 +589,8 @@ const GlobalDestinationsSection = () => {
                   transition={{
                     duration: 3,
                     repeat: Infinity,
-                    repeatType: "reverse",
-                    ease: "easeInOut",
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
                   }}
                   className="w-5 h-5 bg-orange-500 rounded-full shadow-lg shadow-orange-200 flex items-center justify-center"
                 >
@@ -605,7 +605,7 @@ const GlobalDestinationsSection = () => {
             className="lg:col-span-1"
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
+            viewport={{ once: true, margin: '-50px' }}
             transition={{ duration: 0.8 }}
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

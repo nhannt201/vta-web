@@ -1,9 +1,9 @@
-"use client";
-import React, { useState, useEffect } from "react";
-import { NextPage } from "next";
-import Head from "next/head";
-import { Title, Paragraph } from "@/components/atoms/Typography";
-import { siteConfig } from "@/config/site";
+'use client';
+import React, { useState, useEffect } from 'react';
+import { NextPage } from 'next';
+import Head from 'next/head';
+import { Title, Paragraph } from '@/components/atoms/Typography';
+import { siteConfig } from '@/config/site';
 
 // Removed Breadcrumb import
 import {
@@ -17,17 +17,17 @@ import {
   PhoneIcon,
   BookOpenIcon,
   LightBulbIcon,
-} from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/outline';
 
 const TermsTemplate: NextPage = () => {
-  const [activeSection, setActiveSection] = useState("section1");
+  const [activeSection, setActiveSection] = useState('section1');
 
   // Handle scroll and update active section
   useEffect(() => {
     const handleScroll = () => {
-      const sections = document.querySelectorAll("section[id]");
+      const sections = document.querySelectorAll('section[id]');
 
-      sections.forEach((section) => {
+      sections.forEach(section => {
         const sectionTop = section.getBoundingClientRect().top;
 
         if (sectionTop < 200) {
@@ -36,8 +36,8 @@ const TermsTemplate: NextPage = () => {
       });
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const scrollToSection = (sectionId: string) => {
@@ -45,60 +45,60 @@ const TermsTemplate: NextPage = () => {
     if (section) {
       window.scrollTo({
         top: section.offsetTop - 100,
-        behavior: "smooth",
+        behavior: 'smooth',
       });
     }
   };
 
   const sections = [
     {
-      id: "section1",
-      title: "Chấp nhận điều khoản",
+      id: 'section1',
+      title: 'Chấp nhận điều khoản',
       icon: <DocumentTextIcon className="w-6 h-6" />,
     },
     {
-      id: "section2",
-      title: "Thay đổi điều khoản",
+      id: 'section2',
+      title: 'Thay đổi điều khoản',
       icon: <ArrowPathIcon className="w-6 h-6" />,
     },
     {
-      id: "section3",
-      title: "Dịch vụ đặt vé và đặt phòng",
+      id: 'section3',
+      title: 'Dịch vụ đặt vé và đặt phòng',
       icon: <BookOpenIcon className="w-6 h-6" />,
     },
     {
-      id: "section4",
-      title: "Giá cả và thanh toán",
+      id: 'section4',
+      title: 'Giá cả và thanh toán',
       icon: <CurrencyDollarIcon className="w-6 h-6" />,
     },
     {
-      id: "section5",
-      title: "Chính sách hủy và hoàn tiền",
+      id: 'section5',
+      title: 'Chính sách hủy và hoàn tiền',
       icon: <ClockIcon className="w-6 h-6" />,
     },
     {
-      id: "section6",
-      title: "Tài khoản người dùng",
+      id: 'section6',
+      title: 'Tài khoản người dùng',
       icon: <UserIcon className="w-6 h-6" />,
     },
     {
-      id: "section7",
-      title: "Quyền sở hữu trí tuệ",
+      id: 'section7',
+      title: 'Quyền sở hữu trí tuệ',
       icon: <LightBulbIcon className="w-6 h-6" />,
     },
     {
-      id: "section8",
-      title: "Giới hạn trách nhiệm",
+      id: 'section8',
+      title: 'Giới hạn trách nhiệm',
       icon: <ShieldCheckIcon className="w-6 h-6" />,
     },
     {
-      id: "section9",
-      title: "Luật áp dụng và giải quyết tranh chấp",
+      id: 'section9',
+      title: 'Luật áp dụng và giải quyết tranh chấp',
       icon: <ScaleIcon className="w-6 h-6" />,
     },
     {
-      id: "section10",
-      title: "Liên hệ",
+      id: 'section10',
+      title: 'Liên hệ',
       icon: <PhoneIcon className="w-6 h-6" />,
     },
   ];
@@ -121,14 +121,14 @@ const TermsTemplate: NextPage = () => {
               Mục lục
             </h3>
             <ul className="space-y-3">
-              {sections.map((section) => (
+              {sections.map(section => (
                 <li key={section.id}>
                   <button
                     onClick={() => scrollToSection(section.id)}
                     className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${
                       activeSection === section.id
-                        ? "bg-blue-50 text-blue-600 font-medium"
-                        : "text-gray-600 hover:bg-gray-100"
+                        ? 'bg-blue-50 text-blue-600 font-medium'
+                        : 'text-gray-600 hover:bg-gray-100'
                     }`}
                   >
                     <span className="mr-2">{section.icon}</span>
@@ -142,14 +142,14 @@ const TermsTemplate: NextPage = () => {
           {/* Mobile Table of Contents */}
           <div className="lg:hidden mb-8 bg-white rounded-lg shadow-md p-4 overflow-x-auto">
             <div className="flex space-x-4">
-              {sections.map((section) => (
+              {sections.map(section => (
                 <button
                   key={section.id}
                   onClick={() => scrollToSection(section.id)}
                   className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${
                     activeSection === section.id
-                      ? "bg-blue-50 text-blue-600 font-medium"
-                      : "text-gray-600 hover:bg-gray-100"
+                      ? 'bg-blue-50 text-blue-600 font-medium'
+                      : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   <span className="mb-2">{section.icon}</span>
@@ -237,10 +237,10 @@ const TermsTemplate: NextPage = () => {
                     </Paragraph>
                     <ul className="list-none space-y-3 mb-2">
                       {[
-                        "Bạn xác nhận rằng bạn đã đọc và đồng ý với các điều khoản và điều kiện của các nhà cung cấp dịch vụ (hãng hàng không, khách sạn, công ty tour, v.v.).",
-                        "Bạn đảm bảo rằng tất cả thông tin cá nhân và thông tin thanh toán bạn cung cấp là chính xác và đầy đủ.",
-                        "Bạn chịu trách nhiệm cung cấp thông tin chính xác về hành khách, bao gồm tên đầy đủ như trong giấy tờ tùy thân được sử dụng khi đi du lịch.",
-                        "Bạn hiểu rằng một khi đặt chỗ được xác nhận và thanh toán, các quy định về thay đổi và hủy bỏ của nhà cung cấp dịch vụ sẽ được áp dụng.",
+                        'Bạn xác nhận rằng bạn đã đọc và đồng ý với các điều khoản và điều kiện của các nhà cung cấp dịch vụ (hãng hàng không, khách sạn, công ty tour, v.v.).',
+                        'Bạn đảm bảo rằng tất cả thông tin cá nhân và thông tin thanh toán bạn cung cấp là chính xác và đầy đủ.',
+                        'Bạn chịu trách nhiệm cung cấp thông tin chính xác về hành khách, bao gồm tên đầy đủ như trong giấy tờ tùy thân được sử dụng khi đi du lịch.',
+                        'Bạn hiểu rằng một khi đặt chỗ được xác nhận và thanh toán, các quy định về thay đổi và hủy bỏ của nhà cung cấp dịch vụ sẽ được áp dụng.',
                       ].map((item, index) => (
                         <li key={index} className="flex items-start">
                           <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center mt-0.5 mr-3">
@@ -299,9 +299,9 @@ const TermsTemplate: NextPage = () => {
                     <div className="bg-gray-50 p-4 rounded-lg mb-4">
                       <ul className="list-none space-y-3">
                         {[
-                          "Vé máy bay: Tùy thuộc vào chính sách của hãng hàng không. Một số vé không hoàn tiền hoặc có phí hủy cao.",
-                          "Khách sạn: Thường có thể hủy miễn phí trước một thời điểm nhất định (ví dụ: 24-48 giờ trước khi nhận phòng).",
-                          "Tour du lịch: Thường yêu cầu thông báo hủy trước và có thể áp dụng phí hủy tùy thuộc vào thời gian hủy.",
+                          'Vé máy bay: Tùy thuộc vào chính sách của hãng hàng không. Một số vé không hoàn tiền hoặc có phí hủy cao.',
+                          'Khách sạn: Thường có thể hủy miễn phí trước một thời điểm nhất định (ví dụ: 24-48 giờ trước khi nhận phòng).',
+                          'Tour du lịch: Thường yêu cầu thông báo hủy trước và có thể áp dụng phí hủy tùy thuộc vào thời gian hủy.',
                         ].map((item, index) => (
                           <li key={index} className="flex items-start">
                             <div className="h-2 w-2 rounded-full bg-blue-700 mt-2 mr-2 flex-shrink-0"></div>
@@ -413,7 +413,7 @@ const TermsTemplate: NextPage = () => {
                         <p className="font-medium">Vietnam Tickets</p>
                         <p>69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh</p>
                         <p>
-                          Email:{" "}
+                          Email:{' '}
                           <a
                             href="mailto:legal@vietnam-tickets.com"
                             className="text-blue-600 hover:underline"
@@ -422,7 +422,7 @@ const TermsTemplate: NextPage = () => {
                           </a>
                         </p>
                         <p>
-                          Điện thoại:{" "}
+                          Điện thoại:{' '}
                           <a
                             href="tel:19003173"
                             className="text-blue-600 hover:underline"

@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { UserGroupIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
-import useModalStore from "@/store/useModalStore";
-import { SlideUpModal } from "@/components/atoms/Modal";
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { UserGroupIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import useModalStore from '@/store/useModalStore';
+import { SlideUpModal } from '@/components/atoms/Modal';
 
 interface RoomsGuestPickerProps {
   rooms: number;
@@ -25,10 +25,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
   maxRooms = 10,
   maxGuests = 30,
   minGuests = 1,
-  className = "",
+  className = '',
   immediateUpdate = true,
-  id = "room-guest",
-  labelText = "Phòng & Khách",
+  id = 'room-guest',
+  labelText = 'Phòng & Khách',
 }) => {
   // Éliminer l'initialisation redondante qui crée un état asynchrone
   const [isOpen, setIsOpen] = useState(false);
@@ -42,7 +42,7 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
   // État de référence pour éviter les mises à jour inutiles
   const initialMountRef = useRef(true);
 
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
+  const setModalOpen = useModalStore(state => state.setModalOpen);
   const ref = useRef<HTMLDivElement>(null);
 
   // Détecter le mobile
@@ -53,10 +53,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     };
 
     checkIfMobile();
-    window.addEventListener("resize", checkIfMobile);
+    window.addEventListener('resize', checkIfMobile);
 
     return () => {
-      window.removeEventListener("resize", checkIfMobile);
+      window.removeEventListener('resize', checkIfMobile);
     };
   }, []);
 
@@ -105,17 +105,17 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
     };
 
     if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside);
       if (isMobile) {
-        document.body.style.overflow = "hidden";
+        document.body.style.overflow = 'hidden';
         setModalOpen(true); // Masquer FixedActionButtons
       }
     }
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
       if (isMobile && isOpen) {
-        document.body.style.overflow = "";
+        document.body.style.overflow = '';
         setModalOpen(false); // Restaurer FixedActionButtons
       }
     };
@@ -207,8 +207,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 type="button"
                 className={`w-8 h-8 rounded-full flex items-center justify-center ${
                   localRooms <= 1
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleRoomChange(-1)}
                 disabled={localRooms <= 1}
@@ -222,8 +222,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 type="button"
                 className={`w-8 h-8 rounded-full flex items-center justify-center ${
                   localRooms >= maxRooms
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleRoomChange(1)}
                 disabled={localRooms >= maxRooms}
@@ -248,8 +248,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 type="button"
                 className={`w-8 h-8 rounded-full flex items-center justify-center ${
                   localGuests <= Math.max(minGuests, localRooms)
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleGuestChange(-1)}
                 disabled={localGuests <= Math.max(minGuests, localRooms)}
@@ -263,8 +263,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 type="button"
                 className={`w-8 h-8 rounded-full flex items-center justify-center ${
                   localGuests >= maxGuests
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleGuestChange(1)}
                 disabled={localGuests >= maxGuests}
@@ -304,7 +304,7 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
           <UserGroupIcon className="h-2 w-2 sm:h-2.5 sm:w-2.5 text-blue-700" />
         </div>
         <span className="block truncate">
-          {isOpen ? localRooms : rooms} phòng, {isOpen ? localGuests : guests}{" "}
+          {isOpen ? localRooms : rooms} phòng, {isOpen ? localGuests : guests}{' '}
           khách
         </span>
         <ChevronDownIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2" />
@@ -323,8 +323,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 type="button"
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   localRooms <= 1
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleRoomChange(-1)}
                 disabled={localRooms <= 1}
@@ -338,8 +338,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 type="button"
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   localRooms >= maxRooms
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleRoomChange(1)}
                 disabled={localRooms >= maxRooms}
@@ -359,8 +359,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 type="button"
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   localGuests <= Math.max(minGuests, localRooms)
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleGuestChange(-1)}
                 disabled={localGuests <= Math.max(minGuests, localRooms)}
@@ -374,8 +374,8 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
                 type="button"
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   localGuests >= maxGuests
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleGuestChange(1)}
                 disabled={localGuests >= maxGuests}

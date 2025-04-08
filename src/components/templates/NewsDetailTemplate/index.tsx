@@ -1,15 +1,15 @@
-import React, { useEffect, useRef } from "react";
-import MainLayout from "@/components/layouts/MainLayout";
-import { newsItems } from "@/data/mock/news";
-import { getAdjacentArticles } from "@/utils/article";
-import RelatedArticlesSidebar from "./RelatedArticlesSidebar";
-import RelatedToursSection from "./RelatedToursSection";
-import ArticleHeader from "./ArticleHeader";
-import ArticleContent from "./ArticleContent";
-import ArticleFooter from "./ArticleFooter";
-import BookingCTA from "./BookingCTA";
-import MobileNewsDetailBottomNav from "@/components/molecules/MobileNewsDetailBottomNav";
-import useModalStore from "@/store/useModalStore";
+import React, { useEffect, useRef } from 'react';
+import MainLayout from '@/components/layouts/MainLayout';
+import { newsItems } from '@/data/mock/news';
+import { getAdjacentArticles } from '@/utils/article';
+import RelatedArticlesSidebar from './RelatedArticlesSidebar';
+import RelatedToursSection from './RelatedToursSection';
+import ArticleHeader from './ArticleHeader';
+import ArticleContent from './ArticleContent';
+import ArticleFooter from './ArticleFooter';
+import BookingCTA from './BookingCTA';
+import MobileNewsDetailBottomNav from '@/components/molecules/MobileNewsDetailBottomNav';
+import useModalStore from '@/store/useModalStore';
 
 const NewsDetailTemplate: React.FC = () => {
   // For demo purposes, we're using the first news item
@@ -22,7 +22,7 @@ const NewsDetailTemplate: React.FC = () => {
 
   // Set hide fixed buttons in page through modalStore
   const setHideFixedButtonsInPage = useModalStore(
-    (state) => state.setHideFixedButtonsInPage,
+    state => state.setHideFixedButtonsInPage,
   );
 
   // No longer need to hide fixed buttons completely, MobileNewsDetailBottomNav handles the visibility
@@ -36,7 +36,7 @@ const NewsDetailTemplate: React.FC = () => {
   // Initialize article content
   useEffect(() => {
     if (
-      typeof window !== "undefined" &&
+      typeof window !== 'undefined' &&
       article.content &&
       !contentInitialized.current &&
       articleContentRef.current
@@ -45,7 +45,7 @@ const NewsDetailTemplate: React.FC = () => {
 
       // Process the content
       const parser = new DOMParser();
-      const doc = parser.parseFromString(article.content, "text/html");
+      const doc = parser.parseFromString(article.content, 'text/html');
 
       // Update the article content with the processed DOM
       if (articleContentRef.current) {
@@ -64,7 +64,7 @@ const NewsDetailTemplate: React.FC = () => {
 
     updateContentHeight();
     // Update after images and content are fully loaded
-    window.addEventListener("load", updateContentHeight);
+    window.addEventListener('load', updateContentHeight);
     const resizeObserver = new ResizeObserver(updateContentHeight);
 
     if (contentRef.current) {
@@ -72,7 +72,7 @@ const NewsDetailTemplate: React.FC = () => {
     }
 
     return () => {
-      window.removeEventListener("load", updateContentHeight);
+      window.removeEventListener('load', updateContentHeight);
       resizeObserver.disconnect();
     };
   }, []);
@@ -112,7 +112,7 @@ const NewsDetailTemplate: React.FC = () => {
 
                   {/* Related Tours Section */}
                   <RelatedToursSection
-                    location={article.location || "Việt Nam"}
+                    location={article.location || 'Việt Nam'}
                     tags={article.tags}
                   />
 
@@ -136,12 +136,12 @@ const NewsDetailTemplate: React.FC = () => {
                   height:
                     contentHeight > 0
                       ? `min(${contentHeight}px, calc(100vh - 5rem))`
-                      : "auto",
+                      : 'auto',
                   overflowY:
                     contentHeight >
-                    (typeof window !== "undefined" ? window.innerHeight : 0)
-                      ? "auto"
-                      : "visible",
+                    (typeof window !== 'undefined' ? window.innerHeight : 0)
+                      ? 'auto'
+                      : 'visible',
                 }}
               >
                 <div className="space-y-4 md:space-y-6">

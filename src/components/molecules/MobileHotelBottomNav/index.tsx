@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   MagnifyingGlassIcon,
   AdjustmentsHorizontalIcon,
-} from "@heroicons/react/24/outline";
-import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
-import MobileHotelSearchPanel from "@/components/molecules/MobileHotelSearchPanel";
-import MobileHotelFilterPanel from "@/components/molecules/MobileHotelFilterPanel";
-import { FilterValues } from "@/components/molecules/FilterPanel";
-import { Dispatch, SetStateAction } from "react";
-import useModalStore from "@/store/useModalStore";
-import { AccommodationType } from "@/config/site";
+} from '@heroicons/react/24/outline';
+import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
+import MobileHotelSearchPanel from '@/components/molecules/MobileHotelSearchPanel';
+import MobileHotelFilterPanel from '@/components/molecules/MobileHotelFilterPanel';
+import { FilterValues } from '@/components/molecules/FilterPanel';
+import { Dispatch, SetStateAction } from 'react';
+import useModalStore from '@/store/useModalStore';
+import { AccommodationType } from '@/config/site';
 
 interface MobileHotelBottomNavProps {
   onSearch: (e: React.FormEvent) => void;
@@ -45,7 +45,7 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
+  const setModalOpen = useModalStore(state => state.setModalOpen);
   useEffect(() => {
     setModalOpen(isSearchModalOpen || isFilterModalOpen);
   }, [setModalOpen, isFilterModalOpen, isSearchModalOpen]);
@@ -55,7 +55,7 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
       {/* Mobile Bottom Nav */}
       <div
         className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
-        style={{ height: "64px" }}
+        style={{ height: '64px' }}
       >
         <div className="grid grid-cols-2 divide-x divide-gray-700 h-full">
           {/* Search Button */}
@@ -94,7 +94,7 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
       >
         <MobileHotelSearchPanel
           initialValues={initialSearchValues}
-          onSearch={(e) => {
+          onSearch={e => {
             onSearch(e);
             setIsSearchModalOpen(false);
           }}

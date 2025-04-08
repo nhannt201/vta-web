@@ -1,14 +1,14 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React from 'react';
+import { motion } from 'framer-motion';
 
 // Define safe positions for decorative elements
 const safePositions = {
-  topLeft: { x: "5%", y: "10%" },
-  topRight: { x: "90%", y: "15%" },
-  centerLeft: { x: "8%", y: "50%" },
-  centerRight: { x: "92%", y: "60%" },
-  bottomLeft: { x: "7%", y: "85%" },
-  bottomRight: { x: "85%", y: "90%" },
+  topLeft: { x: '5%', y: '10%' },
+  topRight: { x: '90%', y: '15%' },
+  centerLeft: { x: '8%', y: '50%' },
+  centerRight: { x: '92%', y: '60%' },
+  bottomLeft: { x: '7%', y: '85%' },
+  bottomRight: { x: '85%', y: '90%' },
 };
 
 // Create elements with cool blue tones (avoiding orange)
@@ -58,9 +58,9 @@ const circleElements = [
 ];
 
 const floatingBlurs = [
-  { id: 1, x: "15%", y: "20%", size: 180, delay: 0.5, color: "bg-blue-100" },
-  { id: 2, x: "80%", y: "70%", size: 200, delay: 1.2, color: "bg-blue-200" },
-  { id: 3, x: "60%", y: "25%", size: 160, delay: 0.8, color: "bg-blue-100" },
+  { id: 1, x: '15%', y: '20%', size: 180, delay: 0.5, color: 'bg-blue-100' },
+  { id: 2, x: '80%', y: '70%', size: 200, delay: 1.2, color: 'bg-blue-200' },
+  { id: 3, x: '60%', y: '25%', size: 160, delay: 0.8, color: 'bg-blue-100' },
 ];
 
 const patternElements = [
@@ -69,9 +69,9 @@ const patternElements = [
     element: (
       <motion.div
         className="absolute w-40 h-40 border-2 border-dashed border-blue-300 rounded-full opacity-10"
-        style={{ top: "18%", right: "10%" }}
+        style={{ top: '18%', right: '10%' }}
         animate={{ rotate: 360 }}
-        transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
       />
     ),
   },
@@ -80,7 +80,7 @@ const patternElements = [
     element: (
       <motion.div
         className="absolute w-24 h-24 border border-indigo-200 rounded-full opacity-20"
-        style={{ bottom: "15%", left: "12%" }}
+        style={{ bottom: '15%', left: '12%' }}
         animate={{
           scale: [1, 1.2, 1],
           opacity: [0.1, 0.2, 0.1],
@@ -88,7 +88,7 @@ const patternElements = [
         transition={{
           duration: 8,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
       />
     ),
@@ -98,7 +98,7 @@ const patternElements = [
     element: (
       <motion.div
         className="absolute w-32 h-32 border-2 border-blue-100 rounded-full opacity-15"
-        style={{ top: "60%", right: "15%" }}
+        style={{ top: '60%', right: '15%' }}
         animate={{
           rotate: 360,
           scale: [1, 1.1, 1],
@@ -107,12 +107,12 @@ const patternElements = [
           rotate: {
             duration: 30,
             repeat: Infinity,
-            ease: "linear",
+            ease: 'linear',
           },
           scale: {
             duration: 10,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: 'easeInOut',
           },
         }}
       />
@@ -152,7 +152,7 @@ const CircleElement = ({
       duration: 12,
       delay,
       repeat: Infinity,
-      repeatType: "reverse",
+      repeatType: 'reverse',
     }}
   />
 );
@@ -191,19 +191,19 @@ const FloatingBlur = ({
         duration: 8,
         delay,
         repeat: Infinity,
-        repeatType: "reverse",
+        repeatType: 'reverse',
       },
       y: {
         duration: 12,
         delay: delay + 1,
         repeat: Infinity,
-        repeatType: "reverse",
+        repeatType: 'reverse',
       },
       x: {
         duration: 10,
         delay: delay + 2,
         repeat: Infinity,
-        repeatType: "reverse",
+        repeatType: 'reverse',
       },
     }}
   />
@@ -213,7 +213,7 @@ export const NewsBackground = () => {
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden">
       {/* Large floating blur elements */}
-      {floatingBlurs.map((blur) => (
+      {floatingBlurs.map(blur => (
         <FloatingBlur
           key={blur.id}
           size={blur.size}
@@ -225,7 +225,7 @@ export const NewsBackground = () => {
       ))}
 
       {/* Decorative circles with animation */}
-      {circleElements.map((circle) => (
+      {circleElements.map(circle => (
         <CircleElement
           key={circle.id}
           size={circle.size}
@@ -237,15 +237,15 @@ export const NewsBackground = () => {
       ))}
 
       {/* Pattern elements */}
-      {patternElements.map((pattern) => pattern.element)}
+      {patternElements.map(pattern => pattern.element)}
 
       {/* Subtle grid pattern overlay */}
       <div
         className="absolute inset-0 bg-gradient-to-b from-transparent to-white/10 opacity-30 z-0"
         style={{
-          backgroundSize: "30px 30px",
+          backgroundSize: '30px 30px',
           backgroundImage:
-            "linear-gradient(to right, rgba(200, 220, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(200, 220, 255, 0.05) 1px, transparent 1px)",
+            'linear-gradient(to right, rgba(200, 220, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(200, 220, 255, 0.05) 1px, transparent 1px)',
         }}
       />
     </div>

@@ -1,7 +1,7 @@
-import React, { useRef, useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
+import React, { useRef, useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import Image from 'next/image';
+import Link from 'next/link';
 import {
   FireIcon,
   ChevronRightIcon,
@@ -9,8 +9,8 @@ import {
   EyeIcon,
   ArrowRightIcon,
   CalendarIcon,
-} from "@heroicons/react/24/outline";
-import { NewsContentItem } from "@/types/content";
+} from '@heroicons/react/24/outline';
+import { NewsContentItem } from '@/types/content';
 
 interface MobileHotNewsCarouselProps {
   hotNews: NewsContentItem[];
@@ -36,7 +36,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
 
       if (isAutoPlaying && hotNews.length > 1) {
         autoPlayTimerRef.current = setInterval(() => {
-          setActiveIndex((prev) => (prev + 1) % hotNews.length);
+          setActiveIndex(prev => (prev + 1) % hotNews.length);
         }, 5000); // Change slide every 5 seconds
       }
     };
@@ -53,7 +53,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
 
   const nextSlide = () => {
     if (!hotNews.length) return;
-    setActiveIndex((prev) => (prev + 1) % hotNews.length);
+    setActiveIndex(prev => (prev + 1) % hotNews.length);
     // Pause autoplay temporarily when manually navigating
     setIsAutoPlaying(false);
     setTimeout(() => setIsAutoPlaying(true), 5000);
@@ -61,7 +61,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
 
   const prevSlide = () => {
     if (!hotNews.length) return;
-    setActiveIndex((prev) => (prev - 1 + hotNews.length) % hotNews.length);
+    setActiveIndex(prev => (prev - 1 + hotNews.length) % hotNews.length);
     // Pause autoplay temporarily when manually navigating
     setIsAutoPlaying(false);
     setTimeout(() => setIsAutoPlaying(true), 5000);
@@ -87,7 +87,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
             animate={{ rotate: 10 }}
             transition={{
               repeat: Infinity,
-              repeatType: "reverse",
+              repeatType: 'reverse',
               duration: 0.5,
             }}
           >
@@ -113,7 +113,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
           className="flex transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${activeIndex * 100}%)` }}
         >
-          {hotNews.map((news) => (
+          {hotNews.map(news => (
             <div key={news.id} className="w-full flex-shrink-0 relative">
               <div className="relative h-60 sm:h-64 w-full">
                 <Image
@@ -161,7 +161,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
                     </p>
 
                     <Link
-                      href={`/${news.slug.join("/")}`}
+                      href={`/${news.slug.join('/')}`}
                       className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-medium hover:bg-white/30 transition-colors"
                     >
                       Đọc tiếp
@@ -184,8 +184,8 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
                 transition-all rounded-sm
                 ${
                   activeIndex === index
-                    ? "w-5 h-1 bg-white"
-                    : "w-1.5 h-1 bg-white/40 hover:bg-white/60"
+                    ? 'w-5 h-1 bg-white'
+                    : 'w-1.5 h-1 bg-white/40 hover:bg-white/60'
                 }
               `}
               aria-label={`Go to slide ${index + 1}`}

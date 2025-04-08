@@ -1,13 +1,13 @@
-import React from "react";
-import Image from "next/image";
+import React from 'react';
+import Image from 'next/image';
 import {
   UserGroupIcon,
   HomeModernIcon,
   ArrowRightIcon,
-} from "@heroicons/react/24/outline";
-import { RoomContent } from "@/types/content";
-import { getAmenityIcon } from "@/utils/iconUtils";
-import { SlideUpModal, CenterModal } from "@/components/atoms/Modal";
+} from '@heroicons/react/24/outline';
+import { RoomContent } from '@/types/content';
+import { getAmenityIcon } from '@/utils/iconUtils';
+import { SlideUpModal, CenterModal } from '@/components/atoms/Modal';
 
 interface RoomDetailModalProps {
   isOpen: boolean;
@@ -28,7 +28,7 @@ const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
 
   // Consistent icon rendering
   const renderAmenityIcon = (amenity: string) => {
-    return getAmenityIcon(amenity, "sm", true); // true for consistent color
+    return getAmenityIcon(amenity, 'sm', true); // true for consistent color
   };
 
   // Mobile content
@@ -232,7 +232,7 @@ const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                   key={index}
                   className="flex items-center py-1.5 px-2 bg-gray-50 rounded-md"
                 >
-                  <div className="mr-2">{getAmenityIcon(amenity, "sm")}</div>
+                  <div className="mr-2">{getAmenityIcon(amenity, 'sm')}</div>
                   <span className="text-sm text-gray-700">{amenity}</span>
                 </div>
               ))}
@@ -253,7 +253,7 @@ const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
           {/* Contact support section */}
           <div className="bg-blue-50 p-3 rounded-lg">
             <p className="text-sm text-blue-800">
-              Cần hỗ trợ đặt phòng? Gọi{" "}
+              Cần hỗ trợ đặt phòng? Gọi{' '}
               <span className="font-bold">19003173</span>
             </p>
           </div>

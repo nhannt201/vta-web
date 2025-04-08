@@ -1,4 +1,4 @@
-export type ContentType = "hotel" | "news";
+export type ContentType = 'hotel' | 'news';
 
 export interface BaseContent {
   id: string | number;

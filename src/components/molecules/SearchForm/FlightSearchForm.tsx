@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { format } from 'date-fns';
 import {
   MagnifyingGlassIcon,
   ArrowsRightLeftIcon,
-} from "@heroicons/react/24/outline";
-import Button from "../../atoms/Button";
-import DateRangePicker from "../../molecules/DateRangePicker";
-import { useSearchForm } from "./SearchFormContext";
-import { airports } from "@/config/site";
-import { formStyles } from "@/styles/formStyles";
-import AirportInput from "./AirportInput";
-import PassengersSelect from "./PassengersSelect";
+} from '@heroicons/react/24/outline';
+import Button from '../../atoms/Button';
+import DateRangePicker from '../../molecules/DateRangePicker';
+import { useSearchForm } from './SearchFormContext';
+import { airports } from '@/config/site';
+import { formStyles } from '@/styles/formStyles';
+import AirportInput from './AirportInput';
+import PassengersSelect from './PassengersSelect';
 
 interface FlightSearchFormProps {
   showTripType?: boolean;
@@ -55,10 +55,10 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
     };
 
     checkMobileView();
-    window.addEventListener("resize", checkMobileView);
+    window.addEventListener('resize', checkMobileView);
 
     return () => {
-      window.removeEventListener("resize", checkMobileView);
+      window.removeEventListener('resize', checkMobileView);
     };
   }, []);
 
@@ -93,13 +93,13 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
 
     // Prepare flight search data
     const searchData = {
-      searchType: "flight",
+      searchType: 'flight',
       tripType,
       origin,
       destination,
-      departDate: format(departDate, "yyyy-MM-dd"),
+      departDate: format(departDate, 'yyyy-MM-dd'),
       returnDate:
-        tripType === "roundtrip" ? format(returnDate, "yyyy-MM-dd") : undefined,
+        tripType === 'roundtrip' ? format(returnDate, 'yyyy-MM-dd') : undefined,
       passengers,
     };
 
@@ -121,8 +121,8 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                 type="radio"
                 name="tripType"
                 value="roundtrip"
-                checked={tripType === "roundtrip"}
-                onChange={() => setTripType("roundtrip")}
+                checked={tripType === 'roundtrip'}
+                onChange={() => setTripType('roundtrip')}
                 className="form-radio h-3 w-3 sm:h-4 sm:w-4 text-blue-600"
               />
               <span className="ml-1 sm:ml-2 text-xs sm:text-sm">Khứ hồi</span>
@@ -132,8 +132,8 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                 type="radio"
                 name="tripType"
                 value="oneway"
-                checked={tripType === "oneway"}
-                onChange={() => setTripType("oneway")}
+                checked={tripType === 'oneway'}
+                onChange={() => setTripType('oneway')}
                 className="form-radio h-3 w-3 sm:h-4 sm:w-4 text-blue-600"
               />
               <span className="ml-1 sm:ml-2 text-xs sm:text-sm">Một chiều</span>
@@ -148,7 +148,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
         <AirportInput
           value={origin}
           onChange={setOrigin}
-          onSelect={(airport) => setSelectedOriginAirport(airport)}
+          onSelect={airport => setSelectedOriginAirport(airport)}
           placeholder="Thành phố hoặc sân bay"
           label="Điểm đi"
           airports={airports}
@@ -167,7 +167,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
         >
           <ArrowsRightLeftIcon
             className={`h-3.5 w-3.5 text-blue-600 transition-transform duration-300 ${
-              isSwapping ? "rotate-180" : ""
+              isSwapping ? 'rotate-180' : ''
             }`}
           />
         </button>
@@ -176,7 +176,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
         <AirportInput
           value={destination}
           onChange={setDestination}
-          onSelect={(airport) => setSelectedDestinationAirport(airport)}
+          onSelect={airport => setSelectedDestinationAirport(airport)}
           placeholder="Thành phố hoặc sân bay"
           label="Điểm đến"
           airports={airports}
@@ -192,9 +192,9 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
         {/* Date Range Picker */}
         <div className="relative">
           <DateRangePicker
-            mode={tripType === "oneway" ? "single" : "range"}
+            mode={tripType === 'oneway' ? 'single' : 'range'}
             startDate={departDate}
-            endDate={tripType === "roundtrip" ? returnDate : undefined}
+            endDate={tripType === 'roundtrip' ? returnDate : undefined}
             onChange={handleDateChange}
             minDate={new Date()}
             startPlaceholder="Ngày đi"
@@ -208,8 +208,8 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           onChange={setPassengers}
           label="Hành khách"
           isMobileView={isMobileView}
-          isOpen={openDropdown === "flightPassengers"}
-          onToggle={() => toggleDropdown("flightPassengers")}
+          isOpen={openDropdown === 'flightPassengers'}
+          onToggle={() => toggleDropdown('flightPassengers')}
           dropdownId="flightPassengers"
         />
       </div>

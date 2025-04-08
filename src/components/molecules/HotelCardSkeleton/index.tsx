@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 interface HotelCardSkeletonProps {
   // Optional props for customization
@@ -6,7 +6,7 @@ interface HotelCardSkeletonProps {
 }
 
 const HotelCardSkeleton: React.FC<HotelCardSkeletonProps> = ({
-  className = "",
+  className = '',
 }) => {
   return (
     <div

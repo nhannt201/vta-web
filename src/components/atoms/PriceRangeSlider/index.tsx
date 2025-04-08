@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 interface PriceRangeSliderProps {
   min: number;
@@ -15,10 +15,10 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
   value,
   onChange,
   step = 100000,
-  className = "",
+  className = '',
 }) => {
   const [localValue, setLocalValue] = useState<[number, number]>(value);
-  const [dragging, setDragging] = useState<"min" | "max" | null>(null);
+  const [dragging, setDragging] = useState<'min' | 'max' | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const minThumbRef = useRef<HTMLDivElement>(null);
   const maxThumbRef = useRef<HTMLDivElement>(null);
@@ -52,7 +52,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
   const maxThumbPosition = valueToPercent(localValue[1]);
 
   // Start dragging a thumb
-  const startDrag = (type: "min" | "max") => () => {
+  const startDrag = (type: 'min' | 'max') => () => {
     setDragging(type);
   };
 
@@ -75,7 +75,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
       const newValue = percentToValue(percentage);
 
       // Update the appropriate thumb while maintaining min/max order
-      if (dragging === "min") {
+      if (dragging === 'min') {
         if (newValue < localValue[1]) {
           setLocalValue([newValue, localValue[1]]);
         }
@@ -108,19 +108,19 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
     };
 
     if (dragging) {
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("touchmove", handleTouchMove, {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('touchmove', handleTouchMove, {
         passive: true,
       });
-      document.addEventListener("mouseup", endDrag);
-      document.addEventListener("touchend", endDrag);
+      document.addEventListener('mouseup', endDrag);
+      document.addEventListener('touchend', endDrag);
     }
 
     return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("touchmove", handleTouchMove);
-      document.removeEventListener("mouseup", endDrag);
-      document.removeEventListener("touchend", endDrag);
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('touchmove', handleTouchMove);
+      document.removeEventListener('mouseup', endDrag);
+      document.removeEventListener('touchend', endDrag);
     };
   }, [dragging, handleDrag, localValue, onChange]);
 
@@ -168,20 +168,20 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
       <div
         ref={minThumbRef}
         className={`absolute w-6 h-6 bg-white border-2 border-blue-500 rounded-full top-1/2 transform -translate-x-1/2 -translate-y-1/2 cursor-pointer 
-        ${dragging === "min" ? "z-20 ring-2 ring-blue-300" : "z-10"}`}
+        ${dragging === 'min' ? 'z-20 ring-2 ring-blue-300' : 'z-10'}`}
         style={{ left: `${minThumbPosition}%` }}
-        onMouseDown={startDrag("min")}
-        onTouchStart={startDrag("min")}
+        onMouseDown={startDrag('min')}
+        onTouchStart={startDrag('min')}
       />
 
       {/* Maximum thumb */}
       <div
         ref={maxThumbRef}
         className={`absolute w-6 h-6 bg-white border-2 border-blue-500 rounded-full top-1/2 transform -translate-x-1/2 -translate-y-1/2 cursor-pointer 
-        ${dragging === "max" ? "z-20 ring-2 ring-blue-300" : "z-10"}`}
+        ${dragging === 'max' ? 'z-20 ring-2 ring-blue-300' : 'z-10'}`}
         style={{ left: `${maxThumbPosition}%` }}
-        onMouseDown={startDrag("max")}
-        onTouchStart={startDrag("max")}
+        onMouseDown={startDrag('max')}
+        onTouchStart={startDrag('max')}
       />
     </div>
   );

@@ -1,27 +1,27 @@
-import React, { useState, useEffect, useRef } from "react";
-import { NewsContentItem } from "@/types/content";
-import MainLayout from "@/components/layouts/MainLayout";
-import { newsItems } from "@/data/mock/news";
-import EmailSubscription from "./EmailSubscription";
-import NewsByCategorySection from "./NewsByCategorySection";
-import PageHeader from "./PageHeader";
-import MobileHotNewsCarousel from "./MobileHotNewsCarousel";
-import MobileHotNewsCompactRow from "./MobileHotNewsCompactRow";
-import useModalStore from "@/store/useModalStore";
-import MobileNewsBottomNav from "@/components/molecules/MobileNewsBottomNav";
-import HorizontalCategoryNav from "./HorizontalCategoryNav";
-import ModernHotNewsSection from "./ModernHotNewsSection";
+import React, { useState, useEffect, useRef } from 'react';
+import { NewsContentItem } from '@/types/content';
+import MainLayout from '@/components/layouts/MainLayout';
+import { newsItems } from '@/data/mock/news';
+import EmailSubscription from './EmailSubscription';
+import NewsByCategorySection from './NewsByCategorySection';
+import PageHeader from './PageHeader';
+import MobileHotNewsCarousel from './MobileHotNewsCarousel';
+import MobileHotNewsCompactRow from './MobileHotNewsCompactRow';
+import useModalStore from '@/store/useModalStore';
+import MobileNewsBottomNav from '@/components/molecules/MobileNewsBottomNav';
+import HorizontalCategoryNav from './HorizontalCategoryNav';
+import ModernHotNewsSection from './ModernHotNewsSection';
 
 const NewsTemplate: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState("Tin hot");
+  const [activeCategory, setActiveCategory] = useState('Tin hot');
   const [isMobileView, setIsMobileView] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
+  const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
 
   // Filter hot news articles
   const hotNews = newsItems
-    .filter((item) => item.isHot === true)
+    .filter(item => item.isHot === true)
     .sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
 
   // Check for mobile/tablet view and manage FixedActionButtons visibility
@@ -35,19 +35,19 @@ const NewsTemplate: React.FC = () => {
 
       if (tabletWidth) {
         // Hide fixed buttons on tablet and mobile
-        setButtonsPosition("top");
+        setButtonsPosition('top');
         useModalStore.getState().setShowFixedButtons(false);
       } else {
         // Show fixed buttons on desktop (>1024px)
-        setButtonsPosition("bottom");
+        setButtonsPosition('bottom');
         useModalStore.getState().setShowFixedButtons(true);
       }
     };
 
     checkViewport();
-    window.addEventListener("resize", checkViewport);
+    window.addEventListener('resize', checkViewport);
     return () => {
-      window.removeEventListener("resize", checkViewport);
+      window.removeEventListener('resize', checkViewport);
       // Reset to default state on unmount
       useModalStore.getState().setShowFixedButtons(true);
     };
@@ -55,7 +55,7 @@ const NewsTemplate: React.FC = () => {
 
   // Group news by category
   const newsByCategory: Record<string, NewsContentItem[]> = {};
-  newsItems.forEach((item) => {
+  newsItems.forEach(item => {
     if (!newsByCategory[item.category]) {
       newsByCategory[item.category] = [];
     }
@@ -63,19 +63,19 @@ const NewsTemplate: React.FC = () => {
   });
 
   // All unique categories
-  const allCategories = ["Tin hot", ...Object.keys(newsByCategory)];
+  const allCategories = ['Tin hot', ...Object.keys(newsByCategory)];
 
   // Scroll to category section when clicking on navigation
   const scrollToCategory = (category: string) => {
-    if (category === "Tin hot") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (category === 'Tin hot') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
     const element = categoryRefs.current[category];
     if (element) {
       const offset = element.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top: offset, behavior: "smooth" });
+      window.scrollTo({ top: offset, behavior: 'smooth' });
     }
   };
 
@@ -86,12 +86,12 @@ const NewsTemplate: React.FC = () => {
 
       // Check if we're at the top of the page
       if (scrollPosition < 300) {
-        setActiveCategory("Tin hot");
+        setActiveCategory('Tin hot');
         return;
       }
 
       // Find which category section is currently visible
-      let currentCategory = "Tin hot";
+      let currentCategory = 'Tin hot';
       Object.entries(categoryRefs.current).forEach(([category, element]) => {
         if (element) {
           const { top, bottom } = element.getBoundingClientRect();
@@ -104,8 +104,8 @@ const NewsTemplate: React.FC = () => {
       setActiveCategory(currentCategory);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
@@ -117,7 +117,7 @@ const NewsTemplate: React.FC = () => {
       <HorizontalCategoryNav
         categories={allCategories}
         activeCategory={activeCategory}
-        onCategoryClick={(category) => {
+        onCategoryClick={category => {
           setActiveCategory(category);
           scrollToCategory(category);
         }}
@@ -167,7 +167,7 @@ const NewsTemplate: React.FC = () => {
         <MobileNewsBottomNav
           categories={Object.keys(newsByCategory)}
           activeCategory={activeCategory}
-          onCategoryChange={(category) => {
+          onCategoryChange={category => {
             setActiveCategory(category);
             scrollToCategory(category);
           }}

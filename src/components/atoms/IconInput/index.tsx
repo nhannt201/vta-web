@@ -1,5 +1,5 @@
-import React, { forwardRef } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import React, { forwardRef } from 'react';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 
 export interface IconInputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -15,8 +15,8 @@ const IconInput = forwardRef<HTMLInputElement, IconInputProps>(
       icon,
       onClear,
       showClearButton = false,
-      className = "",
-      containerClassName = "",
+      className = '',
+      containerClassName = '',
       ...props
     },
     ref,
@@ -47,6 +47,6 @@ const IconInput = forwardRef<HTMLInputElement, IconInputProps>(
   },
 );
 
-IconInput.displayName = "IconInput";
+IconInput.displayName = 'IconInput';
 
 export default IconInput;

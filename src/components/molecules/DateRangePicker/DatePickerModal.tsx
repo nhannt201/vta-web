@@ -1,8 +1,8 @@
-import React from "react";
-import { DatePickerModalProps } from "./types";
-import MobileCalendar from "./MobileCalendar";
-import DesktopCalendar from "./DesktopCalendar";
-import { CenterModal, SlideUpModal } from "@/components/atoms/Modal";
+import React from 'react';
+import { DatePickerModalProps } from './types';
+import MobileCalendar from './MobileCalendar';
+import DesktopCalendar from './DesktopCalendar';
+import { CenterModal, SlideUpModal } from '@/components/atoms/Modal';
 
 const DatePickerModal: React.FC<DatePickerModalProps> = ({
   isOpen,

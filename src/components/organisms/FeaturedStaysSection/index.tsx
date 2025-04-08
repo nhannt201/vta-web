@@ -1,9 +1,9 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { HomeModernIcon, SparklesIcon } from "@heroicons/react/24/solid";
-import { ClockIcon, UserGroupIcon } from "@heroicons/react/24/solid";
-import Button from "../../atoms/Button";
-import CarouselSection from "../../molecules/CarouselSection";
+import React from 'react';
+import { motion } from 'framer-motion';
+import { HomeModernIcon, SparklesIcon } from '@heroicons/react/24/solid';
+import { ClockIcon, UserGroupIcon } from '@heroicons/react/24/solid';
+import Button from '../../atoms/Button';
+import CarouselSection from '../../molecules/CarouselSection';
 import {
   BaseCard,
   ContentRow,
@@ -12,91 +12,91 @@ import {
   DiscountBadge,
   BottomImageBar,
   IconContent,
-} from "../../molecules/CardTemplates";
-import { StayCardData } from "@/types/components";
+} from '../../molecules/CardTemplates';
+import { StayCardData } from '@/types/components';
 
 // Expanded mock data for featured stays
 const featuredStays: StayCardData[] = [
   {
-    id: "hotel-1",
-    name: "Vinpearl Resort & Spa Ha Long",
-    location: "Hạ Long, Quảng Ninh",
+    id: 'hotel-1',
+    name: 'Vinpearl Resort & Spa Ha Long',
+    location: 'Hạ Long, Quảng Ninh',
     description:
-      "Khu nghỉ dưỡng 5 sao nằm trên bán đảo Rều, tầm nhìn tuyệt đẹp ra vịnh Hạ Long với bãi biển riêng.",
-    price: "3.500.000₫",
-    originalPrice: "4.650.000₫",
+      'Khu nghỉ dưỡng 5 sao nằm trên bán đảo Rều, tầm nhìn tuyệt đẹp ra vịnh Hạ Long với bãi biển riêng.',
+    price: '3.500.000₫',
+    originalPrice: '4.650.000₫',
     rating: 4.8,
-    amenities: ["Hồ bơi", "Spa", "Phòng gym", "Nhà hàng", "Bar"],
-    image: "https://picsum.photos/800/500?random=50",
-    discount: "25%",
-    duration: "2 đêm",
-    guests: "2 người",
+    amenities: ['Hồ bơi', 'Spa', 'Phòng gym', 'Nhà hàng', 'Bar'],
+    image: 'https://picsum.photos/800/500?random=50',
+    discount: '25%',
+    duration: '2 đêm',
+    guests: '2 người',
   },
   {
-    id: "hotel-2",
-    name: "InterContinental Danang Sun Peninsula Resort",
-    location: "Đà Nẵng",
+    id: 'hotel-2',
+    name: 'InterContinental Danang Sun Peninsula Resort',
+    location: 'Đà Nẵng',
     description:
-      "Khu nghỉ dưỡng sang trọng được thiết kế bởi Bill Bensley, nằm trên Bán đảo Sơn Trà với tầm nhìn ra biển.",
-    price: "5.600.000₫",
-    originalPrice: "7.000.000₫",
+      'Khu nghỉ dưỡng sang trọng được thiết kế bởi Bill Bensley, nằm trên Bán đảo Sơn Trà với tầm nhìn ra biển.',
+    price: '5.600.000₫',
+    originalPrice: '7.000.000₫',
     rating: 4.9,
     amenities: [
-      "Bãi biển riêng",
-      "Spa",
-      "Nhà hàng sao Michelin",
-      "Dịch vụ đưa đón sân bay",
+      'Bãi biển riêng',
+      'Spa',
+      'Nhà hàng sao Michelin',
+      'Dịch vụ đưa đón sân bay',
     ],
-    image: "https://picsum.photos/800/500?random=51",
-    discount: "20%",
-    duration: "3 đêm",
-    guests: "2 người",
+    image: 'https://picsum.photos/800/500?random=51',
+    discount: '20%',
+    duration: '3 đêm',
+    guests: '2 người',
     featured: true,
   },
   {
-    id: "hotel-3",
-    name: "Six Senses Ninh Van Bay",
-    location: "Nha Trang, Khánh Hòa",
+    id: 'hotel-3',
+    name: 'Six Senses Ninh Van Bay',
+    location: 'Nha Trang, Khánh Hòa',
     description:
-      "Biệt thự trên vách đá với hồ bơi riêng, nằm ẩn mình trong vịnh Ninh Vân với phong cảnh tuyệt đẹp.",
-    price: "7.200.000₫",
-    originalPrice: "8.470.000₫",
+      'Biệt thự trên vách đá với hồ bơi riêng, nằm ẩn mình trong vịnh Ninh Vân với phong cảnh tuyệt đẹp.',
+    price: '7.200.000₫',
+    originalPrice: '8.470.000₫',
     rating: 4.9,
-    amenities: ["Hồ bơi riêng", "Spa", "Yoga", "Lặn biển", "Ẩm thực hữu cơ"],
-    image: "https://picsum.photos/800/500?random=52",
-    discount: "15%",
-    duration: "2 đêm",
-    guests: "2 người",
+    amenities: ['Hồ bơi riêng', 'Spa', 'Yoga', 'Lặn biển', 'Ẩm thực hữu cơ'],
+    image: 'https://picsum.photos/800/500?random=52',
+    discount: '15%',
+    duration: '2 đêm',
+    guests: '2 người',
   },
   {
-    id: "hotel-4",
-    name: "Amanoi Resort",
-    location: "Ninh Thuận",
+    id: 'hotel-4',
+    name: 'Amanoi Resort',
+    location: 'Ninh Thuận',
     description:
-      "Khu nghỉ dưỡng cao cấp nằm trong Vườn Quốc gia Núi Chúa, với kiến trúc hiện đại hòa quyện cùng thiên nhiên.",
-    price: "9.800.000₫",
-    originalPrice: "10.890.000₫",
+      'Khu nghỉ dưỡng cao cấp nằm trong Vườn Quốc gia Núi Chúa, với kiến trúc hiện đại hòa quyện cùng thiên nhiên.',
+    price: '9.800.000₫',
+    originalPrice: '10.890.000₫',
     rating: 4.9,
-    amenities: ["Spa", "Yoga", "Bãi biển riêng", "Nhà hàng hữu cơ", "Câu cá"],
-    image: "https://picsum.photos/800/500?random=53",
-    discount: "10%",
-    duration: "3 đêm",
-    guests: "2 người",
+    amenities: ['Spa', 'Yoga', 'Bãi biển riêng', 'Nhà hàng hữu cơ', 'Câu cá'],
+    image: 'https://picsum.photos/800/500?random=53',
+    discount: '10%',
+    duration: '3 đêm',
+    guests: '2 người',
   },
   {
-    id: "hotel-5",
-    name: "JW Marriott Phu Quoc Emerald Bay",
-    location: "Phú Quốc, Kiên Giang",
+    id: 'hotel-5',
+    name: 'JW Marriott Phu Quoc Emerald Bay',
+    location: 'Phú Quốc, Kiên Giang',
     description:
-      "Khu nghỉ dưỡng sang trọng lấy cảm hứng từ trường đại học hư cấu Lamarck, thiết kế bởi Bill Bensley.",
-    price: "6.300.000₫",
-    originalPrice: "8.080.000₫",
+      'Khu nghỉ dưỡng sang trọng lấy cảm hứng từ trường đại học hư cấu Lamarck, thiết kế bởi Bill Bensley.',
+    price: '6.300.000₫',
+    originalPrice: '8.080.000₫',
     rating: 4.8,
-    amenities: ["Hồ bơi", "Spa", "Bãi biển riêng", "Phòng gym", "Bar cocktail"],
-    image: "https://picsum.photos/800/500?random=54",
-    discount: "22%",
-    duration: "2 đêm",
-    guests: "2 người",
+    amenities: ['Hồ bơi', 'Spa', 'Bãi biển riêng', 'Phòng gym', 'Bar cocktail'],
+    image: 'https://picsum.photos/800/500?random=54',
+    discount: '22%',
+    duration: '2 đêm',
+    guests: '2 người',
     featured: true,
   },
 ];
@@ -115,7 +115,7 @@ const AnimatedLuxuryIcon = () => {
         transition={{
           duration: 2,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
       />
 
@@ -129,7 +129,7 @@ const AnimatedLuxuryIcon = () => {
         transition={{
           duration: 2.5,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
           delay: 0.3,
         }}
       />
@@ -145,7 +145,7 @@ const AnimatedLuxuryIcon = () => {
         transition={{
           duration: 2,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
       >
         <SparklesIcon className="h-6 w-6 text-yellow-500" />
@@ -158,7 +158,7 @@ const AnimatedLuxuryIcon = () => {
         transition={{
           duration: 2,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
       >
         <HomeModernIcon className="h-10 w-10 text-blue-600" />

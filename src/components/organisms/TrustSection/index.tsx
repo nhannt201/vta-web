@@ -1,38 +1,38 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React from 'react';
+import { motion } from 'framer-motion';
 import {
   UserGroupIcon,
   GlobeAltIcon,
   PaperAirplaneIcon,
   ClockIcon,
-} from "@heroicons/react/24/outline";
-import { Title, Subtitle } from "../../atoms/Typography";
+} from '@heroicons/react/24/outline';
+import { Title, Subtitle } from '../../atoms/Typography';
 
 // Simplified stats items with only essential content
 const statsItems = [
   {
     icon: <UserGroupIcon className="w-8 h-8" />,
-    count: "150K+",
-    label: "Khách hàng",
-    color: "from-blue-600 to-blue-400",
+    count: '150K+',
+    label: 'Khách hàng',
+    color: 'from-blue-600 to-blue-400',
   },
   {
     icon: <GlobeAltIcon className="w-8 h-8" />,
-    count: "500+",
-    label: "Điểm đến",
-    color: "from-blue-600 to-blue-500", // Made more vibrant
+    count: '500+',
+    label: 'Điểm đến',
+    color: 'from-blue-600 to-blue-500', // Made more vibrant
   },
   {
     icon: <PaperAirplaneIcon className="w-8 h-8 rotate-45" />,
-    count: "25+",
-    label: "Đối tác hàng không",
-    color: "from-blue-700 to-blue-500",
+    count: '25+',
+    label: 'Đối tác hàng không',
+    color: 'from-blue-700 to-blue-500',
   },
   {
     icon: <ClockIcon className="w-8 h-8" />,
-    count: "15+",
-    label: "Năm kinh nghiệm",
-    color: "from-blue-800 to-blue-600",
+    count: '15+',
+    label: 'Năm kinh nghiệm',
+    color: 'from-blue-800 to-blue-600',
   },
 ];
 
@@ -57,7 +57,7 @@ const TrustSection: React.FC = () => {
           <motion.div
             className="hidden md:block h-1 bg-blue-300 rounded-full"
             initial={{ width: 0 }}
-            whileInView={{ width: "100px" }}
+            whileInView={{ width: '100px' }}
             viewport={{ once: true }}
             transition={{ duration: 1 }}
           />
@@ -70,11 +70,11 @@ const TrustSection: React.FC = () => {
               className="bg-white rounded-xl shadow-lg overflow-hidden"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
+              viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               whileHover={{
                 y: -5,
-                boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
                 transition: { duration: 0.2 },
               }}
             >
@@ -91,7 +91,7 @@ const TrustSection: React.FC = () => {
                     whileInView={{ scale: 1 }}
                     viewport={{ once: true }}
                     transition={{
-                      type: "spring",
+                      type: 'spring',
                       stiffness: 200,
                       delay: 0.2 + index * 0.1,
                     }}

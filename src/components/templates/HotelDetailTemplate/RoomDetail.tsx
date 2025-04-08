@@ -1,14 +1,14 @@
-import React from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
+import React from 'react';
+import { motion } from 'framer-motion';
+import Image from 'next/image';
 import {
   XMarkIcon,
   UserGroupIcon,
   HomeModernIcon,
   ArrowRightIcon,
-} from "@heroicons/react/24/outline";
-import { RoomContent } from "@/types/content";
-import { getAmenityIcon } from "@/utils/iconUtils";
+} from '@heroicons/react/24/outline';
+import { RoomContent } from '@/types/content';
+import { getAmenityIcon } from '@/utils/iconUtils';
 
 interface RoomDetailProps {
   room: RoomContent;
@@ -26,7 +26,7 @@ const RoomDetail: React.FC<RoomDetailProps> = ({
   // Using consistent blue color for all amenity icons
   const renderAmenityIcon = (
     amenity: string,
-    size: "sm" | "md" | "lg" = "sm",
+    size: 'sm' | 'md' | 'lg' = 'sm',
   ) => {
     return getAmenityIcon(amenity, size, true); // true to use consistent colors
   };
@@ -35,11 +35,11 @@ const RoomDetail: React.FC<RoomDetailProps> = ({
     return (
       <motion.div
         className="fixed bottom-0 inset-x-0 bg-white rounded-t-2xl max-h-[90vh] overflow-auto"
-        initial={{ y: "100%" }}
+        initial={{ y: '100%' }}
         animate={{ y: 0 }}
-        exit={{ y: "100%" }}
-        transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        onClick={(e) => e.stopPropagation()}
+        exit={{ y: '100%' }}
+        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+        onClick={e => e.stopPropagation()}
       >
         {/* Mobile header with close button */}
         <div className="sticky top-0 z-10 bg-white border-b border-gray-200 flex justify-between items-center p-4">
@@ -169,7 +169,7 @@ const RoomDetail: React.FC<RoomDetailProps> = ({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.2 }}
-      onClick={(e) => e.stopPropagation()}
+      onClick={e => e.stopPropagation()}
     >
       {/* Header */}
       <div className="flex justify-between items-center p-4 border-b border-gray-200 bg-gray-50">
@@ -294,7 +294,7 @@ const RoomDetail: React.FC<RoomDetailProps> = ({
               {/* Contact support section */}
               <div className="bg-blue-50 p-3 rounded-lg">
                 <p className="text-sm text-blue-800">
-                  Cần hỗ trợ đặt phòng? Gọi{" "}
+                  Cần hỗ trợ đặt phòng? Gọi{' '}
                   <span className="font-bold">19003173</span>
                 </p>
               </div>

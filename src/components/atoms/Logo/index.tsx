@@ -1,13 +1,13 @@
-import React from "react";
-import Link from "next/link";
-import Image from "next/image";
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 
 interface LogoProps {
-  variant?: "dark" | "light";
+  variant?: 'dark' | 'light';
   className?: string;
 }
 
-const Logo = ({ className = "" }: LogoProps) => {
+const Logo = ({ className = '' }: LogoProps) => {
   // The logo already has the text built in, so we just need to display the image
   return (
     <Link href="/" className={`${className}`}>
@@ -17,7 +17,7 @@ const Logo = ({ className = "" }: LogoProps) => {
         width={221}
         height={50}
         priority
-        style={{ height: "auto" }} // Only set height to auto, keep width fixed
+        style={{ height: 'auto' }} // Only set height to auto, keep width fixed
       />
     </Link>
   );

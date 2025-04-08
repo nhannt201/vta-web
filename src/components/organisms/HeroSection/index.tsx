@@ -1,35 +1,35 @@
-"use client";
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { Title, Paragraph } from "../../atoms/Typography";
-import SearchForm from "../../molecules/SearchForm";
+'use client';
+import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Title, Paragraph } from '../../atoms/Typography';
+import SearchForm from '../../molecules/SearchForm';
 
 // Banner data for the carousel with picsum.photos mock images
 const bannerData = [
   {
     id: 1,
-    image: "/images/herosection/banner1.jpeg",
-    title: "Khám phá thế giới cùng Vietnam Tickets",
-    subtitle: "Đặt vé máy bay, khách sạn và tour du lịch với giá tốt nhất.",
+    image: '/images/herosection/banner1.jpeg',
+    title: 'Khám phá thế giới cùng Vietnam Tickets',
+    subtitle: 'Đặt vé máy bay, khách sạn và tour du lịch với giá tốt nhất.',
   },
   {
     id: 2,
-    image: "/images/herosection/banner2.jpeg",
-    title: "Điểm đến hấp dẫn đang chờ đón bạn",
-    subtitle: "Những địa điểm du lịch tuyệt vời với mức giá không thể tốt hơn.",
+    image: '/images/herosection/banner2.jpeg',
+    title: 'Điểm đến hấp dẫn đang chờ đón bạn',
+    subtitle: 'Những địa điểm du lịch tuyệt vời với mức giá không thể tốt hơn.',
   },
   {
     id: 3,
-    image: "/images/herosection/banner3.jpeg",
-    title: "An toàn và thoải mái trong mọi chuyến đi",
-    subtitle: "Trải nghiệm dịch vụ đẳng cấp hàng đầu Việt Nam.",
+    image: '/images/herosection/banner3.jpeg',
+    title: 'An toàn và thoải mái trong mọi chuyến đi',
+    subtitle: 'Trải nghiệm dịch vụ đẳng cấp hàng đầu Việt Nam.',
   },
   {
     id: 4,
-    image: "/images/herosection/banner4.webp",
-    title: "Đồng hành cùng 150,000+ khách hàng",
-    subtitle: "Chúng tôi luôn sẵn sàng phục vụ bạn mọi lúc, mọi nơi.",
+    image: '/images/herosection/banner4.webp',
+    title: 'Đồng hành cùng 150,000+ khách hàng',
+    subtitle: 'Chúng tôi luôn sẵn sàng phục vụ bạn mọi lúc, mọi nơi.',
   },
 ];
 
@@ -47,7 +47,7 @@ const HeroSection = () => {
 
   // Switch to next banner
   const nextBanner = () => {
-    setCurrentBanner((prev) => (prev === bannerData.length - 1 ? 0 : prev + 1));
+    setCurrentBanner(prev => (prev === bannerData.length - 1 ? 0 : prev + 1));
   };
 
   // Auto-advance banners and initialize
@@ -60,13 +60,13 @@ const HeroSection = () => {
 
     // Get header height, mobile nav height, and set screen size flags
     const updateDimensions = () => {
-      const header = document.querySelector("header");
+      const header = document.querySelector('header');
       const headerHeightValue = header ? header.offsetHeight : 0;
       setHeaderHeight(headerHeightValue);
 
       // Check for mobile nav height (only visible on mobile)
       const mobileNav = document.querySelector(
-        ".fixed.bottom-0.left-0.right-0.bg-gray-900",
+        '.fixed.bottom-0.left-0.right-0.bg-gray-900',
       );
       const mobileNavHeightValue = mobileNav ? mobileNav.clientHeight : 0;
       setMobileNavHeight(mobileNavHeightValue);
@@ -83,15 +83,15 @@ const HeroSection = () => {
     };
 
     // Initial call and event listener
-    if (typeof window !== "undefined") {
+    if (typeof window !== 'undefined') {
       updateDimensions();
-      window.addEventListener("resize", updateDimensions);
+      window.addEventListener('resize', updateDimensions);
     }
 
     return () => {
       clearInterval(interval);
-      if (typeof window !== "undefined") {
-        window.removeEventListener("resize", updateDimensions);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('resize', updateDimensions);
       }
     };
   }, []);
@@ -105,10 +105,10 @@ const HeroSection = () => {
     };
 
     checkScreenSize();
-    window.addEventListener("resize", checkScreenSize);
+    window.addEventListener('resize', checkScreenSize);
 
     return () => {
-      window.removeEventListener("resize", checkScreenSize);
+      window.removeEventListener('resize', checkScreenSize);
     };
   }, []);
 
@@ -120,31 +120,31 @@ const HeroSection = () => {
         marginTop: `${headerHeight}px`,
       };
     }
-    return { height: "100vh" };
+    return { height: '100vh' };
   };
 
   // Adjust text sizes for short screens
   const getTextSizeClasses = () => {
     if (isShortScreen) {
       return {
-        title: "text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl",
-        paragraph: "text-xs sm:text-sm lg:text-base",
-        badgeText: "text-[10px] sm:text-xs",
-        badgePadding: "px-2 py-0.5",
-        statsText: "text-lg sm:text-xl",
-        statsSubtext: "text-xs",
-        statsPadding: "p-1.5 sm:p-2.5 lg:p-3",
+        title: 'text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl',
+        paragraph: 'text-xs sm:text-sm lg:text-base',
+        badgeText: 'text-[10px] sm:text-xs',
+        badgePadding: 'px-2 py-0.5',
+        statsText: 'text-lg sm:text-xl',
+        statsSubtext: 'text-xs',
+        statsPadding: 'p-1.5 sm:p-2.5 lg:p-3',
       };
     }
 
     return {
-      title: "text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl",
-      paragraph: "text-sm sm:text-base lg:text-lg",
-      badgeText: "text-xs sm:text-sm",
-      badgePadding: "px-2 py-0.5 sm:px-4 sm:py-1",
-      statsText: "text-xl sm:text-2xl lg:text-3xl",
-      statsSubtext: "text-xs sm:text-sm",
-      statsPadding: "p-2 sm:p-3 lg:p-4",
+      title: 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl',
+      paragraph: 'text-sm sm:text-base lg:text-lg',
+      badgeText: 'text-xs sm:text-sm',
+      badgePadding: 'px-2 py-0.5 sm:px-4 sm:py-1',
+      statsText: 'text-xl sm:text-2xl lg:text-3xl',
+      statsSubtext: 'text-xs sm:text-sm',
+      statsPadding: 'p-2 sm:p-3 lg:p-4',
     };
   };
 
@@ -169,7 +169,7 @@ const HeroSection = () => {
 
     // Desktop position remains the same (centered at bottom)
     return {
-      bottom: "72px", // 18rem = 72px
+      bottom: '72px', // 18rem = 72px
       left: 0,
       right: 0,
     };
@@ -217,8 +217,8 @@ const HeroSection = () => {
                 onClick={() => goToBanner(index)}
                 className={`w-3 h-3 rounded-full transition-all duration-300 cursor-pointer ${
                   currentBanner === index
-                    ? "bg-blue-500 scale-125"
-                    : "bg-white/60 hover:bg-white/80"
+                    ? 'bg-blue-500 scale-125'
+                    : 'bg-white/60 hover:bg-white/80'
                 }`}
                 aria-label={`Go to slide ${index + 1}`}
               />
@@ -248,7 +248,7 @@ const HeroSection = () => {
                   </span>
                   <Title
                     className={`text-white mb-1 ${
-                      isShortScreen ? "text-base" : "text-lg"
+                      isShortScreen ? 'text-base' : 'text-lg'
                     } font-bold break-words hyphens-auto`}
                   >
                     {bannerData[currentBanner].title}
@@ -264,7 +264,7 @@ const HeroSection = () => {
                 >
                   <span
                     className={`inline-block mb-2 ${
-                      isShortScreen ? "mb-1" : "mb-3"
+                      isShortScreen ? 'mb-1' : 'mb-3'
                     } bg-blue-600 text-white ${
                       textSizes.badgePadding
                     } rounded-full ${textSizes.badgeText} font-medium`}
@@ -272,7 +272,7 @@ const HeroSection = () => {
                     Vietnam Tickets
                   </span>
                   <Title
-                    className={`text-white ${isShortScreen ? "mb-1" : "mb-3"} ${
+                    className={`text-white ${isShortScreen ? 'mb-1' : 'mb-3'} ${
                       textSizes.title
                     } font-bold leading-tight`}
                   >
@@ -281,7 +281,7 @@ const HeroSection = () => {
                   <Paragraph
                     className={`text-gray-200 ${
                       textSizes.paragraph
-                    } max-w-lg mx-auto ${isShortScreen ? "mb-2" : "mb-4"}`}
+                    } max-w-lg mx-auto ${isShortScreen ? 'mb-2' : 'mb-4'}`}
                   >
                     {bannerData[currentBanner].subtitle}
                   </Paragraph>
@@ -289,15 +289,15 @@ const HeroSection = () => {
                   {/* Stats boxes - modified for smaller screens with improved layout */}
                   <div
                     className={`flex justify-center flex-wrap ${
-                      isShortScreen ? "gap-1 sm:gap-2" : "gap-2 sm:gap-3"
+                      isShortScreen ? 'gap-1 sm:gap-2' : 'gap-2 sm:gap-3'
                     }`}
                   >
                     <motion.div
                       className={`bg-white/10 backdrop-blur-sm ${
-                        isShortScreen ? "px-2 py-1.5" : "px-2.5 py-2"
+                        isShortScreen ? 'px-2 py-1.5' : 'px-2.5 py-2'
                       } rounded-xl border border-white/10`}
                       whileHover={{ y: -5 }}
-                      transition={{ type: "spring", stiffness: 300 }}
+                      transition={{ type: 'spring', stiffness: 300 }}
                     >
                       <div
                         className={`text-blue-300 ${textSizes.statsText} font-bold`}
@@ -313,10 +313,10 @@ const HeroSection = () => {
 
                     <motion.div
                       className={`bg-white/10 backdrop-blur-sm ${
-                        isShortScreen ? "px-2 py-1.5" : "px-2.5 py-2"
+                        isShortScreen ? 'px-2 py-1.5' : 'px-2.5 py-2'
                       } rounded-xl border border-white/10`}
                       whileHover={{ y: -5 }}
-                      transition={{ type: "spring", stiffness: 300 }}
+                      transition={{ type: 'spring', stiffness: 300 }}
                     >
                       <div
                         className={`text-blue-300 ${textSizes.statsText} font-bold`}
@@ -332,10 +332,10 @@ const HeroSection = () => {
 
                     <motion.div
                       className={`bg-white/10 backdrop-blur-sm ${
-                        isShortScreen ? "px-2 py-1.5" : "px-2.5 py-2"
+                        isShortScreen ? 'px-2 py-1.5' : 'px-2.5 py-2'
                       } rounded-xl border border-white/10`}
                       whileHover={{ y: -5 }}
-                      transition={{ type: "spring", stiffness: 300 }}
+                      transition={{ type: 'spring', stiffness: 300 }}
                     >
                       <div
                         className={`text-blue-300 ${textSizes.statsText} font-bold`}
@@ -357,14 +357,14 @@ const HeroSection = () => {
             <div
               className={`flex ${
                 searchVisible
-                  ? "lg:flex-row items-center gap-12"
-                  : "flex-col items-center"
+                  ? 'lg:flex-row items-center gap-12'
+                  : 'flex-col items-center'
               }`}
             >
               {/* Text content - Wider when search form is hidden */}
               <div
                 className={
-                  searchVisible ? "lg:w-5/12" : "lg:w-8/12 text-center"
+                  searchVisible ? 'lg:w-5/12' : 'lg:w-8/12 text-center'
                 }
               >
                 <motion.div
@@ -374,13 +374,13 @@ const HeroSection = () => {
                   transition={{ duration: 0.7 }}
                   className={
                     searchVisible
-                      ? "text-left relative"
-                      : "text-center relative"
+                      ? 'text-left relative'
+                      : 'text-center relative'
                   }
                 >
                   <span
                     className={`inline-block ${
-                      isShortScreen ? "mb-1 sm:mb-2" : "mb-2 sm:mb-4"
+                      isShortScreen ? 'mb-1 sm:mb-2' : 'mb-2 sm:mb-4'
                     } bg-blue-600 text-white ${
                       textSizes.badgePadding
                     } rounded-full ${textSizes.badgeText} font-bold`}
@@ -390,10 +390,10 @@ const HeroSection = () => {
                   <Title
                     className={`text-white ${
                       isShortScreen
-                        ? "mb-1 sm:mb-2 lg:mb-3"
-                        : "mb-2 sm:mb-4 lg:mb-6"
+                        ? 'mb-1 sm:mb-2 lg:mb-3'
+                        : 'mb-2 sm:mb-4 lg:mb-6'
                     } ${textSizes.title} font-bold leading-tight ${
-                      !searchVisible ? "max-w-4xl mx-auto" : ""
+                      !searchVisible ? 'max-w-4xl mx-auto' : ''
                     }`}
                   >
                     {bannerData[currentBanner].title}
@@ -401,10 +401,10 @@ const HeroSection = () => {
                   <Paragraph
                     className={`text-gray-200 ${
                       isShortScreen
-                        ? "mb-2 sm:mb-3 lg:mb-4"
-                        : "mb-4 sm:mb-6 lg:mb-8"
+                        ? 'mb-2 sm:mb-3 lg:mb-4'
+                        : 'mb-4 sm:mb-6 lg:mb-8'
                     } ${textSizes.paragraph} ${
-                      !searchVisible ? "max-w-2xl mx-auto" : ""
+                      !searchVisible ? 'max-w-2xl mx-auto' : ''
                     }`}
                   >
                     {bannerData[currentBanner].subtitle}
@@ -413,27 +413,27 @@ const HeroSection = () => {
                   {/* Stats boxes */}
                   <div
                     className={`${
-                      !searchVisible ? "justify-center" : ""
+                      !searchVisible ? 'justify-center' : ''
                     } flex-wrap ${
                       isShortScreen
-                        ? "gap-1.5 sm:gap-2 lg:gap-3"
-                        : "gap-3 sm:gap-4 lg:gap-6"
+                        ? 'gap-1.5 sm:gap-2 lg:gap-3'
+                        : 'gap-3 sm:gap-4 lg:gap-6'
                     } ${
                       isShortScreen
-                        ? "mb-2 sm:mb-3 lg:mb-4"
-                        : "mb-4 sm:mb-6 lg:mb-10"
+                        ? 'mb-2 sm:mb-3 lg:mb-4'
+                        : 'mb-4 sm:mb-6 lg:mb-10'
                     } ${
                       ((isMediumScreen && window.innerHeight < 800) ||
                         (isShortScreen && window.innerHeight < 600)) &&
                       searchVisible
-                        ? "hidden"
-                        : "flex"
+                        ? 'hidden'
+                        : 'flex'
                     }`}
                   >
                     <motion.div
                       className={`bg-white/10 backdrop-blur-sm ${textSizes.statsPadding} rounded-xl border border-white/10`}
                       whileHover={{ y: -5 }}
-                      transition={{ type: "spring", stiffness: 300 }}
+                      transition={{ type: 'spring', stiffness: 300 }}
                     >
                       <div
                         className={`text-blue-300 ${textSizes.statsText} font-bold mb-0 sm:mb-1`}
@@ -450,7 +450,7 @@ const HeroSection = () => {
                     <motion.div
                       className={`bg-white/10 backdrop-blur-sm ${textSizes.statsPadding} rounded-xl border border-white/10`}
                       whileHover={{ y: -5 }}
-                      transition={{ type: "spring", stiffness: 300 }}
+                      transition={{ type: 'spring', stiffness: 300 }}
                     >
                       <div
                         className={`text-blue-300 ${textSizes.statsText} font-bold mb-0 sm:mb-1`}
@@ -467,7 +467,7 @@ const HeroSection = () => {
                     <motion.div
                       className={`bg-white/10 backdrop-blur-sm ${textSizes.statsPadding} rounded-xl border border-white/10`}
                       whileHover={{ y: -5 }}
-                      transition={{ type: "spring", stiffness: 300 }}
+                      transition={{ type: 'spring', stiffness: 300 }}
                     >
                       <div
                         className={`text-blue-300 ${textSizes.statsText} font-bold mb-0 sm:mb-1`}
@@ -492,7 +492,7 @@ const HeroSection = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.7, delay: 0.3 }}
                     className={`bg-white/10 backdrop-blur-sm ${
-                      isShortScreen ? "p-2 sm:p-3 lg:p-4" : "p-4 sm:p-5 lg:p-6"
+                      isShortScreen ? 'p-2 sm:p-3 lg:p-4' : 'p-4 sm:p-5 lg:p-6'
                     } rounded-xl border border-white/10 shadow-lg relative`}
                     style={{ zIndex: 15 }}
                   >
@@ -522,8 +522,8 @@ const HeroSection = () => {
                 onClick={() => goToBanner(index)}
                 className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
                   currentBanner === index
-                    ? "bg-blue-500 scale-125"
-                    : "bg-white/60 hover:bg-white/80"
+                    ? 'bg-blue-500 scale-125'
+                    : 'bg-white/60 hover:bg-white/80'
                 }`}
                 aria-label={`Go to slide ${index + 1}`}
               />

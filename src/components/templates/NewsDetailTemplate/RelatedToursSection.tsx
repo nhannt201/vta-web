@@ -1,7 +1,7 @@
-import React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { StarIcon, ClockIcon, UserGroupIcon } from "@heroicons/react/24/solid";
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { StarIcon, ClockIcon, UserGroupIcon } from '@heroicons/react/24/solid';
 
 interface TourItem {
   id: string;
@@ -27,36 +27,36 @@ const RelatedToursSection: React.FC<RelatedToursSectionProps> = ({
   // Mock data for tours - in real app, you would fetch these based on location and tags
   const mockTours: TourItem[] = [
     {
-      id: "tour1",
+      id: 'tour1',
       title: `Tour khám phá ${location} 3 ngày 2 đêm`,
-      image: "https://picsum.photos/seed/tour1/600/400",
-      price: "2.499.000₫",
-      originalPrice: "3.299.000₫",
+      image: 'https://picsum.photos/seed/tour1/600/400',
+      price: '2.499.000₫',
+      originalPrice: '3.299.000₫',
       rating: 4.8,
-      duration: "3 ngày 2 đêm",
+      duration: '3 ngày 2 đêm',
       maxGroupSize: 15,
       location: location,
     },
     {
-      id: "tour2",
+      id: 'tour2',
       title: `${
-        tags[0] || "Di sản"
+        tags[0] || 'Di sản'
       } Tour - Khám phá di tích lịch sử ${location}`,
-      image: "https://picsum.photos/seed/tour2/600/400",
-      price: "849.000₫",
+      image: 'https://picsum.photos/seed/tour2/600/400',
+      price: '849.000₫',
       rating: 4.6,
-      duration: "1 ngày",
+      duration: '1 ngày',
       maxGroupSize: 20,
       location: location,
     },
     {
-      id: "tour3",
-      title: `Vé tham quan ${tags[1] || "Văn hóa"} tại ${location}`,
-      image: "https://picsum.photos/seed/tour3/600/400",
-      price: "350.000₫",
-      originalPrice: "450.000₫",
+      id: 'tour3',
+      title: `Vé tham quan ${tags[1] || 'Văn hóa'} tại ${location}`,
+      image: 'https://picsum.photos/seed/tour3/600/400',
+      price: '350.000₫',
+      originalPrice: '450.000₫',
       rating: 4.7,
-      duration: "Vé vào cửa",
+      duration: 'Vé vào cửa',
       maxGroupSize: 1,
       location: location,
     },
@@ -79,7 +79,7 @@ const RelatedToursSection: React.FC<RelatedToursSectionProps> = ({
 
       {/* Use single column for mobile, 2 columns for tablets, 3 for larger screens */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        {mockTours.map((tour) => (
+        {mockTours.map(tour => (
           <TourCard key={tour.id} tour={tour} />
         ))}
       </div>

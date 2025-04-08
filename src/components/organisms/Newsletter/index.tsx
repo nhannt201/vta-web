@@ -1,16 +1,16 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 
 const Newsletter: React.FC = () => {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Handle newsletter subscription
   const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Newsletter subscription for:", email);
+    console.log('Newsletter subscription for:', email);
     setIsSubmitted(true);
     setTimeout(() => {
-      setEmail("");
+      setEmail('');
       setIsSubmitted(false);
     }, 3000);
   };
@@ -86,7 +86,7 @@ const Newsletter: React.FC = () => {
                         type="email"
                         placeholder="Email của bạn"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={e => setEmail(e.target.value)}
                         className="rounded-lg px-4 py-3 text-base border w-full bg-gray-50 border-gray-200 text-gray-800 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                         required
                       />

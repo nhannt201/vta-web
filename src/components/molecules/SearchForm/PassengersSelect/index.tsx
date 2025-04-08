@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
-import { UserGroupIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
-import { formStyles, counterButtonStyles } from "@/styles/formStyles";
-import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
+import React, { useState, useEffect, useRef } from 'react';
+import { UserGroupIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import { formStyles, counterButtonStyles } from '@/styles/formStyles';
+import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 
 interface PassengerCounts {
   adults: number;
@@ -22,7 +22,7 @@ interface PassengersSelectProps {
 const PassengersSelect: React.FC<PassengersSelectProps> = ({
   passengers,
   onChange,
-  label = "Hành khách",
+  label = 'Hành khách',
   isMobileView = false,
   isOpen = false,
   onToggle,
@@ -49,8 +49,8 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen, onToggle]);
 
   // Handle passenger type change
@@ -59,15 +59,15 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
     value: number,
   ): void => {
     const total =
-      (type === "adults" ? value : localPassengers.adults) +
-      (type === "children" ? value : localPassengers.children) +
-      (type === "infants" ? value : localPassengers.infants);
+      (type === 'adults' ? value : localPassengers.adults) +
+      (type === 'children' ? value : localPassengers.children) +
+      (type === 'infants' ? value : localPassengers.infants);
 
     // Validation
     if (value < 0) return;
-    if (type === "adults" && value === 0) return; // At least 1 adult
+    if (type === 'adults' && value === 0) return; // At least 1 adult
     if (total > 9) return; // Max 9 total passengers
-    if (type === "infants" && value > localPassengers.adults) return; // Infants <= adults
+    if (type === 'infants' && value > localPassengers.adults) return; // Infants <= adults
 
     const newPassengers = {
       ...localPassengers,
@@ -123,7 +123,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
           <span>{getTotalPassengers()}</span>
           <ChevronDownIcon
             className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
-              isOpen ? "rotate-180" : ""
+              isOpen ? 'rotate-180' : ''
             }`}
           />
         </div>
@@ -148,7 +148,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                       : counterButtonStyles.enabled
                   }
                   onClick={() =>
-                    handlePassengerChange("adults", localPassengers.adults - 1)
+                    handlePassengerChange('adults', localPassengers.adults - 1)
                   }
                   disabled={localPassengers.adults <= 1}
                 >
@@ -168,7 +168,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                       : counterButtonStyles.enabled
                   }
                   onClick={() =>
-                    handlePassengerChange("adults", localPassengers.adults + 1)
+                    handlePassengerChange('adults', localPassengers.adults + 1)
                   }
                   disabled={
                     localPassengers.adults +
@@ -200,7 +200,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   }
                   onClick={() =>
                     handlePassengerChange(
-                      "children",
+                      'children',
                       localPassengers.children - 1,
                     )
                   }
@@ -223,7 +223,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   }
                   onClick={() =>
                     handlePassengerChange(
-                      "children",
+                      'children',
                       localPassengers.children + 1,
                     )
                   }
@@ -257,7 +257,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   }
                   onClick={() =>
                     handlePassengerChange(
-                      "infants",
+                      'infants',
                       localPassengers.infants - 1,
                     )
                   }
@@ -281,7 +281,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   }
                   onClick={() =>
                     handlePassengerChange(
-                      "infants",
+                      'infants',
                       localPassengers.infants + 1,
                     )
                   }
@@ -325,11 +325,11 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   type="button"
                   className={`w-8 h-8 rounded-full flex items-center justify-center ${
                     localPassengers.adults <= 1
-                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                   }`}
                   onClick={() =>
-                    handlePassengerChange("adults", localPassengers.adults - 1)
+                    handlePassengerChange('adults', localPassengers.adults - 1)
                   }
                   disabled={localPassengers.adults <= 1}
                 >
@@ -345,11 +345,11 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                       localPassengers.children +
                       localPassengers.infants >=
                     9
-                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                   }`}
                   onClick={() =>
-                    handlePassengerChange("adults", localPassengers.adults + 1)
+                    handlePassengerChange('adults', localPassengers.adults + 1)
                   }
                   disabled={
                     localPassengers.adults +
@@ -376,12 +376,12 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   type="button"
                   className={`w-8 h-8 rounded-full flex items-center justify-center ${
                     localPassengers.children <= 0
-                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                   }`}
                   onClick={() =>
                     handlePassengerChange(
-                      "children",
+                      'children',
                       localPassengers.children - 1,
                     )
                   }
@@ -399,12 +399,12 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                       localPassengers.children +
                       localPassengers.infants >=
                     9
-                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                   }`}
                   onClick={() =>
                     handlePassengerChange(
-                      "children",
+                      'children',
                       localPassengers.children + 1,
                     )
                   }
@@ -433,12 +433,12 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   type="button"
                   className={`w-8 h-8 rounded-full flex items-center justify-center ${
                     localPassengers.infants <= 0
-                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                   }`}
                   onClick={() =>
                     handlePassengerChange(
-                      "infants",
+                      'infants',
                       localPassengers.infants - 1,
                     )
                   }
@@ -457,12 +457,12 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                       localPassengers.children +
                       localPassengers.infants >=
                       9
-                      ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                      : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                   }`}
                   onClick={() =>
                     handlePassengerChange(
-                      "infants",
+                      'infants',
                       localPassengers.infants + 1,
                     )
                   }

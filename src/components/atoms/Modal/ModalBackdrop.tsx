@@ -1,5 +1,5 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React from 'react';
+import { motion } from 'framer-motion';
 
 interface ModalBackdropProps {
   onClose?: () => void | undefined;
@@ -21,7 +21,7 @@ const ModalBackdrop: React.FC<ModalBackdropProps> = ({
   return (
     <motion.div
       className={`fixed inset-0 bg-black ${
-        blur ? "backdrop-blur-sm" : ""
+        blur ? 'backdrop-blur-sm' : ''
       } z-[50]`}
       style={{ backgroundColor: `rgba(0, 0, 0, ${opacity})` }}
       variants={backdropVariants}

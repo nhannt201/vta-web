@@ -9,23 +9,23 @@ import {
   startOfMonth,
   eachDayOfInterval,
   getDay,
-} from "date-fns";
-import { vi } from "date-fns/locale";
+} from 'date-fns';
+import { vi } from 'date-fns/locale';
 
-export const WEEKDAYS = ["Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "CN"];
+export const WEEKDAYS = ['Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'CN'];
 export const MONTHS = [
-  "Tháng 1",
-  "Tháng 2",
-  "Tháng 3",
-  "Tháng 4",
-  "Tháng 5",
-  "Tháng 6",
-  "Tháng 7",
-  "Tháng 8",
-  "Tháng 9",
-  "Tháng 10",
-  "Tháng 11",
-  "Tháng 12",
+  'Tháng 1',
+  'Tháng 2',
+  'Tháng 3',
+  'Tháng 4',
+  'Tháng 5',
+  'Tháng 6',
+  'Tháng 7',
+  'Tháng 8',
+  'Tháng 9',
+  'Tháng 10',
+  'Tháng 11',
+  'Tháng 12',
 ];
 
 export const getDaysArray = (year: number, month: number) => {
@@ -96,7 +96,7 @@ export const isPreview = (
   startDate?: Date,
   selectionState: string | null = null,
 ) => {
-  if (!startDate || !hoveredDate || selectionState !== "end") {
+  if (!startDate || !hoveredDate || selectionState !== 'end') {
     return false;
   }
 
@@ -109,8 +109,8 @@ export const isPreview = (
 };
 
 export const formatDisplayDate = (date: Date | undefined) => {
-  if (!date) return "";
-  return format(date, "dd/MM/yyyy", { locale: vi });
+  if (!date) return '';
+  return format(date, 'dd/MM/yyyy', { locale: vi });
 };
 
 export const goToPreviousMonth = (

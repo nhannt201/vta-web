@@ -1,11 +1,11 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from 'react';
 import {
   MagnifyingGlassIcon,
   CheckIcon,
   XMarkIcon,
   ChevronDownIcon,
   ChevronUpIcon,
-} from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/outline';
 
 interface AmenitiesFilterProps {
   selectedAmenities: string[];
@@ -18,7 +18,7 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
   availableAmenities,
   onChange,
 }) => {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
   const [useSingleColumn, setUseSingleColumn] = useState(false);
   const [isSearchActive, setIsSearchActive] = useState(false);
@@ -28,14 +28,14 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
   const SHOW_LIMIT = 3;
 
   // Filter amenities by search term
-  const filteredAmenities = availableAmenities.filter((amenity) =>
+  const filteredAmenities = availableAmenities.filter(amenity =>
     amenity.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   // Toggle selection of an amenity
   const toggleAmenity = (amenity: string) => {
     const newAmenities = selectedAmenities.includes(amenity)
-      ? selectedAmenities.filter((a) => a !== amenity)
+      ? selectedAmenities.filter(a => a !== amenity)
       : [...selectedAmenities, amenity];
 
     onChange(newAmenities);
@@ -46,16 +46,14 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
 
   // Clear search input but maintain expanded state
   const clearSearch = () => {
-    setSearchTerm("");
+    setSearchTerm('');
     searchInputRef.current?.focus();
   };
 
   // Check if we have any long amenity names that need single column layout
   useEffect(() => {
     // Check if any amenity name is longer than 18 characters
-    const hasLongAmenities = availableAmenities.some(
-      (name) => name.length > 18,
-    );
+    const hasLongAmenities = availableAmenities.some(name => name.length > 18);
 
     // Check container width to determine if we need single column
     const checkWidth = () => {
@@ -66,10 +64,10 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
     };
 
     checkWidth();
-    window.addEventListener("resize", checkWidth);
+    window.addEventListener('resize', checkWidth);
 
     return () => {
-      window.removeEventListener("resize", checkWidth);
+      window.removeEventListener('resize', checkWidth);
     };
   }, [availableAmenities]);
 
@@ -99,7 +97,7 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
               type="text"
               placeholder="Tìm tiện nghi..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
               onFocus={handleSearchFocus}
               className="w-full pl-7 pr-7 py-1.5 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent"
             />
@@ -121,24 +119,24 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
       <div
         className={`rounded-lg ${
           isExpanded
-            ? "border border-gray-200 p-2 max-h-[200px] overflow-y-auto"
-            : ""
+            ? 'border border-gray-200 p-2 max-h-[200px] overflow-y-auto'
+            : ''
         }`}
       >
         {filteredAmenities.length > 0 ? (
           <div
             className={`grid ${
-              useSingleColumn ? "grid-cols-1" : "grid-cols-2"
+              useSingleColumn ? 'grid-cols-1' : 'grid-cols-2'
             } gap-1 text-xs`}
           >
-            {visibleAmenities.map((amenity) => (
+            {visibleAmenities.map(amenity => (
               <div
                 key={amenity}
                 onClick={() => toggleAmenity(amenity)}
                 className={`flex items-center px-2 py-1.5 rounded-md cursor-pointer transition-colors ${
                   selectedAmenities.includes(amenity)
-                    ? "bg-blue-50 text-blue-700"
-                    : "hover:bg-gray-50"
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'hover:bg-gray-50'
                 }`}
                 role="checkbox"
                 aria-checked={selectedAmenities.includes(amenity)}
@@ -146,15 +144,15 @@ const AmenitiesFilter: React.FC<AmenitiesFilterProps> = ({
                 <div
                   className={`w-3 h-3 mr-1.5 flex-shrink-0 rounded-sm border ${
                     selectedAmenities.includes(amenity)
-                      ? "border-blue-500 bg-blue-500"
-                      : "border-gray-300"
+                      ? 'border-blue-500 bg-blue-500'
+                      : 'border-gray-300'
                   } flex items-center justify-center`}
                 >
                   {selectedAmenities.includes(amenity) && (
                     <CheckIcon className="h-2 w-2 text-white" />
                   )}
                 </div>
-                <span className={useSingleColumn ? "" : "truncate"}>
+                <span className={useSingleColumn ? '' : 'truncate'}>
                   {amenity}
                 </span>
               </div>

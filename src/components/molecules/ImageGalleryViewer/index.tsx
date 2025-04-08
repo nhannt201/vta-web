@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
-import { createPortal } from "react-dom";
+import React, { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
+import { createPortal } from 'react-dom';
 import {
   XMarkIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   ArrowsPointingOutIcon,
-} from "@heroicons/react/24/solid";
+} from '@heroicons/react/24/solid';
 
 interface ImageGalleryViewerProps {
   images: string[];
@@ -50,8 +50,8 @@ const ImageGalleryViewer: React.FC<ImageGalleryViewerProps> = ({
     };
 
     checkDeviceType();
-    window.addEventListener("resize", checkDeviceType);
-    return () => window.removeEventListener("resize", checkDeviceType);
+    window.addEventListener('resize', checkDeviceType);
+    return () => window.removeEventListener('resize', checkDeviceType);
   }, []);
 
   // Update state if initialIndex changes
@@ -69,12 +69,12 @@ const ImageGalleryViewer: React.FC<ImageGalleryViewerProps> = ({
 
   // Navigation functions
   const nextImage = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % uniqueImages.length);
+    setCurrentIndex(prev => (prev + 1) % uniqueImages.length);
   }, [uniqueImages.length]);
 
   const prevImage = useCallback(() => {
     setCurrentIndex(
-      (prev) => (prev - 1 + uniqueImages.length) % uniqueImages.length,
+      prev => (prev - 1 + uniqueImages.length) % uniqueImages.length,
     );
   }, [uniqueImages.length]);
 
@@ -94,28 +94,28 @@ const ImageGalleryViewer: React.FC<ImageGalleryViewerProps> = ({
     if (!fullscreen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         toggleFullscreen();
-      } else if (e.key === "ArrowRight") {
+      } else if (e.key === 'ArrowRight') {
         nextImage();
-      } else if (e.key === "ArrowLeft") {
+      } else if (e.key === 'ArrowLeft') {
         prevImage();
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [fullscreen, nextImage, prevImage, toggleFullscreen]);
 
   // Prevent body scrolling when viewer is open
   useEffect(() => {
     if (fullscreen) {
-      document.body.style.overflow = "hidden";
+      document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = "";
+      document.body.style.overflow = '';
     }
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = '';
     };
   }, [fullscreen]);
 
@@ -163,22 +163,22 @@ const ImageGalleryViewer: React.FC<ImageGalleryViewerProps> = ({
           {/* Side navigation buttons */}
           <button
             className={`absolute left-2 md:left-6 top-1/2 transform -translate-y-1/2 
-                      bg-black/40 text-white ${isMobile ? "p-3" : "p-4"} 
+                      bg-black/40 text-white ${isMobile ? 'p-3' : 'p-4'} 
                       rounded-full hover:bg-white/30 transition-colors`}
             onClick={prevImage}
             aria-label="Previous image"
           >
-            <ArrowLeftIcon className={`${isMobile ? "w-6 h-6" : "w-8 h-8"}`} />
+            <ArrowLeftIcon className={`${isMobile ? 'w-6 h-6' : 'w-8 h-8'}`} />
           </button>
 
           <button
             className={`absolute right-2 md:right-6 top-1/2 transform -translate-y-1/2 
-                      bg-black/40 text-white ${isMobile ? "p-3" : "p-4"} 
+                      bg-black/40 text-white ${isMobile ? 'p-3' : 'p-4'} 
                       rounded-full hover:bg-white/30 transition-colors`}
             onClick={nextImage}
             aria-label="Next image"
           >
-            <ArrowRightIcon className={`${isMobile ? "w-6 h-6" : "w-8 h-8"}`} />
+            <ArrowRightIcon className={`${isMobile ? 'w-6 h-6' : 'w-8 h-8'}`} />
           </button>
 
           {/* Bottom navigation indicator */}
@@ -197,11 +197,11 @@ const ImageGalleryViewer: React.FC<ImageGalleryViewerProps> = ({
                   onClick={() => setCurrentIndex(index)}
                   className={`h-10 sm:h-12 md:h-16 w-14 sm:w-16 md:w-24 flex-shrink-0 rounded-md overflow-hidden border-2 transition-colors ${
                     currentIndex === index
-                      ? "border-white"
-                      : "border-transparent opacity-60 hover:opacity-100"
+                      ? 'border-white'
+                      : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
                   aria-label={`View image ${index + 1}`}
-                  aria-current={currentIndex === index ? "true" : "false"}
+                  aria-current={currentIndex === index ? 'true' : 'false'}
                 >
                   <div className="relative h-full w-full">
                     <Image

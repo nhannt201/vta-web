@@ -1,6 +1,6 @@
-import React from "react";
-import { Subtitle } from "@/components/atoms/Typography";
-import clsx from "clsx";
+import React from 'react';
+import { Subtitle } from '@/components/atoms/Typography';
+import clsx from 'clsx';
 
 interface TOCItem {
   id: string;
@@ -25,11 +25,11 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
       // Simple approach matching PrivacyPolicyTemplate
       window.scrollTo({
         top: element.offsetTop - 100,
-        behavior: "smooth",
+        behavior: 'smooth',
       });
 
       // Update URL with hash
-      history.pushState(null, "", `#${id}`);
+      history.pushState(null, '', `#${id}`);
     }
   };
 
@@ -39,11 +39,11 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
       <button
         onClick={() => handleScrollToHeading(item.id)}
         className={clsx(
-          "text-left w-full px-2 py-1.5 rounded text-sm transition-colors hover:bg-blue-50 hover:text-blue-700 flex items-start",
+          'text-left w-full px-2 py-1.5 rounded text-sm transition-colors hover:bg-blue-50 hover:text-blue-700 flex items-start',
           activeHeading === item.id
-            ? "text-blue-600 font-medium bg-blue-50 font-semibold border-l-2 border-blue-500"
-            : "text-gray-700",
-          depth > 0 && "ml-3",
+            ? 'text-blue-600 font-medium bg-blue-50 font-semibold border-l-2 border-blue-500'
+            : 'text-gray-700',
+          depth > 0 && 'ml-3',
         )}
         style={{ paddingLeft: `${depth * 8 + 8}px` }}
       >
@@ -69,7 +69,7 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({
         <div className="space-y-1 max-h-[calc(100vh-200px)] overflow-y-auto hide-scrollbar">
           {items.length > 0 ? (
             <ul className="space-y-2">
-              {items.map((item) => renderTocItem(item))}
+              {items.map(item => renderTocItem(item))}
             </ul>
           ) : (
             <p className="text-gray-500 text-sm">

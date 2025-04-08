@@ -1,5 +1,5 @@
-import React from "react";
-import { ShieldCheckIcon, PhoneIcon } from "@heroicons/react/24/outline";
+import React from 'react';
+import { ShieldCheckIcon, PhoneIcon } from '@heroicons/react/24/outline';
 
 const HotelPolicies: React.FC = () => {
   return (
@@ -37,15 +37,15 @@ const HotelPolicies: React.FC = () => {
         <ul className="space-y-3 list-disc pl-5 text-gray-700">
           <li>
             Hủy phòng <span className="font-semibold">trước 48 giờ</span> so với
-            thời gian nhận phòng sẽ được{" "}
+            thời gian nhận phòng sẽ được{' '}
             <span className="font-semibold">hoàn tiền 100%</span> tiền đặt cọc.
           </li>
           <li>
-            Hủy phòng trong vòng 24-48 giờ, bạn sẽ bị tính phí{" "}
+            Hủy phòng trong vòng 24-48 giờ, bạn sẽ bị tính phí{' '}
             <span className="font-semibold">50%</span> giá trị đặt phòng.
           </li>
           <li>
-            Hủy phòng trong vòng 24 giờ hoặc không đến, bạn sẽ phải thanh toán{" "}
+            Hủy phòng trong vòng 24 giờ hoặc không đến, bạn sẽ phải thanh toán{' '}
             <span className="font-semibold">toàn bộ chi phí</span>.
           </li>
         </ul>

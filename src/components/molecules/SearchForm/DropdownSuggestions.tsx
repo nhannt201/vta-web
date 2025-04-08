@@ -1,5 +1,5 @@
-import React from "react";
-import { formStyles } from "@/styles/formStyles";
+import React from 'react';
+import { formStyles } from '@/styles/formStyles';
 
 interface SuggestionItem {
   id: string;
@@ -22,9 +22,9 @@ const DropdownSuggestions: React.FC<DropdownSuggestionsProps> = ({
   isVisible,
   onSelect,
   isItemSelected,
-  className = "",
+  className = '',
   maxHeight = 250,
-  containerClassName = "",
+  containerClassName = '',
 }) => {
   if (!isVisible) return null;
 
@@ -34,11 +34,11 @@ const DropdownSuggestions: React.FC<DropdownSuggestionsProps> = ({
         className={`overflow-y-auto ${className}`}
         style={{ maxHeight: `${maxHeight}px` }}
       >
-        {items.map((item) => (
+        {items.map(item => (
           <div
             key={item.id}
             className={`p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${
-              isItemSelected(item) ? "bg-blue-50" : ""
+              isItemSelected(item) ? 'bg-blue-50' : ''
             }`}
             onClick={() => onSelect(item)}
           >

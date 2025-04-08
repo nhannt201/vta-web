@@ -1,17 +1,17 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
-import { useRouter } from "next/router";
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/router';
 import {
   UserGroupIcon,
   ArrowRightIcon,
   ArrowsPointingOutIcon,
   HomeModernIcon,
   CheckBadgeIcon,
-} from "@heroicons/react/24/outline";
-import { RoomContent } from "@/types/content";
-import BookingModal from "@/components/molecules/BookingModal";
-import { AnimatePresence } from "framer-motion";
-import RoomDetailModal from "@/components/molecules/RoomDetailModal";
+} from '@heroicons/react/24/outline';
+import { RoomContent } from '@/types/content';
+import BookingModal from '@/components/molecules/BookingModal';
+import { AnimatePresence } from 'framer-motion';
+import RoomDetailModal from '@/components/molecules/RoomDetailModal';
 
 interface SearchParamsType {
   checkInDate: string;
@@ -63,10 +63,10 @@ const RoomList: React.FC<RoomListProps> = ({
     };
 
     checkIfMobile();
-    window.addEventListener("resize", checkIfMobile);
+    window.addEventListener('resize', checkIfMobile);
 
     return () => {
-      window.removeEventListener("resize", checkIfMobile);
+      window.removeEventListener('resize', checkIfMobile);
     };
   }, []);
 
@@ -125,7 +125,7 @@ const RoomList: React.FC<RoomListProps> = ({
       const capacityMatch = Math.abs(room.maxGuests - desiredGuestsPerRoom);
 
       // Tạo thông báo dựa trên phân tích
-      let message = "";
+      let message = '';
       if (isSuitable) {
         if (roomsNeeded < roomCount) {
           message = `Bạn có thể đặt ít hơn ${
@@ -168,15 +168,15 @@ const RoomList: React.FC<RoomListProps> = ({
     };
 
     if (isDetailModalOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside);
       // Lock body scroll when modal is open
-      document.body.style.overflow = "hidden";
+      document.body.style.overflow = 'hidden';
     }
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
       if (isDetailModalOpen) {
-        document.body.style.overflow = "";
+        document.body.style.overflow = '';
       }
     };
   }, [isDetailModalOpen, isMobile]);
@@ -199,14 +199,14 @@ const RoomList: React.FC<RoomListProps> = ({
   // Đánh giá và tìm phòng tối ưu nhất khi inputs thay đổi
   useEffect(() => {
     // Mảng phòng đủ điều kiện và điểm phù hợp
-    const analyzedRooms = rooms.map((room) => ({
+    const analyzedRooms = rooms.map(room => ({
       room,
       analysis: analyzeRoomCapacity(room),
     }));
 
     // Lọc các phòng phù hợp
     const suitableRooms = analyzedRooms.filter(
-      (item) => item.analysis.isSuitable,
+      item => item.analysis.isSuitable,
     );
 
     if (suitableRooms.length > 0) {
@@ -256,8 +256,8 @@ const RoomList: React.FC<RoomListProps> = ({
       setTimeout(() => {
         if (roomsSectionRef.current) {
           roomsSectionRef.current.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
+            behavior: 'smooth',
+            block: 'start',
           });
         }
       }, 300);
@@ -282,7 +282,7 @@ const RoomList: React.FC<RoomListProps> = ({
         url.hash = `room-${optimalRoomId}`;
 
         // Use history.replaceState to avoid adding a new entry in browser history
-        window.history.replaceState({}, "", url.toString());
+        window.history.replaceState({}, '', url.toString());
 
         // Force scroll without checking visibility - always scroll
         const yOffset = -100; // Offset to ensure room is visible
@@ -292,7 +292,7 @@ const RoomList: React.FC<RoomListProps> = ({
 
         window.scrollTo({
           top: y,
-          behavior: "smooth",
+          behavior: 'smooth',
         });
 
         // Set flag that we've scrolled
@@ -316,7 +316,7 @@ const RoomList: React.FC<RoomListProps> = ({
 
           window.scrollTo({
             top: y,
-            behavior: "smooth",
+            behavior: 'smooth',
           });
           setHasScrolledToOptimal(true);
         }
@@ -326,9 +326,9 @@ const RoomList: React.FC<RoomListProps> = ({
 
   // Check for URL hash on initial load - only if it has search params
   useEffect(() => {
-    if (router.isReady && router.asPath.includes("#") && hasSearchParams()) {
-      const hash = router.asPath.split("#")[1];
-      if (hash && hash.startsWith("room-")) {
+    if (router.isReady && router.asPath.includes('#') && hasSearchParams()) {
+      const hash = router.asPath.split('#')[1];
+      if (hash && hash.startsWith('room-')) {
         // Use a minimal delay
         setTimeout(() => {
           const roomElement = document.getElementById(hash);
@@ -340,7 +340,7 @@ const RoomList: React.FC<RoomListProps> = ({
               yOffset;
             window.scrollTo({
               top: y,
-              behavior: "smooth",
+              behavior: 'smooth',
             });
           }
         }, 100);
@@ -370,7 +370,7 @@ const RoomList: React.FC<RoomListProps> = ({
 
   // Check if there are any suitable rooms
   const hasSuitableRooms = rooms.some(
-    (room) => analyzeRoomCapacity(room).isSuitable,
+    room => analyzeRoomCapacity(room).isSuitable,
   );
 
   // Update NoSuitableRoomsMessage to have a consistent UI
@@ -397,7 +397,7 @@ const RoomList: React.FC<RoomListProps> = ({
           </h3>
           <div className="mt-1 text-sm text-yellow-700">
             <p>
-              Với {searchParams.guestCount} khách và {searchParams.roomCount}{" "}
+              Với {searchParams.guestCount} khách và {searchParams.roomCount}{' '}
               phòng, không có phòng nào phù hợp.
             </p>
             <div className="mt-3 pt-3 border-t border-yellow-100">
@@ -436,7 +436,7 @@ const RoomList: React.FC<RoomListProps> = ({
 
       {/* Room List with better spacing and responsive layout */}
       <div className="space-y-4 sm:space-y-6">
-        {rooms.map((room) => {
+        {rooms.map(room => {
           // Calculate room suitability for display
           const roomAnalysis = analyzeRoomCapacity(room);
           const isSuitable = roomAnalysis.isSuitable;
@@ -446,8 +446,8 @@ const RoomList: React.FC<RoomListProps> = ({
               key={room.id}
               id={`room-${room.id}`}
               className={`bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 transition-shadow hover:shadow-lg ${
-                optimalRoomId === room.id ? "ring-2 ring-blue-400" : ""
-              } ${!isSuitable ? "opacity-70" : ""}`}
+                optimalRoomId === room.id ? 'ring-2 ring-blue-400' : ''
+              } ${!isSuitable ? 'opacity-70' : ''}`}
               ref={optimalRoomId === room.id ? optimalRoomRef : null}
             >
               {/* Optimal room indicator */}
@@ -592,8 +592,8 @@ const RoomList: React.FC<RoomListProps> = ({
                         className={`py-2.5 px-4 text-white text-xs sm:text-sm font-medium rounded-lg flex items-center justify-center shadow-sm transition-colors
                     ${
                       isSuitable
-                        ? "bg-blue-600 hover:bg-blue-700"
-                        : "bg-gray-400 cursor-not-allowed"
+                        ? 'bg-blue-600 hover:bg-blue-700'
+                        : 'bg-gray-400 cursor-not-allowed'
                     }`}
                         disabled={!isSuitable}
                       >
@@ -603,7 +603,7 @@ const RoomList: React.FC<RoomListProps> = ({
                             <ArrowRightIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 ml-1" />
                           </>
                         ) : (
-                          "Không đủ chỗ"
+                          'Không đủ chỗ'
                         )}
                       </button>
                     </div>

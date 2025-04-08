@@ -1,24 +1,24 @@
-import React from "react";
-import type { AppProps } from "next/app";
-import Head from "next/head";
-import { useRouter } from "next/router";
-import { siteConfig } from "@/config/site";
-import "@/styles/globals.css";
-import FixedActionButtons from "../components/atoms/FixedActionButtons";
-import Footer from "@/components/organisms/Footer";
-import Header from "@/components/organisms/Header";
-import LayoutWrapper from "@/components/layouts/LayoutWrapper";
-import { Inter } from "next/font/google";
-import { useEffect, useState } from "react";
-import useModalStore from "@/store/useModalStore";
+import React from 'react';
+import type { AppProps } from 'next/app';
+import Head from 'next/head';
+import { useRouter } from 'next/router';
+import { siteConfig } from '@/config/site';
+import '@/styles/globals.css';
+import FixedActionButtons from '../components/atoms/FixedActionButtons';
+import Footer from '@/components/organisms/Footer';
+import Header from '@/components/organisms/Header';
+import LayoutWrapper from '@/components/layouts/LayoutWrapper';
+import { Inter } from 'next/font/google';
+import { useEffect, useState } from 'react';
+import useModalStore from '@/store/useModalStore';
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ['latin'] });
 
 function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
 
-  const buttonsPosition = useModalStore((state) => state.buttonsPosition);
+  const buttonsPosition = useModalStore(state => state.buttonsPosition);
 
   useEffect(() => {
     setIsMounted(true);
@@ -26,7 +26,7 @@ function MyApp({ Component, pageProps }: AppProps) {
 
   if (!isMounted) return null;
 
-  const cleanPath = router.asPath.split("?")[0];
+  const cleanPath = router.asPath.split('?')[0];
 
   return (
     <>
@@ -38,7 +38,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       </Head>
       <Header />
       <main className={inter.className}>
-        {cleanPath === "/" ? (
+        {cleanPath === '/' ? (
           <Component {...pageProps} />
         ) : (
           <LayoutWrapper>

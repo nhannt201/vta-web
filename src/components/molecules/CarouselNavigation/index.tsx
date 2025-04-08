@@ -1,5 +1,5 @@
-import React from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/solid";
+import React from 'react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
 
 interface CarouselNavigationProps {
   onScrollLeft?: () => void;
@@ -13,8 +13,8 @@ const CarouselNavigation = ({
   onScrollLeft,
   onScrollRight,
   carouselRef,
-  className = "",
-  buttonClassName = "",
+  className = '',
+  buttonClassName = '',
 }: CarouselNavigationProps) => {
   // Default scroll handlers if not provided
   const handleScrollLeft =
@@ -26,7 +26,7 @@ const CarouselNavigation = ({
         if (window.innerWidth < 400) scrollDistance = -230;
         carouselRef.current.scrollBy({
           left: scrollDistance,
-          behavior: "smooth",
+          behavior: 'smooth',
         });
       }
     });
@@ -40,7 +40,7 @@ const CarouselNavigation = ({
         if (window.innerWidth < 400) scrollDistance = 230;
         carouselRef.current.scrollBy({
           left: scrollDistance,
-          behavior: "smooth",
+          behavior: 'smooth',
         });
       }
     });

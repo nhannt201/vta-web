@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef } from 'react';
 
 interface ArticleContentProps {
   content: string;
@@ -30,6 +30,6 @@ const ArticleContent = forwardRef<HTMLDivElement, ArticleContentProps>(
   },
 );
 
-ArticleContent.displayName = "ArticleContent";
+ArticleContent.displayName = 'ArticleContent';
 
 export default ArticleContent;

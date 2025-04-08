@@ -1,9 +1,9 @@
-"use client";
-import React, { useState, useEffect } from "react";
-import { NextPage } from "next";
-import Head from "next/head";
-import { Title, Paragraph } from "@/components/atoms/Typography";
-import { siteConfig } from "@/config/site";
+'use client';
+import React, { useState, useEffect } from 'react';
+import { NextPage } from 'next';
+import Head from 'next/head';
+import { Title, Paragraph } from '@/components/atoms/Typography';
+import { siteConfig } from '@/config/site';
 import {
   ClockIcon,
   UserIcon,
@@ -14,17 +14,17 @@ import {
   PhoneIcon,
   FingerPrintIcon,
   ArrowPathIcon,
-} from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/outline';
 
 const PrivacyPolicyTemplate: NextPage = () => {
-  const [activeSection, setActiveSection] = useState("section1");
+  const [activeSection, setActiveSection] = useState('section1');
 
   // Handle scroll and update active section
   useEffect(() => {
     const handleScroll = () => {
-      const sections = document.querySelectorAll("section[id]");
+      const sections = document.querySelectorAll('section[id]');
 
-      sections.forEach((section) => {
+      sections.forEach(section => {
         const sectionTop = section.getBoundingClientRect().top;
 
         if (sectionTop < 200) {
@@ -33,8 +33,8 @@ const PrivacyPolicyTemplate: NextPage = () => {
       });
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const scrollToSection = (sectionId: string) => {
@@ -42,50 +42,50 @@ const PrivacyPolicyTemplate: NextPage = () => {
     if (section) {
       window.scrollTo({
         top: section.offsetTop - 100,
-        behavior: "smooth",
+        behavior: 'smooth',
       });
     }
   };
 
   const sections = [
     {
-      id: "section1",
-      title: "Thông tin chúng tôi thu thập",
+      id: 'section1',
+      title: 'Thông tin chúng tôi thu thập',
       icon: <FingerPrintIcon className="w-6 h-6" />,
     },
     {
-      id: "section2",
-      title: "Cách chúng tôi sử dụng thông tin",
+      id: 'section2',
+      title: 'Cách chúng tôi sử dụng thông tin',
       icon: <CogIcon className="w-6 h-6" />,
     },
     {
-      id: "section3",
-      title: "Chia sẻ thông tin",
+      id: 'section3',
+      title: 'Chia sẻ thông tin',
       icon: <ServerIcon className="w-6 h-6" />,
     },
     {
-      id: "section4",
-      title: "Bảo mật thông tin",
+      id: 'section4',
+      title: 'Bảo mật thông tin',
       icon: <LockClosedIcon className="w-6 h-6" />,
     },
     {
-      id: "section5",
-      title: "Quyền của bạn",
+      id: 'section5',
+      title: 'Quyền của bạn',
       icon: <UserIcon className="w-6 h-6" />,
     },
     {
-      id: "section6",
-      title: "Cookie và công nghệ tương tự",
+      id: 'section6',
+      title: 'Cookie và công nghệ tương tự',
       icon: <DocumentDuplicateIcon className="w-6 h-6" />,
     },
     {
-      id: "section7",
-      title: "Thay đổi đối với Chính sách",
+      id: 'section7',
+      title: 'Thay đổi đối với Chính sách',
       icon: <ArrowPathIcon className="w-6 h-6" />,
     },
     {
-      id: "section8",
-      title: "Liên hệ với chúng tôi",
+      id: 'section8',
+      title: 'Liên hệ với chúng tôi',
       icon: <PhoneIcon className="w-6 h-6" />,
     },
   ];
@@ -108,14 +108,14 @@ const PrivacyPolicyTemplate: NextPage = () => {
               Mục lục
             </h3>
             <ul className="space-y-3">
-              {sections.map((section) => (
+              {sections.map(section => (
                 <li key={section.id}>
                   <button
                     onClick={() => scrollToSection(section.id)}
                     className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${
                       activeSection === section.id
-                        ? "bg-blue-50 text-blue-600 font-medium"
-                        : "text-gray-600 hover:bg-gray-100"
+                        ? 'bg-blue-50 text-blue-600 font-medium'
+                        : 'text-gray-600 hover:bg-gray-100'
                     }`}
                   >
                     <span className="mr-2">{section.icon}</span>
@@ -129,14 +129,14 @@ const PrivacyPolicyTemplate: NextPage = () => {
           {/* Mobile Table of Contents */}
           <div className="lg:hidden mb-8 bg-white rounded-lg shadow-md p-4 overflow-x-auto">
             <div className="flex space-x-4">
-              {sections.map((section) => (
+              {sections.map(section => (
                 <button
                   key={section.id}
                   onClick={() => scrollToSection(section.id)}
                   className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${
                     activeSection === section.id
-                      ? "bg-blue-50 text-blue-600 font-medium"
-                      : "text-gray-600 hover:bg-gray-100"
+                      ? 'bg-blue-50 text-blue-600 font-medium'
+                      : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   <span className="mb-2">{section.icon}</span>
@@ -185,24 +185,24 @@ const PrivacyPolicyTemplate: NextPage = () => {
                     <div className="space-y-4">
                       {[
                         {
-                          title: "Thông tin cá nhân",
+                          title: 'Thông tin cá nhân',
                           description:
-                            "Tên, địa chỉ email, số điện thoại, địa chỉ, ngày sinh, giới tính, quốc tịch, thông tin hộ chiếu/CMND, và các thông tin cá nhân khác mà bạn cung cấp khi đăng ký tài khoản, đặt vé hoặc liên hệ với chúng tôi.",
+                            'Tên, địa chỉ email, số điện thoại, địa chỉ, ngày sinh, giới tính, quốc tịch, thông tin hộ chiếu/CMND, và các thông tin cá nhân khác mà bạn cung cấp khi đăng ký tài khoản, đặt vé hoặc liên hệ với chúng tôi.',
                         },
                         {
-                          title: "Thông tin thanh toán",
+                          title: 'Thông tin thanh toán',
                           description:
-                            "Chi tiết thẻ tín dụng/thẻ ghi nợ, thông tin tài khoản ngân hàng và các thông tin thanh toán khác khi bạn mua sản phẩm hoặc dịch vụ từ chúng tôi.",
+                            'Chi tiết thẻ tín dụng/thẻ ghi nợ, thông tin tài khoản ngân hàng và các thông tin thanh toán khác khi bạn mua sản phẩm hoặc dịch vụ từ chúng tôi.',
                         },
                         {
-                          title: "Thông tin về thiết bị và truy cập",
+                          title: 'Thông tin về thiết bị và truy cập',
                           description:
-                            "Địa chỉ IP, loại trình duyệt, thiết bị bạn sử dụng, thời gian truy cập, URL được tham chiếu, hoạt động trên trang web của chúng tôi, và dữ liệu tương tự khác.",
+                            'Địa chỉ IP, loại trình duyệt, thiết bị bạn sử dụng, thời gian truy cập, URL được tham chiếu, hoạt động trên trang web của chúng tôi, và dữ liệu tương tự khác.',
                         },
                         {
-                          title: "Thông tin về vị trí",
+                          title: 'Thông tin về vị trí',
                           description:
-                            "Dữ liệu về vị trí địa lý của bạn, có thể được thu thập khi bạn sử dụng ứng dụng di động của chúng tôi hoặc khi bạn cho phép chia sẻ vị trí của mình.",
+                            'Dữ liệu về vị trí địa lý của bạn, có thể được thu thập khi bạn sử dụng ứng dụng di động của chúng tôi hoặc khi bạn cho phép chia sẻ vị trí của mình.',
                         },
                       ].map((item, index) => (
                         <div key={index} className="bg-gray-50 p-4 rounded-lg">
@@ -232,12 +232,12 @@ const PrivacyPolicyTemplate: NextPage = () => {
                     </Paragraph>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                       {[
-                        "Xử lý và hoàn tất đơn đặt vé máy bay, khách sạn, tour du lịch và các dịch vụ khác",
-                        "Quản lý tài khoản của bạn và cung cấp dịch vụ khách hàng",
-                        "Gửi thông báo về các thay đổi trong lịch trình chuyến bay hoặc sự cố",
-                        "Cung cấp thông tin về ưu đãi, khuyến mãi và dịch vụ mới (nếu bạn đồng ý)",
-                        "Phân tích và cải thiện trang web và dịch vụ của chúng tôi",
-                        "Xác minh danh tính và ngăn chặn gian lận hoặc hoạt động bất hợp pháp",
+                        'Xử lý và hoàn tất đơn đặt vé máy bay, khách sạn, tour du lịch và các dịch vụ khác',
+                        'Quản lý tài khoản của bạn và cung cấp dịch vụ khách hàng',
+                        'Gửi thông báo về các thay đổi trong lịch trình chuyến bay hoặc sự cố',
+                        'Cung cấp thông tin về ưu đãi, khuyến mãi và dịch vụ mới (nếu bạn đồng ý)',
+                        'Phân tích và cải thiện trang web và dịch vụ của chúng tôi',
+                        'Xác minh danh tính và ngăn chặn gian lận hoặc hoạt động bất hợp pháp',
                       ].map((item, index) => (
                         <div key={index} className="flex items-start">
                           <div className="flex-shrink-0 h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mt-0.5 mr-3">
@@ -264,19 +264,19 @@ const PrivacyPolicyTemplate: NextPage = () => {
                     <div className="space-y-4">
                       {[
                         {
-                          title: "Đối tác cung cấp dịch vụ",
+                          title: 'Đối tác cung cấp dịch vụ',
                           description:
-                            "Hãng hàng không, khách sạn, công ty tour, và các nhà cung cấp dịch vụ khác để hoàn tất việc đặt chỗ của bạn.",
+                            'Hãng hàng không, khách sạn, công ty tour, và các nhà cung cấp dịch vụ khác để hoàn tất việc đặt chỗ của bạn.',
                         },
                         {
-                          title: "Nhà cung cấp dịch vụ bên thứ ba",
+                          title: 'Nhà cung cấp dịch vụ bên thứ ba',
                           description:
-                            "Công ty xử lý thanh toán, công ty phân tích dữ liệu, và các đơn vị khác giúp chúng tôi cung cấp dịch vụ.",
+                            'Công ty xử lý thanh toán, công ty phân tích dữ liệu, và các đơn vị khác giúp chúng tôi cung cấp dịch vụ.',
                         },
                         {
-                          title: "Cơ quan chính phủ",
+                          title: 'Cơ quan chính phủ',
                           description:
-                            "Khi pháp luật yêu cầu hoặc để bảo vệ quyền, tài sản hoặc an toàn của chúng tôi hoặc người khác.",
+                            'Khi pháp luật yêu cầu hoặc để bảo vệ quyền, tài sản hoặc an toàn của chúng tôi hoặc người khác.',
                         },
                       ].map((item, index) => (
                         <div key={index} className="flex">
@@ -327,12 +327,12 @@ const PrivacyPolicyTemplate: NextPage = () => {
                     </Paragraph>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                       {[
-                        "Quyền truy cập vào thông tin cá nhân của bạn",
-                        "Quyền yêu cầu sửa đổi hoặc cập nhật thông tin không chính xác",
-                        "Quyền yêu cầu xóa thông tin trong một số trường hợp",
-                        "Quyền hạn chế hoặc phản đối việc xử lý thông tin",
-                        "Quyền di chuyển dữ liệu sang nhà cung cấp dịch vụ khác",
-                        "Quyền rút lại sự đồng ý (khi việc xử lý dựa trên sự đồng ý)",
+                        'Quyền truy cập vào thông tin cá nhân của bạn',
+                        'Quyền yêu cầu sửa đổi hoặc cập nhật thông tin không chính xác',
+                        'Quyền yêu cầu xóa thông tin trong một số trường hợp',
+                        'Quyền hạn chế hoặc phản đối việc xử lý thông tin',
+                        'Quyền di chuyển dữ liệu sang nhà cung cấp dịch vụ khác',
+                        'Quyền rút lại sự đồng ý (khi việc xử lý dựa trên sự đồng ý)',
                       ].map((item, index) => (
                         <div
                           key={index}
@@ -412,7 +412,7 @@ const PrivacyPolicyTemplate: NextPage = () => {
                         <p className="font-medium">Vietnam Tickets</p>
                         <p>69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh</p>
                         <p>
-                          Email:{" "}
+                          Email:{' '}
                           <a
                             href="mailto:privacy@vietnam-tickets.com"
                             className="text-blue-600 hover:underline"
@@ -421,7 +421,7 @@ const PrivacyPolicyTemplate: NextPage = () => {
                           </a>
                         </p>
                         <p>
-                          Điện thoại:{" "}
+                          Điện thoại:{' '}
                           <a
                             href="tel:19003173"
                             className="text-blue-600 hover:underline"

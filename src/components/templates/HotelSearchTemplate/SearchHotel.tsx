@@ -1,10 +1,10 @@
-import React from "react";
-import { useRouter } from "next/router";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import DateRangePicker from "@/components/molecules/DateRangePicker";
-import LocationInput from "@/components/molecules/LocationInput";
-import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
-import { format } from "date-fns";
+import React from 'react';
+import { useRouter } from 'next/router';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import DateRangePicker from '@/components/molecules/DateRangePicker';
+import LocationInput from '@/components/molecules/LocationInput';
+import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
+import { format } from 'date-fns';
 
 interface SearchHotelProps {
   searchTerm: string;
@@ -71,8 +71,8 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
         query: {
           ...router.query,
           q: searchTerm,
-          checkIn: format(searchParams.checkInDate, "yyyy-MM-dd"),
-          checkOut: format(searchParams.checkOutDate, "yyyy-MM-dd"),
+          checkIn: format(searchParams.checkInDate, 'yyyy-MM-dd'),
+          checkOut: format(searchParams.checkOutDate, 'yyyy-MM-dd'),
           rooms: searchParams.roomCount,
           guests: searchParams.guestCount,
         },
@@ -97,7 +97,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
           <LocationInput
             id="location-search"
             value={searchTerm}
-            onChange={(value) => {
+            onChange={value => {
               setSearchTerm(value);
             }}
             placeholder="Thành phố, địa điểm hoặc tên khách sạn"

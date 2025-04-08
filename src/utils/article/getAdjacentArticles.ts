@@ -1,11 +1,11 @@
-import { newsItems } from "@/data/mock/news";
+import { newsItems } from '@/data/mock/news';
 
 /**
  * Find previous and next articles for navigation
  */
 export const getAdjacentArticles = (currentArticleId: number | string) => {
   const currentIndex = newsItems.findIndex(
-    (article) => article.id === currentArticleId,
+    article => article.id === currentArticleId,
   );
 
   // If article not found, return empty

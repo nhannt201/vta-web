@@ -1,13 +1,13 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { addDays } from "date-fns";
-import { DesktopCalendarProps } from "./types";
-import { WEEKDAYS, MONTHS, goToPreviousMonth, goToNextMonth } from "./utils";
-import Calendar from "./Calendar";
+} from '@heroicons/react/24/outline';
+import { addDays } from 'date-fns';
+import { DesktopCalendarProps } from './types';
+import { WEEKDAYS, MONTHS, goToPreviousMonth, goToNextMonth } from './utils';
+import Calendar from './Calendar';
 
 const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
   startDate,
@@ -52,7 +52,7 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
       {/* Mobile optimized header */}
       <div className="sticky top-0 z-10 flex justify-between items-center p-3 border-b border-gray-100 bg-white">
         <h3 className="font-semibold text-gray-800 text-base sm:text-lg">
-          {mode === "range" ? "Chọn thời gian" : "Chọn ngày"}
+          {mode === 'range' ? 'Chọn thời gian' : 'Chọn ngày'}
         </h3>
         <button
           onClick={onClose}
@@ -67,7 +67,7 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
       {/* Calendar content */}
       <div className="p-3">
         {/* Selection status with improved styling */}
-        {mode === "range" && (
+        {mode === 'range' && (
           <div className="mb-4 bg-gray-50 p-3 rounded-lg">
             <div className="flex space-x-1 items-center justify-center">
               {!firstSelectedDate ? (
@@ -143,7 +143,7 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
             Hôm nay
           </button>
 
-          {mode === "range" && onQuickSelect && (
+          {mode === 'range' && onQuickSelect && (
             <button
               type="button"
               onClick={() => {
@@ -167,7 +167,7 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
         </div>
 
         {/* Legend for start and end dates */}
-        {mode === "range" && (
+        {mode === 'range' && (
           <div className="mt-2 pt-2 border-t border-gray-100 flex justify-center space-x-4">
             <div className="flex items-center text-xs text-gray-500">
               <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>

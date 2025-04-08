@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   FireIcon,
   Squares2X2Icon,
   PhoneIcon,
-} from "@heroicons/react/24/outline";
-import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
-import useModalStore from "@/store/useModalStore";
+} from '@heroicons/react/24/outline';
+import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
+import useModalStore from '@/store/useModalStore';
 
 interface MobileNewsBottomNavProps {
   categories: string[];
@@ -20,11 +20,9 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
 }) => {
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
-  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
-  const setShowFixedButtons = useModalStore(
-    (state) => state.setShowFixedButtons,
-  );
+  const setModalOpen = useModalStore(state => state.setModalOpen);
+  const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
+  const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
 
   // Set buttons position to top when this component is mounted
   useEffect(() => {
@@ -34,19 +32,19 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
 
       // Set buttons position to top when visible on mobile
       if (shouldBeVisible) {
-        setButtonsPosition("top");
+        setButtonsPosition('top');
       }
     };
 
     // Check on mount and window resize
     checkVisibility();
-    window.addEventListener("resize", checkVisibility);
+    window.addEventListener('resize', checkVisibility);
 
     // Set showFixedButtons to false to hide the fixed buttons on news pages
     setShowFixedButtons(false);
 
     return () => {
-      window.removeEventListener("resize", checkVisibility);
+      window.removeEventListener('resize', checkVisibility);
       // Reset when unmounted
       setShowFixedButtons(true);
     };
@@ -81,11 +79,11 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
         <div className="grid grid-cols-3 h-16 divide-x divide-gray-700">
           {/* Hot News */}
           <button
-            onClick={() => onCategoryChange("Tin hot")}
+            onClick={() => onCategoryChange('Tin hot')}
             className={`flex flex-col items-center justify-center text-xs ${
-              activeCategory === "Tin hot"
-                ? "text-blue-400"
-                : "text-gray-300 hover:text-white"
+              activeCategory === 'Tin hot'
+                ? 'text-blue-400'
+                : 'text-gray-300 hover:text-white'
             } transition-colors`}
           >
             <FireIcon className="h-5 w-5 mb-1" />
@@ -96,9 +94,9 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
           <button
             onClick={() => setIsCategoryModalOpen(true)}
             className={`flex flex-col items-center justify-center text-xs ${
-              activeCategory !== "Tin hot"
-                ? "text-blue-400"
-                : "text-gray-300 hover:text-white"
+              activeCategory !== 'Tin hot'
+                ? 'text-blue-400'
+                : 'text-gray-300 hover:text-white'
             } transition-colors`}
           >
             <Squares2X2Icon className="h-5 w-5 mb-1" />
@@ -126,14 +124,14 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
         <div className="flex flex-col h-full">
           <div className="flex-grow p-4 overflow-y-auto">
             <div className="grid grid-cols-2 gap-3">
-              {categories.map((category) => (
+              {categories.map(category => (
                 <button
                   key={category}
                   onClick={() => handleCategorySelect(category)}
                   className={`p-3 rounded-lg text-left transition-all ${
                     activeCategory === category
-                      ? "bg-blue-600 text-white"
-                      : "bg-gray-100 text-gray-800 hover:bg-gray-200"
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
                   }`}
                 >
                   <span className="font-medium">{category}</span>

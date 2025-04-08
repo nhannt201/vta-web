@@ -1,11 +1,11 @@
-import { GetStaticPaths, GetStaticProps, NextPage } from "next";
-import Head from "next/head";
-import Link from "next/link";
-import { useRouter } from "next/router";
-import { ContentItem } from "@/types/content";
-import { findContentBySlug, mockData } from "@/data/mockData";
-import HomePageTemplate from "@/components/templates/HomeTemplate";
-import ContentTemplate from "@/components/templates/ContentTemplate";
+import { GetStaticPaths, GetStaticProps, NextPage } from 'next';
+import Head from 'next/head';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { ContentItem } from '@/types/content';
+import { findContentBySlug, mockData } from '@/data/mockData';
+import HomePageTemplate from '@/components/templates/HomeTemplate';
+import ContentTemplate from '@/components/templates/ContentTemplate';
 
 interface DynamicPageProps {
   content: ContentItem | null;
@@ -27,7 +27,7 @@ const DynamicPage: NextPage<DynamicPageProps> = ({ content }) => {
   }
 
   // If we're at the root path (/) or there's no content, render HomePage
-  if (router.pathname === "/" || !content) {
+  if (router.pathname === '/' || !content) {
     return <HomePageTemplate />;
   }
 
@@ -116,7 +116,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
   return {
     paths,
-    fallback: "blocking", // Show the fallback UI until the page is generated
+    fallback: 'blocking', // Show the fallback UI until the page is generated
   };
 };
 

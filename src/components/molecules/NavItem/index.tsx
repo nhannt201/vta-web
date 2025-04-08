@@ -1,6 +1,6 @@
-import React from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
+import React from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
 
 interface NavItemProps {
   href: string;
@@ -15,8 +15,8 @@ const NavItem = ({ href, label, isActive = false }: NavItemProps) => {
         href={href}
         className={`px-3 py-2 text-sm font-medium rounded-md transition-colors relative ${
           isActive
-            ? "text-white"
-            : "text-gray-300 hover:text-white hover:bg-gray-800"
+            ? 'text-white'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
         }`}
       >
         {label}

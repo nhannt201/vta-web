@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   --background: #ffffff;
@@ -208,7 +208,7 @@ body {
 /* Improve tap targets for mobile */
 @media (max-width: 640px) {
   button:not(.submenu-toggle),
-  [role="button"]:not(.submenu-toggle),
+  [role='button']:not(.submenu-toggle),
   .calendar-day {
     min-height: 44px;
     min-width: 44px;
@@ -277,7 +277,7 @@ body {
 
 /* Mobile search button override to fix minimum size */
 @media (max-width: 640px) {
-  button[type="submit"].search-button {
+  button[type='submit'].search-button {
     min-height: auto !important;
     min-width: auto !important;
   }
@@ -855,7 +855,7 @@ body.modal-open {
 }
 
 body::after {
-  content: "";
+  content: '';
   animation: initScrollbarWidth 1ms;
 }
 

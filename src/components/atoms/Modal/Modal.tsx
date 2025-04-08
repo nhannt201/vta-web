@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
-import SlideUpModal from "./SlideUpModal";
-import CenterModal from "./CenterModal";
+import React, { useEffect, useState } from 'react';
+import SlideUpModal from './SlideUpModal';
+import CenterModal from './CenterModal';
 
 interface ModalProps {
   isOpen: boolean;
@@ -12,10 +12,10 @@ interface ModalProps {
   mobileBreakpoint?: number;
   mobileProps?: {
     showDragHandle?: boolean;
-    height?: "auto" | "tall" | "medium" | "short";
+    height?: 'auto' | 'tall' | 'medium' | 'short';
   };
   desktopProps?: {
-    width?: "small" | "medium" | "large" | "xlarge";
+    width?: 'small' | 'medium' | 'large' | 'xlarge';
     preventBackdropClose?: boolean;
   };
 }
@@ -26,7 +26,7 @@ const Modal: React.FC<ModalProps> = ({
   title,
   showCloseButton = true,
   children,
-  contentClassName = "",
+  contentClassName = '',
   mobileBreakpoint = 768,
   mobileProps = {},
   desktopProps = {},
@@ -44,10 +44,10 @@ const Modal: React.FC<ModalProps> = ({
     setIsMounted(true);
 
     checkIfMobile();
-    window.addEventListener("resize", checkIfMobile);
+    window.addEventListener('resize', checkIfMobile);
 
     return () => {
-      window.removeEventListener("resize", checkIfMobile);
+      window.removeEventListener('resize', checkIfMobile);
     };
   }, [mobileBreakpoint]);
 
@@ -61,7 +61,7 @@ const Modal: React.FC<ModalProps> = ({
       showCloseButton={showCloseButton}
       contentClassName={contentClassName}
       showDragHandle={mobileProps.showDragHandle ?? true}
-      height={mobileProps.height ?? "auto"}
+      height={mobileProps.height ?? 'auto'}
     >
       {children}
     </SlideUpModal>
@@ -72,7 +72,7 @@ const Modal: React.FC<ModalProps> = ({
       title={title}
       showCloseButton={showCloseButton}
       contentClassName={contentClassName}
-      width={desktopProps.width ?? "medium"}
+      width={desktopProps.width ?? 'medium'}
       preventBackdropClose={desktopProps.preventBackdropClose ?? false}
     >
       {children}

@@ -1,14 +1,14 @@
-import React from "react";
-import Image from "next/image";
-import Link from "next/link";
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import {
   FireIcon,
   CalendarIcon,
   EyeIcon,
   ChevronRightIcon,
-} from "@heroicons/react/24/outline";
-import { NewsCategoryBadge } from "./NewsCard";
-import { NewsContentItem } from "@/types/content";
+} from '@heroicons/react/24/outline';
+import { NewsCategoryBadge } from './NewsCard';
+import { NewsContentItem } from '@/types/content';
 
 interface HotNewsSectionProps {
   hotNews: NewsContentItem[];
@@ -31,7 +31,7 @@ const HotNewsSection: React.FC<HotNewsSectionProps> = ({ hotNews }) => {
 
       {/* Chỉ hiển thị 2 cột khi màn hình có proporciones height > width */}
       <div className="grid grid-cols-1 sm:grid-cols-2 aspect-[2/1]:sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {limitedHotNews.map((news) => (
+        {limitedHotNews.map(news => (
           <div
             key={news.id}
             className="relative bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 group hover:shadow-md transition-all duration-300"
@@ -58,7 +58,7 @@ const HotNewsSection: React.FC<HotNewsSectionProps> = ({ hotNews }) => {
             <div className="p-3 sm:p-4 md:p-5">
               <h3 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold mb-1.5 sm:mb-2 line-clamp-2">
                 <Link
-                  href={`/${news.slug.join("/")}`}
+                  href={`/${news.slug.join('/')}`}
                   className="text-gray-800 hover:text-blue-600 transition-colors"
                 >
                   {news.title}
@@ -79,8 +79,8 @@ const HotNewsSection: React.FC<HotNewsSectionProps> = ({ hotNews }) => {
               <p
                 className="text-[10px] xs:text-xs sm:text-sm md:text-base text-gray-600 mb-3 sm:mb-4 line-clamp-2"
                 style={{
-                  display: "-webkit-box",
-                  WebkitBoxOrient: "vertical",
+                  display: '-webkit-box',
+                  WebkitBoxOrient: 'vertical',
                   WebkitLineClamp: 2,
                 }}
               >
@@ -89,7 +89,7 @@ const HotNewsSection: React.FC<HotNewsSectionProps> = ({ hotNews }) => {
 
               <div className="flex justify-end items-center pt-2 sm:pt-3 border-t border-gray-100">
                 <Link
-                  href={`/${news.slug.join("/")}`}
+                  href={`/${news.slug.join('/')}`}
                   className="flex items-center gap-0.5 sm:gap-1 text-blue-600 text-[10px] xs:text-xs sm:text-sm md:text-base font-medium hover:text-blue-800"
                 >
                   Đọc tiếp

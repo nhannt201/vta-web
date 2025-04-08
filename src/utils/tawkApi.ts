@@ -1,13 +1,13 @@
-import axios from "axios";
+import axios from 'axios';
 
 // Tawk.to credentials - in a real application, you should store these securely
-const TAWK_ACCOUNT_KEY = "646dce88ad80445890eecc48";
-const TAWK_WIDGET_ID = "1h16ethd0";
-const TAWK_API_BASE_URL = "https://api.tawk.to/v1";
+const TAWK_ACCOUNT_KEY = '646dce88ad80445890eecc48';
+const TAWK_WIDGET_ID = '1h16ethd0';
+const TAWK_API_BASE_URL = 'https://api.tawk.to/v1';
 
 // This API key should be stored securely (env variables) in a real application
 // Don't expose your real API key in client-side code
-const API_KEY = process.env.NEXT_PUBLIC_TAWK_API_KEY || "your_tawk_api_key";
+const API_KEY = process.env.NEXT_PUBLIC_TAWK_API_KEY || 'your_tawk_api_key';
 
 // Interface for chat session
 export interface ChatSession {
@@ -35,14 +35,14 @@ export const startChatSession = async (
 
     // Call Tawk.to API to start a session
     const response = await axios({
-      method: "post",
+      method: 'post',
       url: `${TAWK_API_BASE_URL}/chat/start`,
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       auth: {
         username: API_KEY,
-        password: "f",
+        password: 'f',
       },
       data: {
         propertyId: TAWK_ACCOUNT_KEY,
@@ -56,8 +56,8 @@ export const startChatSession = async (
       visitorId: vid,
     };
   } catch (error) {
-    console.error("Failed to start chat session:", error);
-    throw new Error("Failed to connect to chat service");
+    console.error('Failed to start chat session:', error);
+    throw new Error('Failed to connect to chat service');
   }
 };
 
@@ -71,14 +71,14 @@ export const sendMessage = async (
 ): Promise<void> => {
   try {
     await axios({
-      method: "post",
+      method: 'post',
       url: `${TAWK_API_BASE_URL}/chat/message`,
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       auth: {
         username: API_KEY,
-        password: "f",
+        password: 'f',
       },
       data: {
         propertyId: TAWK_ACCOUNT_KEY,
@@ -89,8 +89,8 @@ export const sendMessage = async (
       },
     });
   } catch (error) {
-    console.error("Failed to send message:", error);
-    throw new Error("Failed to send message");
+    console.error('Failed to send message:', error);
+    throw new Error('Failed to send message');
   }
 };
 
@@ -100,20 +100,20 @@ export const sendMessage = async (
 export const checkAgentAvailability = async (): Promise<boolean> => {
   try {
     const response = await axios({
-      method: "get",
+      method: 'get',
       url: `${TAWK_API_BASE_URL}/property/${TAWK_ACCOUNT_KEY}/widget/${TAWK_WIDGET_ID}/agents`,
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       auth: {
         username: API_KEY,
-        password: "f",
+        password: 'f',
       },
     });
 
     return response.data.some((agent: TawkAgent) => agent.isOnline);
   } catch (error) {
-    console.error("Failed to check agent availability:", error);
+    console.error('Failed to check agent availability:', error);
     return false;
   }
 };
@@ -127,14 +127,14 @@ export const endChatSession = async (
 ): Promise<void> => {
   try {
     await axios({
-      method: "post",
+      method: 'post',
       url: `${TAWK_API_BASE_URL}/chat/end`,
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       auth: {
         username: API_KEY,
-        password: "f",
+        password: 'f',
       },
       data: {
         propertyId: TAWK_ACCOUNT_KEY,
@@ -144,6 +144,6 @@ export const endChatSession = async (
       },
     });
   } catch (error) {
-    console.error("Failed to end chat session:", error);
+    console.error('Failed to end chat session:', error);
   }
 };

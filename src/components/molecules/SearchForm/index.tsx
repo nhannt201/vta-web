@@ -1,16 +1,16 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   PaperAirplaneIcon,
   BuildingOfficeIcon,
   GlobeAsiaAustraliaIcon,
-} from "@heroicons/react/24/outline";
-import { SearchFormContextProvider } from "./SearchFormContext";
-import FlyingMask from "../../molecules/FlyingMask";
+} from '@heroicons/react/24/outline';
+import { SearchFormContextProvider } from './SearchFormContext';
+import FlyingMask from '../../molecules/FlyingMask';
 
-import FlightSearchForm from "./FlightSearchForm";
-import HotelSearchForm from "./HotelSearchForm";
-import TourSearchForm from "./TourSearchForm";
+import FlightSearchForm from './FlightSearchForm';
+import HotelSearchForm from './HotelSearchForm';
+import TourSearchForm from './TourSearchForm';
 
 interface SearchFormProps {
   showTripType?: boolean;
@@ -18,8 +18,8 @@ interface SearchFormProps {
 
 // Main SearchForm component that serves as a container for the form variants
 const SearchForm = ({ showTripType = false }: SearchFormProps) => {
-  const [searchType, setSearchType] = useState<"flight" | "hotel" | "tour">(
-    "flight",
+  const [searchType, setSearchType] = useState<'flight' | 'hotel' | 'tour'>(
+    'flight',
   );
   const [isDesktop, setIsDesktop] = useState(false);
   const [isShortScreen, setIsShortScreen] = useState(false);
@@ -43,10 +43,10 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
     checkScreenSize();
 
     // Add event listener
-    window.addEventListener("resize", checkScreenSize);
+    window.addEventListener('resize', checkScreenSize);
 
     // Cleanup
-    return () => window.removeEventListener("resize", checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
   }, []);
 
   // Prevent default scrolling behavior when dropdowns are toggled
@@ -55,19 +55,19 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
   };
 
   // Handle tab changes
-  const handleTabChange = (type: "flight" | "hotel" | "tour") => {
+  const handleTabChange = (type: 'flight' | 'hotel' | 'tour') => {
     if (type !== searchType) {
       setSearchType(type);
     }
   };
 
   // Generate tab button class based on active state
-  const getTabClass = (type: "flight" | "hotel" | "tour") => {
+  const getTabClass = (type: 'flight' | 'hotel' | 'tour') => {
     return `relative py-1.5 sm:py-2 px-2 sm:px-4 md:px-5 font-medium text-[10px] sm:text-xs rounded-xl transition-all duration-200 flex-1 
       ${
         searchType === type
           ? `bg-blue-600 text-white shadow-md`
-          : "text-gray-600 hover:bg-gray-200 hover:text-blue-600 group"
+          : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
       }`;
   };
 
@@ -79,15 +79,15 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           {/* Cloud 1 - Behind the plane */}
           <div
             className="absolute -top-50 lg:-top-40 xl:-top-50 -left-50 z-[1]"
-            style={{ pointerEvents: "none" }}
+            style={{ pointerEvents: 'none' }}
           >
             <FlyingMask
               imagePath="/images/herosection/top-cloud.png"
               width={250}
               height={140}
               customAnimation={{
-                x: ["0%", "5%", "10%", "5%", "0%"],
-                y: ["0%", "2%", "0%", "-2%", "0%"],
+                x: ['0%', '5%', '10%', '5%', '0%'],
+                y: ['0%', '2%', '0%', '-2%', '0%'],
                 rotate: [0, 1, 0, -1, 0],
                 duration: 50,
               }}
@@ -97,7 +97,7 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           {/* Airplane animation - in the middle layer */}
           <div
             className="absolute -top-65 lg:-top-55 xl:-top-65 -left-10 z-[2]"
-            style={{ pointerEvents: "none" }}
+            style={{ pointerEvents: 'none' }}
           >
             <FlyingMask
               imagePath="/images/herosection/plane.png"
@@ -105,8 +105,8 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
               width={230}
               height={320}
               customAnimation={{
-                x: ["0%", "10%", "20%", "25%", "20%", "10%", "0%"],
-                y: ["0%", "-2%", "0%", "2%", "0%"],
+                x: ['0%', '10%', '20%', '25%', '20%', '10%', '0%'],
+                y: ['0%', '-2%', '0%', '2%', '0%'],
                 rotate: [-2, 0, 2, 0, -2],
                 duration: 60,
               }}
@@ -116,15 +116,15 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           {/* Cloud 2 - In front but positioned to not fully cover the plane */}
           <div
             className="absolute -top-25 lg:-top-15 xl:-top-25 left-45 z-[3]"
-            style={{ pointerEvents: "none" }}
+            style={{ pointerEvents: 'none' }}
           >
             <FlyingMask
               imagePath="/images/herosection/bottom-cloud.png"
               width={130}
               height={90}
               customAnimation={{
-                x: ["0%", "10%", "15%", "8%", "0%"],
-                y: ["0%", "-3%", "0%", "15%", "25%", "0%"],
+                x: ['0%', '10%', '15%', '8%', '0%'],
+                y: ['0%', '-3%', '0%', '15%', '25%', '0%'],
                 rotate: [0, -8, 0, 1, 0],
                 duration: 75,
               }}
@@ -134,15 +134,15 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           {/* Cloud 3 */}
           <div
             className="absolute -top-25 lg:-top-15 xl:-top-25 -left-20 z-[3]"
-            style={{ pointerEvents: "none" }}
+            style={{ pointerEvents: 'none' }}
           >
             <FlyingMask
               imagePath="/images/herosection/bottom-cloud.png"
               width={140}
               height={90}
               customAnimation={{
-                x: ["0%", "10%", "15%", "8%", "0%"],
-                y: ["0%", "-3%", "0%", "15%", "0%"],
+                x: ['0%', '10%', '15%', '8%', '0%'],
+                y: ['0%', '-3%', '0%', '15%', '0%'],
                 rotate: [-15, -8, 0, 1, 0],
                 duration: 65,
               }}
@@ -163,14 +163,14 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
           <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-4 sm:mb-5">
             {/* Flight Tab */}
             <button
-              className={getTabClass("flight")}
-              onClick={() => handleTabChange("flight")}
+              className={getTabClass('flight')}
+              onClick={() => handleTabChange('flight')}
             >
               <div className="flex items-center justify-center">
                 <PaperAirplaneIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
                 Vé máy bay
               </div>
-              {searchType !== "flight" && (
+              {searchType !== 'flight' && (
                 <div
                   className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
                   w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
@@ -180,14 +180,14 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
 
             {/* Hotel Tab */}
             <button
-              className={getTabClass("hotel")}
-              onClick={() => handleTabChange("hotel")}
+              className={getTabClass('hotel')}
+              onClick={() => handleTabChange('hotel')}
             >
               <div className="flex items-center justify-center">
                 <BuildingOfficeIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
                 Khách sạn
               </div>
-              {searchType !== "hotel" && (
+              {searchType !== 'hotel' && (
                 <div
                   className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
                   w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
@@ -197,14 +197,14 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
 
             {/* Tour Tab */}
             <button
-              className={getTabClass("tour")}
-              onClick={() => handleTabChange("tour")}
+              className={getTabClass('tour')}
+              onClick={() => handleTabChange('tour')}
             >
               <div className="flex items-center justify-center">
                 <GlobeAsiaAustraliaIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
                 Tour du lịch
               </div>
-              {searchType !== "tour" && (
+              {searchType !== 'tour' && (
                 <div
                   className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
                   w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
@@ -224,9 +224,9 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
                 transition={{ duration: 0.15 }}
                 className="w-full"
               >
-                {searchType === "flight" && flightForm}
-                {searchType === "hotel" && hotelForm}
-                {searchType === "tour" && tourForm}
+                {searchType === 'flight' && flightForm}
+                {searchType === 'hotel' && hotelForm}
+                {searchType === 'tour' && tourForm}
               </motion.div>
             </AnimatePresence>
           </div>

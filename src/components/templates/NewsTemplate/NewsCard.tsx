@@ -1,9 +1,9 @@
-import React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { CalendarIcon, FireIcon, EyeIcon } from "@heroicons/react/24/outline";
-import { NewsContentItem } from "@/types/content";
-import { getCategoryBgColor } from "@/config/site";
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { CalendarIcon, FireIcon, EyeIcon } from '@heroicons/react/24/outline';
+import { NewsContentItem } from '@/types/content';
+import { getCategoryBgColor } from '@/config/site';
 
 interface NewsCategoryBadgeProps {
   category: string;
@@ -32,10 +32,10 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
   // Responsive adjustments for text and layout
 
   const responsiveTitleClass = isCompact
-    ? "text-sm sm:text-base font-medium"
-    : "text-base sm:text-lg font-bold";
+    ? 'text-sm sm:text-base font-medium'
+    : 'text-base sm:text-lg font-bold';
 
-  const linkUrl = `/${news.slug.join("/")}`;
+  const linkUrl = `/${news.slug.join('/')}`;
 
   // Compact version of card
   if (isCompact) {

@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
-import { UserGroupIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import React, { useState, useRef, useEffect } from 'react';
+import { UserGroupIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 
 interface CounterSelectProps {
   rooms: number;
@@ -18,7 +18,7 @@ const CounterSelect: React.FC<CounterSelectProps> = ({
   guests,
   onRoomsChange,
   onGuestsChange,
-  className = "",
+  className = '',
   maxRooms = 5,
   maxGuests = 10,
   minGuests = 1,
@@ -34,9 +34,9 @@ const CounterSelect: React.FC<CounterSelectProps> = ({
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
 
@@ -102,7 +102,7 @@ const CounterSelect: React.FC<CounterSelectProps> = ({
         </span>
         <ChevronDownIcon
           className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
-            isOpen ? "rotate-180" : ""
+            isOpen ? 'rotate-180' : ''
           }`}
         />
       </div>
@@ -119,8 +119,8 @@ const CounterSelect: React.FC<CounterSelectProps> = ({
                 type="button"
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   rooms <= 1
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleRoomChange(-1)}
                 disabled={rooms <= 1}
@@ -134,8 +134,8 @@ const CounterSelect: React.FC<CounterSelectProps> = ({
                 type="button"
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   rooms >= maxRooms
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleRoomChange(1)}
                 disabled={rooms >= maxRooms}
@@ -166,8 +166,8 @@ const CounterSelect: React.FC<CounterSelectProps> = ({
                 type="button"
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   guests <= Math.max(minGuests, rooms) || disableGuestEdit
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleGuestChange(-1)}
                 disabled={
@@ -183,8 +183,8 @@ const CounterSelect: React.FC<CounterSelectProps> = ({
                 type="button"
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
                   guests >= maxGuests || disableGuestEdit
-                    ? "text-gray-300 cursor-not-allowed border border-gray-200"
-                    : "text-gray-600 hover:bg-gray-100 border border-gray-300"
+                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
                 }`}
                 onClick={() => handleGuestChange(1)}
                 disabled={guests >= maxGuests || disableGuestEdit}

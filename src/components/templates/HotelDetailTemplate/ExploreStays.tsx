@@ -1,7 +1,7 @@
-import React from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { ArrowLongRightIcon } from "@heroicons/react/24/outline";
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowLongRightIcon } from '@heroicons/react/24/outline';
 
 interface StayType {
   id: string;
@@ -14,36 +14,36 @@ interface StayType {
 
 const stayTypes: StayType[] = [
   {
-    id: "hotel",
-    title: "Khách sạn",
-    description: "Nghỉ dưỡng thoải mái với đầy đủ tiện nghi",
-    image: "https://picsum.photos/id/1031/600/400",
+    id: 'hotel',
+    title: 'Khách sạn',
+    description: 'Nghỉ dưỡng thoải mái với đầy đủ tiện nghi',
+    image: 'https://picsum.photos/id/1031/600/400',
     count: 2451,
-    color: "from-blue-500/70 to-blue-700/70",
+    color: 'from-blue-500/70 to-blue-700/70',
   },
   {
-    id: "resort",
-    title: "Resort",
-    description: "Trải nghiệm nghỉ dưỡng cao cấp",
-    image: "https://picsum.photos/id/1039/600/400",
+    id: 'resort',
+    title: 'Resort',
+    description: 'Trải nghiệm nghỉ dưỡng cao cấp',
+    image: 'https://picsum.photos/id/1039/600/400',
     count: 853,
-    color: "from-green-500/70 to-green-700/70",
+    color: 'from-green-500/70 to-green-700/70',
   },
   {
-    id: "homestay",
-    title: "Homestay",
-    description: "Không gian ấm cúng như ở nhà",
-    image: "https://picsum.photos/id/184/600/400",
+    id: 'homestay',
+    title: 'Homestay',
+    description: 'Không gian ấm cúng như ở nhà',
+    image: 'https://picsum.photos/id/184/600/400',
     count: 1254,
-    color: "from-amber-500/70 to-amber-700/70",
+    color: 'from-amber-500/70 to-amber-700/70',
   },
   {
-    id: "villa",
-    title: "Biệt thự",
-    description: "Không gian riêng tư và sang trọng",
-    image: "https://picsum.photos/id/238/600/400",
+    id: 'villa',
+    title: 'Biệt thự',
+    description: 'Không gian riêng tư và sang trọng',
+    image: 'https://picsum.photos/id/238/600/400',
     count: 564,
-    color: "from-purple-500/70 to-purple-700/70",
+    color: 'from-purple-500/70 to-purple-700/70',
   },
 ];
 
@@ -60,7 +60,7 @@ const ExploreStays: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stayTypes.map((type) => (
+        {stayTypes.map(type => (
           <Link
             key={type.id}
             href={`/khach-san?q=${type.id}`}

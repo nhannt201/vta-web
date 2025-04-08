@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import Image from "next/image";
-import { EyeIcon } from "@heroicons/react/24/outline";
-import { NewsContentItem } from "@/types/content";
-import ImageGalleryViewer from "@/components/molecules/ImageGalleryViewer";
+import React, { useState } from 'react';
+import Image from 'next/image';
+import { EyeIcon } from '@heroicons/react/24/outline';
+import { NewsContentItem } from '@/types/content';
+import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
 
 interface ArticleHeaderProps {
   article: NewsContentItem;

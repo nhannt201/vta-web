@@ -1,7 +1,7 @@
-import React from "react";
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { Title, Paragraph } from "../../atoms/Typography";
+import React from 'react';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
+import { Title, Paragraph } from '../../atoms/Typography';
 
 interface CardProps {
   image: string;
@@ -20,7 +20,7 @@ const Card = ({
   link,
   price,
   discount,
-  className = "",
+  className = '',
 }: CardProps) => {
   return (
     <motion.div

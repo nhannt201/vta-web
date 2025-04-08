@@ -7,7 +7,7 @@
 export const scrollToElement = (
   elementId: string,
   offset: number = 0,
-  behavior: ScrollBehavior = "smooth",
+  behavior: ScrollBehavior = 'smooth',
 ): void => {
   const element = document.getElementById(elementId);
 
@@ -30,7 +30,7 @@ export const scrollToElement = (
 export const scrollToRef = (
   elementRef: React.RefObject<HTMLElement>,
   offset: number = 0,
-  behavior: ScrollBehavior = "smooth",
+  behavior: ScrollBehavior = 'smooth',
 ): void => {
   if (elementRef && elementRef.current) {
     const y =

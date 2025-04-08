@@ -1,5 +1,5 @@
-import React from "react";
-import { counterButtonStyles } from "@/styles/formStyles";
+import React from 'react';
+import { counterButtonStyles } from '@/styles/formStyles';
 
 interface PassengerCounterProps {
   label: string;

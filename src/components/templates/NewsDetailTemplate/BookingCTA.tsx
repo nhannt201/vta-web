@@ -1,10 +1,10 @@
-import React from "react";
-import Link from "next/link";
+import React from 'react';
+import Link from 'next/link';
 import {
   TicketIcon,
   BuildingOffice2Icon,
   MapIcon,
-} from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/outline';
 
 interface BookingCTAProps {
   title: string;
@@ -20,24 +20,24 @@ const BookingCTA: React.FC<BookingCTAProps> = ({
   return (
     <div
       className={`bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200 ${
-        compact ? "p-4" : "p-6"
+        compact ? 'p-4' : 'p-6'
       }`}
     >
       <div>
         <h3
           className={`font-bold ${
-            compact ? "text-lg" : "text-xl"
+            compact ? 'text-lg' : 'text-xl'
           } mb-2 text-blue-700`}
         >
           {title}
         </h3>
-        <p className={`${compact ? "text-sm mb-3" : "mb-4"} text-gray-600`}>
+        <p className={`${compact ? 'text-sm mb-3' : 'mb-4'} text-gray-600`}>
           {subtitle}
         </p>
 
         <div
           className={`grid ${
-            compact ? "grid-cols-1 gap-2" : "grid-cols-1 md:grid-cols-3 gap-3"
+            compact ? 'grid-cols-1 gap-2' : 'grid-cols-1 md:grid-cols-3 gap-3'
           }`}
         >
           <Link

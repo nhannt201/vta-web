@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { NearbyPlace } from "@/types/content";
+import React, { useState } from 'react';
+import { NearbyPlace } from '@/types/content';
 import {
   ArrowPathRoundedSquareIcon,
   BuildingStorefrontIcon,
@@ -7,9 +7,9 @@ import {
   ShoppingBagIcon,
   SparklesIcon,
   GlobeAsiaAustraliaIcon,
-} from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/outline';
 
-import { MapPinIcon } from "@heroicons/react/24/solid";
+import { MapPinIcon } from '@heroicons/react/24/solid';
 
 interface NearbyPlacesProps {
   nearbyPlaces: NearbyPlace[];
@@ -20,7 +20,7 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
   nearbyPlaces,
   coordinates,
 }) => {
-  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [activeCategory, setActiveCategory] = useState<string>('all');
   const [isMapVisible, setIsMapVisible] = useState(false);
 
   // Skip rendering if no nearby places
@@ -29,51 +29,49 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
   // Get unique categories
   const categories = [
     {
-      id: "all",
-      name: "Tất cả",
+      id: 'all',
+      name: 'Tất cả',
       icon: <GlobeAsiaAustraliaIcon className="h-4 w-4 sm:h-5 sm:w-5" />,
     },
-    ...Array.from(new Set(nearbyPlaces.map((place) => place.type))).map(
-      (type) => ({
-        id: type,
-        name: getCategoryName(type),
-        icon: getCategoryIcon(type),
-      }),
-    ),
+    ...Array.from(new Set(nearbyPlaces.map(place => place.type))).map(type => ({
+      id: type,
+      name: getCategoryName(type),
+      icon: getCategoryIcon(type),
+    })),
   ];
 
   // Filter places by active category
   const filteredPlaces =
-    activeCategory === "all"
+    activeCategory === 'all'
       ? nearbyPlaces
-      : nearbyPlaces.filter((place) => place.type === activeCategory);
+      : nearbyPlaces.filter(place => place.type === activeCategory);
 
   // Helper functions for category display
   function getCategoryName(type: string): string {
     const categoryMap: Record<string, string> = {
-      attraction: "Điểm tham quan",
-      restaurant: "Nhà hàng",
-      shop: "Mua sắm",
-      beach: "Bãi biển",
-      entertainment: "Giải trí",
-      transit: "Giao thông",
+      attraction: 'Điểm tham quan',
+      restaurant: 'Nhà hàng',
+      shop: 'Mua sắm',
+      beach: 'Bãi biển',
+      entertainment: 'Giải trí',
+      transit: 'Giao thông',
     };
     return categoryMap[type] || type;
   }
 
   function getCategoryIcon(type: string) {
     switch (type) {
-      case "attraction":
+      case 'attraction':
         return <BuildingStorefrontIcon className="h-4 w-4 sm:h-5 sm:w-5" />;
-      case "restaurant":
+      case 'restaurant':
         return <BuildingStorefrontIcon className="h-4 w-4 sm:h-5 sm:w-5" />;
-      case "shop":
+      case 'shop':
         return <ShoppingBagIcon className="h-4 w-4 sm:h-5 sm:w-5" />;
-      case "beach":
+      case 'beach':
         return <SparklesIcon className="h-4 w-4 sm:h-5 sm:w-5" />;
-      case "entertainment":
+      case 'entertainment':
         return <BeakerIcon className="h-4 w-4 sm:h-5 sm:w-5" />;
-      case "transit":
+      case 'transit':
         return <ArrowPathRoundedSquareIcon className="h-4 w-4 sm:h-5 sm:w-5" />;
       default:
         return <MapPinIcon className="h-4 w-4 sm:h-5 sm:w-5" />;
@@ -83,15 +81,15 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
   // Helper function to get color based on distance
   const getDistanceColor = (distance: string) => {
     // Parse distance assuming format like "0.5 km" or "800 m"
-    const value = parseFloat(distance.split(" ")[0]);
-    const unit = distance.split(" ")[1];
+    const value = parseFloat(distance.split(' ')[0]);
+    const unit = distance.split(' ')[1];
 
     // Convert to meters for comparison
-    const meters = unit === "km" ? value * 1000 : value;
+    const meters = unit === 'km' ? value * 1000 : value;
 
-    if (meters <= 300) return "text-green-600 bg-green-50";
-    if (meters <= 1000) return "text-blue-600 bg-blue-50";
-    return "text-gray-600 bg-gray-50";
+    if (meters <= 300) return 'text-green-600 bg-green-50';
+    if (meters <= 1000) return 'text-blue-600 bg-blue-50';
+    return 'text-gray-600 bg-gray-50';
   };
 
   return (
@@ -108,7 +106,7 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
             onClick={() => setIsMapVisible(!isMapVisible)}
             className="text-xs sm:text-sm text-blue-600 hover:text-blue-800 flex items-center"
           >
-            {isMapVisible ? "Ẩn bản đồ" : "Xem bản đồ"}
+            {isMapVisible ? 'Ẩn bản đồ' : 'Xem bản đồ'}
           </button>
         )}
       </div>
@@ -116,13 +114,13 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
       {/* Category tabs - horizontally scrollable on small screens */}
       <div className="mb-4 overflow-x-auto hide-scrollbar">
         <div className="flex space-x-1 sm:space-x-2 min-w-max pb-1">
-          {categories.map((category) => (
+          {categories.map(category => (
             <button
               key={category.id}
               className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm flex items-center whitespace-nowrap ${
                 activeCategory === category.id
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-gray-800 hover:bg-gray-200"
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
               }`}
               onClick={() => setActiveCategory(category.id)}
             >
@@ -139,7 +137,7 @@ const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
           {/* Map would be implemented here with actual coordinates */}
           <div className="text-center p-4">
             <p className="text-gray-500 text-xs sm:text-sm">
-              Bản đồ hiện chưa khả dụng - Tọa độ: {coordinates.lat},{" "}
+              Bản đồ hiện chưa khả dụng - Tọa độ: {coordinates.lat},{' '}
               {coordinates.lng}
             </p>
           </div>

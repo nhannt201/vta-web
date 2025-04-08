@@ -1,16 +1,16 @@
-import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   ChevronDownIcon,
   Bars3Icon,
   XMarkIcon,
   MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
-import Logo from "../../atoms/Logo";
-import { mainNavItems } from "@/config/site";
-import useModalStore from "@/store/useModalStore";
+} from '@heroicons/react/24/outline';
+import Logo from '../../atoms/Logo';
+import { mainNavItems } from '@/config/site';
+import useModalStore from '@/store/useModalStore';
 
 // Create a properly typed ref callback function
 type RefCallback<T> = (instance: T | null) => void;
@@ -19,7 +19,7 @@ const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [isSearchHovered, setIsSearchHovered] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
@@ -30,7 +30,7 @@ const Header = () => {
   const searchFormRef = useRef<HTMLFormElement>(null);
   const menuItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const pathname = usePathname();
-  const isHomePage = pathname === "/";
+  const isHomePage = pathname === '/';
   const [isClient, setIsClient] = useState(false);
 
   // Get modal state to coordinate with FixedActionButtons
@@ -58,8 +58,8 @@ const Header = () => {
       }
     };
 
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   useEffect(() => {
@@ -67,8 +67,8 @@ const Header = () => {
       setIsScrolled(window.scrollY > 10);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
@@ -122,14 +122,14 @@ const Header = () => {
 
   // Create a typed ref callback
   const createRefCallback = (title: string): RefCallback<HTMLLIElement> => {
-    return (element) => {
+    return element => {
       menuItemRefs.current[title] = element;
     };
   };
 
   // Calculate the number of columns for the submenu based on items
   const getSubmenuColumnCount = (
-    submenu: (typeof mainNavItems)[0]["submenu"],
+    submenu: (typeof mainNavItems)[0]['submenu'],
   ) => {
     if (!submenu) return 1;
     // On mobile, just 1 column
@@ -142,7 +142,7 @@ const Header = () => {
 
   // Calculate submenu positioning to prevent overflow
   const getSubmenuPosition = (title: string) => {
-    if (typeof window === "undefined") return { left: 0 };
+    if (typeof window === 'undefined') return { left: 0 };
 
     const menuItem = menuItemRefs.current[title];
     if (!menuItem) return { left: 0 };
@@ -150,7 +150,7 @@ const Header = () => {
     const rect = menuItem.getBoundingClientRect();
     const menuItemCenter = rect.left + rect.width / 2;
     const viewportWidth = window.innerWidth;
-    const submenu = mainNavItems.find((item) => item.title === title)?.submenu;
+    const submenu = mainNavItems.find(item => item.title === title)?.submenu;
 
     if (!submenu) return { left: 0 };
 
@@ -190,16 +190,16 @@ const Header = () => {
     if (isShortScreen) {
       return {
         input:
-          "h-7 sm:h-8 text-[10px] sm:text-xs px-2 sm:px-3 w-32 xl:w-44 lg:w-20 rounded-l-lg",
-        button: "h-7 sm:h-8 px-1 sm:px-2 rounded-r-lg",
-        icon: "h-3 w-3 sm:h-4 sm:w-4",
+          'h-7 sm:h-8 text-[10px] sm:text-xs px-2 sm:px-3 w-32 xl:w-44 lg:w-20 rounded-l-lg',
+        button: 'h-7 sm:h-8 px-1 sm:px-2 rounded-r-lg',
+        icon: 'h-3 w-3 sm:h-4 sm:w-4',
       };
     }
     return {
       input:
-        "h-9 sm:h-10 text-xs sm:text-sm px-3 sm:px-4 w-40 xl:w-56 lg:w-24 rounded-l-lg",
-      button: "h-9 sm:h-10 px-1.5 sm:px-3 rounded-r-lg",
-      icon: "h-3.5 w-3.5 sm:h-5 sm:w-5",
+        'h-9 sm:h-10 text-xs sm:text-sm px-3 sm:px-4 w-40 xl:w-56 lg:w-24 rounded-l-lg',
+      button: 'h-9 sm:h-10 px-1.5 sm:px-3 rounded-r-lg',
+      icon: 'h-3.5 w-3.5 sm:h-5 sm:w-5',
     };
   };
 
@@ -208,15 +208,15 @@ const Header = () => {
     if (isShortScreen) {
       return {
         input:
-          "h-7 sm:h-9 text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-1 sm:py-2",
-        button: "h-7 sm:h-9 px-1 sm:px-2 min-w-[28px] sm:min-w-[36px]",
-        icon: "h-2.5 w-2.5 sm:h-3.5 sm:w-3.5",
+          'h-7 sm:h-9 text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-1 sm:py-2',
+        button: 'h-7 sm:h-9 px-1 sm:px-2 min-w-[28px] sm:min-w-[36px]',
+        icon: 'h-2.5 w-2.5 sm:h-3.5 sm:w-3.5',
       };
     }
     return {
-      input: "h-8 sm:h-10 text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2.5",
-      button: "h-8 sm:h-10 px-1 sm:px-3 min-w-[32px] sm:min-w-[40px]",
-      icon: "h-3 w-3 sm:h-4 sm:w-4",
+      input: 'h-8 sm:h-10 text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2.5',
+      button: 'h-8 sm:h-10 px-1 sm:px-3 min-w-[32px] sm:min-w-[40px]',
+      icon: 'h-3 w-3 sm:h-4 sm:w-4',
     };
   };
 
@@ -226,7 +226,7 @@ const Header = () => {
   return (
     <header
       className={`fixed w-full top-0 z-50 transition-all duration-300 ${
-        isHeaderTransparent ? "bg-transparent" : "bg-gray-900 shadow-lg"
+        isHeaderTransparent ? 'bg-transparent' : 'bg-gray-900 shadow-lg'
       }`}
     >
       <div className="container mx-auto px-3 sm:px-4 lg:px-6">
@@ -255,7 +255,7 @@ const Header = () => {
           <div className="hidden lg:flex flex-grow justify-center">
             <nav>
               <ul className="flex space-x-1">
-                {mainNavItems.map((item) => (
+                {mainNavItems.map(item => (
                   <li
                     key={item.title}
                     className="relative"
@@ -267,8 +267,8 @@ const Header = () => {
                       href={item.href}
                       className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${
                         activeSubmenu === item.title
-                          ? "text-white"
-                          : "text-gray-300 hover:text-white hover:bg-gray-800"
+                          ? 'text-white'
+                          : 'text-gray-300 hover:text-white hover:bg-gray-800'
                       }`}
                     >
                       {item.title}
@@ -303,7 +303,7 @@ const Header = () => {
                               )}, minmax(160px, 1fr))`,
                             }}
                           >
-                            {item.submenu.map((submenu) => (
+                            {item.submenu.map(submenu => (
                               <div key={submenu.title} className="px-2">
                                 <Link href={submenu.href} className="block">
                                   <h4 className="text-xs sm:text-sm font-bold text-gray-800 mb-1 sm:mb-2 pb-1 border-b border-gray-100 hover:text-blue-600 transition-colors">
@@ -311,7 +311,7 @@ const Header = () => {
                                   </h4>
                                 </Link>
                                 <ul className="space-y-1">
-                                  {submenu.items.map((subItem) => (
+                                  {submenu.items.map(subItem => (
                                     <li key={subItem.title}>
                                       <Link
                                         href={subItem.href}
@@ -355,7 +355,7 @@ const Header = () => {
                       placeholder="Tìm kiếm..."
                       className={`bg-gray-800 border-none text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none ${searchClasses.input}`}
                       value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={e => setSearchQuery(e.target.value)}
                       onFocus={() => setIsSearchVisible(true)}
                       onBlur={() => !searchQuery && setIsSearchVisible(false)}
                     />
@@ -377,7 +377,7 @@ const Header = () => {
           {isMobileMenuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
+              animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               className="lg:hidden bg-gray-800 rounded-lg mt-2 mb-4 overflow-hidden shadow-lg"
             >
@@ -395,7 +395,7 @@ const Header = () => {
                       placeholder="Tìm kiếm..."
                       className={`bg-gray-700 border-none text-white placeholder-gray-400 rounded-l-lg focus:ring-2 focus:ring-blue-500 focus:outline-none flex-grow ${mobileSearchClasses.input}`}
                       value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={e => setSearchQuery(e.target.value)}
                     />
                     <button
                       type="submit"
@@ -444,8 +444,8 @@ const MobileMenuItem = ({
   return (
     <li
       className={`border-b border-gray-700 last:border-b-0 ${
-        isFirst ? "pt-0" : ""
-      } ${isLast ? "pb-0" : ""}`}
+        isFirst ? 'pt-0' : ''
+      } ${isLast ? 'pb-0' : ''}`}
     >
       <div className="flex items-center justify-between px-3 py-1.5 h-auto text-gray-300">
         <Link
@@ -458,11 +458,11 @@ const MobileMenuItem = ({
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="ml-1 sm:ml-2 p-1 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 rounded hover:bg-gray-700 submenu-toggle"
-            aria-label={isOpen ? "Close submenu" : "Open submenu"}
+            aria-label={isOpen ? 'Close submenu' : 'Open submenu'}
           >
             <ChevronDownIcon
               className={`h-3.5 w-3.5 sm:h-4 sm:w-4 transform transition-transform ${
-                isOpen ? "rotate-180" : ""
+                isOpen ? 'rotate-180' : ''
               }`}
             />
           </button>
@@ -471,7 +471,7 @@ const MobileMenuItem = ({
 
       {item.submenu && isOpen && (
         <div className="px-4 pb-2 pt-1 max-h-96 overflow-y-auto">
-          {item.submenu.map((submenu) => (
+          {item.submenu.map(submenu => (
             <div key={submenu.title} className="mb-2">
               <Link
                 href={submenu.href}
@@ -480,7 +480,7 @@ const MobileMenuItem = ({
                 {submenu.title}
               </Link>
               <ul className="space-y-1 pl-2 border-l border-gray-700">
-                {submenu.items.map((subItem) => (
+                {submenu.items.map(subItem => (
                   <li key={subItem.title}>
                     <Link
                       href={subItem.href}

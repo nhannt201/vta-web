@@ -1,6 +1,6 @@
-import React from "react";
-import Image from "next/image";
-import { airlines } from "@/config/site";
+import React from 'react';
+import Image from 'next/image';
+import { airlines } from '@/config/site';
 
 interface AirlineFilterProps {
   selectedAirlines: string[];
@@ -15,7 +15,7 @@ const AirlineFilter: React.FC<AirlineFilterProps> = ({
     <div className="mb-6">
       <h4 className="font-medium mb-3">Hãng hàng không</h4>
       <div className="space-y-3">
-        {airlines.map((airline) => (
+        {airlines.map(airline => (
           <label
             key={airline.id}
             className="flex items-center cursor-pointer group"
@@ -35,7 +35,7 @@ const AirlineFilter: React.FC<AirlineFilterProps> = ({
                     width={24}
                     height={24}
                     className="object-contain"
-                    style={{ width: "24px", height: "auto" }} // Maintain aspect ratio
+                    style={{ width: '24px', height: 'auto' }} // Maintain aspect ratio
                   />
                 </div>
               ) : (

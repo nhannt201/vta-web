@@ -1,13 +1,13 @@
-import React, { ReactNode } from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import Button from "../../atoms/Button";
-import { MapPinIcon, PlusIcon } from "@heroicons/react/24/solid";
+import React, { ReactNode } from 'react';
+import { motion } from 'framer-motion';
+import Image from 'next/image';
+import Button from '../../atoms/Button';
+import { MapPinIcon, PlusIcon } from '@heroicons/react/24/solid';
 import {
   BaseCardProps,
   ContentRowProps,
   IconContentProps,
-} from "@/types/components";
+} from '@/types/components';
 
 // Base card container that handles animations and layout
 export const BaseCard = ({
@@ -16,22 +16,22 @@ export const BaseCard = ({
   description,
   index,
   actionLink,
-  actionText = "Khám phá ngay",
-  className = "",
-  imageHeight = "h-40 sm:h-48 lg:h-52",
-  contentHeight = "h-[calc(100%-10rem)] sm:h-[calc(100%-12rem)] lg:h-[calc(100%-13rem)]",
-  cardHeight = "h-[420px] sm:h-[480px] lg:h-[500px]",
+  actionText = 'Khám phá ngay',
+  className = '',
+  imageHeight = 'h-40 sm:h-48 lg:h-52',
+  contentHeight = 'h-[calc(100%-10rem)] sm:h-[calc(100%-12rem)] lg:h-[calc(100%-13rem)]',
+  cardHeight = 'h-[420px] sm:h-[480px] lg:h-[500px]',
   priority = false,
   children,
 }: BaseCardProps & { children: ReactNode }) => {
   // Find the special content slot components
   const childArray = React.Children.toArray(children);
   const bottomImageBar = childArray.find(
-    (child) => React.isValidElement(child) && child.type === BottomImageBar,
+    child => React.isValidElement(child) && child.type === BottomImageBar,
   );
 
   const contentElements = childArray.filter(
-    (child) =>
+    child =>
       React.isValidElement(child) &&
       child.type !== FeatureBadge &&
       child.type !== DiscountBadge &&
@@ -39,11 +39,11 @@ export const BaseCard = ({
   );
 
   const featureBadge = childArray.find(
-    (child) => React.isValidElement(child) && child.type === FeatureBadge,
+    child => React.isValidElement(child) && child.type === FeatureBadge,
   );
 
   const discountBadge = childArray.find(
-    (child) => React.isValidElement(child) && child.type === DiscountBadge,
+    child => React.isValidElement(child) && child.type === DiscountBadge,
   );
 
   return (
@@ -59,12 +59,12 @@ export const BaseCard = ({
           ease: [0.25, 0.1, 0.25, 1],
         },
       }}
-      viewport={{ once: true, margin: "-50px" }}
+      viewport={{ once: true, margin: '-50px' }}
       whileHover={{
         y: -8,
         zIndex: 30,
         boxShadow:
-          "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+          '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
         transition: { duration: 0.2 },
       }}
     >
@@ -116,7 +116,7 @@ export const BaseCard = ({
         {/* Default button if actionLink is provided and no custom action button */}
         {actionLink &&
           actionText &&
-          !contentElements.some((elem) => {
+          !contentElements.some(elem => {
             // Check if elem is PriceDisplay or contains a Button
             if (React.isValidElement(elem)) {
               if (elem.type === PriceDisplay) return true;
@@ -138,7 +138,7 @@ export const BaseCard = ({
                 if (
                   Array.isArray(children) &&
                   children.some(
-                    (child) =>
+                    child =>
                       React.isValidElement(child) && child.type === Button,
                   )
                 ) {
@@ -166,11 +166,11 @@ export const BaseCard = ({
 // Content row component for organizing card content
 export const ContentRow = ({
   children,
-  className = "",
-  fixedHeight = "",
+  className = '',
+  fixedHeight = '',
   lineClamp = 0,
 }: ContentRowProps) => {
-  const lineClampClass = lineClamp > 0 ? `line-clamp-${lineClamp}` : "";
+  const lineClampClass = lineClamp > 0 ? `line-clamp-${lineClamp}` : '';
 
   return (
     <div className={`${fixedHeight} ${className}`}>
@@ -180,7 +180,7 @@ export const ContentRow = ({
 };
 
 // Badge components
-export const FeatureBadge = ({ text = "Nổi bật" }: { text?: string }) => (
+export const FeatureBadge = ({ text = 'Nổi bật' }: { text?: string }) => (
   <div className="absolute top-3 sm:top-4 left-3 sm:left-4 bg-blue-500 text-white px-2 py-0.5 sm:py-1 rounded-md text-xs sm:text-sm font-semibold shadow-lg z-10">
     {text}
   </div>
@@ -210,7 +210,7 @@ export const BottomImageBar = ({ children }: { children: ReactNode }) => (
 // Rating component
 export const RatingDisplay = ({
   rating,
-  className = "",
+  className = '',
 }: {
   rating: number;
   className?: string;
@@ -220,7 +220,7 @@ export const RatingDisplay = ({
       <svg
         key={i}
         className={`w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0 ${
-          i < Math.floor(rating) ? "text-yellow-400" : "text-gray-300"
+          i < Math.floor(rating) ? 'text-yellow-400' : 'text-gray-300'
         }`}
         fill="currentColor"
         viewBox="0 0 20 20"
@@ -237,8 +237,8 @@ export const PriceDisplay = ({
   price,
   originalPrice,
   actionLink,
-  actionText = "Đặt ngay",
-  className = "",
+  actionText = 'Đặt ngay',
+  className = '',
 }: {
   price: string;
   originalPrice?: string;
@@ -292,7 +292,7 @@ export const PriceDisplay = ({
 export const TagsRow = ({
   tags,
   maxTags = 3,
-  className = "",
+  className = '',
 }: {
   tags: string[];
   maxTags?: number;
@@ -388,7 +388,7 @@ interface CardProps {
 
 export const Card: React.FC<CardProps> = ({
   children,
-  className = "",
+  className = '',
   onClick,
 }) => {
   return (
@@ -403,21 +403,21 @@ export const Card: React.FC<CardProps> = ({
 
 export const CardImage: React.FC<CardProps> = ({
   children,
-  className = "",
+  className = '',
 }) => {
   return <div className={`relative ${className}`}>{children}</div>;
 };
 
 export const CardContent: React.FC<CardProps> = ({
   children,
-  className = "",
+  className = '',
 }) => {
   return <div className={`p-4 ${className}`}>{children}</div>;
 };
 
 export const CardTitle: React.FC<CardProps> = ({
   children,
-  className = "",
+  className = '',
 }) => {
   return (
     <h3 className={`font-semibold text-lg text-gray-800 ${className}`}>
@@ -428,7 +428,7 @@ export const CardTitle: React.FC<CardProps> = ({
 
 export const CardFooter: React.FC<CardProps> = ({
   children,
-  className = "",
+  className = '',
 }) => {
   return (
     <div className={`mt-auto pt-3 border-t border-gray-100 ${className}`}>
@@ -439,14 +439,14 @@ export const CardFooter: React.FC<CardProps> = ({
 
 export const CardGridLayout: React.FC<CardProps & { columns?: number }> = ({
   children,
-  className = "",
+  className = '',
   columns = 3,
 }) => {
   const colClasses = {
-    1: "grid-cols-1",
-    2: "grid-cols-1 md:grid-cols-2",
-    3: "grid-cols-1 md:grid-cols-2 xl:grid-cols-3",
-    4: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+    1: 'grid-cols-1',
+    2: 'grid-cols-1 md:grid-cols-2',
+    3: 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
+    4: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
   };
 
   return (

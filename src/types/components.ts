@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode } from 'react';
 
 // Base item interface with index signature for carousel items
 export interface ItemWithOptionalId {
@@ -100,12 +100,12 @@ export interface CarouselSectionProps<T> extends SectionProps {
   renderItem: (item: T, index: number) => ReactNode;
   animatedIcon?: ReactNode;
   decorativeStyle?:
-    | "dots"
-    | "circles"
-    | "mixed"
-    | "promo"
-    | "luxury"
-    | "travel";
+    | 'dots'
+    | 'circles'
+    | 'mixed'
+    | 'promo'
+    | 'luxury'
+    | 'travel';
 }
 
 // Utility component props

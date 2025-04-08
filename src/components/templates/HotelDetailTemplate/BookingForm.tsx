@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   CalendarDaysIcon,
   TagIcon,
   ChevronUpIcon,
-} from "@heroicons/react/24/outline";
-import DateRangePicker from "@/components/molecules/DateRangePicker";
-import { calculateNights, parseDate } from "@/utils/dateUtils";
-import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
-import { RoomContent } from "@/types/content";
-import { scrollToElement } from "@/utils/scrollUtils";
-import useModalStore from "@/store/useModalStore";
+} from '@heroicons/react/24/outline';
+import DateRangePicker from '@/components/molecules/DateRangePicker';
+import { calculateNights, parseDate } from '@/utils/dateUtils';
+import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
+import { RoomContent } from '@/types/content';
+import { scrollToElement } from '@/utils/scrollUtils';
+import useModalStore from '@/store/useModalStore';
 
 interface SearchParamsType {
   checkInDate: string;
@@ -49,7 +49,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
   const [mobileExpanded, setMobileExpanded] = useState(false);
 
   // Get setModalOpen from store
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
+  const setModalOpen = useModalStore(state => state.setModalOpen);
 
   // Initialize from searchParams - without conditional early returns
   useEffect(() => {
@@ -65,14 +65,14 @@ const BookingForm: React.FC<BookingFormProps> = ({
     });
 
     // Force date picker to rerender with new dates
-    setDatePickerKey((prev) => prev + 1);
+    setDatePickerKey(prev => prev + 1);
   }, [searchParams]); // Only depend on searchParams to avoid loops
 
   // Format dates for display and calculations
   const formatDateString = (date: Date): string => {
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   };
 
@@ -113,12 +113,12 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
   // Handlers for room and guest count changes
   const handleRoomCountChange = (count: number) => {
-    setInternalCounts((prev) => ({ ...prev, roomCount: count }));
+    setInternalCounts(prev => ({ ...prev, roomCount: count }));
     onUpdateSearchParams({ roomCount: count });
   };
 
   const handleGuestCountChange = (count: number) => {
-    setInternalCounts((prev) => ({ ...prev, guestCount: count }));
+    setInternalCounts(prev => ({ ...prev, guestCount: count }));
     onUpdateSearchParams({ guestCount: count });
   };
 
@@ -129,7 +129,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
     // Get all discounts that are defined
     const discounts = roomData
-      .map((room) => room.discount)
+      .map(room => room.discount)
       .filter((discount): discount is number => discount !== undefined);
 
     if (!discounts.length)
@@ -159,7 +159,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
   // Add a smooth scroll handler
   const handleScrollToRooms = (e: React.MouseEvent) => {
     e.preventDefault();
-    scrollToElement("rooms", -50);
+    scrollToElement('rooms', -50);
   };
 
   // Toggle mobile form expansion
@@ -248,7 +248,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-blue-700">Giá phòng từ:</span>
                   <span className="font-semibold text-blue-800">
-                    {priceRange.min.toLocaleString()}₫ -{" "}
+                    {priceRange.min.toLocaleString()}₫ -{' '}
                     {priceRange.max.toLocaleString()}₫
                   </span>
                 </div>
@@ -256,7 +256,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
                 <div className="flex justify-between items-center mt-1 text-xs">
                   <span className="text-blue-700">Ước tính tổng tiền:</span>
                   <span className="font-semibold text-blue-800">
-                    {priceEstimate.min.toLocaleString()}₫ -{" "}
+                    {priceEstimate.min.toLocaleString()}₫ -{' '}
                     {priceEstimate.max.toLocaleString()}₫
                   </span>
                 </div>
@@ -308,14 +308,14 @@ const BookingForm: React.FC<BookingFormProps> = ({
         <div
           className="bg-white shadow-lg border-t border-gray-200 transition-all duration-300"
           style={{
-            borderTopLeftRadius: "1rem",
-            borderTopRightRadius: "1rem",
+            borderTopLeftRadius: '1rem',
+            borderTopRightRadius: '1rem',
             transform: mobileExpanded
-              ? "translateY(0)"
-              : "translateY(calc(100% - 60px))",
-            height: mobileExpanded ? "auto" : "100%",
-            maxHeight: mobileExpanded ? "90vh" : "100%", // Prevent covering entire screen
-            overflowY: mobileExpanded ? "auto" : "hidden", // Add scrolling when expanded
+              ? 'translateY(0)'
+              : 'translateY(calc(100% - 60px))',
+            height: mobileExpanded ? 'auto' : '100%',
+            maxHeight: mobileExpanded ? '90vh' : '100%', // Prevent covering entire screen
+            overflowY: mobileExpanded ? 'auto' : 'hidden', // Add scrolling when expanded
           }}
         >
           {/* Mobile header with toggle */}
@@ -329,7 +329,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
               </h3>
               {showSummary && !mobileExpanded && (
                 <p className="text-xs text-gray-500">
-                  {nights} đêm · {internalCounts.roomCount} phòng ·{" "}
+                  {nights} đêm · {internalCounts.roomCount} phòng ·{' '}
                   {internalCounts.guestCount} khách
                 </p>
               )}
@@ -342,7 +342,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
               )}
               <div
                 className={`p-1 rounded-full bg-gray-100 transition-transform duration-300 ${
-                  mobileExpanded ? "rotate-180" : ""
+                  mobileExpanded ? 'rotate-180' : ''
                 }`}
               >
                 <ChevronUpIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
@@ -353,7 +353,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
           {/* Mobile form content - only visible when expanded */}
           <div
             className={`px-4 pb-5 space-y-4 ${
-              mobileExpanded ? "block" : "hidden"
+              mobileExpanded ? 'block' : 'hidden'
             }`}
           >
             {/* Date picker */}
@@ -383,7 +383,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
             {/* Booking button - Improved sizing for mobile devices */}
             <a
               href="#rooms"
-              onClick={(e) => {
+              onClick={e => {
                 handleScrollToRooms(e);
                 toggleMobileForm(); // Close the form after clicking
               }}

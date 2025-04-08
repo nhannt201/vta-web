@@ -1,27 +1,27 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { CalendarDaysIcon } from "@heroicons/react/24/outline";
-import { formStyles } from "@/styles/formStyles";
-import useModalStore from "@/store/useModalStore";
-import { DateRangePickerProps } from "./types";
-import { formatDisplayDate } from "./utils";
-import DatePickerModal from "./DatePickerModal";
-import { isSameDay, isBefore, addDays } from "date-fns";
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { CalendarDaysIcon } from '@heroicons/react/24/outline';
+import { formStyles } from '@/styles/formStyles';
+import useModalStore from '@/store/useModalStore';
+import { DateRangePickerProps } from './types';
+import { formatDisplayDate } from './utils';
+import DatePickerModal from './DatePickerModal';
+import { isSameDay, isBefore, addDays } from 'date-fns';
 
 const DateRangePicker: React.FC<DateRangePickerProps> = ({
-  mode = "range",
+  mode = 'range',
   startDate,
   endDate,
   onChange,
   minDate = new Date(),
   maxDate,
-  placeholder = "Chọn ngày",
-  startPlaceholder = "Ngày đi",
-  endPlaceholder = "Ngày về",
-  className = "",
+  placeholder = 'Chọn ngày',
+  startPlaceholder = 'Ngày đi',
+  endPlaceholder = 'Ngày về',
+  className = '',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
-  const [selectionState, setSelectionState] = useState<"start" | "end" | null>(
+  const [selectionState, setSelectionState] = useState<'start' | 'end' | null>(
     null,
   );
   // Track the first selected date for comparison
@@ -33,7 +33,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   const ref = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
+  const setModalOpen = useModalStore(state => state.setModalOpen);
 
   // Check if component is mounted and detect mobile - change to 1024px
   useEffect(() => {
@@ -44,10 +44,10 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     };
 
     checkIfMobile();
-    window.addEventListener("resize", checkIfMobile);
+    window.addEventListener('resize', checkIfMobile);
 
     return () => {
-      window.removeEventListener("resize", checkIfMobile);
+      window.removeEventListener('resize', checkIfMobile);
       setIsMounted(false);
     };
   }, []);
@@ -56,7 +56,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const closeModal = useCallback(() => {
     setIsOpen(false);
     if (isMobile) {
-      document.body.style.overflow = "";
+      document.body.style.overflow = '';
       setModalOpen(false); // Always set to false when closing
     }
   }, [isMobile, setModalOpen]);
@@ -73,17 +73,17 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     };
 
     if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside);
       if (isMobile) {
-        document.body.style.overflow = "hidden";
+        document.body.style.overflow = 'hidden';
         setModalOpen(true);
       }
     }
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
       if (isMobile && isOpen) {
-        document.body.style.overflow = "";
+        document.body.style.overflow = '';
         setModalOpen(false);
       }
     };
@@ -92,17 +92,17 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   // Handle escape key press to close the modal
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === 'Escape') {
         setIsOpen(false);
       }
     };
 
     if (isOpen) {
-      document.addEventListener("keydown", handleKeyDown);
+      document.addEventListener('keydown', handleKeyDown);
     }
 
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
 
@@ -112,7 +112,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
       startDate &&
       endDate &&
       isSameDay(startDate, endDate) &&
-      mode === "range"
+      mode === 'range'
     ) {
       // Set endDate to next day automatically
       const nextDay = new Date(startDate);
@@ -122,7 +122,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   }, [startDate, endDate, mode, onChange]);
 
   const handleDateClick = (date: Date) => {
-    if (mode === "single") {
+    if (mode === 'single') {
       onChange(date);
       setIsOpen(false);
       return;
@@ -133,7 +133,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
       // First date selection
       setFirstSelectedDate(date);
       onChange(date, undefined);
-      setSelectionState("end");
+      setSelectionState('end');
     } else {
       // Second date selection
       if (isSameDay(date, firstSelectedDate)) {
@@ -154,7 +154,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   };
 
   const handleMouseEnter = (date: Date) => {
-    if (selectionState === "end") {
+    if (selectionState === 'end') {
       setHoveredDate(date);
     }
   };
@@ -165,17 +165,17 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   // Get the display text for the input field
   const getInputDisplayText = () => {
-    if (mode === "single") {
+    if (mode === 'single') {
       return formatDisplayDate(startDate);
     }
 
     if (!startDate) {
-      return "";
+      return '';
     }
 
     if (startDate && !endDate) {
       return `${formatDisplayDate(startDate)} - ${
-        selectionState === "end" ? "Chọn ngày về" : ""
+        selectionState === 'end' ? 'Chọn ngày về' : ''
       }`;
     }
 
@@ -188,7 +188,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
       return null;
     }
 
-    if (mode === "single") {
+    if (mode === 'single') {
       return (
         <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-[50%] z-20 flex space-x-1 text-[8px] sm:text-[10px] pointer-events-none">
           <span
@@ -251,7 +251,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             type="text"
             className={formStyles.input}
             placeholder={
-              mode === "single"
+              mode === 'single'
                 ? placeholder
                 : `${startPlaceholder} - ${endPlaceholder}`
             }

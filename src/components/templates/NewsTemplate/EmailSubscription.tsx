@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { EnvelopeIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
+import React, { useState } from 'react';
+import { EnvelopeIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
 const EmailSubscription: React.FC = () => {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleEmailSubscribe = (e: React.FormEvent) => {
@@ -11,7 +11,7 @@ const EmailSubscription: React.FC = () => {
     setIsSubmitted(true);
     // Clear the form after 5 seconds
     setTimeout(() => {
-      setEmail("");
+      setEmail('');
       setIsSubmitted(false);
     }, 5000);
   };
@@ -50,7 +50,7 @@ const EmailSubscription: React.FC = () => {
                     placeholder="Nhập địa chỉ email của bạn"
                     className="w-full pl-8 sm:pl-10 pr-4 py-2 sm:py-3 rounded-lg bg-white border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 text-xs sm:text-sm"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={e => setEmail(e.target.value)}
                     required
                   />
                 </div>

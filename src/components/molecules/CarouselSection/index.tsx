@@ -1,17 +1,17 @@
-"use client";
+'use client';
 import React, {
   useRef,
   ReactNode,
   useState,
   useEffect,
   useCallback,
-} from "react";
-import { motion } from "framer-motion";
-import { Title, Subtitle, Paragraph } from "../../atoms/Typography";
-import Button from "../../atoms/Button";
-import CarouselNavigation from "../CarouselNavigation";
-import { SectionProps } from "@/types/components";
-import { DecorativeBackground } from "./DecorativeElements";
+} from 'react';
+import { motion } from 'framer-motion';
+import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
+import Button from '../../atoms/Button';
+import CarouselNavigation from '../CarouselNavigation';
+import { SectionProps } from '@/types/components';
+import { DecorativeBackground } from './DecorativeElements';
 
 // Extend generic type T to include an optional id property
 interface ItemWithOptionalId {
@@ -28,13 +28,13 @@ interface CarouselSectionProps<T extends ItemWithOptionalId>
   animatedIcon?: ReactNode;
   backgroundStyle?: string;
   decorativeStyle?:
-    | "mixed"
-    | "dots"
-    | "circles"
-    | "promo"
-    | "luxury"
-    | "travel"
-    | "location"; // Added "location"
+    | 'mixed'
+    | 'dots'
+    | 'circles'
+    | 'promo'
+    | 'luxury'
+    | 'travel'
+    | 'location'; // Added "location"
   hideTitle?: boolean; // New prop to hide title section
 }
 
@@ -44,12 +44,12 @@ const CarouselSection = <T extends ItemWithOptionalId>({
   subtitle,
   description,
   viewAllLink,
-  viewAllText = "View All",
+  viewAllText = 'View All',
   items,
   renderItem,
   animatedIcon,
-  backgroundStyle = "bg-gradient-to-br from-white to-blue-50",
-  decorativeStyle = "mixed",
+  backgroundStyle = 'bg-gradient-to-br from-white to-blue-50',
+  decorativeStyle = 'mixed',
   hideTitle = false, // Default to showing title
 }: CarouselSectionProps<T>) => {
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -62,7 +62,7 @@ const CarouselSection = <T extends ItemWithOptionalId>({
       if (window.innerWidth < 400) scrollDistance = -230;
       carouselRef.current.scrollBy({
         left: scrollDistance,
-        behavior: "smooth",
+        behavior: 'smooth',
       });
     }
   };
@@ -74,7 +74,7 @@ const CarouselSection = <T extends ItemWithOptionalId>({
       if (window.innerWidth < 400) scrollDistance = 230;
       carouselRef.current.scrollBy({
         left: scrollDistance,
-        behavior: "smooth",
+        behavior: 'smooth',
       });
     }
   };
@@ -106,8 +106,8 @@ const CarouselSection = <T extends ItemWithOptionalId>({
   useEffect(() => {
     const carousel = carouselRef.current;
     if (carousel) {
-      carousel.addEventListener("scroll", updateActiveIndex);
-      return () => carousel.removeEventListener("scroll", updateActiveIndex);
+      carousel.addEventListener('scroll', updateActiveIndex);
+      return () => carousel.removeEventListener('scroll', updateActiveIndex);
     }
   }, [updateActiveIndex]); // Add updateActiveIndex to dependency array
 
@@ -193,7 +193,7 @@ const CarouselSection = <T extends ItemWithOptionalId>({
         <div
           ref={carouselRef}
           className="flex space-x-3 sm:space-x-6 overflow-x-auto pt-3 pb-6 sm:pb-8 -mx-3 sm:-mx-4 px-3 sm:px-4 scrollbar-hide snap-x snap-mandatory"
-          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {items.map((item, index) => (
             <div key={item.id ?? index} className="snap-start">
@@ -209,8 +209,8 @@ const CarouselSection = <T extends ItemWithOptionalId>({
               key={i}
               className={`h-1 sm:h-1.5 rounded-full transition-all duration-300 ${
                 i === activeIndex
-                  ? "w-4 sm:w-6 bg-blue-600"
-                  : "w-2 sm:w-3 bg-gray-300"
+                  ? 'w-4 sm:w-6 bg-blue-600'
+                  : 'w-2 sm:w-3 bg-gray-300'
               }`}
             />
           ))}

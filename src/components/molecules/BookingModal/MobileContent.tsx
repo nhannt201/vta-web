@@ -1,18 +1,18 @@
-import React from "react";
-import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import React from 'react';
+import Image from 'next/image';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   CheckCircleIcon,
   ChevronDownIcon,
   InformationCircleIcon,
-} from "@heroicons/react/24/outline";
-import { RoomContent } from "@/types/content";
-import { formatDate } from "@/utils/dateUtils";
+} from '@heroicons/react/24/outline';
+import { RoomContent } from '@/types/content';
+import { formatDate } from '@/utils/dateUtils';
 
 interface MobileContentProps {
   room: RoomContent;
   hotelName: string;
-  step: "form" | "success";
+  step: 'form' | 'success';
   bookingData: {
     fullName: string;
     email: string;
@@ -58,7 +58,7 @@ const MobileContent: React.FC<MobileContentProps> = ({
   return (
     <>
       <div className="overflow-y-auto flex-grow">
-        {step === "form" ? (
+        {step === 'form' ? (
           <div className="px-4 sm:px-6 py-4 divide-y divide-gray-200">
             {/* Room info section - Removed amenities badges for more compact view */}
             <div className="pb-4">
@@ -87,7 +87,7 @@ const MobileContent: React.FC<MobileContentProps> = ({
                 <div className="font-medium">Chi tiết đặt phòng</div>
                 <ChevronDownIcon
                   className={`h-5 w-5 text-gray-500 transition-transform ${
-                    isDetailsExpanded ? "rotate-180" : ""
+                    isDetailsExpanded ? 'rotate-180' : ''
                   }`}
                 />
               </div>
@@ -97,7 +97,7 @@ const MobileContent: React.FC<MobileContentProps> = ({
                 {isDetailsExpanded && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
+                    animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     className="overflow-hidden"
                   >
@@ -245,7 +245,7 @@ const MobileContent: React.FC<MobileContentProps> = ({
             </h3>
             <p className="text-gray-600 mb-6">
               Cảm ơn bạn đã đặt phòng tại {hotelName}. Đội ngũ tư vấn viên của
-              chúng tôi sẽ sớm liên hệ với bạn qua số điện thoại{" "}
+              chúng tôi sẽ sớm liên hệ với bạn qua số điện thoại{' '}
               {bookingData.phone} để xác nhận đặt phòng.
             </p>
             <div className="bg-green-50 rounded-lg p-4 mb-6 text-left">
@@ -254,28 +254,28 @@ const MobileContent: React.FC<MobileContentProps> = ({
               </h4>
               <div className="space-y-2 text-sm">
                 <p>
-                  <span className="text-gray-700">Khách sạn:</span>{" "}
+                  <span className="text-gray-700">Khách sạn:</span>{' '}
                   <span className="font-medium">{hotelName}</span>
                 </p>
                 <p>
-                  <span className="text-gray-700">Loại phòng:</span>{" "}
+                  <span className="text-gray-700">Loại phòng:</span>{' '}
                   <span className="font-medium">{room.name}</span>
                 </p>
                 <p>
-                  <span className="text-gray-700">Thời gian:</span>{" "}
+                  <span className="text-gray-700">Thời gian:</span>{' '}
                   <span className="font-medium">
                     {formatDate(checkInDate)} - {formatDate(checkOutDate)} (
                     {nights} đêm)
                   </span>
                 </p>
                 <p>
-                  <span className="text-gray-700">Đặt cho:</span>{" "}
+                  <span className="text-gray-700">Đặt cho:</span>{' '}
                   <span className="font-medium">
                     {roomCount} phòng, {guestCount} khách
                   </span>
                 </p>
                 <p>
-                  <span className="text-gray-700">Tổng tiền:</span>{" "}
+                  <span className="text-gray-700">Tổng tiền:</span>{' '}
                   <span className="font-medium text-blue-700">
                     {totalPrice.toLocaleString()}₫
                   </span>
@@ -288,7 +288,7 @@ const MobileContent: React.FC<MobileContentProps> = ({
 
       {/* Fixed bottom action bar */}
       <div className="px-4 sm:px-6 py-4 border-t border-gray-200 sticky bottom-0 bg-white z-10">
-        {step === "form" ? (
+        {step === 'form' ? (
           <div className="flex flex-col sm:flex-row gap-3 justify-between items-center">
             <div className="text-center sm:text-left w-full sm:w-auto">
               <div className="text-sm text-gray-500">Tổng tiền</div>
@@ -301,8 +301,8 @@ const MobileContent: React.FC<MobileContentProps> = ({
               onClick={handleSubmit}
               className={`w-full sm:w-auto px-6 py-3 rounded-lg ${
                 isBookingValid
-                  ? "bg-blue-600 text-white hover:bg-blue-700"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  ? 'bg-blue-600 text-white hover:bg-blue-700'
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               } transition-colors font-medium flex-shrink-0`}
               disabled={!isBookingValid}
             >

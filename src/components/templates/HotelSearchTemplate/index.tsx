@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from "react";
-import { useRouter } from "next/router";
-import { ArchiveBoxXMarkIcon } from "@heroicons/react/24/outline";
-import { mockHotelData } from "@/data/mock/hotels";
-import { HotelContent } from "@/types/content";
-import { format, addDays, isValid, parseISO } from "date-fns";
-import HotelCard from "@/components/molecules/HotelCard";
-import HotelCardSkeleton from "@/components/molecules/HotelCardSkeleton";
-import FilterPanel, { FilterValues } from "@/components/molecules/FilterPanel";
-import ExploreStays from "@/components/templates/HotelDetailTemplate/ExploreStays";
-import SearchHotel from "@/components/templates/HotelSearchTemplate/SearchHotel";
-import HotelPreviewModal from "@/components/molecules/HotelPreviewModal";
-import useModalStore from "@/store/useModalStore";
-import MobileHotelBottomNav from "@/components/molecules/MobileHotelBottomNav";
-import { accommodationTypes } from "@/config/site";
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
+import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
+import { mockHotelData } from '@/data/mock/hotels';
+import { HotelContent } from '@/types/content';
+import { format, addDays, isValid, parseISO } from 'date-fns';
+import HotelCard from '@/components/molecules/HotelCard';
+import HotelCardSkeleton from '@/components/molecules/HotelCardSkeleton';
+import FilterPanel, { FilterValues } from '@/components/molecules/FilterPanel';
+import ExploreStays from '@/components/templates/HotelDetailTemplate/ExploreStays';
+import SearchHotel from '@/components/templates/HotelSearchTemplate/SearchHotel';
+import HotelPreviewModal from '@/components/molecules/HotelPreviewModal';
+import useModalStore from '@/store/useModalStore';
+import MobileHotelBottomNav from '@/components/molecules/MobileHotelBottomNav';
+import { accommodationTypes } from '@/config/site';
 
 // Default search parameters
 const DEFAULT_SEARCH_PARAMS = {
@@ -27,26 +27,26 @@ const HotelSearchTemplate = () => {
   const router = useRouter();
   const { type, q, checkIn, checkOut, rooms, guests } = router.query;
 
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
-  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
+  const setModalOpen = useModalStore(state => state.setModalOpen);
+  const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
 
   useEffect(() => {
     const checkScreenSize = () => {
       if (window.innerWidth <= 1024) {
-        setButtonsPosition("top"); // Set buttons to bottom for mobile
+        setButtonsPosition('top'); // Set buttons to bottom for mobile
       }
     };
     checkScreenSize();
-    window.addEventListener("resize", checkScreenSize);
+    window.addEventListener('resize', checkScreenSize);
 
-    return () => window.removeEventListener("resize", checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
   }, [setButtonsPosition]);
 
   // Current search parameters state (UI state)
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
 
   // Applied search parameters (that affect results)
-  const [appliedSearchTerm, setAppliedSearchTerm] = useState("");
+  const [appliedSearchTerm, setAppliedSearchTerm] = useState('');
 
   // Filters state - Update to match FilterValues interface with accommodationTypes
   const [filters, setFilters] = useState<FilterValues>({
@@ -54,7 +54,7 @@ const HotelSearchTemplate = () => {
     amenities: [] as string[],
     accommodationTypes: [] as string[], // Initialize empty array for accommodation types
     priceRange: [0, 10000000] as [number, number],
-    type: "",
+    type: '',
   });
 
   const [loading, setLoading] = useState(true);
@@ -89,24 +89,24 @@ const HotelSearchTemplate = () => {
     };
 
     checkMobileView();
-    window.addEventListener("resize", checkMobileView);
+    window.addEventListener('resize', checkMobileView);
 
-    return () => window.removeEventListener("resize", checkMobileView);
+    return () => window.removeEventListener('resize', checkMobileView);
   }, []);
 
   // Get all hotels
   const hotels = mockHotelData.filter(
-    (item) => item.contentType === "hotel",
+    item => item.contentType === 'hotel',
   ) as HotelContent[];
 
   // Extract all unique amenities for filters
   const allAmenities = Array.from(
-    new Set(hotels.flatMap((hotel) => hotel.amenities)),
+    new Set(hotels.flatMap(hotel => hotel.amenities)),
   ).sort();
 
   // Price range info
-  const minPrice = Math.min(...hotels.map((hotel) => hotel.priceRange.min));
-  const maxPrice = Math.max(...hotels.map((hotel) => hotel.priceRange.max));
+  const minPrice = Math.min(...hotels.map(hotel => hotel.priceRange.min));
+  const maxPrice = Math.max(...hotels.map(hotel => hotel.priceRange.max));
 
   // Initialize filters and search params from URL query parameters
   useEffect(() => {
@@ -115,35 +115,35 @@ const HotelSearchTemplate = () => {
     setLoading(true);
 
     // Set initial search term from URL query
-    const initialSearchTerm = typeof q === "string" ? q : "";
+    const initialSearchTerm = typeof q === 'string' ? q : '';
     setSearchTerm(initialSearchTerm);
     setAppliedSearchTerm(initialSearchTerm);
 
     // Set initial filter type from URL
-    setFilters((prev) => ({
+    setFilters(prev => ({
       ...prev,
       priceRange: [minPrice, maxPrice],
-      type: typeof type === "string" ? type : "",
+      type: typeof type === 'string' ? type : '',
     }));
 
     // Initialize dates, room count and guest count from URL query parameters
     const parsedCheckIn =
-      typeof checkIn === "string" && isValid(parseISO(checkIn))
+      typeof checkIn === 'string' && isValid(parseISO(checkIn))
         ? parseISO(checkIn)
         : DEFAULT_SEARCH_PARAMS.checkInDate;
 
     const parsedCheckOut =
-      typeof checkOut === "string" && isValid(parseISO(checkOut))
+      typeof checkOut === 'string' && isValid(parseISO(checkOut))
         ? parseISO(checkOut)
         : DEFAULT_SEARCH_PARAMS.checkOutDate;
 
     const parsedRooms =
-      typeof rooms === "string" && !isNaN(parseInt(rooms))
+      typeof rooms === 'string' && !isNaN(parseInt(rooms))
         ? parseInt(rooms)
         : DEFAULT_SEARCH_PARAMS.roomCount;
 
     const parsedGuests =
-      typeof guests === "string" && !isNaN(parseInt(guests))
+      typeof guests === 'string' && !isNaN(parseInt(guests))
         ? parseInt(guests)
         : DEFAULT_SEARCH_PARAMS.guestCount;
 
@@ -175,8 +175,8 @@ const HotelSearchTemplate = () => {
           query: {
             ...router.query,
             q: initialSearchTerm || undefined,
-            checkIn: format(parsedCheckIn, "yyyy-MM-dd"),
-            checkOut: format(parsedCheckOut, "yyyy-MM-dd"),
+            checkIn: format(parsedCheckIn, 'yyyy-MM-dd'),
+            checkOut: format(parsedCheckOut, 'yyyy-MM-dd'),
             rooms: parsedRooms,
             guests: parsedGuests,
           },
@@ -220,16 +220,16 @@ const HotelSearchTemplate = () => {
 
   // Filtering logic with room availability check - uses applied search params
   const getFilteredHotels = () => {
-    return hotels.filter((hotel) => {
+    return hotels.filter(hotel => {
       // Search term filtering - uses applied search term
       if (appliedSearchTerm) {
         const searchTerms = appliedSearchTerm
           .toLowerCase()
-          .split(",")
-          .map((t) => t.trim());
-        const matchesSearch = searchTerms.some((term) => {
+          .split(',')
+          .map(t => t.trim());
+        const matchesSearch = searchTerms.some(term => {
           return (
-            hotel.keywords.some((k) => k.toLowerCase().includes(term)) ||
+            hotel.keywords.some(k => k.toLowerCase().includes(term)) ||
             hotel.location.toLowerCase().includes(term) ||
             hotel.title.toLowerCase().includes(term) ||
             hotel.description.toLowerCase().includes(term)
@@ -250,16 +250,16 @@ const HotelSearchTemplate = () => {
       // Amenities filter
       if (
         filters.amenities.length > 0 &&
-        !filters.amenities.every((a) => hotel.amenities.includes(a))
+        !filters.amenities.every(a => hotel.amenities.includes(a))
       ) {
         return false;
       }
 
       // Accommodation type filter - check if hotel has any of the selected accommodation types
       if (filters.accommodationTypes.length > 0) {
-        const hotelAccommodationTypes = hotel.keywords.filter((keyword) =>
+        const hotelAccommodationTypes = hotel.keywords.filter(keyword =>
           filters.accommodationTypes.includes(
-            keyword.toLowerCase().replace(/\s+/g, ""),
+            keyword.toLowerCase().replace(/\s+/g, ''),
           ),
         );
         if (hotelAccommodationTypes.length === 0) {
@@ -281,7 +281,7 @@ const HotelSearchTemplate = () => {
       }
 
       // Check for available rooms based on request - uses applied search params
-      const hasEnoughRooms = hotel.rooms.some((room) => {
+      const hasEnoughRooms = hotel.rooms.some(room => {
         return (
           room.maxGuests * appliedSearchParams.roomCount >=
           appliedSearchParams.guestCount
@@ -305,7 +305,7 @@ const HotelSearchTemplate = () => {
     if (!previewHotel) return;
 
     const currentIndex = filteredHotels.findIndex(
-      (h) => h.id === previewHotel.id,
+      h => h.id === previewHotel.id,
     );
     if (currentIndex > 0) {
       setPreviewHotel(filteredHotels[currentIndex - 1]);
@@ -317,7 +317,7 @@ const HotelSearchTemplate = () => {
     if (!previewHotel) return;
 
     const currentIndex = filteredHotels.findIndex(
-      (h) => h.id === previewHotel.id,
+      h => h.id === previewHotel.id,
     );
     if (currentIndex < filteredHotels.length - 1) {
       setPreviewHotel(filteredHotels[currentIndex + 1]);
@@ -331,18 +331,18 @@ const HotelSearchTemplate = () => {
       amenities: [],
       accommodationTypes: [], // Reset accommodation types
       priceRange: [minPrice, maxPrice],
-      type: "",
+      type: '',
     });
-    setSearchTerm("");
-    setAppliedSearchTerm("");
+    setSearchTerm('');
+    setAppliedSearchTerm('');
 
     // Update URL to remove search filters
     router.replace(
       {
         pathname: router.pathname,
         query: {
-          checkIn: format(appliedSearchParams.checkInDate, "yyyy-MM-dd"),
-          checkOut: format(appliedSearchParams.checkOutDate, "yyyy-MM-dd"),
+          checkIn: format(appliedSearchParams.checkInDate, 'yyyy-MM-dd'),
+          checkOut: format(appliedSearchParams.checkOutDate, 'yyyy-MM-dd'),
           rooms: appliedSearchParams.roomCount,
           guests: appliedSearchParams.guestCount,
         },
@@ -400,7 +400,7 @@ const HotelSearchTemplate = () => {
           )}
 
           {/* Hotel list */}
-          <div className={isMobileView ? "w-full" : "lg:w-3/4"}>
+          <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>
             <div className="bg-white pb-4">
               <div className="flex justify-between items-center">
                 <p className="text-base font-medium text-gray-700">
@@ -425,7 +425,7 @@ const HotelSearchTemplate = () => {
               </div>
             ) : filteredHotels.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredHotels.map((hotel) => (
+                {filteredHotels.map(hotel => (
                   <HotelCard
                     key={hotel.id}
                     hotel={hotel}

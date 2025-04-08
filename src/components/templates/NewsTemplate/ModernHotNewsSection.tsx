@@ -1,10 +1,10 @@
-import React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { FireIcon, CalendarIcon, EyeIcon } from "@heroicons/react/24/outline";
-import { NewsCategoryBadge } from "./NewsCard";
-import { NewsContentItem } from "@/types/content";
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { FireIcon, CalendarIcon, EyeIcon } from '@heroicons/react/24/outline';
+import { NewsCategoryBadge } from './NewsCard';
+import { NewsContentItem } from '@/types/content';
 
 interface ModernHotNewsSectionProps {
   hotNews: NewsContentItem[];
@@ -27,7 +27,7 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
           animate={{ scale: [1, 1.15, 1] }}
           transition={{
             repeat: Infinity,
-            repeatType: "reverse",
+            repeatType: 'reverse',
             duration: 2.5,
           }}
           className="mr-3"
@@ -39,7 +39,7 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
           <motion.div
             className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-red-500 to-orange-500 rounded-full"
             initial={{ width: 0 }}
-            animate={{ width: "100%" }}
+            animate={{ width: '100%' }}
             transition={{ duration: 0.5 }}
           />
         </h2>
@@ -50,7 +50,7 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
         {/* Featured Article - adjusted for tablet layout */}
         <div className="sm:col-span-2 md:col-span-8 lg:col-span-7 relative h-full">
           <Link
-            href={`/${featuredArticle.slug.join("/")}`}
+            href={`/${featuredArticle.slug.join('/')}`}
             className="block h-full"
           >
             <div className="relative h-full rounded-xl shadow-md overflow-hidden bg-white flex flex-col group">
@@ -104,10 +104,10 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
         <div className="sm:col-span-2 md:col-span-8 lg:col-span-5">
           {/* Tablet-specific layout: horizontal layout on tablet, grid on desktop */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-2 gap-4 h-full">
-            {secondaryArticles.slice(0, 4).map((article) => (
+            {secondaryArticles.slice(0, 4).map(article => (
               <Link
                 key={article.id}
-                href={`/${article.slug.join("/")}`}
+                href={`/${article.slug.join('/')}`}
                 className="block h-full md:col-span-2 lg:col-span-1"
               >
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col h-full group">

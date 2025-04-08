@@ -1,10 +1,10 @@
-import React, { useState } from "react";
-import { useRouter } from "next/router";
-import { format } from "date-fns";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import LocationInput from "@/components/molecules/LocationInput";
-import DateRangePicker from "@/components/molecules/DateRangePicker";
-import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
+import React, { useState } from 'react';
+import { useRouter } from 'next/router';
+import { format } from 'date-fns';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import LocationInput from '@/components/molecules/LocationInput';
+import DateRangePicker from '@/components/molecules/DateRangePicker';
+import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
 
 interface SearchValues {
   searchTerm: string;
@@ -61,8 +61,8 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
         query: {
           ...router.query,
           q: searchTerm,
-          checkIn: format(searchParams.checkInDate, "yyyy-MM-dd"),
-          checkOut: format(searchParams.checkOutDate, "yyyy-MM-dd"),
+          checkIn: format(searchParams.checkInDate, 'yyyy-MM-dd'),
+          checkOut: format(searchParams.checkOutDate, 'yyyy-MM-dd'),
           rooms: searchParams.roomCount,
           guests: searchParams.guestCount,
         },
@@ -83,7 +83,7 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
           <LocationInput
             id="mobile-location"
             value={searchTerm}
-            onChange={(value) => setSearchTerm(value)}
+            onChange={value => setSearchTerm(value)}
             placeholder="Thành phố, địa điểm hoặc tên khách sạn"
             labelText="Điểm đến, loại hình lưu trú"
           />

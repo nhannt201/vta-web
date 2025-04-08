@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { createPortal } from "react-dom";
+import React, { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import {
   ChatBubbleLeftRightIcon,
   XMarkIcon,
   PaperAirplaneIcon,
   UserIcon,
-} from "@heroicons/react/24/solid";
-import { SparklesIcon } from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/solid';
+import { SparklesIcon } from '@heroicons/react/24/outline';
 
 import {
   startChatSession,
@@ -17,7 +17,7 @@ import {
   checkAgentAvailability,
   endChatSession,
   ChatSession,
-} from "@/utils/tawkApi";
+} from '@/utils/tawkApi';
 
 interface Message {
   id: string;
@@ -28,23 +28,23 @@ interface Message {
 
 // Agent info
 const agentInfo = {
-  name: "Hỗ trợ viên Vietnam Tickets",
-  avatar: "", // Remove image reference, will use icon instead
+  name: 'Hỗ trợ viên Vietnam Tickets',
+  avatar: '', // Remove image reference, will use icon instead
   isOnline: true,
 };
 
 // Initial welcome messages
 const initialMessages: Message[] = [
   {
-    id: "1",
-    content: "Xin chào! Tôi là trợ lý ảo của Vietnam Tickets.",
+    id: '1',
+    content: 'Xin chào! Tôi là trợ lý ảo của Vietnam Tickets.',
     isUser: false,
     timestamp: new Date(),
   },
   {
-    id: "2",
+    id: '2',
     content:
-      "Tôi có thể giúp gì cho bạn về đặt vé máy bay, khách sạn hoặc tour du lịch?",
+      'Tôi có thể giúp gì cho bạn về đặt vé máy bay, khách sạn hoặc tour du lịch?',
     isUser: false,
     timestamp: new Date(Date.now() + 1000),
   },
@@ -53,7 +53,7 @@ const initialMessages: Message[] = [
 const TawkToChat: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(initialMessages);
-  const [newMessage, setNewMessage] = useState("");
+  const [newMessage, setNewMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
@@ -73,7 +73,7 @@ const TawkToChat: React.FC = () => {
 
         try {
           // Check if there's a visitorId in localStorage
-          const storedVisitorId = localStorage.getItem("tawk_visitor_id");
+          const storedVisitorId = localStorage.getItem('tawk_visitor_id');
 
           // Start a new chat session with the Tawk.to API
           const session = await startChatSession(storedVisitorId || undefined);
@@ -83,16 +83,16 @@ const TawkToChat: React.FC = () => {
             setChatSession(session);
 
             // Store visitorId for future sessions
-            localStorage.setItem("tawk_visitor_id", session.visitorId);
+            localStorage.setItem('tawk_visitor_id', session.visitorId);
 
             // Check if agents are available
             await updateAgentAvailability();
           }
         } catch (err) {
-          console.error("Chat session initialization error:", err);
+          console.error('Chat session initialization error:', err);
           if (isMounted) {
             setError(
-              "Không thể kết nối với dịch vụ chat. Vui lòng thử lại sau.",
+              'Không thể kết nối với dịch vụ chat. Vui lòng thử lại sau.',
             );
           }
         } finally {
@@ -120,7 +120,7 @@ const TawkToChat: React.FC = () => {
 
       return isAvailable;
     } catch (err) {
-      console.error("Failed to check agent availability:", err);
+      console.error('Failed to check agent availability:', err);
       return false;
     }
   };
@@ -128,7 +128,7 @@ const TawkToChat: React.FC = () => {
   // Send message to Tawk.to API
   const sendMessageToTawk = async (messageText: string) => {
     if (!chatSession) {
-      setError("Phiên chat chưa được khởi tạo. Vui lòng thử lại.");
+      setError('Phiên chat chưa được khởi tạo. Vui lòng thử lại.');
       return;
     }
 
@@ -144,8 +144,8 @@ const TawkToChat: React.FC = () => {
       // For now, we'll simulate the typing indicator and response
       simulateAgentResponse();
     } catch (err) {
-      console.error("Failed to send message:", err);
-      setError("Không thể gửi tin nhắn. Vui lòng thử lại.");
+      console.error('Failed to send message:', err);
+      setError('Không thể gửi tin nhắn. Vui lòng thử lại.');
     }
   };
 
@@ -159,10 +159,10 @@ const TawkToChat: React.FC = () => {
 
       // Generate response
       const responses = [
-        "Cảm ơn bạn đã liên hệ với Vietnam Tickets. Chúng tôi có thể giúp gì cho bạn?",
-        "Dạ vâng, tôi hiểu câu hỏi của bạn. Cho phép tôi kiểm tra thông tin này.",
-        "Hiện tại chúng tôi có nhiều ưu đãi đặc biệt cho các chuyến bay đến Đà Nẵng, Phú Quốc và Nha Trang.",
-        "Bạn có thể cung cấp thêm thông tin chi tiết về lịch trình du lịch của mình không?",
+        'Cảm ơn bạn đã liên hệ với Vietnam Tickets. Chúng tôi có thể giúp gì cho bạn?',
+        'Dạ vâng, tôi hiểu câu hỏi của bạn. Cho phép tôi kiểm tra thông tin này.',
+        'Hiện tại chúng tôi có nhiều ưu đãi đặc biệt cho các chuyến bay đến Đà Nẵng, Phú Quốc và Nha Trang.',
+        'Bạn có thể cung cấp thêm thông tin chi tiết về lịch trình du lịch của mình không?',
       ];
 
       const randomResponse =
@@ -181,12 +181,12 @@ const TawkToChat: React.FC = () => {
 
   // Scroll to bottom when messages change
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   // Add a new message to the chat
   const addMessage = (message: Message) => {
-    setMessages((prev) => [...prev, message]);
+    setMessages(prev => [...prev, message]);
   };
 
   // Handle message submission
@@ -207,7 +207,7 @@ const TawkToChat: React.FC = () => {
 
       // Send to Tawk.to API
       const messageToSend = newMessage;
-      setNewMessage(""); // Clear input
+      setNewMessage(''); // Clear input
 
       // Send to API
       sendMessageToTawk(messageToSend);
@@ -224,7 +224,7 @@ const TawkToChat: React.FC = () => {
     return () => {
       if (chatSession) {
         endChatSession(chatSession.sessionId, chatSession.visitorId).catch(
-          (err) => console.error("Failed to end chat session:", err),
+          err => console.error('Failed to end chat session:', err),
         );
       }
     };
@@ -237,10 +237,10 @@ const TawkToChat: React.FC = () => {
     };
 
     // Only run in browser context
-    if (typeof window !== "undefined") {
+    if (typeof window !== 'undefined') {
       checkMobile();
-      window.addEventListener("resize", checkMobile);
-      return () => window.removeEventListener("resize", checkMobile);
+      window.addEventListener('resize', checkMobile);
+      return () => window.removeEventListener('resize', checkMobile);
     }
   }, []);
 
@@ -248,13 +248,13 @@ const TawkToChat: React.FC = () => {
   useEffect(() => {
     if (isOpen) {
       // Use a CSS class instead of direct style manipulation to prevent layout shifts
-      document.body.classList.add("modal-open");
+      document.body.classList.add('modal-open');
     } else {
-      document.body.classList.remove("modal-open");
+      document.body.classList.remove('modal-open');
     }
 
     return () => {
-      document.body.classList.remove("modal-open");
+      document.body.classList.remove('modal-open');
     };
   }, [isOpen]);
 
@@ -271,8 +271,8 @@ const TawkToChat: React.FC = () => {
       <motion.div
         className={`fixed ${
           isMobile
-            ? "inset-0 rounded-none z-[9999]"
-            : "bottom-36 right-6 w-80 sm:w-96 h-96 sm:h-[28rem] rounded-xl z-40"
+            ? 'inset-0 rounded-none z-[9999]'
+            : 'bottom-36 right-6 w-80 sm:w-96 h-96 sm:h-[28rem] rounded-xl z-40'
         } bg-white shadow-2xl flex flex-col overflow-hidden`}
         initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.9 }}
         animate={isMobile ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
@@ -281,39 +281,39 @@ const TawkToChat: React.FC = () => {
       >
         {/* Chat Header with responsive sizing */}
         <div
-          className={`bg-teal-600 text-white ${isMobile ? "p-4" : "p-3"} flex items-center justify-between`}
+          className={`bg-teal-600 text-white ${isMobile ? 'p-4' : 'p-3'} flex items-center justify-between`}
         >
           <div className="flex items-center">
             <div
-              className={`relative ${isMobile ? "h-10 w-10" : "h-8 w-8"} mr-3`}
+              className={`relative ${isMobile ? 'h-10 w-10' : 'h-8 w-8'} mr-3`}
             >
               {/* Agent avatar with responsive sizing */}
               <div
-                className={`${isMobile ? "h-10 w-10" : "h-8 w-8"} rounded-full bg-teal-700 flex items-center justify-center`}
+                className={`${isMobile ? 'h-10 w-10' : 'h-8 w-8'} rounded-full bg-teal-700 flex items-center justify-center`}
               >
                 <UserIcon
-                  className={`${isMobile ? "h-6 w-6" : "h-5 w-5"} text-white`}
+                  className={`${isMobile ? 'h-6 w-6' : 'h-5 w-5'} text-white`}
                 />
               </div>
               {agentInfo.isOnline && (
                 <div
-                  className={`absolute -right-0.5 -bottom-0.5 ${isMobile ? "h-3 w-3" : "h-2.5 w-2.5"} bg-green-500 rounded-full border-2 border-white`}
+                  className={`absolute -right-0.5 -bottom-0.5 ${isMobile ? 'h-3 w-3' : 'h-2.5 w-2.5'} bg-green-500 rounded-full border-2 border-white`}
                 />
               )}
             </div>
             <div>
               <h3
-                className={`font-medium ${isMobile ? "text-base" : "text-sm"}`}
+                className={`font-medium ${isMobile ? 'text-base' : 'text-sm'}`}
               >
                 {agentInfo.name}
               </h3>
               <p
-                className={`${isMobile ? "text-sm" : "text-xs"} flex items-center mt-0.5`}
+                className={`${isMobile ? 'text-sm' : 'text-xs'} flex items-center mt-0.5`}
               >
                 <span
-                  className={`inline-block ${isMobile ? "h-2.5 w-2.5" : "h-2 w-2"} rounded-full mr-1.5 ${agentInfo.isOnline ? "bg-green-400" : "bg-gray-400"}`}
+                  className={`inline-block ${isMobile ? 'h-2.5 w-2.5' : 'h-2 w-2'} rounded-full mr-1.5 ${agentInfo.isOnline ? 'bg-green-400' : 'bg-gray-400'}`}
                 ></span>
-                {agentInfo.isOnline ? "Đang trực tuyến" : "Ngoại tuyến"}
+                {agentInfo.isOnline ? 'Đang trực tuyến' : 'Ngoại tuyến'}
               </p>
             </div>
           </div>
@@ -322,17 +322,17 @@ const TawkToChat: React.FC = () => {
             className="text-white hover:text-gray-200 transition-colors p-1"
             aria-label="Đóng chat"
           >
-            <XMarkIcon className={`${isMobile ? "h-7 w-7" : "h-5 w-5"}`} />
+            <XMarkIcon className={`${isMobile ? 'h-7 w-7' : 'h-5 w-5'}`} />
           </button>
         </div>
 
         {/* Loading or Error Messages with responsive sizing */}
         {isLoading && (
           <div
-            className={`bg-blue-50 ${isMobile ? "p-3 text-base" : "p-2 text-sm"} text-blue-600 text-center border-b border-blue-100 flex justify-center items-center`}
+            className={`bg-blue-50 ${isMobile ? 'p-3 text-base' : 'p-2 text-sm'} text-blue-600 text-center border-b border-blue-100 flex justify-center items-center`}
           >
             <svg
-              className={`animate-spin -ml-1 mr-2 ${isMobile ? "h-5 w-5" : "h-4 w-4"} text-blue-600`}
+              className={`animate-spin -ml-1 mr-2 ${isMobile ? 'h-5 w-5' : 'h-4 w-4'} text-blue-600`}
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -357,11 +357,11 @@ const TawkToChat: React.FC = () => {
 
         {error && !isLoading && (
           <div
-            className={`bg-red-50 ${isMobile ? "p-3 text-base" : "p-2 text-sm"} text-red-600 text-center border-b border-red-100`}
+            className={`bg-red-50 ${isMobile ? 'p-3 text-base' : 'p-2 text-sm'} text-red-600 text-center border-b border-red-100`}
           >
             {error}
             <button
-              className={`ml-2 text-red-700 hover:underline ${isMobile ? "text-sm" : "text-xs"} font-medium`}
+              className={`ml-2 text-red-700 hover:underline ${isMobile ? 'text-sm' : 'text-xs'} font-medium`}
               onClick={() => {
                 setError(null);
                 setChatSession(null); // Reset session to trigger reinitialize
@@ -374,30 +374,30 @@ const TawkToChat: React.FC = () => {
 
         {/* Chat Messages with improved spacing and text size */}
         <div
-          className={`flex-1 ${isMobile ? "p-5" : "p-4"} overflow-y-auto bg-gray-50 custom-scrollbar`}
+          className={`flex-1 ${isMobile ? 'p-5' : 'p-4'} overflow-y-auto bg-gray-50 custom-scrollbar`}
         >
-          <div className={`space-y-${isMobile ? "4" : "3"}`}>
-            {messages.map((message) => (
+          <div className={`space-y-${isMobile ? '4' : '3'}`}>
+            {messages.map(message => (
               <div
                 key={message.id}
-                className={`flex ${message.isUser ? "justify-end" : "justify-start"}`}
+                className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] ${isMobile ? "px-4 py-3" : "px-3 py-2"} rounded-lg ${
+                  className={`max-w-[85%] ${isMobile ? 'px-4 py-3' : 'px-3 py-2'} rounded-lg ${
                     message.isUser
-                      ? "bg-teal-600 text-white rounded-br-none"
-                      : "bg-white text-gray-800 rounded-bl-none border border-gray-200"
+                      ? 'bg-teal-600 text-white rounded-br-none'
+                      : 'bg-white text-gray-800 rounded-bl-none border border-gray-200'
                   }`}
                 >
-                  <p className={isMobile ? "text-base" : "text-sm"}>
+                  <p className={isMobile ? 'text-base' : 'text-sm'}>
                     {message.content}
                   </p>
                   <div
-                    className={`${isMobile ? "text-xs" : "text-[10px]"} mt-1 ${message.isUser ? "text-teal-200" : "text-gray-500"}`}
+                    className={`${isMobile ? 'text-xs' : 'text-[10px]'} mt-1 ${message.isUser ? 'text-teal-200' : 'text-gray-500'}`}
                   >
                     {message.timestamp.toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
+                      hour: '2-digit',
+                      minute: '2-digit',
                     })}
                   </div>
                 </div>
@@ -408,16 +408,16 @@ const TawkToChat: React.FC = () => {
             {isTyping && (
               <div className="flex justify-start">
                 <div
-                  className={`bg-white text-gray-800 ${isMobile ? "px-4 py-3" : "px-3 py-2"} rounded-lg rounded-bl-none border border-gray-200 max-w-[85%]`}
+                  className={`bg-white text-gray-800 ${isMobile ? 'px-4 py-3' : 'px-3 py-2'} rounded-lg rounded-bl-none border border-gray-200 max-w-[85%]`}
                 >
                   <div className="flex space-x-2 items-center h-5">
                     <motion.div
-                      className={`${isMobile ? "w-2.5 h-2.5" : "w-2 h-2"} bg-gray-400 rounded-full`}
+                      className={`${isMobile ? 'w-2.5 h-2.5' : 'w-2 h-2'} bg-gray-400 rounded-full`}
                       animate={{ y: [0, -5, 0] }}
                       transition={{ repeat: Infinity, duration: 0.8, delay: 0 }}
                     />
                     <motion.div
-                      className={`${isMobile ? "w-2.5 h-2.5" : "w-2 h-2"} bg-gray-400 rounded-full`}
+                      className={`${isMobile ? 'w-2.5 h-2.5' : 'w-2 h-2'} bg-gray-400 rounded-full`}
                       animate={{ y: [0, -5, 0] }}
                       transition={{
                         repeat: Infinity,
@@ -426,7 +426,7 @@ const TawkToChat: React.FC = () => {
                       }}
                     />
                     <motion.div
-                      className={`${isMobile ? "w-2.5 h-2.5" : "w-2 h-2"} bg-gray-400 rounded-full`}
+                      className={`${isMobile ? 'w-2.5 h-2.5' : 'w-2 h-2'} bg-gray-400 rounded-full`}
                       animate={{ y: [0, -5, 0] }}
                       transition={{
                         repeat: Infinity,
@@ -447,43 +447,43 @@ const TawkToChat: React.FC = () => {
         {/* Chat Input with better mobile layout and consistent sizing */}
         <form
           onSubmit={handleSubmit}
-          className={`border-t border-gray-200 ${isMobile ? "p-4" : "p-3"} bg-white chat-input-wrapper`}
+          className={`border-t border-gray-200 ${isMobile ? 'p-4' : 'p-3'} bg-white chat-input-wrapper`}
         >
           <div className="flex items-center">
             <input
               type="text"
               placeholder="Nhập tin nhắn của bạn..."
               className={`flex-1 border border-gray-300 rounded-l-lg ${
-                isMobile ? "px-4 text-base" : "px-3 text-sm"
+                isMobile ? 'px-4 text-base' : 'px-3 text-sm'
               } focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent ${
-                isMobile ? "h-12" : "h-10"
+                isMobile ? 'h-12' : 'h-10'
               }`}
               value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
+              onChange={e => setNewMessage(e.target.value)}
               disabled={isLoading || (!chatSession && !isLoading)}
-              style={{ lineHeight: "normal" }} // Fix vertical alignment
+              style={{ lineHeight: 'normal' }} // Fix vertical alignment
             />
             <button
               type="submit"
               className={`bg-teal-600 text-white ${
-                isMobile ? "px-4" : "px-3"
+                isMobile ? 'px-4' : 'px-3'
               } rounded-r-lg transition-colors flex items-center justify-center ${
                 isLoading || (!chatSession && !isLoading)
-                  ? "opacity-60 cursor-not-allowed"
-                  : "hover:bg-teal-700"
-              } ${isMobile ? "min-w-[48px] h-12" : "min-w-[40px] h-10"} chat-button-send`}
+                  ? 'opacity-60 cursor-not-allowed'
+                  : 'hover:bg-teal-700'
+              } ${isMobile ? 'min-w-[48px] h-12' : 'min-w-[40px] h-10'} chat-button-send`}
               disabled={isLoading || (!chatSession && !isLoading)}
             >
               <PaperAirplaneIcon
-                className={`${isMobile ? "h-6 w-6" : "h-5 w-5"}`}
+                className={`${isMobile ? 'h-6 w-6' : 'h-5 w-5'}`}
               />
             </button>
           </div>
           <div
-            className={`mt-2 ${isMobile ? "text-sm" : "text-xs"} text-center text-gray-500 flex items-center justify-center`}
+            className={`mt-2 ${isMobile ? 'text-sm' : 'text-xs'} text-center text-gray-500 flex items-center justify-center`}
           >
             <SparklesIcon
-              className={`${isMobile ? "h-4 w-4" : "h-3 w-3"} mr-1 text-teal-500`}
+              className={`${isMobile ? 'h-4 w-4' : 'h-3 w-3'} mr-1 text-teal-500`}
             />
             <span>Vietnam Tickets Live Chat</span>
           </div>

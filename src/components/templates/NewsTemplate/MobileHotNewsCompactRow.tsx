@@ -1,8 +1,8 @@
-import React from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { FireIcon } from "@heroicons/react/24/outline";
-import { NewsContentItem } from "@/types/content";
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { FireIcon } from '@heroicons/react/24/outline';
+import { NewsContentItem } from '@/types/content';
 
 interface MobileHotNewsCompactRowProps {
   hotNews: NewsContentItem[];
@@ -27,9 +27,9 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
 
       {/* Horizontal scrollable row using NewsCard for consistency */}
       <div className="flex gap-3 overflow-x-auto pb-1 hide-scrollbar snap-x snap-mandatory">
-        {displayNews.map((news) => (
+        {displayNews.map(news => (
           <div key={news.id} className="flex-shrink-0 w-40 snap-start">
-            <Link href={`/${news.slug.join("/")}`} className="block">
+            <Link href={`/${news.slug.join('/')}`} className="block">
               <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md h-full">
                 <div className="relative h-24">
                   <Image
@@ -59,8 +59,8 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
                   <h4
                     className="text-xs xs:text-sm font-medium text-gray-800 overflow-hidden line-clamp-2"
                     style={{
-                      display: "-webkit-box",
-                      WebkitBoxOrient: "vertical",
+                      display: '-webkit-box',
+                      WebkitBoxOrient: 'vertical',
                       WebkitLineClamp: 2,
                     }}
                   >

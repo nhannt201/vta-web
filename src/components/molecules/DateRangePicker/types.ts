@@ -1,5 +1,5 @@
-export type DateSelectionMode = "single" | "range";
-export type SelectionState = "start" | "end" | null;
+export type DateSelectionMode = 'single' | 'range';
+export type SelectionState = 'start' | 'end' | null;
 
 export interface DateRangePickerProps {
   mode?: DateSelectionMode;

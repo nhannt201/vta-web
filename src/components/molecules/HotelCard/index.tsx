@@ -1,11 +1,11 @@
-import React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/router";
-import { StarIcon, MapPinIcon, UserIcon } from "@heroicons/react/24/solid";
-import { formatCurrency } from "@/utils/formatCurrency";
-import { HotelContent } from "@/types/content";
-import { createQueryString, formatSlugPath } from "@/utils/queryParamsUtils";
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { StarIcon, MapPinIcon, UserIcon } from '@heroicons/react/24/solid';
+import { formatCurrency } from '@/utils/formatCurrency';
+import { HotelContent } from '@/types/content';
+import { createQueryString, formatSlugPath } from '@/utils/queryParamsUtils';
 
 interface HotelCardProps {
   hotel: HotelContent;
@@ -20,7 +20,7 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
   const guestCapacityRange = React.useMemo(() => {
     if (!hotel.rooms || hotel.rooms.length === 0) return { min: 0, max: 0 };
 
-    const capacities = hotel.rooms.map((room) => room.maxGuests || 0);
+    const capacities = hotel.rooms.map(room => room.maxGuests || 0);
     return {
       min: Math.min(...capacities),
       max: Math.max(...capacities),
@@ -37,7 +37,7 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
   const mainImage =
     hotel.rooms && hotel.rooms.length > 0 && hotel.rooms[0].image
       ? hotel.rooms[0].image
-      : "/images/placeholder.jpg";
+      : '/images/placeholder.jpg';
 
   // Handle card click to open quick view
   const handleCardClick = (e: React.MouseEvent) => {
@@ -47,7 +47,7 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
         e.target instanceof HTMLAnchorElement ||
         e.target instanceof HTMLButtonElement ||
         (e.target instanceof HTMLElement &&
-          (e.target.closest("a") || e.target.closest("button")))
+          (e.target.closest('a') || e.target.closest('button')))
       )
     ) {
       onQuickView(hotel);

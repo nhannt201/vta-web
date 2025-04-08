@@ -1,64 +1,64 @@
-"use client";
-import React from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
+'use client';
+import React from 'react';
+import { motion } from 'framer-motion';
+import Image from 'next/image';
+import Link from 'next/link';
 import {
   BuildingOfficeIcon,
   BuildingStorefrontIcon,
-} from "@heroicons/react/24/solid";
-import CarouselSection from "../../molecules/CarouselSection";
-import { StayTypeData } from "@/types/components";
+} from '@heroicons/react/24/solid';
+import CarouselSection from '../../molecules/CarouselSection';
+import { StayTypeData } from '@/types/components';
 
 // Types of accommodations
 const stayTypes: StayTypeData[] = [
   {
-    id: "resort",
-    title: "Khu nghỉ dưỡng",
-    description: "Trải nghiệm đẳng cấp 5 sao với đầy đủ tiện nghi",
-    image: "https://picsum.photos/800/500?random=60",
+    id: 'resort',
+    title: 'Khu nghỉ dưỡng',
+    description: 'Trải nghiệm đẳng cấp 5 sao với đầy đủ tiện nghi',
+    image: 'https://picsum.photos/800/500?random=60',
     count: 256,
-    color: "from-blue-500/70 to-blue-700/70",
+    color: 'from-blue-500/70 to-blue-700/70',
   },
   {
-    id: "villa",
-    title: "Biệt thự",
-    description: "Không gian riêng tư, sang trọng cho gia đình và nhóm bạn",
-    image: "https://picsum.photos/800/500?random=61",
+    id: 'villa',
+    title: 'Biệt thự',
+    description: 'Không gian riêng tư, sang trọng cho gia đình và nhóm bạn',
+    image: 'https://picsum.photos/800/500?random=61',
     count: 189,
-    color: "from-green-500/70 to-green-700/70",
+    color: 'from-green-500/70 to-green-700/70',
   },
   {
-    id: "homestay",
-    title: "Homestay",
-    description: "Trải nghiệm văn hóa địa phương với giá thành hợp lý",
-    image: "https://picsum.photos/800/500?random=62",
+    id: 'homestay',
+    title: 'Homestay',
+    description: 'Trải nghiệm văn hóa địa phương với giá thành hợp lý',
+    image: 'https://picsum.photos/800/500?random=62',
     count: 421,
-    color: "from-amber-500/70 to-amber-700/70",
+    color: 'from-amber-500/70 to-amber-700/70',
   },
   {
-    id: "hotel",
-    title: "Khách sạn",
-    description: "Tiện nghi đầy đủ tại trung tâm các thành phố lớn",
-    image: "https://picsum.photos/800/500?random=63",
+    id: 'hotel',
+    title: 'Khách sạn',
+    description: 'Tiện nghi đầy đủ tại trung tâm các thành phố lớn',
+    image: 'https://picsum.photos/800/500?random=63',
     count: 735,
-    color: "from-indigo-500/70 to-indigo-700/70",
+    color: 'from-indigo-500/70 to-indigo-700/70',
   },
   {
-    id: "apartment",
-    title: "Căn hộ",
-    description: "Không gian sống hiện đại với đầy đủ tiện nghi",
-    image: "https://picsum.photos/800/500?random=64",
+    id: 'apartment',
+    title: 'Căn hộ',
+    description: 'Không gian sống hiện đại với đầy đủ tiện nghi',
+    image: 'https://picsum.photos/800/500?random=64',
     count: 312,
-    color: "from-purple-500/70 to-purple-700/70",
+    color: 'from-purple-500/70 to-purple-700/70',
   },
   {
-    id: "bungalow",
-    title: "Bungalow",
-    description: "Nhà gỗ ven biển hoặc bên sườn núi với thiết kế độc đáo",
-    image: "https://picsum.photos/800/500?random=65",
+    id: 'bungalow',
+    title: 'Bungalow',
+    description: 'Nhà gỗ ven biển hoặc bên sườn núi với thiết kế độc đáo',
+    image: 'https://picsum.photos/800/500?random=65',
     count: 147,
-    color: "from-teal-500/70 to-teal-700/70",
+    color: 'from-teal-500/70 to-teal-700/70',
   },
 ];
 
@@ -76,7 +76,7 @@ const AnimatedBuildingIcon = () => {
         transition={{
           duration: 2,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
       />
 
@@ -90,7 +90,7 @@ const AnimatedBuildingIcon = () => {
         transition={{
           duration: 2.5,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
           delay: 0.3,
         }}
       />
@@ -102,7 +102,7 @@ const AnimatedBuildingIcon = () => {
         transition={{
           duration: 2,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
       >
         <BuildingOfficeIcon className="h-10 w-10 text-blue-600" />
@@ -118,7 +118,7 @@ const AnimatedBuildingIcon = () => {
         transition={{
           duration: 2.5,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
           delay: 0.5,
         }}
       >
@@ -148,12 +148,12 @@ const StayTypeCard = ({
           ease: [0.25, 0.1, 0.25, 1],
         },
       }}
-      viewport={{ once: true, margin: "-50px" }}
+      viewport={{ once: true, margin: '-50px' }}
       whileHover={{
         y: -8,
         zIndex: 30,
         boxShadow:
-          "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+          '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
         transition: { duration: 0.2 },
       }}
     >

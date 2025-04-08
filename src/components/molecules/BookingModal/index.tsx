@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { RoomContent } from "@/types/content";
-import { calculateNights } from "@/utils/dateUtils";
-import { CenterModal, SlideUpModal } from "@/components/atoms/Modal";
-import DesktopContent from "./DesktopContent";
-import MobileContent from "./MobileContent";
+import React, { useState, useEffect } from 'react';
+import { RoomContent } from '@/types/content';
+import { calculateNights } from '@/utils/dateUtils';
+import { CenterModal, SlideUpModal } from '@/components/atoms/Modal';
+import DesktopContent from './DesktopContent';
+import MobileContent from './MobileContent';
 
 interface SearchParamsType {
   checkInDate: string;
@@ -29,17 +29,17 @@ const BookingModal: React.FC<BookingModalProps> = ({
   isGuestCountEditable = false,
   searchParams,
 }) => {
-  const [step, setStep] = useState<"form" | "success">("form");
+  const [step, setStep] = useState<'form' | 'success'>('form');
   const [bookingData, setBookingData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    note: "",
+    fullName: '',
+    email: '',
+    phone: '',
+    note: '',
   });
 
   // States for booking parameters - loaded from URL query params
-  const [checkInDate, setCheckInDate] = useState<string>("");
-  const [checkOutDate, setCheckOutDate] = useState<string>("");
+  const [checkInDate, setCheckInDate] = useState<string>('');
+  const [checkOutDate, setCheckOutDate] = useState<string>('');
   const [roomCount, setRoomCount] = useState<number>(1);
   const [guestCount, setGuestCount] = useState<number>(1);
 
@@ -53,10 +53,10 @@ const BookingModal: React.FC<BookingModalProps> = ({
     };
 
     checkIfDesktop();
-    window.addEventListener("resize", checkIfDesktop);
+    window.addEventListener('resize', checkIfDesktop);
 
     return () => {
-      window.removeEventListener("resize", checkIfDesktop);
+      window.removeEventListener('resize', checkIfDesktop);
     };
   }, []);
 
@@ -65,7 +65,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     if (!isOpen) return;
 
     // Reset to form step when modal opens
-    setStep("form");
+    setStep('form');
 
     // Always use provided search params when available
     if (searchParams) {
@@ -80,8 +80,8 @@ const BookingModal: React.FC<BookingModalProps> = ({
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
 
-      const todayStr = today.toISOString().split("T")[0];
-      const tomorrowStr = tomorrow.toISOString().split("T")[0];
+      const todayStr = today.toISOString().split('T')[0];
+      const tomorrowStr = tomorrow.toISOString().split('T')[0];
 
       setCheckInDate(todayStr);
       setCheckOutDate(tomorrowStr);
@@ -133,7 +133,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
-    setBookingData((prev) => ({
+    setBookingData(prev => ({
       ...prev,
       [name]: value,
     }));
@@ -143,11 +143,11 @@ const BookingModal: React.FC<BookingModalProps> = ({
     e.preventDefault();
 
     if (!isBookingValid) {
-      alert("Vui lòng kiểm tra lại thông tin đặt phòng.");
+      alert('Vui lòng kiểm tra lại thông tin đặt phòng.');
       return;
     }
 
-    console.log("Booking data:", {
+    console.log('Booking data:', {
       room,
       checkInDate,
       checkOutDate,
@@ -157,7 +157,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     });
 
     // Set step to success
-    setStep("success");
+    setStep('success');
   };
 
   // Common props for both mobile and desktop content
@@ -191,7 +191,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     <CenterModal
       isOpen={isOpen}
       onClose={onClose}
-      title={step === "form" ? "Đặt phòng" : "Đặt phòng thành công"}
+      title={step === 'form' ? 'Đặt phòng' : 'Đặt phòng thành công'}
       width="large"
     >
       <DesktopContent {...contentProps} />
@@ -200,7 +200,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     <SlideUpModal
       isOpen={isOpen}
       onClose={onClose}
-      title={step === "form" ? "Đặt phòng" : "Đặt phòng thành công"}
+      title={step === 'form' ? 'Đặt phòng' : 'Đặt phòng thành công'}
       height="tall"
     >
       <MobileContent {...mobileContentProps} />

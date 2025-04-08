@@ -1,5 +1,5 @@
-import NewsTemplate from "@/components/templates/NewsTemplate";
-import Head from "next/head";
+import NewsTemplate from '@/components/templates/NewsTemplate';
+import Head from 'next/head';
 
 export default function NewsPage() {
   return (

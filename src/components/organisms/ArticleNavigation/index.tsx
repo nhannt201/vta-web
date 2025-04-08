@@ -1,10 +1,10 @@
-import React from "react";
-import Link from "next/link";
+import React from 'react';
+import Link from 'next/link';
 import {
   ArrowLongLeftIcon,
   ArrowLongRightIcon,
-} from "@heroicons/react/24/outline";
-import { NewsContentItem } from "@/types/content";
+} from '@heroicons/react/24/outline';
+import { NewsContentItem } from '@/types/content';
 
 interface ArticleNavigationProps {
   prevArticle: NewsContentItem | null;
@@ -22,7 +22,7 @@ const ArticleNavigation: React.FC<ArticleNavigationProps> = ({
       {/* Previous Article */}
       {prevArticle ? (
         <Link
-          href={`/${prevArticle.slug.join("/")}`}
+          href={`/${prevArticle.slug.join('/')}`}
           className="bg-gray-50 hover:bg-gray-100 p-4 rounded-lg flex items-center gap-3 transition-colors"
         >
           <ArrowLongLeftIcon className="h-5 w-5 text-gray-500 flex-shrink-0" />
@@ -40,7 +40,7 @@ const ArticleNavigation: React.FC<ArticleNavigationProps> = ({
       {/* Next Article */}
       {nextArticle ? (
         <Link
-          href={`/${nextArticle.slug.join("/")}`}
+          href={`/${nextArticle.slug.join('/')}`}
           className="bg-gray-50 hover:bg-gray-100 p-4 rounded-lg flex items-center gap-3 transition-colors sm:justify-end"
         >
           <div className="text-right">

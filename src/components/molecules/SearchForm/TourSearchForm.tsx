@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { format } from "date-fns";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import Button from "../../atoms/Button";
-import DateRangePicker from "../../molecules/DateRangePicker";
-import { useSearchForm } from "./SearchFormContext";
-import { formStyles } from "@/styles/formStyles";
-import LocationInput from "@/components/molecules/LocationInput";
-import TravelersSelect from "./TravelersSelect";
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { format } from 'date-fns';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import Button from '../../atoms/Button';
+import DateRangePicker from '../../molecules/DateRangePicker';
+import { useSearchForm } from './SearchFormContext';
+import { formStyles } from '@/styles/formStyles';
+import LocationInput from '@/components/molecules/LocationInput';
+import TravelersSelect from './TravelersSelect';
 
 const TourSearchForm: React.FC = () => {
   const router = useRouter();
@@ -34,10 +34,10 @@ const TourSearchForm: React.FC = () => {
     };
 
     checkMobileView();
-    window.addEventListener("resize", checkMobileView);
+    window.addEventListener('resize', checkMobileView);
 
     return () => {
-      window.removeEventListener("resize", checkMobileView);
+      window.removeEventListener('resize', checkMobileView);
     };
   }, []);
 
@@ -56,9 +56,9 @@ const TourSearchForm: React.FC = () => {
     router.push(
       `/tours/search-results?destination=${encodeURIComponent(
         tourDestination,
-      )}&startDate=${format(tourStartDate, "yyyy-MM-dd")}&endDate=${format(
+      )}&startDate=${format(tourStartDate, 'yyyy-MM-dd')}&endDate=${format(
         tourEndDate,
-        "yyyy-MM-dd",
+        'yyyy-MM-dd',
       )}&travelers=${tourTravelers}`,
     );
   };
@@ -95,8 +95,8 @@ const TourSearchForm: React.FC = () => {
           onChange={setTourTravelers}
           label="Du khách"
           isMobileView={isMobileView}
-          isOpen={openDropdown === "tourPassengers"}
-          onToggle={() => toggleDropdown("tourPassengers")}
+          isOpen={openDropdown === 'tourPassengers'}
+          onToggle={() => toggleDropdown('tourPassengers')}
           maxTravelers={20}
         />
       </div>

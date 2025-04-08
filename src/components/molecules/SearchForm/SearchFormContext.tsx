@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
-import { addDays } from "date-fns";
-import { Airport } from "@/config/site";
+import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { addDays } from 'date-fns';
+import { Airport } from '@/config/site';
 
 interface Passengers {
   adults: number;
@@ -10,8 +10,8 @@ interface Passengers {
 
 interface SearchFormContextType {
   // Flight search related
-  tripType: "roundtrip" | "oneway";
-  setTripType: (type: "roundtrip" | "oneway") => void;
+  tripType: 'roundtrip' | 'oneway';
+  setTripType: (type: 'roundtrip' | 'oneway') => void;
   origin: string;
   setOrigin: (origin: string) => void;
   destination: string;
@@ -65,7 +65,7 @@ export const useSearchForm = () => {
   const context = useContext(SearchFormContext);
   if (!context) {
     throw new Error(
-      "useSearchForm must be used within a SearchFormContextProvider",
+      'useSearchForm must be used within a SearchFormContextProvider',
     );
   }
   return context;
@@ -75,9 +75,9 @@ export const SearchFormContextProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   // Flight search states
-  const [tripType, setTripType] = useState<"roundtrip" | "oneway">("roundtrip");
-  const [origin, setOrigin] = useState<string>("TP. Hồ Chí Minh (SGN)");
-  const [destination, setDestination] = useState<string>("Hà Nội (HAN)");
+  const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
+  const [origin, setOrigin] = useState<string>('TP. Hồ Chí Minh (SGN)');
+  const [destination, setDestination] = useState<string>('Hà Nội (HAN)');
   const [departDate, setDepartDate] = useState<Date>(new Date());
   const [returnDate, setReturnDate] = useState<Date>(addDays(new Date(), 7));
   const [passengers, setPassengers] = useState<Passengers>({
@@ -87,7 +87,7 @@ export const SearchFormContextProvider: React.FC<{ children: ReactNode }> = ({
   });
 
   // Hotel search states
-  const [hotelLocation, setHotelLocation] = useState<string>("");
+  const [hotelLocation, setHotelLocation] = useState<string>('');
   const [checkInDate, setCheckInDate] = useState<Date>(new Date());
   const [checkOutDate, setCheckOutDate] = useState<Date>(
     addDays(new Date(), 2),
@@ -96,7 +96,7 @@ export const SearchFormContextProvider: React.FC<{ children: ReactNode }> = ({
   const [guests, setGuests] = useState<number>(2);
 
   // Tour search states
-  const [tourDestination, setTourDestination] = useState<string>("");
+  const [tourDestination, setTourDestination] = useState<string>('');
   const [tourStartDate, setTourStartDate] = useState<Date>(new Date());
   const [tourEndDate, setTourEndDate] = useState<Date>(addDays(new Date(), 5));
   const [tourTravelers, setTourTravelers] = useState<number>(2);
@@ -192,6 +192,6 @@ export const scrollIntoViewWithinContainer = (
       (containerRect.height / 2 - selectedItemRect.height / 2);
 
     // Smoothly scroll to the position within the container only
-    container.scrollTo({ top: scrollTop, behavior: "smooth" });
+    container.scrollTo({ top: scrollTop, behavior: 'smooth' });
   }
 };

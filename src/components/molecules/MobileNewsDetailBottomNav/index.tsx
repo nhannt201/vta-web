@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
-import { ShareIcon, PhoneIcon } from "@heroicons/react/24/outline";
-import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
-import useModalStore from "@/store/useModalStore";
-import ShareButtons from "@/components/templates/NewsDetailTemplate/ShareButtons";
+import React, { useState, useEffect } from 'react';
+import { ShareIcon, PhoneIcon } from '@heroicons/react/24/outline';
+import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
+import useModalStore from '@/store/useModalStore';
+import ShareButtons from '@/components/templates/NewsDetailTemplate/ShareButtons';
 
 interface MobileNewsDetailBottomNavProps {
     title: string;
@@ -13,11 +13,9 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
 }) => {
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
-    const setModalOpen = useModalStore((state) => state.setModalOpen);
-    const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
-    const setShowFixedButtons = useModalStore(
-        (state) => state.setShowFixedButtons,
-    );
+    const setModalOpen = useModalStore(state => state.setModalOpen);
+    const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
+    const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
 
     // Set buttons position to top when this component is mounted
     useEffect(() => {
@@ -27,7 +25,7 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
 
             // Set buttons position to top when visible on mobile
             if (shouldBeVisible) {
-                setButtonsPosition("top");
+                setButtonsPosition('top');
                 // Hide fixed buttons when this component is visible
                 setShowFixedButtons(false);
             } else {
@@ -38,10 +36,10 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
 
         // Check on mount and window resize
         checkVisibility();
-        window.addEventListener("resize", checkVisibility);
+        window.addEventListener('resize', checkVisibility);
 
         return () => {
-            window.removeEventListener("resize", checkVisibility);
+            window.removeEventListener('resize', checkVisibility);
             // Reset when unmounted
             setShowFixedButtons(true);
         };

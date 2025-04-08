@@ -1,12 +1,12 @@
-import React, { useState, useEffect, JSX } from "react";
-import { useRouter } from "next/router";
-import { HotelContent } from "@/types/content";
-import ImageGalleryViewer from "@/components/molecules/ImageGalleryViewer";
-import BookingForm from "./BookingForm";
-import RoomList from "./RoomList";
-import HotelPolicies from "./HotelPolicies";
-import NearbyPlaces from "./NearbyPlaces";
-import ExploreStays from "./ExploreStays";
+import React, { useState, useEffect, JSX } from 'react';
+import { useRouter } from 'next/router';
+import { HotelContent } from '@/types/content';
+import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
+import BookingForm from './BookingForm';
+import RoomList from './RoomList';
+import HotelPolicies from './HotelPolicies';
+import NearbyPlaces from './NearbyPlaces';
+import ExploreStays from './ExploreStays';
 import {
   StarIcon,
   MapPinIcon,
@@ -16,9 +16,9 @@ import {
   HomeModernIcon,
   // SparklesIcon,
   ShareIcon,
-} from "@heroicons/react/24/solid";
-import { format, addDays, isValid, parseISO } from "date-fns";
-import useModalStore from "@/store/useModalStore";
+} from '@heroicons/react/24/solid';
+import { format, addDays, isValid, parseISO } from 'date-fns';
+import useModalStore from '@/store/useModalStore';
 
 // Improved amenity icon mapping with better visual styling
 const getAmenityIcon = (amenity: string) => {
@@ -61,8 +61,8 @@ interface HotelDetailTemplateProps {
 
 // Default search params
 const DEFAULT_SEARCH_PARAMS = {
-  checkInDate: format(new Date(), "yyyy-MM-dd"),
-  checkOutDate: format(addDays(new Date(), 1), "yyyy-MM-dd"),
+  checkInDate: format(new Date(), 'yyyy-MM-dd'),
+  checkOutDate: format(addDays(new Date(), 1), 'yyyy-MM-dd'),
   roomCount: 1,
   guestCount: 1,
 };
@@ -70,25 +70,25 @@ const DEFAULT_SEARCH_PARAMS = {
 function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
   const router = useRouter();
   const { query } = router;
-  const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
+  const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
 
   // Check screen size and set button position accordingly
   useEffect(() => {
     const checkScreenSize = () => {
       const isSmall = window.innerWidth <= 1024;
-      setButtonsPosition(isSmall ? "top" : "bottom");
+      setButtonsPosition(isSmall ? 'top' : 'bottom');
     };
 
     // Initial check
     checkScreenSize();
 
     // Listen for resize events
-    window.addEventListener("resize", checkScreenSize);
+    window.addEventListener('resize', checkScreenSize);
 
     // Cleanup
     return () => {
-      window.removeEventListener("resize", checkScreenSize);
-      setButtonsPosition("bottom"); // Reset to bottom when component unmounts
+      window.removeEventListener('resize', checkScreenSize);
+      setButtonsPosition('bottom'); // Reset to bottom when component unmounts
     };
   }, [setButtonsPosition]);
 
@@ -102,10 +102,7 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
 
   // State for image gallery - collect all unique images
   const allImages = Array.from(
-    new Set([
-      content.rooms[0].image,
-      ...content.rooms.map((room) => room.image),
-    ]),
+    new Set([content.rooms[0].image, ...content.rooms.map(room => room.image)]),
   );
 
   // Initialize booking parameters from URL query params - critical to load before anything else
@@ -116,7 +113,7 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
     const validateDateString = (
       dateStr: string | string[] | undefined,
     ): boolean => {
-      if (typeof dateStr !== "string") return false;
+      if (typeof dateStr !== 'string') return false;
 
       // Try to parse the date - ensure it works with YYYY-MM-DD format
       try {
@@ -136,11 +133,11 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
         ? String(query.checkOut)
         : DEFAULT_SEARCH_PARAMS.checkOutDate,
       roomCount:
-        typeof query.rooms === "string" && !isNaN(parseInt(query.rooms))
+        typeof query.rooms === 'string' && !isNaN(parseInt(query.rooms))
           ? parseInt(query.rooms)
           : DEFAULT_SEARCH_PARAMS.roomCount,
       guestCount:
-        typeof query.guests === "string" && !isNaN(parseInt(query.guests))
+        typeof query.guests === 'string' && !isNaN(parseInt(query.guests))
           ? parseInt(query.guests)
           : DEFAULT_SEARCH_PARAMS.guestCount,
     };
@@ -159,21 +156,21 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
     // Improved invalid parameter check - only redirect if parameters exist but are invalid
     const hasInvalidParams =
       (query.checkIn &&
-        typeof query.checkIn === "string" &&
+        typeof query.checkIn === 'string' &&
         !validateDateString(query.checkIn)) ||
       (query.checkOut &&
-        typeof query.checkOut === "string" &&
+        typeof query.checkOut === 'string' &&
         !validateDateString(query.checkOut)) ||
       (query.rooms &&
-        typeof query.rooms === "string" &&
+        typeof query.rooms === 'string' &&
         isNaN(parseInt(String(query.rooms)))) ||
       (query.guests &&
-        typeof query.guests === "string" &&
+        typeof query.guests === 'string' &&
         isNaN(parseInt(String(query.guests))));
 
     // Only redirect if explicitly invalid parameters are provided
     if (router.isReady && hasInvalidParams) {
-      console.log("Fixing invalid URL parameters");
+      console.log('Fixing invalid URL parameters');
       router.replace(
         {
           pathname: router.pathname,
@@ -212,13 +209,13 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
           text: content.description,
           url: window.location.href,
         })
-        .catch((error) => console.log("Error sharing", error));
+        .catch(error => console.log('Error sharing', error));
     } else {
       // Fallback để copy link vào clipboard
       navigator.clipboard
         .writeText(window.location.href)
-        .then(() => alert("Đã sao chép link vào clipboard"))
-        .catch((error) => console.log("Error copying link", error));
+        .then(() => alert('Đã sao chép link vào clipboard'))
+        .catch(error => console.log('Error copying link', error));
     }
   };
 

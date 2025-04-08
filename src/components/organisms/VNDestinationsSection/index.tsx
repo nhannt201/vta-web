@@ -1,13 +1,13 @@
-"use client";
-import React from "react";
-import { motion } from "framer-motion";
+'use client';
+import React from 'react';
+import { motion } from 'framer-motion';
 import {
   MapPinIcon,
   GlobeAsiaAustraliaIcon,
   ArrowRightIcon,
-} from "@heroicons/react/24/solid";
-import CarouselSection from "../../molecules/CarouselSection";
-import Button from "../../atoms/Button";
+} from '@heroicons/react/24/solid';
+import CarouselSection from '../../molecules/CarouselSection';
+import Button from '../../atoms/Button';
 import {
   BaseCard,
   ContentRow,
@@ -16,75 +16,75 @@ import {
   FeatureBadge,
   BottomImageBar,
   IconContent,
-} from "../../molecules/CardTemplates";
-import { DestinationCardData } from "@/types/components";
-import Link from "next/link";
-import { Paragraph, Subtitle, Title } from "@/components/atoms/Typography";
-import Image from "next/image";
+} from '../../molecules/CardTemplates';
+import { DestinationCardData } from '@/types/components';
+import Link from 'next/link';
+import { Paragraph, Subtitle, Title } from '@/components/atoms/Typography';
+import Image from 'next/image';
 
 // Enhanced mock data for destinations
 const destinations: DestinationCardData[] = [
   {
     id: 1,
-    image: "https://picsum.photos/800/600?random=20",
-    title: "Hạ Long Bay",
-    location: "Quảng Ninh, Việt Nam",
+    image: 'https://picsum.photos/800/600?random=20',
+    title: 'Hạ Long Bay',
+    location: 'Quảng Ninh, Việt Nam',
     description:
-      "Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới, nổi tiếng với hàng nghìn hòn đảo đá vôi và vùng biển xanh trong.",
+      'Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới, nổi tiếng với hàng nghìn hòn đảo đá vôi và vùng biển xanh trong.',
     rating: 4.8,
-    activities: ["Thăm động", "Chèo thuyền", "Lặn biển", "Câu cá", "Leo núi"],
+    activities: ['Thăm động', 'Chèo thuyền', 'Lặn biển', 'Câu cá', 'Leo núi'],
     featured: true,
   },
   {
     id: 2,
-    image: "https://picsum.photos/800/600?random=21",
-    title: "Hội An",
-    location: "Quảng Nam, Việt Nam",
+    image: 'https://picsum.photos/800/600?random=21',
+    title: 'Hội An',
+    location: 'Quảng Nam, Việt Nam',
     description:
-      "Thành phố cổ Hội An là điểm đến được UNESCO công nhận với kiến trúc độc đáo và không khí yên bình đầy mê hoặc.",
+      'Thành phố cổ Hội An là điểm đến được UNESCO công nhận với kiến trúc độc đáo và không khí yên bình đầy mê hoặc.',
     rating: 4.9,
-    activities: ["Phố cổ", "Đèn lồng", "Ẩm thực"],
+    activities: ['Phố cổ', 'Đèn lồng', 'Ẩm thực'],
     featured: true,
   },
   {
     id: 3,
-    image: "https://picsum.photos/800/600?random=22",
-    title: "Phú Quốc",
-    location: "Kiên Giang, Việt Nam",
+    image: 'https://picsum.photos/800/600?random=22',
+    title: 'Phú Quốc',
+    location: 'Kiên Giang, Việt Nam',
     description:
-      "Hòn đảo thiên đường với bãi biển cát trắng, nước biển trong xanh và ẩm thực hải sản phong phú.",
+      'Hòn đảo thiên đường với bãi biển cát trắng, nước biển trong xanh và ẩm thực hải sản phong phú.',
     rating: 4.7,
-    activities: ["Tắm biển", "Lặn ngắm san hô", "Tour đảo"],
+    activities: ['Tắm biển', 'Lặn ngắm san hô', 'Tour đảo'],
   },
   {
     id: 4,
-    image: "https://picsum.photos/800/600?random=23",
-    title: "Sapa",
-    location: "Lào Cai, Việt Nam",
+    image: 'https://picsum.photos/800/600?random=23',
+    title: 'Sapa',
+    location: 'Lào Cai, Việt Nam',
     description:
-      "Thị trấn miền núi nổi tiếng với ruộng bậc thang, bản làng dân tộc thiểu số và cảnh quan hùng vĩ.",
+      'Thị trấn miền núi nổi tiếng với ruộng bậc thang, bản làng dân tộc thiểu số và cảnh quan hùng vĩ.',
     rating: 4.6,
-    activities: ["Trekking", "Homestay", "Thăm bản"],
+    activities: ['Trekking', 'Homestay', 'Thăm bản'],
   },
   {
     id: 5,
-    image: "https://picsum.photos/800/600?random=24",
-    title: "Đà Lạt",
-    location: "Lâm Đồng, Việt Nam",
+    image: 'https://picsum.photos/800/600?random=24',
+    title: 'Đà Lạt',
+    location: 'Lâm Đồng, Việt Nam',
     description:
-      "Thành phố ngàn hoa với khí hậu mát mẻ quanh năm, đồi thông, hồ nước và kiến trúc Pháp cổ điển.",
+      'Thành phố ngàn hoa với khí hậu mát mẻ quanh năm, đồi thông, hồ nước và kiến trúc Pháp cổ điển.',
     rating: 4.8,
-    activities: ["Vườn hoa", "Chèo thuyền", "Cắm trại"],
+    activities: ['Vườn hoa', 'Chèo thuyền', 'Cắm trại'],
   },
   {
     id: 6,
-    image: "https://picsum.photos/800/600?random=25",
-    title: "Ninh Bình",
-    location: "Ninh Bình, Việt Nam",
+    image: 'https://picsum.photos/800/600?random=25',
+    title: 'Ninh Bình',
+    location: 'Ninh Bình, Việt Nam',
     description:
       'Được mệnh danh là "Hạ Long trên cạn" với những danh lam thắng cảnh nổi tiếng như Tam Cốc - Bích Động, Tràng An.',
     rating: 4.7,
-    activities: ["Đi thuyền", "Leo núi", "Khám phá đền"],
+    activities: ['Đi thuyền', 'Leo núi', 'Khám phá đền'],
   },
 ];
 
@@ -92,52 +92,52 @@ const destinations: DestinationCardData[] = [
 const topDestinations = [
   {
     id: 1,
-    title: "Sapa",
-    location: "Lào Cai, Việt Nam",
-    description: "Thị trấn miền núi nổi tiếng với ruộng bậc thang.",
+    title: 'Sapa',
+    location: 'Lào Cai, Việt Nam',
+    description: 'Thị trấn miền núi nổi tiếng với ruộng bậc thang.',
     rating: 4.6,
-    activities: ["Trekking", "Homestay"],
-    mapPosition: { top: "7%", left: "15%" }, // Position on map
-    boxPosition: "top-left", // Box position relative to map
-    color: "bg-yellow-500",
-    image: "/images/destinations/sapa.png", // Mock image path
+    activities: ['Trekking', 'Homestay'],
+    mapPosition: { top: '7%', left: '15%' }, // Position on map
+    boxPosition: 'top-left', // Box position relative to map
+    color: 'bg-yellow-500',
+    image: '/images/destinations/sapa.png', // Mock image path
   },
   {
     id: 2,
-    title: "Hạ Long Bay",
-    location: "Quảng Ninh, Việt Nam",
+    title: 'Hạ Long Bay',
+    location: 'Quảng Ninh, Việt Nam',
     description:
-      "Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới.",
+      'Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới.',
     rating: 4.8,
-    activities: ["Thăm động", "Chèo thuyền"],
-    mapPosition: { top: "16%", left: "36%" }, // Position on map
-    boxPosition: "top-right", // Box position relative to map
-    color: "bg-blue-500",
-    image: "/images/destinations/halong.jpg", // Mock image path
+    activities: ['Thăm động', 'Chèo thuyền'],
+    mapPosition: { top: '16%', left: '36%' }, // Position on map
+    boxPosition: 'top-right', // Box position relative to map
+    color: 'bg-blue-500',
+    image: '/images/destinations/halong.jpg', // Mock image path
   },
   {
     id: 3,
-    title: "Phú Quốc",
-    location: "Kiên Giang, Việt Nam",
-    description: "Hòn đảo thiên đường với bãi biển cát trắng.",
+    title: 'Phú Quốc',
+    location: 'Kiên Giang, Việt Nam',
+    description: 'Hòn đảo thiên đường với bãi biển cát trắng.',
     rating: 4.7,
-    activities: ["Tắm biển", "Lặn ngắm san hô"],
-    mapPosition: { top: "81%", left: "17%" }, // Position on map
-    boxPosition: "bottom-left", // Box position relative to map
-    color: "bg-green-500",
-    image: "/images/destinations/phuquoc.jpg", // Mock image path
+    activities: ['Tắm biển', 'Lặn ngắm san hô'],
+    mapPosition: { top: '81%', left: '17%' }, // Position on map
+    boxPosition: 'bottom-left', // Box position relative to map
+    color: 'bg-green-500',
+    image: '/images/destinations/phuquoc.jpg', // Mock image path
   },
   {
     id: 4,
-    title: "Hội An",
-    location: "Quảng Nam, Việt Nam",
-    description: "Thành phố cổ Hội An là điểm đến được UNESCO công nhận.",
+    title: 'Hội An',
+    location: 'Quảng Nam, Việt Nam',
+    description: 'Thành phố cổ Hội An là điểm đến được UNESCO công nhận.',
     rating: 4.9,
-    activities: ["Phố cổ", "Đèn lồng"],
-    mapPosition: { top: "45%", left: "42%" }, // Position on map
-    boxPosition: "bottom-right", // Box position relative to
-    color: "bg-red-500",
-    image: "/images/destinations/hoian.jpg", // Mock image path
+    activities: ['Phố cổ', 'Đèn lồng'],
+    mapPosition: { top: '45%', left: '42%' }, // Position on map
+    boxPosition: 'bottom-right', // Box position relative to
+    color: 'bg-red-500',
+    image: '/images/destinations/hoian.jpg', // Mock image path
   },
 ];
 
@@ -155,7 +155,7 @@ const AnimatedLocationIcon = () => {
         transition={{
           duration: 2,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
       />
 
@@ -169,7 +169,7 @@ const AnimatedLocationIcon = () => {
         transition={{
           duration: 2.5,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
           delay: 0.3,
         }}
       />
@@ -181,7 +181,7 @@ const AnimatedLocationIcon = () => {
         transition={{
           duration: 4,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
       >
         <GlobeAsiaAustraliaIcon className="h-10 w-10 text-blue-600" />
@@ -194,7 +194,7 @@ const AnimatedLocationIcon = () => {
         transition={{
           duration: 1.5,
           repeat: Infinity,
-          ease: "easeInOut",
+          ease: 'easeInOut',
         }}
       >
         <MapPinIcon className="h-8 w-8 text-red-500" />
@@ -288,7 +288,7 @@ const VNDestinationsSection = () => {
 
   // Get current hovered destination details
   const currentDestination = topDestinations.find(
-    (d) => d.id === hoveredDestination,
+    d => d.id === hoveredDestination,
   );
 
   // Click handler simply sets the hovered destination (no expanded view)
@@ -324,12 +324,12 @@ const VNDestinationsSection = () => {
 
     // Add event listener when a destination is selected
     if (hoveredDestination !== null) {
-      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside);
     }
 
     // Cleanup listener
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [hoveredDestination]); // Re-run effect when hoveredDestination changes
 
@@ -346,17 +346,17 @@ const VNDestinationsSection = () => {
 
       const pathsObj: Record<string, string> = {};
 
-      topDestinations.forEach((dest) => {
+      topDestinations.forEach(dest => {
         // Get responsive container dimensions
-        const container = document.querySelector(".container");
+        const container = document.querySelector('.container');
         if (!container) return;
 
         const containerRect = container.getBoundingClientRect();
         const mapCenter = containerRect.width / 2;
 
         // Calculate dot exact center position and radius
-        const dotX = parseInt(dest.mapPosition.left.replace("%", ""));
-        const dotY = parseInt(dest.mapPosition.top.replace("%", ""));
+        const dotX = parseInt(dest.mapPosition.left.replace('%', ''));
+        const dotY = parseInt(dest.mapPosition.top.replace('%', ''));
         const dotCenterX = mapCenter - 800 / 2 + (dotX * 800) / 100;
         const dotCenterY = (dotY * 800) / 100;
 
@@ -365,22 +365,22 @@ const VNDestinationsSection = () => {
         const cardWidth = 256; // Width of destination card (w-64)
 
         switch (dest.boxPosition) {
-          case "top-left":
+          case 'top-left':
             // Right edge of the card
             cardX = cardWidth + 40;
             cardY = 80;
             break;
-          case "top-right":
+          case 'top-right':
             // Left edge of the card
             cardX = containerRect.width - 100;
             cardY = 100;
             break;
-          case "bottom-left":
+          case 'bottom-left':
             // Right edge of the card
             cardX = cardWidth + 40;
             cardY = 620;
             break;
-          case "bottom-right":
+          case 'bottom-right':
             // Left edge of the card
             cardX = containerRect.width - 170;
             cardY = 550;
@@ -394,19 +394,19 @@ const VNDestinationsSection = () => {
         let dotRadius = 6; // Base size for dot hit area
 
         // For right side arrows (which currently don't touch the dots), use a smaller radius
-        if (dest.boxPosition === "top-right") {
+        if (dest.boxPosition === 'top-right') {
           dotRadius = -8; // Smaller value to extend the arrow closer to dot center
         }
 
         // Special adjustment for Hội An (bottom-right) to make arrow end lower
-        if (dest.boxPosition === "bottom-right") {
+        if (dest.boxPosition === 'bottom-right') {
           dotRadius = -10; // More negative value to make the arrow go further down
         }
 
         // For left side arrows (which go through the dots), use a larger radius
         if (
-          dest.boxPosition === "top-left" ||
-          dest.boxPosition === "bottom-left"
+          dest.boxPosition === 'top-left' ||
+          dest.boxPosition === 'bottom-left'
         ) {
           dotRadius = 22; // Larger value to stop the arrow earlier
         }
@@ -427,7 +427,7 @@ const VNDestinationsSection = () => {
     calculatePaths();
 
     // Recalculate on resize
-    window.addEventListener("resize", calculatePaths);
+    window.addEventListener('resize', calculatePaths);
 
     // Use a more reliable method to detect when map is in view
     const handleScroll = () => {
@@ -437,20 +437,20 @@ const VNDestinationsSection = () => {
         if (rect.top < window.innerHeight && rect.bottom > 0) {
           setMapInView(true);
           // Once detected, remove the scroll listener
-          window.removeEventListener("scroll", handleScroll);
+          window.removeEventListener('scroll', handleScroll);
         }
       }
     };
 
     // Add scroll listener
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
 
     // Check initial position (in case map is already in view on load)
     handleScroll();
 
     return () => {
-      window.removeEventListener("resize", calculatePaths);
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener('resize', calculatePaths);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
@@ -461,10 +461,10 @@ const VNDestinationsSection = () => {
       // If we have an expanded view and current destination, recalculate positions
       if (currentDestination) {
         const dotX = parseInt(
-          currentDestination.mapPosition.left.replace("%", ""),
+          currentDestination.mapPosition.left.replace('%', ''),
         );
         const dotY = parseInt(
-          currentDestination.mapPosition.top.replace("%", ""),
+          currentDestination.mapPosition.top.replace('%', ''),
         );
 
         // Adjust factors for different screen sizes
@@ -476,7 +476,7 @@ const VNDestinationsSection = () => {
         const focusX = dotX / 100 - 0.5;
         const focusY = dotY / 100 - 0.5;
 
-        setMapFocus((prev) => ({
+        setMapFocus(prev => ({
           ...prev,
           position: {
             x: focusX * adjustmentFactor,
@@ -487,13 +487,13 @@ const VNDestinationsSection = () => {
     };
 
     // Add resize event listener
-    window.addEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
 
     // Call it once to set initial position correctly
     handleResize();
 
     // Cleanup
-    return () => window.removeEventListener("resize", handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, [currentDestination]); // Dependency on currentDestination
 
   return (
@@ -504,7 +504,7 @@ const VNDestinationsSection = () => {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true, margin: '-100px' }}
         >
           <Subtitle className="text-blue-600 mb-2">Điểm đến nổi bật</Subtitle>
           <Title variant="h2" className="mb-4">
@@ -520,7 +520,7 @@ const VNDestinationsSection = () => {
         {isMapVisible && (
           <div
             className="relative mb-20 hidden md:block"
-            style={{ height: "700px" }}
+            style={{ height: '700px' }}
           >
             {/* Map view */}
             <motion.div
@@ -534,7 +534,7 @@ const VNDestinationsSection = () => {
               <div
                 ref={mapRef} // Add ref directly to this element
                 className="absolute left-1/2 transform -translate-x-1/2 overflow-hidden rounded-lg relative"
-                style={{ width: "800px", height: "800px" }}
+                style={{ width: '800px', height: '800px' }}
               >
                 {/* Enhanced vignette overlay with smoother gradient and no blur */}
                 <motion.div
@@ -546,8 +546,8 @@ const VNDestinationsSection = () => {
                   transition={{ duration: 0.1 }}
                   style={{
                     background:
-                      "radial-gradient(circle, transparent 40%, rgba(255,255,255,0.4) 60%, rgba(255,255,255,0.8) 80%, rgba(255,255,255,1) 100%)",
-                    boxShadow: "inset 0 0 70px 40px rgba(255,255,255,0.6)",
+                      'radial-gradient(circle, transparent 40%, rgba(255,255,255,0.4) 60%, rgba(255,255,255,0.8) 80%, rgba(255,255,255,1) 100%)',
+                    boxShadow: 'inset 0 0 70px 40px rgba(255,255,255,0.6)',
                   }}
                 />
 
@@ -568,7 +568,7 @@ const VNDestinationsSection = () => {
                   }
                   transition={{
                     duration: 0.5, // Increased transition time for smoother appearance
-                    ease: "easeOut",
+                    ease: 'easeOut',
                   }}
                 >
                   <Image
@@ -628,18 +628,18 @@ const VNDestinationsSection = () => {
               {/* SVG layer for connection arrows with restored animations */}
               <svg
                 className="absolute inset-0 w-full h-full"
-                style={{ pointerEvents: "none" }}
+                style={{ pointerEvents: 'none' }}
               >
                 {/* Use calculated paths for each destination */}
                 {topDestinations.map((destination, index) => {
-                  const pathColor = destination.color.replace("bg-", "");
+                  const pathColor = destination.color.replace('bg-', '');
                   const strokeColor =
                     {
-                      "red-500": "#ef4444",
-                      "blue-500": "#3b82f6",
-                      "green-500": "#22c55e",
-                      "yellow-500": "#eab308",
-                    }[pathColor] || "#3b82f6";
+                      'red-500': '#ef4444',
+                      'blue-500': '#3b82f6',
+                      'green-500': '#22c55e',
+                      'yellow-500': '#eab308',
+                    }[pathColor] || '#3b82f6';
 
                   // No lines visible during any hover
                   const anyHovered = hoveredDestination !== null;
@@ -647,7 +647,7 @@ const VNDestinationsSection = () => {
                   return (
                     <motion.path
                       key={destination.id}
-                      d={arrowPaths[destination.id] || ""}
+                      d={arrowPaths[destination.id] || ''}
                       stroke={strokeColor}
                       strokeWidth="2"
                       strokeDasharray="5,5"
@@ -675,20 +675,20 @@ const VNDestinationsSection = () => {
               {/* Destination boxes around the map with staggered animation */}
               {topDestinations.map((destination, index) => {
                 // Define positions for each box
-                let positionClass = "";
+                let positionClass = '';
 
                 switch (destination.boxPosition) {
-                  case "top-left":
-                    positionClass = "absolute top-10 left-10 w-64";
+                  case 'top-left':
+                    positionClass = 'absolute top-10 left-10 w-64';
                     break;
-                  case "top-right":
-                    positionClass = "absolute top-10 right-10 w-64";
+                  case 'top-right':
+                    positionClass = 'absolute top-10 right-10 w-64';
                     break;
-                  case "bottom-left":
-                    positionClass = "absolute bottom-10 left-10 w-64";
+                  case 'bottom-left':
+                    positionClass = 'absolute bottom-10 left-10 w-64';
                     break;
-                  case "bottom-right":
-                    positionClass = "absolute bottom-10 right-10 w-64";
+                  case 'bottom-right':
+                    positionClass = 'absolute bottom-10 right-10 w-64';
                     break;
                 }
 
@@ -709,13 +709,13 @@ const VNDestinationsSection = () => {
                           ? {
                               opacity: 0.4,
                               scale: 0.95,
-                              filter: "grayscale(70%)",
+                              filter: 'grayscale(70%)',
                             }
                           : {
                               opacity: 1,
                               x: 0,
                               scale: 1,
-                              filter: "grayscale(0%)",
+                              filter: 'grayscale(0%)',
                             }
                     }
                     transition={{
@@ -737,22 +737,22 @@ const VNDestinationsSection = () => {
                       className={`bg-white rounded-lg overflow-hidden transition-all duration-100 
                       ${
                         isHovered
-                          ? "shadow-xl ring-2 ring-blue-400"
+                          ? 'shadow-xl ring-2 ring-blue-400'
                           : otherIsHovered
-                            ? "backdrop-blur-sm bg-opacity-90 shadow-md"
-                            : "hover:shadow-xl shadow-lg"
+                            ? 'backdrop-blur-sm bg-opacity-90 shadow-md'
+                            : 'hover:shadow-xl shadow-lg'
                       }`}
                     >
                       <div className="relative h-32 w-full">
                         <Image
                           src={
                             destination.image ||
-                            "https://picsum.photos/400/200?random=" +
+                            'https://picsum.photos/400/200?random=' +
                               destination.id
                           }
                           alt={destination.title}
                           fill
-                          className={`object-cover transition-all duration-150 ${isHovered ? "scale-110" : ""}`}
+                          className={`object-cover transition-all duration-150 ${isHovered ? 'scale-110' : ''}`}
                           sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                         />
                         <div
@@ -800,7 +800,7 @@ const VNDestinationsSection = () => {
         {/* Mobile version (simplified card layout without map) */}
         <div className="md:hidden mb-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {topDestinations.map((destination) => (
+            {topDestinations.map(destination => (
               <motion.div
                 key={destination.id}
                 className="bg-white rounded-lg shadow-lg overflow-hidden"
@@ -808,10 +808,10 @@ const VNDestinationsSection = () => {
                 whileHover={{
                   y: -8,
                   scale: 1.03,
-                  boxShadow: "0 8px 20px rgba(0, 0, 0, 0.1)",
+                  boxShadow: '0 8px 20px rgba(0, 0, 0, 0.1)',
                 }}
                 transition={{
-                  type: "spring",
+                  type: 'spring',
                   stiffness: 800,
                   damping: 10,
                   mass: 0.5,
@@ -823,7 +823,7 @@ const VNDestinationsSection = () => {
                   <Image
                     src={
                       destination.image ||
-                      "https://picsum.photos/400/200?random=" + destination.id
+                      'https://picsum.photos/400/200?random=' + destination.id
                     }
                     alt={destination.title}
                     fill

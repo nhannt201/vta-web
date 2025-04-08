@@ -1,9 +1,9 @@
-import React, { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { createPortal } from "react-dom";
-import { XMarkIcon } from "@heroicons/react/24/outline";
-import ModalBackdrop from "./ModalBackdrop";
-import useModalStore from "@/store/useModalStore";
+import React, { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import { XMarkIcon } from '@heroicons/react/24/outline';
+import ModalBackdrop from './ModalBackdrop';
+import useModalStore from '@/store/useModalStore';
 
 interface SlideUpModalProps {
   isOpen: boolean;
@@ -11,7 +11,7 @@ interface SlideUpModalProps {
   title?: string;
   showDragHandle?: boolean;
   showCloseButton?: boolean;
-  height?: "auto" | "tall" | "medium" | "short";
+  height?: 'auto' | 'tall' | 'medium' | 'short';
   children: React.ReactNode;
   contentClassName?: string;
 }
@@ -22,20 +22,20 @@ const SlideUpModal: React.FC<SlideUpModalProps> = ({
   title,
   showDragHandle = false,
   showCloseButton = true,
-  height = "auto",
+  height = 'auto',
   children,
-  contentClassName = "",
+  contentClassName = '',
 }) => {
   const contentRef = useRef<HTMLDivElement>(null);
-  const setModalOpen = useModalStore((state) => state.setModalOpen);
+  const setModalOpen = useModalStore(state => state.setModalOpen);
 
   // Set modal state in store and handle body scroll locking
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = "hidden";
+      document.body.style.overflow = 'hidden';
       setModalOpen(true);
     } else {
-      document.body.style.overflow = "";
+      document.body.style.overflow = '';
       setModalOpen(false);
     }
   }, [isOpen, setModalOpen]);
@@ -51,23 +51,23 @@ const SlideUpModal: React.FC<SlideUpModalProps> = ({
   if (!isOpen) return null;
 
   const heightClass =
-    height === "short"
-      ? "max-h-[50vh]"
-      : height === "medium"
-        ? "max-h-[70vh]"
-        : height === "tall"
-          ? "max-h-[90vh]"
-          : "max-h-[90vh]";
+    height === 'short'
+      ? 'max-h-[50vh]'
+      : height === 'medium'
+        ? 'max-h-[70vh]'
+        : height === 'tall'
+          ? 'max-h-[90vh]'
+          : 'max-h-[90vh]';
 
   const modalContent = (
     <>
       <ModalBackdrop onClose={onClose} />
       <motion.div
         className="fixed bottom-0 inset-x-0 z-[60]"
-        initial={{ y: "100%" }}
+        initial={{ y: '100%' }}
         animate={{ y: 0 }}
-        exit={{ y: "100%" }}
-        transition={{ type: "spring", damping: 25, stiffness: 300 }}
+        exit={{ y: '100%' }}
+        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
       >
         <div
           ref={contentRef}

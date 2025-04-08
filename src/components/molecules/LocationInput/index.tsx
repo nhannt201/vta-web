@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from 'react';
 import {
   MapPinIcon,
   XMarkIcon,
   HomeIcon,
   GlobeAsiaAustraliaIcon,
-} from "@heroicons/react/24/outline";
-import LocationPickerModal from "./LocationPickerModal";
-import { getAllLocations, LocationItem, searchLocations } from "./locationData";
+} from '@heroicons/react/24/outline';
+import LocationPickerModal from './LocationPickerModal';
+import { getAllLocations, LocationItem, searchLocations } from './locationData';
 
 interface LocationInputProps {
   value: string;
@@ -20,10 +20,10 @@ interface LocationInputProps {
 const LocationInput: React.FC<LocationInputProps> = ({
   value,
   onChange,
-  placeholder = "Địa điểm, khách sạn hoặc từ khóa...",
-  className = "",
-  id = "location-input",
-  labelText = "Điểm đến",
+  placeholder = 'Địa điểm, khách sạn hoặc từ khóa...',
+  className = '',
+  id = 'location-input',
+  labelText = 'Điểm đến',
 }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [searchResults, setSearchResults] = useState<LocationItem[]>([]);
@@ -43,11 +43,11 @@ const LocationInput: React.FC<LocationInputProps> = ({
     checkIfMobile();
 
     // Add listener for window resize
-    window.addEventListener("resize", checkIfMobile);
+    window.addEventListener('resize', checkIfMobile);
 
     // Cleanup
     return () => {
-      window.removeEventListener("resize", checkIfMobile);
+      window.removeEventListener('resize', checkIfMobile);
     };
   }, []);
 
@@ -76,9 +76,9 @@ const LocationInput: React.FC<LocationInputProps> = ({
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
 
@@ -93,7 +93,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
   };
 
   const handleClear = () => {
-    onChange("");
+    onChange('');
     if (inputRef.current) {
       inputRef.current.focus();
     }
@@ -107,15 +107,15 @@ const LocationInput: React.FC<LocationInputProps> = ({
   // Get icon based on location type
   const getIconForType = (type: string) => {
     switch (type) {
-      case "continent":
-      case "country":
-      case "region":
+      case 'continent':
+      case 'country':
+      case 'region':
         return (
           <GlobeAsiaAustraliaIcon className="h-5 w-5 text-gray-400 mr-2" />
         );
-      case "city":
+      case 'city':
         return <MapPinIcon className="h-5 w-5 text-gray-400 mr-2" />;
-      case "hotel":
+      case 'hotel':
         return <HomeIcon className="h-5 w-5 text-gray-400 mr-2" />;
       default:
         return <MapPinIcon className="h-5 w-5 text-gray-400 mr-2" />;
@@ -125,18 +125,18 @@ const LocationInput: React.FC<LocationInputProps> = ({
   // Get descriptive text based on location type
   const getLabelForType = (type: string): string => {
     switch (type) {
-      case "continent":
-        return "Châu lục";
-      case "country":
-        return "Quốc gia";
-      case "region":
-        return "Vùng miền";
-      case "city":
-        return "Thành phố";
-      case "hotel":
-        return "Khách sạn";
-      case "category":
-        return "Thể loại du lịch";
+      case 'continent':
+        return 'Châu lục';
+      case 'country':
+        return 'Quốc gia';
+      case 'region':
+        return 'Vùng miền';
+      case 'city':
+        return 'Thành phố';
+      case 'hotel':
+        return 'Khách sạn';
+      case 'category':
+        return 'Thể loại du lịch';
       default:
         return type;
     }
@@ -164,7 +164,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
           className="w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 focus:border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-gray-500 transition-all"
           placeholder={placeholder}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={e => onChange(e.target.value)}
           onFocus={handleFocus}
           onClick={handleFocus}
         />
@@ -198,7 +198,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
           {/* Results list */}
           <div className="py-1">
             {searchResults.length > 0 ? (
-              searchResults.map((item) => (
+              searchResults.map(item => (
                 <div
                   key={`${item.type}-${item.id}`}
                   className="px-4 py-2 hover:bg-gray-50 cursor-pointer flex items-center"
@@ -226,7 +226,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
       <LocationPickerModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSelect={(item) => {
+        onSelect={item => {
           onChange(item.name);
           setIsModalOpen(false);
         }}

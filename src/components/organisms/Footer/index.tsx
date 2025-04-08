@@ -1,9 +1,9 @@
-import React from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { Paragraph } from "../../atoms/Typography";
-import { siteConfig } from "../../../config/site";
-import { paymentPartners } from "../PartnersSections";
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Paragraph } from '../../atoms/Typography';
+import { siteConfig } from '../../../config/site';
+import { paymentPartners } from '../PartnersSections';
 
 // Compact social media icons with slash separators
 const SocialIconsInline = () => {
@@ -107,7 +107,7 @@ const Footer = () => {
                 alt="Vietnam Tickets"
                 width={320}
                 height={74}
-                style={{ width: "auto", height: "auto" }}
+                style={{ width: 'auto', height: 'auto' }}
               />
             </div>
             <h2 className="text-lg font-bold uppercase mb-3">
@@ -267,7 +267,7 @@ const Footer = () => {
             <div className="flex flex-col items-end">
               <p className="text-xs text-gray-400 mb-1">Thanh toán qua:</p>
               <div className="flex flex-wrap justify-end gap-2">
-                {paymentPartners.map((partner) => (
+                {paymentPartners.map(partner => (
                   <div
                     key={partner.id}
                     className="w-8 h-5 relative bg-white rounded overflow-hidden"

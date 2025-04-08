@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ChevronDownIcon,
   PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
-import { formStyles } from "@/styles/formStyles";
-import { Airport } from "@/config/site";
-import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
-import { scrollIntoViewWithinContainer } from "../SearchFormContext";
+} from '@heroicons/react/24/outline';
+import { formStyles } from '@/styles/formStyles';
+import { Airport } from '@/config/site';
+import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
+import { scrollIntoViewWithinContainer } from '../SearchFormContext';
 
 interface AirportInputProps {
   value: string;
@@ -37,7 +37,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
 }) => {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
 
   const inputRef = useRef<HTMLDivElement>(null);
 
@@ -74,14 +74,14 @@ const AirportInput: React.FC<AirportInputProps> = ({
     // Filter out excluded airport (e.g., don't show origin in destination dropdown)
     if (filterOutAirport) {
       filtered = filtered.filter(
-        (airport) => airport.code !== filterOutAirport.code,
+        airport => airport.code !== filterOutAirport.code,
       );
     }
 
     // Filter by search term if provided
     if (searchTerm.trim()) {
       filtered = filtered.filter(
-        (airport) =>
+        airport =>
           airport.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
           airport.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
           airport.code.toLowerCase().includes(searchTerm.toLowerCase()),
@@ -120,16 +120,16 @@ const AirportInput: React.FC<AirportInputProps> = ({
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   // Scroll selected item into view
   useEffect(() => {
     if (showSuggestions) {
-      const selectedItem = document.querySelector(".airport-item.bg-blue-50");
+      const selectedItem = document.querySelector('.airport-item.bg-blue-50');
       const container = document.querySelector(
-        ".airport-suggestions-container",
+        '.airport-suggestions-container',
       );
       scrollIntoViewWithinContainer(selectedItem, container);
     }
@@ -142,7 +142,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
     // Use the original icon for departure (rotated) or arrival
     return (
       <PaperAirplaneIcon
-        className={`${formStyles.icon} ${isDeparture ? "rotate-45" : ""}`}
+        className={`${formStyles.icon} ${isDeparture ? 'rotate-45' : ''}`}
       />
     );
   };
@@ -172,7 +172,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
           />
           <ChevronDownIcon
             className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
-              showSuggestions ? "rotate-180" : ""
+              showSuggestions ? 'rotate-180' : ''
             }`}
           />
         </div>
@@ -182,13 +182,13 @@ const AirportInput: React.FC<AirportInputProps> = ({
           <div className={`${formStyles.dropdownContainer}`}>
             <div
               className="airport-suggestions-container overflow-y-auto"
-              style={{ maxHeight: "250px" }}
+              style={{ maxHeight: '250px' }}
             >
-              {getFilteredAirports().map((airport) => (
+              {getFilteredAirports().map(airport => (
                 <div
                   key={airport.code}
                   className={`airport-item p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${
-                    isAirportSelected(airport) ? "bg-blue-50" : ""
+                    isAirportSelected(airport) ? 'bg-blue-50' : ''
                   }`}
                   onClick={() => handleSelectAirport(airport)}
                 >
@@ -227,13 +227,13 @@ const AirportInput: React.FC<AirportInputProps> = ({
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder={`Tìm ${placeholder.toLowerCase()}`}
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={e => setSearchTerm(e.target.value)}
                 autoFocus
               />
               {searchTerm && (
                 <button
                   className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                  onClick={() => setSearchTerm("")}
+                  onClick={() => setSearchTerm('')}
                 >
                   <ChevronDownIcon className="h-5 w-5 text-gray-400" />
                 </button>
@@ -242,7 +242,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
 
             {/* Results list */}
             <div className="flex-1 overflow-y-auto pb-4">
-              {getFilteredAirports().map((airport) => (
+              {getFilteredAirports().map(airport => (
                 <div
                   key={airport.code}
                   className="px-2 py-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50"

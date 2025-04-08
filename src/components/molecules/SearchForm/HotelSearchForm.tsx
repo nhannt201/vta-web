@@ -1,13 +1,13 @@
-import React, { useEffect } from "react";
-import { useRouter } from "next/router";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import DateRangePicker from "@/components/molecules/DateRangePicker";
-import { format } from "date-fns";
-import { formStyles } from "@/styles/formStyles";
-import { useSearchForm } from "./SearchFormContext";
-import LocationInput from "@/components/molecules/LocationInput";
-import Button from "@/components/atoms/Button";
-import RoomsGuestPicker from "@/components/molecules/RoomsGuestPicker";
+import React, { useEffect } from 'react';
+import { useRouter } from 'next/router';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import DateRangePicker from '@/components/molecules/DateRangePicker';
+import { format } from 'date-fns';
+import { formStyles } from '@/styles/formStyles';
+import { useSearchForm } from './SearchFormContext';
+import LocationInput from '@/components/molecules/LocationInput';
+import Button from '@/components/atoms/Button';
+import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
 
 const HotelSearchForm: React.FC = () => {
   const router = useRouter();
@@ -38,31 +38,31 @@ const HotelSearchForm: React.FC = () => {
         guests: guestsParam,
       } = router.query;
 
-      if (typeof q === "string" && q) {
+      if (typeof q === 'string' && q) {
         setHotelLocation(q);
       }
 
-      if (typeof checkIn === "string" && checkIn) {
+      if (typeof checkIn === 'string' && checkIn) {
         try {
           setCheckInDate(new Date(checkIn));
         } catch {
-          console.warn("Invalid checkIn date format in URL");
+          console.warn('Invalid checkIn date format in URL');
         }
       }
 
-      if (typeof checkOut === "string" && checkOut) {
+      if (typeof checkOut === 'string' && checkOut) {
         try {
           setCheckOutDate(new Date(checkOut));
         } catch {
-          console.warn("Invalid checkOut date format in URL");
+          console.warn('Invalid checkOut date format in URL');
         }
       }
 
-      if (typeof roomsParam === "string" && !isNaN(parseInt(roomsParam))) {
+      if (typeof roomsParam === 'string' && !isNaN(parseInt(roomsParam))) {
         setRooms(parseInt(roomsParam));
       }
 
-      if (typeof guestsParam === "string" && !isNaN(parseInt(guestsParam))) {
+      if (typeof guestsParam === 'string' && !isNaN(parseInt(guestsParam))) {
         setGuests(parseInt(guestsParam));
       }
     }
@@ -104,11 +104,11 @@ const HotelSearchForm: React.FC = () => {
 
     // Navigate with query params in the URL
     router.push({
-      pathname: "/khach-san",
+      pathname: '/khach-san',
       query: {
         q: hotelLocation,
-        checkIn: format(checkInDate, "yyyy-MM-dd"),
-        checkOut: format(checkOutDate, "yyyy-MM-dd"),
+        checkIn: format(checkInDate, 'yyyy-MM-dd'),
+        checkOut: format(checkOutDate, 'yyyy-MM-dd'),
         rooms,
         guests,
       },
