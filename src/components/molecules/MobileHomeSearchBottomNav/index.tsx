@@ -11,7 +11,7 @@ import TourSearchForm from '@/components/molecules/SearchForm/TourSearchForm';
 import { SearchFormContextProvider } from '@/components/molecules/SearchForm/SearchFormContext';
 import useModalStore from '@/store/useModalStore';
 
-const MobileSearchFormNav: React.FC = () => {
+const MobileHomeSearchBottomNav: React.FC = () => {
   const [activeModal, setActiveModal] = useState<
     'flight' | 'hotel' | 'tour' | null
   >(null);
@@ -127,4 +127,4 @@ const MobileSearchFormNav: React.FC = () => {
   );
 };
 
-export default MobileSearchFormNav;
+export default MobileHomeSearchBottomNav;

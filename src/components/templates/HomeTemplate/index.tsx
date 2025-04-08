@@ -12,7 +12,7 @@ import NewsSection from '../../organisms/NewsSection';
 import ContactSection from '../../organisms/ContactSection';
 import Newsletter from '../../organisms/Newsletter';
 import MainLayout from '../../layouts/MainLayout';
-import MobileSearchFormNav from '../../molecules/MobileSearchFormNav';
+import MobileHomeSearchBottomNav from '../../molecules/MobileHomeSearchBottomNav';
 import useModalStore from '@/store/useModalStore';
 
 const HomeTemplate: React.FC = () => {
@@ -52,7 +52,7 @@ const HomeTemplate: React.FC = () => {
       <PartnersSections />
 
       {/* Mobile Search Navigation - visible only on mobile */}
-      <MobileSearchFormNav />
+      <MobileHomeSearchBottomNav />
     </MainLayout>
   );
 };
