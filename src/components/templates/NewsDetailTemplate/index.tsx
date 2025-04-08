@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, } from "react";
 import MainLayout from "@/components/layouts/MainLayout";
 import { newsItems } from "@/data/mock/news";
 import { getAdjacentArticles } from "@/utils/article";
@@ -8,6 +8,8 @@ import ArticleHeader from "./ArticleHeader";
 import ArticleContent from "./ArticleContent";
 import ArticleFooter from "./ArticleFooter";
 import BookingCTA from "./BookingCTA";
+import MobileNewsDetailBottomNav from "@/components/molecules/MobileNewsDetailBottomNav";
+import useModalStore from "@/store/useModalStore";
 
 const NewsDetailTemplate: React.FC = () => {
   // For demo purposes, we're using the first news item
@@ -17,6 +19,17 @@ const NewsDetailTemplate: React.FC = () => {
   const articleContentRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [contentHeight, setContentHeight] = React.useState(0);
+
+  // Set hide fixed buttons in page through modalStore
+  const setHideFixedButtonsInPage = useModalStore((state) => state.setHideFixedButtonsInPage);
+
+  // No longer need to hide fixed buttons completely, MobileNewsDetailBottomNav handles the visibility
+  useEffect(() => {
+    // Reset when unmounted to ensure buttons are visible on other pages
+    return () => {
+      setHideFixedButtonsInPage(false);
+    };
+  }, [setHideFixedButtonsInPage]);
 
   // Initialize article content
   useEffect(() => {
@@ -64,17 +77,17 @@ const NewsDetailTemplate: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="bg-white pt-4 md:pt-8 pb-12">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+      <div className="bg-white pt-2 sm:pt-3 md:pt-5">
+        <div className="container mx-auto px-3 sm:px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6">
             {/* Main content area - Comes first in HTML for SEO */}
-            <div className="lg:col-span-9 order-1" ref={contentRef}>
-              <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div className="lg:col-span-8 xl:col-span-9 order-1" ref={contentRef}>
+              <div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden">
                 <ArticleHeader article={article} />
 
-                <div className="p-4 sm:p-6">
+                <div className="p-3 sm:p-4 md:p-5">
                   {/* Article excerpt */}
-                  <div className="border-l-4 border-blue-600 pl-4 italic mb-6 md:mb-8 text-gray-700 text-sm sm:text-base">
+                  <div className="border-l-4 border-blue-600 pl-3 md:pl-4 italic mb-4 md:mb-6 text-gray-700 text-sm md:text-base">
                     {article.excerpt}
                   </div>
 
@@ -85,7 +98,7 @@ const NewsDetailTemplate: React.FC = () => {
                   />
 
                   {/* Booking CTA in middle of article */}
-                  <div className="my-8">
+                  <div className="my-5 md:my-8">
                     <BookingCTA
                       title="Đặt vé cho chuyến đi tiếp theo của bạn"
                       subtitle="Khám phá ngay những điểm đến tuyệt vời được đề cập trong bài viết"
@@ -110,20 +123,22 @@ const NewsDetailTemplate: React.FC = () => {
             </div>
 
             {/* Right sidebar */}
-            <div className="lg:col-span-3 order-2">
+            <div className="lg:col-span-4 xl:col-span-3 order-2">
               <div
-                className="lg:sticky lg:top-24"
+                className="lg:sticky lg:top-20"
                 style={{
-                  maxHeight: `calc(100vh - 6rem)`,
+                  maxHeight: `calc(100vh - 5rem)`,
                   height:
                     contentHeight > 0
-                      ? `min(${contentHeight}px, calc(100vh - 6rem))`
+                      ? `min(${contentHeight}px, calc(100vh - 5rem))`
                       : "auto",
                   overflowY:
-                    contentHeight > window.innerHeight ? "auto" : "visible",
+                    contentHeight > (typeof window !== 'undefined' ? window.innerHeight : 0)
+                      ? "auto"
+                      : "visible",
                 }}
               >
-                <div className="space-y-6">
+                <div className="space-y-4 md:space-y-6">
                   <BookingCTA
                     title="Đặt vé du lịch ngay"
                     subtitle="Tìm vé tham quan, tour du lịch và vé máy bay giá tốt"
@@ -136,6 +151,12 @@ const NewsDetailTemplate: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Mobile bottom navigation */}
+      <MobileNewsDetailBottomNav
+        title={article.title}
+
+      />
     </MainLayout>
   );
 };
