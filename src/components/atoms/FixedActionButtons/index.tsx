@@ -11,7 +11,6 @@ import {
   PaperAirplaneIcon,
   UserIcon,
 } from "@heroicons/react/24/solid";
-import { SparklesIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import useModalStore from "@/store/useModalStore";
@@ -126,8 +125,6 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
   const showFixedButtonsMenu = useModalStore((state) => state.showFixedButtonsMenu);
   const showChat = useModalStore((state) => state.showChat);
   const setShowFixedButtonsMenu = useModalStore((state) => state.setShowFixedButtonsMenu);
-  const setShowChat = useModalStore((state) => state.setShowChat);
-  const buttonsPosition = useModalStore((state) => state.buttonsPosition);
   const hideFixedButtonsInPage = useModalStore((state) => state.hideFixedButtonsInPage);
   const toggleChatFromStore = useModalStore((state) => state.toggleChat);
 
@@ -277,11 +274,6 @@ const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({
       // Clear input
       setNewMessage("");
     }
-  };
-
-  // Toggle chat open/closed
-  const handleLiveChatClick = () => {
-    toggleChat();
   };
 
   const userMessageBgColor = `bg-[${siteConfig.colors.primary[600]}]`;

@@ -1,8 +1,8 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { FireIcon } from "@heroicons/react/24/outline";
 import { NewsContentItem } from "@/types/content";
-import NewsCard from "./NewsCard";
 
 interface MobileHotNewsCompactRowProps {
   hotNews: NewsContentItem[];
@@ -32,10 +32,13 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
             <Link href={`/${news.slug.join("/")}`} className="block">
               <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md h-full">
                 <div className="relative h-24">
-                  <img
+                  <Image
                     src={news.image}
                     alt={news.title}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="160px"
+                    className="object-cover"
+                    priority={true}
                   />
                   {news.isHot && (
                     <div className="absolute top-1 right-1 bg-red-600 text-white px-1.5 py-0.5 rounded-sm text-[9px] font-medium flex items-center gap-0.5">

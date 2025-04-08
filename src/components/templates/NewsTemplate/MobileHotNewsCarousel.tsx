@@ -21,11 +21,12 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
   const carouselRef = useRef<HTMLDivElement>(null);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const autoPlayTimerRef = useRef<NodeJS.Timeout | null>(null);
-  
-  if (!hotNews.length) return null;
 
   // Initialize autoplay
   useEffect(() => {
+    // Don't run any logic if there are no news items
+    if (!hotNews.length) return;
+    
     const startAutoPlay = () => {
       if (autoPlayTimerRef.current) {
         clearInterval(autoPlayTimerRef.current);
@@ -49,6 +50,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
   }, [isAutoPlaying, hotNews.length, activeIndex]);
 
   const nextSlide = () => {
+    if (!hotNews.length) return;
     setActiveIndex((prev) => (prev + 1) % hotNews.length);
     // Pause autoplay temporarily when manually navigating
     setIsAutoPlaying(false);
@@ -56,6 +58,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
   };
 
   const prevSlide = () => {
+    if (!hotNews.length) return;
     setActiveIndex((prev) => (prev - 1 + hotNews.length) % hotNews.length);
     // Pause autoplay temporarily when manually navigating
     setIsAutoPlaying(false);
@@ -70,8 +73,11 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({ hotNews }
     setTimeout(() => setIsAutoPlaying(true), 5000);
   };
 
+  // Return null if there are no news items, but AFTER defining all hooks
+  if (!hotNews.length) return null;
+
   return (
-    <div className="mb-6 md:hidden">
+    <div className="mb-6 md:hidden mt-3">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <motion.div

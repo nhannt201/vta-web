@@ -1,6 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
-import { NewspaperIcon } from "@heroicons/react/24/outline";
+
 
 const PageHeader: React.FC = () => {
   return (

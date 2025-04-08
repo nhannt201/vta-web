@@ -3,7 +3,6 @@ import {
   FireIcon,
   Squares2X2Icon,
   PhoneIcon,
-  NewspaperIcon
 } from "@heroicons/react/24/outline";
 import SlideUpModal from "@/components/atoms/Modal/SlideUpModal";
 import useModalStore from "@/store/useModalStore";
@@ -24,7 +23,6 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
   const setModalOpen = useModalStore((state) => state.setModalOpen);
   const setButtonsPosition = useModalStore((state) => state.setButtonsPosition);
   const setShowFixedButtons = useModalStore((state) => state.setShowFixedButtons);
-  const setShowFixedButtonsMenu = useModalStore((state) => state.setShowFixedButtonsMenu);
 
   // Set buttons position to top when this component is mounted
   useEffect(() => {
