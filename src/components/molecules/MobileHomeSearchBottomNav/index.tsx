@@ -3,6 +3,7 @@ import {
   PaperAirplaneIcon,
   BuildingOfficeIcon,
   GlobeAsiaAustraliaIcon,
+  PhoneIcon,
 } from '@heroicons/react/24/outline';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import FlightSearchForm from '@/components/molecules/SearchForm/FlightSearchForm';
@@ -20,6 +21,7 @@ const MobileHomeSearchBottomNav: React.FC = () => {
 
   const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
   const setModalOpen = useModalStore(state => state.setModalOpen);
+  const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
 
   // Set buttons position to top when this component is mounted (visible)
   useEffect(() => {
@@ -33,6 +35,11 @@ const MobileHomeSearchBottomNav: React.FC = () => {
       // Set buttons position to top when visible on mobile
       if (shouldBeVisible) {
         setButtonsPosition('top');
+        // Hide fixed buttons when this component is visible
+        setShowFixedButtons(false);
+      } else {
+        // Show fixed buttons on desktop
+        setShowFixedButtons(true);
       }
     };
 
@@ -42,8 +49,10 @@ const MobileHomeSearchBottomNav: React.FC = () => {
 
     return () => {
       window.removeEventListener('resize', checkVisibility);
+      // Reset when unmounted
+      setShowFixedButtons(true);
     };
-  }, [setButtonsPosition]);
+  }, [setButtonsPosition, setShowFixedButtons]);
 
   // Update modal state when activeModal changes
   useEffect(() => {
@@ -52,6 +61,11 @@ const MobileHomeSearchBottomNav: React.FC = () => {
 
   const closeModal = () => {
     setActiveModal(null);
+  };
+
+  // Handle contact button click - show the fixed buttons menu
+  const handleContactClick = () => {
+    useModalStore.getState().openContactMenu();
   };
 
   // Don't render if not visible (mobile screens)
@@ -85,6 +99,14 @@ const MobileHomeSearchBottomNav: React.FC = () => {
         >
           <GlobeAsiaAustraliaIcon className="h-5 w-5 mb-1" />
           {!isExtremelySmallScreen && <span>Tour du lịch</span>}
+        </button>
+
+        <button
+          onClick={handleContactClick}
+          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+        >
+          <PhoneIcon className="h-5 w-5 mb-1" />
+          {!isExtremelySmallScreen && <span>Liên hệ</span>}
         </button>
       </div>
 
