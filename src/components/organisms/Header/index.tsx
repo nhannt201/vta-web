@@ -11,6 +11,7 @@ import {
 import Logo from '../../atoms/Logo';
 import { mainNavItems } from '@/config/site';
 import useModalStore from '@/store/useModalStore';
+import MobileSearchModal from './MobileSearchModal';
 
 // Create a properly typed ref callback function
 type RefCallback<T> = (instance: T | null) => void;
@@ -25,6 +26,7 @@ const Header = () => {
   const [isMobileView, setIsMobileView] = useState(false);
   const [isTabletView, setIsTabletView] = useState(false);
   const [isShortScreen, setIsShortScreen] = useState(false);
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const submenuTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchFormRef = useRef<HTMLFormElement>(null);
@@ -76,19 +78,21 @@ const Header = () => {
     setIsMobileMenuOpen(false);
     // Reset search visibility on navigation
     setIsSearchVisible(false);
+    // Close search modal on navigation
+    setIsSearchModalOpen(false);
   }, [pathname]);
 
   // Update modal state when mobile menu is opened/closed
   useEffect(() => {
     // When mobile menu is open, treat it like a modal is open
     // to hide action buttons
-    setModalOpen(isMobileMenuOpen);
+    setModalOpen(isMobileMenuOpen || isSearchModalOpen);
 
     // Clean up on component unmount
     return () => {
       setModalOpen(false);
     };
-  }, [isMobileMenuOpen, setModalOpen]);
+  }, [isMobileMenuOpen, isSearchModalOpen, setModalOpen]);
 
   const handleMouseEnter = (title: string) => {
     if (submenuTimeoutRef.current) {
@@ -118,6 +122,14 @@ const Header = () => {
 
   const handleSearchMouseLeave = () => {
     setIsSearchHovered(false);
+  };
+
+  const openSearchModal = () => {
+    setIsSearchModalOpen(true);
+  };
+
+  const closeSearchModal = () => {
+    setIsSearchModalOpen(false);
   };
 
   // Create a typed ref callback
@@ -203,31 +215,12 @@ const Header = () => {
     };
   };
 
-  // Get mobile search button size classes
-  const getMobileSearchClasses = () => {
-    if (isShortScreen) {
-      return {
-        input:
-          'h-7 sm:h-9 text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-1 sm:py-2',
-        button: 'h-7 sm:h-9 px-1 sm:px-2 min-w-[28px] sm:min-w-[36px]',
-        icon: 'h-2.5 w-2.5 sm:h-3.5 sm:w-3.5',
-      };
-    }
-    return {
-      input: 'h-8 sm:h-10 text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2.5',
-      button: 'h-8 sm:h-10 px-1 sm:px-3 min-w-[32px] sm:min-w-[40px]',
-      icon: 'h-3 w-3 sm:h-4 sm:w-4',
-    };
-  };
-
   const searchClasses = getSearchButtonClasses();
-  const mobileSearchClasses = getMobileSearchClasses();
 
   return (
     <header
-      className={`fixed w-full top-0 z-50 transition-all duration-300 ${
-        isHeaderTransparent ? 'bg-transparent' : 'bg-gray-900 shadow-lg'
-      }`}
+      className={`fixed w-full top-0 z-50 transition-all duration-300 ${isHeaderTransparent ? 'bg-transparent' : 'bg-gray-900 shadow-lg'
+        }`}
     >
       <div className="container mx-auto px-3 sm:px-4 lg:px-6">
         <div className="flex justify-between items-center h-16 md:h-20">
@@ -265,11 +258,10 @@ const Header = () => {
                   >
                     <Link
                       href={item.href}
-                      className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${
-                        activeSubmenu === item.title
-                          ? 'text-white'
-                          : 'text-gray-300 hover:text-white hover:bg-gray-800'
-                      }`}
+                      className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${activeSubmenu === item.title
+                        ? 'text-white'
+                        : 'text-gray-300 hover:text-white hover:bg-gray-800'
+                        }`}
                     >
                       {item.title}
                       {item.submenu && (
@@ -334,83 +326,63 @@ const Header = () => {
             </nav>
           </div>
 
-          {/* Search on the right */}
-          <div
-            className="flex items-center flex-shrink-0"
-            onMouseEnter={handleSearchMouseEnter}
-            onMouseLeave={handleSearchMouseLeave}
-          >
-            {/* Only show correct search UI when we know we're on client side */}
-            {isClient && (
-              <>
-                {/* Desktop Search Form - Only visible on large screens */}
-                {!isMobileView && !isTabletView && (
-                  <form
-                    ref={searchFormRef}
-                    onSubmit={handleSearch}
-                    className="relative flex items-stretch"
+          {/* Mobile search button and desktop search */}
+          <div className="flex items-center flex-shrink-0">
+            {/* Mobile search button */}
+            {(isMobileView || isTabletView) && (
+              <button
+                onClick={openSearchModal}
+                className="text-white p-1.5 sm:p-2 rounded-md hover:bg-gray-800"
+                aria-label="Open search"
+              >
+                <MagnifyingGlassIcon className="h-5 w-5 sm:h-6 sm:w-6" />
+              </button>
+            )}
+
+            {/* Only show desktop search on large screens */}
+            {isClient && !isMobileView && !isTabletView && (
+              <div
+                className="flex items-center flex-shrink-0"
+                onMouseEnter={handleSearchMouseEnter}
+                onMouseLeave={handleSearchMouseLeave}
+              >
+                <form
+                  ref={searchFormRef}
+                  onSubmit={handleSearch}
+                  className="relative flex items-stretch"
+                >
+                  <input
+                    type="text"
+                    placeholder="Tìm kiếm..."
+                    className={`bg-gray-800 border-none text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none ${searchClasses.input}`}
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    onFocus={() => setIsSearchVisible(true)}
+                    onBlur={() => !searchQuery && setIsSearchVisible(false)}
+                  />
+                  <button
+                    type="submit"
+                    className={`bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center search-button ${searchClasses.button}`}
                   >
-                    <input
-                      type="text"
-                      placeholder="Tìm kiếm..."
-                      className={`bg-gray-800 border-none text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:outline-none ${searchClasses.input}`}
-                      value={searchQuery}
-                      onChange={e => setSearchQuery(e.target.value)}
-                      onFocus={() => setIsSearchVisible(true)}
-                      onBlur={() => !searchQuery && setIsSearchVisible(false)}
-                    />
-                    <button
-                      type="submit"
-                      className={`bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center search-button ${searchClasses.button}`}
-                    >
-                      <MagnifyingGlassIcon className={searchClasses.icon} />
-                    </button>
-                  </form>
-                )}
-              </>
+                    <MagnifyingGlassIcon className={searchClasses.icon} />
+                  </button>
+                </form>
+              </div>
             )}
           </div>
         </div>
 
-        {/* Mobile menu */}
+        {/* Mobile menu with improved styling */}
         <AnimatePresence>
           {isMobileMenuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="lg:hidden bg-gray-800 rounded-lg mt-2 mb-4 overflow-hidden shadow-lg"
+              className="lg:hidden bg-gray-800 rounded-xl mt-2 mb-4 overflow-hidden shadow-xl"
             >
-              {/* Search form inside mobile menu */}
-              <div className="p-2 sm:p-3 border-b border-gray-700">
-                <form
-                  ref={searchFormRef}
-                  onSubmit={handleSearch}
-                  className="w-full"
-                >
-                  <div className="flex items-stretch w-full">
-                    <input
-                      ref={searchInputRef}
-                      type="text"
-                      placeholder="Tìm kiếm..."
-                      className={`bg-gray-700 border-none text-white placeholder-gray-400 rounded-l-lg focus:ring-2 focus:ring-blue-500 focus:outline-none flex-grow ${mobileSearchClasses.input}`}
-                      value={searchQuery}
-                      onChange={e => setSearchQuery(e.target.value)}
-                    />
-                    <button
-                      type="submit"
-                      className={`bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 transition-colors flex items-center justify-center search-button mobile-search-button ${mobileSearchClasses.button}`}
-                    >
-                      <MagnifyingGlassIcon
-                        className={mobileSearchClasses.icon}
-                      />
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              <nav className="pt-0 pb-3">
-                <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto">
+              <nav className="pt-1 pb-3">
+                <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto divide-y divide-gray-700">
                   {mainNavItems.map((item, index, filteredItems) => (
                     <MobileMenuItem
                       key={item.title}
@@ -425,11 +397,17 @@ const Header = () => {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Mobile Search Modal */}
+      <MobileSearchModal
+        isOpen={isSearchModalOpen}
+        onClose={closeSearchModal}
+      />
     </header>
   );
 };
 
-// Component MenuItem cho mobile
+// Component MenuItem cho mobile - improved styling
 const MobileMenuItem = ({
   item,
   isFirst = false,
@@ -443,48 +421,46 @@ const MobileMenuItem = ({
 
   return (
     <li
-      className={`border-b border-gray-700 last:border-b-0 ${
-        isFirst ? 'pt-0' : ''
-      } ${isLast ? 'pb-0' : ''}`}
+      className={`${isFirst ? 'pt-0' : ''
+        } ${isLast ? 'pb-0' : ''}`}
     >
-      <div className="flex items-center justify-between px-3 py-1.5 h-auto text-gray-300">
+      <div className="flex items-center justify-between px-4 py-3 h-auto text-gray-300">
         <Link
           href={item.href}
-          className="flex-grow hover:text-white font-medium text-xs sm:text-sm py-1"
+          className="flex-grow hover:text-white font-medium text-sm sm:text-base py-1"
         >
           {item.title}
         </Link>
         {item.submenu && (
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="ml-1 sm:ml-2 p-1 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 rounded hover:bg-gray-700 submenu-toggle"
+            className="ml-1 sm:ml-2 p-1 flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 rounded-lg hover:bg-gray-700 submenu-toggle"
             aria-label={isOpen ? 'Close submenu' : 'Open submenu'}
           >
             <ChevronDownIcon
-              className={`h-3.5 w-3.5 sm:h-4 sm:w-4 transform transition-transform ${
-                isOpen ? 'rotate-180' : ''
-              }`}
+              className={`h-4 w-4 sm:h-5 sm:w-5 transform transition-transform ${isOpen ? 'rotate-180' : ''
+                }`}
             />
           </button>
         )}
       </div>
 
       {item.submenu && isOpen && (
-        <div className="px-4 pb-2 pt-1 max-h-96 overflow-y-auto">
+        <div className="px-4 pb-3 pt-0 max-h-96 overflow-y-auto bg-gray-750">
           {item.submenu.map(submenu => (
-            <div key={submenu.title} className="mb-2">
+            <div key={submenu.title} className="mb-3">
               <Link
                 href={submenu.href}
-                className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 hover:text-gray-200 transition-colors"
+                className="block text-sm font-bold text-gray-300 uppercase tracking-wider mb-2 hover:text-blue-400 transition-colors"
               >
                 {submenu.title}
               </Link>
-              <ul className="space-y-1 pl-2 border-l border-gray-700">
+              <ul className="space-y-2 pl-3 border-l border-gray-700">
                 {submenu.items.map(subItem => (
                   <li key={subItem.title}>
                     <Link
                       href={subItem.href}
-                      className="block px-1.5 py-1 text-xs sm:text-sm text-gray-400 hover:text-white"
+                      className="block px-2 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
                     >
                       {subItem.title}
                     </Link>
