@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, JSX } from 'react';
+import React, { useEffect, JSX } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { HotelContent } from '@/types/content';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';

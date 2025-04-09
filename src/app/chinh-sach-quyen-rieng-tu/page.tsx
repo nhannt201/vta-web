@@ -1,7 +1,6 @@
 
 import React from 'react';
 import PrivacyPolicyTemplate from '@/components/templates/PrivacyPolicyTemplate';
-import { siteConfig } from '@/config/site';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {

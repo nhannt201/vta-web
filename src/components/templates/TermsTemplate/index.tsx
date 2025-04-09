@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import { NextPage } from 'next';
 import { Title, Paragraph } from '@/components/atoms/Typography';
-import { siteConfig } from '@/config/site';
 
 // Removed Breadcrumb import
 import {

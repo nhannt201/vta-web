@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import LocationInput from '@/components/molecules/LocationInput';
@@ -26,7 +26,7 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
 }) => {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState(initialValues.searchTerm);
-  const [searchParams, setSearchParams] = useState({
+  const [searchValues, setSearchValues] = useState({
     checkInDate: initialValues.checkInDate,
     checkOutDate: initialValues.checkOutDate,
     roomCount: initialValues.roomCount,
@@ -35,42 +35,40 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
 
   // Handle date changes
   const handleDateChange = (startDate: Date, endDate?: Date) => {
-    setSearchParams({
-      ...searchParams,
+    setSearchValues({
+      ...searchValues,
       checkInDate: startDate,
-      checkOutDate: endDate || searchParams.checkOutDate,
+      checkOutDate: endDate || searchValues.checkOutDate,
     });
   };
 
   // Handle room and guest changes
   const handleRoomChange = (value: number) => {
-    setSearchParams({ ...searchParams, roomCount: value });
+    setSearchValues({ ...searchValues, roomCount: value });
   };
 
   const handleGuestChange = (value: number) => {
-    setSearchParams({ ...searchParams, guestCount: value });
+    setSearchValues({ ...searchValues, guestCount: value });
   };
 
   // Form submit handler
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Update URL parameters
-    router.push(
-      {
-        pathname: router.pathname,
-        query: {
-          ...router.query,
-          q: searchTerm,
-          checkIn: format(searchParams.checkInDate, 'yyyy-MM-dd'),
-          checkOut: format(searchParams.checkOutDate, 'yyyy-MM-dd'),
-          rooms: searchParams.roomCount,
-          guests: searchParams.guestCount,
-        },
-      },
-      undefined,
-      { shallow: true },
-    );
+    // Create URLSearchParams object for the query parameters
+    const params = new URLSearchParams();
+
+    if (searchTerm) {
+      params.set('q', searchTerm);
+    }
+
+    params.set('checkIn', format(searchValues.checkInDate, 'yyyy-MM-dd'));
+    params.set('checkOut', format(searchValues.checkOutDate, 'yyyy-MM-dd'));
+    params.set('rooms', searchValues.roomCount.toString());
+    params.set('guests', searchValues.guestCount.toString());
+
+    // Update URL without refreshing the page, keeping the current path
+    router.push(`?${params.toString()}`);
 
     // Call the onSearch callback with the event
     onSearch(e);
@@ -94,8 +92,8 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
         <div className="space-y-2">
           <DateRangePicker
             mode="range"
-            startDate={searchParams.checkInDate}
-            endDate={searchParams.checkOutDate}
+            startDate={searchValues.checkInDate}
+            endDate={searchValues.checkOutDate}
             onChange={handleDateChange}
             minDate={new Date()}
             startPlaceholder="Nhận phòng"
@@ -107,14 +105,13 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
         <div className="space-y-2">
           <RoomsGuestPicker
             id="mobile-room-guest"
-            rooms={searchParams.roomCount}
-            guests={searchParams.guestCount}
+            rooms={searchValues.roomCount}
+            guests={searchValues.guestCount}
             onRoomsChange={handleRoomChange}
             onGuestsChange={handleGuestChange}
             maxRooms={5}
             maxGuests={10}
             minGuests={1}
-            immediateUpdate={false}
             labelText="Số phòng & Khách"
           />
         </div>
