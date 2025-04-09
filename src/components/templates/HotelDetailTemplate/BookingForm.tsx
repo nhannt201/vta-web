@@ -1,102 +1,110 @@
+'use client';
 import React, { useState, useEffect } from 'react';
 import {
   CalendarDaysIcon,
   TagIcon,
 } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
-import { calculateNights, parseDate } from '@/utils/dateUtils';
+import { calculateNights, formatToISODate, parseDate } from '@/utils/dateUtils';
 import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
 import { RoomContent } from '@/types/content';
 import { scrollToElement } from '@/utils/scrollUtils';
-import MobileBookingPanel from '@/components/molecules/MobileBookingPanel';
 import useModalStore from '@/store/useModalStore';
-
-interface SearchParamsType {
-  checkInDate: string;
-  checkOutDate: string;
-  roomCount: number;
-  guestCount: number;
-}
+import { useRouter, useSearchParams } from 'next/navigation';
+import { format, addDays } from 'date-fns';
+import MobileHotelBookingBottomNav from '@/components/molecules/MobileHotelBookingBottomNav';
 
 interface BookingFormProps {
   priceRange: { min: number; max: number };
   roomData?: RoomContent[];
-  searchParams: SearchParamsType;
-  onUpdateSearchParams: (params: Partial<SearchParamsType>) => void;
 }
+
+// Default search params
+const DEFAULT_SEARCH_PARAMS = {
+  checkInDate: format(new Date(), 'yyyy-MM-dd'),
+  checkOutDate: format(addDays(new Date(), 1), 'yyyy-MM-dd'),
+  roomCount: 1,
+  guestCount: 1,
+};
 
 const BookingForm: React.FC<BookingFormProps> = ({
   priceRange,
   roomData = [],
-  searchParams,
-  onUpdateSearchParams,
 }) => {
-  // Setup state directly from searchParams - no default values to override incoming params
+  const router = useRouter();
+  const urlSearchParams = useSearchParams();
+
+  // Setup state directly from URL search params
   const [internalDates, setInternalDates] = useState({
-    checkInDate: parseDate(searchParams.checkInDate),
-    checkOutDate: parseDate(searchParams.checkOutDate),
+    checkInDate: parseDate(
+      urlSearchParams.get('checkIn') || DEFAULT_SEARCH_PARAMS.checkInDate
+    ),
+    checkOutDate: parseDate(
+      urlSearchParams.get('checkOut') || DEFAULT_SEARCH_PARAMS.checkOutDate
+    ),
   });
 
   const [internalCounts, setInternalCounts] = useState({
-    roomCount: searchParams.roomCount,
-    guestCount: searchParams.guestCount,
+    roomCount: urlSearchParams.get('rooms')
+      ? parseInt(urlSearchParams.get('rooms')!)
+      : DEFAULT_SEARCH_PARAMS.roomCount,
+    guestCount: urlSearchParams.get('guests')
+      ? parseInt(urlSearchParams.get('guests')!)
+      : DEFAULT_SEARCH_PARAMS.guestCount,
   });
 
   // State for tracking date picker key to force remounts
   const [datePickerKey, setDatePickerKey] = useState(0);
 
-  // Get setShowFixedButtons from store to control visibility
-  const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
+  // Get setModalOpen from store
+  const setModalOpen = useModalStore(state => state.setModalOpen);
 
-  // Detect desktop mode and ensure fixed buttons are shown
+  // Cập nhật state khi URL thay đổi
   useEffect(() => {
-    const checkIfDesktop = () => {
-      const desktop = window.innerWidth >= 1024;
+    // Parse values from URL
+    const checkInFromUrl = urlSearchParams.get('checkIn');
+    const checkOutFromUrl = urlSearchParams.get('checkOut');
+    const roomsFromUrl = urlSearchParams.get('rooms');
+    const guestsFromUrl = urlSearchParams.get('guests');
 
-      // Always ensure fixed buttons are visible on desktop
-      if (desktop) {
-        setShowFixedButtons(true);
-      }
-    };
+    // Update dates if needed
+    if (checkInFromUrl) {
+      setInternalDates(prev => ({
+        ...prev,
+        checkInDate: parseDate(checkInFromUrl),
+      }));
+    }
 
-    // Check on mount and window resize
-    checkIfDesktop();
-    window.addEventListener('resize', checkIfDesktop);
+    if (checkOutFromUrl) {
+      setInternalDates(prev => ({
+        ...prev,
+        checkOutDate: parseDate(checkOutFromUrl),
+      }));
+    }
 
-    return () => {
-      window.removeEventListener('resize', checkIfDesktop);
-    };
-  }, [setShowFixedButtons]);
+    // Update counts if needed
+    if (roomsFromUrl && !isNaN(parseInt(roomsFromUrl))) {
+      setInternalCounts(prev => ({
+        ...prev,
+        roomCount: parseInt(roomsFromUrl),
+      }));
+    }
 
-  // Initialize from searchParams - without conditional early returns
-  useEffect(() => {
-    // Always update internal state from searchParams
-    setInternalDates({
-      checkInDate: parseDate(searchParams.checkInDate),
-      checkOutDate: parseDate(searchParams.checkOutDate),
-    });
-
-    setInternalCounts({
-      roomCount: searchParams.roomCount,
-      guestCount: searchParams.guestCount,
-    });
+    if (guestsFromUrl && !isNaN(parseInt(guestsFromUrl))) {
+      setInternalCounts(prev => ({
+        ...prev,
+        guestCount: parseInt(guestsFromUrl),
+      }));
+    }
 
     // Force date picker to rerender with new dates
     setDatePickerKey(prev => prev + 1);
-  }, [searchParams]); // Only depend on searchParams to avoid loops
-
-  // Format dates for display and calculations
-  const formatDateString = (date: Date): string => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
+  }, [urlSearchParams]);
 
   // Get formatted dates for calculations
   const formattedDates = {
-    checkInDate: formatDateString(internalDates.checkInDate),
-    checkOutDate: formatDateString(internalDates.checkOutDate),
+    checkInDate: formatToISODate(internalDates.checkInDate),
+    checkOutDate: formatToISODate(internalDates.checkOutDate),
   };
 
   // Calculate nights between dates
@@ -105,6 +113,23 @@ const BookingForm: React.FC<BookingFormProps> = ({
     formattedDates.checkOutDate,
   );
 
+  // Hàm cập nhật URL chỉ với các tham số cần thay đổi
+  const updateUrlParams = (params: Record<string, string | number>) => {
+    // Lấy đối tượng URL hiện tại để giữ lại tất cả thông tin (bao gồm cả hash)
+    const url = new URL(window.location.href);
+
+    // Cập nhật chỉ những tham số mới
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        url.searchParams.set(key, value.toString());
+      }
+    });
+
+    // Thay đổi URL mà không tải lại trang và không thay đổi vị trí cuộn
+    router.replace(url.pathname + url.search + url.hash, {
+      scroll: false // Quan trọng: ngăn Next.js tự động cuộn trang
+    });
+  };
   // Handle date changes
   const handleDateChange = (startDate: Date, endDate?: Date) => {
     // Always update internal state
@@ -116,26 +141,27 @@ const BookingForm: React.FC<BookingFormProps> = ({
     // Only update URL params (which causes re-renders) when both dates are selected
     if (endDate) {
       // Format dates for URL
-      const formattedStartDate = formatDateString(startDate);
-      const formattedEndDate = formatDateString(endDate);
+      const formattedStartDate = formatToISODate(startDate);
+      const formattedEndDate = formatToISODate(endDate);
 
-      // Update parent component with formatted dates
-      onUpdateSearchParams({
-        checkInDate: formattedStartDate,
-        checkOutDate: formattedEndDate,
+      // Cập nhật URL trực tiếp
+      updateUrlParams({
+        checkIn: formattedStartDate,
+        checkOut: formattedEndDate,
       });
     }
+    // Don't update URL when only start date is selected
   };
 
   // Handlers for room and guest count changes
   const handleRoomCountChange = (count: number) => {
     setInternalCounts(prev => ({ ...prev, roomCount: count }));
-    onUpdateSearchParams({ roomCount: count });
+    updateUrlParams({ rooms: count });
   };
 
   const handleGuestCountChange = (count: number) => {
     setInternalCounts(prev => ({ ...prev, guestCount: count }));
-    onUpdateSearchParams({ guestCount: count });
+    updateUrlParams({ guests: count });
   };
 
   // Calculate discount information
@@ -178,6 +204,14 @@ const BookingForm: React.FC<BookingFormProps> = ({
     scrollToElement('rooms', -50);
   };
 
+  // Cleanup modal state on unmount
+  useEffect(() => {
+    return () => {
+      setModalOpen(false);
+    };
+  }, [setModalOpen]);
+
+  // Reduced bottom padding for mobile to avoid unnecessary space
   return (
     <>
       {/* Desktop version - hidden on screens below large breakpoint */}
@@ -302,12 +336,17 @@ const BookingForm: React.FC<BookingFormProps> = ({
         </div>
       </div>
 
-      {/* Mobile/tablet version - Using the new MobileBookingPanel component */}
+      {/* Mobile/tablet version - using MobileBookingPanel */}
       <div className="lg:hidden">
-        <MobileBookingPanel
+        <MobileHotelBookingBottomNav
           priceRange={priceRange}
-          searchParams={searchParams}
-          onUpdateSearchParams={onUpdateSearchParams}
+          searchParams={{
+            checkInDate: formatToISODate(internalDates.checkInDate),
+            checkOutDate: formatToISODate(internalDates.checkOutDate),
+            roomCount: internalCounts.roomCount,
+            guestCount: internalCounts.guestCount,
+          }}
+          updateUrlParams={updateUrlParams} // Pass updateUrlParams directly
           datePickerKey={datePickerKey}
         />
       </div>

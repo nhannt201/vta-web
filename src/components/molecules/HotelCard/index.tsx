@@ -2,7 +2,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
+import { useSearchParams } from 'next/navigation';
 import { StarIcon, MapPinIcon, UserIcon } from '@heroicons/react/24/solid';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { HotelContent } from '@/types/content';
@@ -14,8 +14,13 @@ interface HotelCardProps {
 }
 
 const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
-  const router = useRouter();
-  const { checkIn, checkOut, rooms, guests } = router.query;
+  const searchParams = useSearchParams();
+
+  // Extract query parameters
+  const checkIn = searchParams.get('checkIn');
+  const checkOut = searchParams.get('checkOut');
+  const rooms = searchParams.get('rooms');
+  const guests = searchParams.get('guests');
 
   // Calculate min and max guest capacity across all rooms
   const guestCapacityRange = React.useMemo(() => {

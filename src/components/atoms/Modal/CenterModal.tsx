@@ -32,16 +32,7 @@ const CenterModal: React.FC<CenterModalProps> = ({
 
   // Handle body scroll locking
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      setModalOpen(true);
-    } else {
-      document.body.style.overflow = '';
-      setModalOpen(false);
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
+    setModalOpen(isOpen);
   }, [isOpen, setModalOpen]);
 
   // Only render on client-side

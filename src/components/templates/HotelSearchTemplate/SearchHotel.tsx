@@ -1,5 +1,5 @@
 import React from 'react';
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import LocationInput from '@/components/molecules/LocationInput';
@@ -64,22 +64,20 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
-    // Update URL query parameters only when the search button is clicked
-    router.push(
-      {
-        pathname: router.pathname,
-        query: {
-          ...router.query,
-          q: searchTerm,
-          checkIn: format(searchParams.checkInDate, 'yyyy-MM-dd'),
-          checkOut: format(searchParams.checkOutDate, 'yyyy-MM-dd'),
-          rooms: searchParams.roomCount,
-          guests: searchParams.guestCount,
-        },
-      },
-      undefined,
-      { shallow: true },
-    );
+    // Create URLSearchParams object for the query parameters
+    const params = new URLSearchParams();
+
+    if (searchTerm) {
+      params.set('q', searchTerm);
+    }
+
+    params.set('checkIn', format(searchParams.checkInDate, 'yyyy-MM-dd'));
+    params.set('checkOut', format(searchParams.checkOutDate, 'yyyy-MM-dd'));
+    params.set('rooms', searchParams.roomCount.toString());
+    params.set('guests', searchParams.guestCount.toString());
+
+    // Navigate to the URL with the new query parameters
+    router.push(`/khach-san?${params.toString()}`);
 
     // Then perform the search
     onSearch(e);

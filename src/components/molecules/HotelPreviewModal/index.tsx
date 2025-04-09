@@ -2,7 +2,7 @@
 import React, { useMemo, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/router';
+import { useSearchParams } from 'next/navigation';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
@@ -35,8 +35,14 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
   onPrevious,
   onNext,
 }) => {
-  const router = useRouter();
-  const { checkIn, checkOut, rooms, guests } = router.query;
+  const searchParams = useSearchParams();
+
+  // Extract query parameters
+  const checkIn = searchParams.get('checkIn');
+  const checkOut = searchParams.get('checkOut');
+  const rooms = searchParams.get('rooms');
+  const guests = searchParams.get('guests');
+
   const [isMobile, setIsMobile] = useState(false);
 
   // State for image viewer

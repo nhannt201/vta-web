@@ -1,7 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { NextPage } from 'next';
-import Head from 'next/head';
 import { Title, Paragraph } from '@/components/atoms/Typography';
 import { siteConfig } from '@/config/site';
 
@@ -105,14 +104,6 @@ const TermsTemplate: NextPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Head>
-        <title>{`Điều khoản dịch vụ - ${siteConfig.name}`}</title>
-        <meta
-          name="description"
-          content="Điều khoản dịch vụ của Vietnam Tickets"
-        />
-      </Head>
-
       <main className="flex-grow pb-16 bg-gray-50 pt-16">
         <div className="container mx-auto px-4 relative">
           {/* Table of Contents - Floating on desktop, scrollable on mobile */}
@@ -125,11 +116,10 @@ const TermsTemplate: NextPage = () => {
                 <li key={section.id}>
                   <button
                     onClick={() => scrollToSection(section.id)}
-                    className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${
-                      activeSection === section.id
-                        ? 'bg-blue-50 text-blue-600 font-medium'
-                        : 'text-gray-600 hover:bg-gray-100'
-                    }`}
+                    className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${activeSection === section.id
+                      ? 'bg-blue-50 text-blue-600 font-medium'
+                      : 'text-gray-600 hover:bg-gray-100'
+                      }`}
                   >
                     <span className="mr-2">{section.icon}</span>
                     <span className="text-sm">{section.title}</span>
@@ -146,11 +136,10 @@ const TermsTemplate: NextPage = () => {
                 <button
                   key={section.id}
                   onClick={() => scrollToSection(section.id)}
-                  className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${
-                    activeSection === section.id
-                      ? 'bg-blue-50 text-blue-600 font-medium'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  }`}
+                  className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${activeSection === section.id
+                    ? 'bg-blue-50 text-blue-600 font-medium'
+                    : 'text-gray-600 hover:bg-gray-100'
+                    }`}
                 >
                   <span className="mb-2">{section.icon}</span>
                   <span className="text-xs text-center">{section.title}</span>

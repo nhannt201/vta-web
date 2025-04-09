@@ -7,7 +7,7 @@ import {
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
-import { calculateNights, parseDate } from '@/utils/dateUtils';
+import { calculateNights, parseDate, formatToISODate } from '@/utils/dateUtils';
 import { scrollToElement } from '@/utils/scrollUtils';
 import useModalStore from '@/store/useModalStore';
 
@@ -18,17 +18,17 @@ interface SearchParamsType {
     guestCount: number;
 }
 
-interface MobileBookingPanelProps {
+interface MobileHotelBookingBottomNavProps {
     priceRange: { min: number; max: number };
     searchParams: SearchParamsType;
-    onUpdateSearchParams: (params: Partial<SearchParamsType>) => void;
+    updateUrlParams: (params: Record<string, string | number>) => void; // Changed from onUpdateSearchParams
     datePickerKey: number;
 }
 
-const MobileBookingPanel: React.FC<MobileBookingPanelProps> = ({
+const MobileHotelBookingBottomNav: React.FC<MobileHotelBookingBottomNavProps> = ({
     priceRange,
     searchParams,
-    onUpdateSearchParams,
+    updateUrlParams, // Changed from onUpdateSearchParams
     datePickerKey,
 }) => {
     const [isExpanded, setIsExpanded] = useState(false);
@@ -74,18 +74,10 @@ const MobileBookingPanel: React.FC<MobileBookingPanelProps> = ({
         });
     }, [searchParams]);
 
-    // Format dates for display and calculations
-    const formatDateString = (date: Date): string => {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    };
-
     // Get formatted dates for calculations
     const formattedDates = {
-        checkInDate: formatDateString(internalDates.checkInDate),
-        checkOutDate: formatDateString(internalDates.checkOutDate),
+        checkInDate: formatToISODate(internalDates.checkInDate),
+        checkOutDate: formatToISODate(internalDates.checkOutDate),
     };
 
     // Calculate nights between dates
@@ -114,13 +106,13 @@ const MobileBookingPanel: React.FC<MobileBookingPanelProps> = ({
         // Only update URL params when both dates are selected
         if (endDate) {
             // Format dates for URL
-            const formattedStartDate = formatDateString(startDate);
-            const formattedEndDate = formatDateString(endDate);
+            const formattedStartDate = formatToISODate(startDate);
+            const formattedEndDate = formatToISODate(endDate);
 
-            // Update parent component with formatted dates
-            onUpdateSearchParams({
-                checkInDate: formattedStartDate,
-                checkOutDate: formattedEndDate,
+            // Use updateUrlParams directly
+            updateUrlParams({
+                checkIn: formattedStartDate,
+                checkOut: formattedEndDate,
             });
         }
     };
@@ -128,12 +120,14 @@ const MobileBookingPanel: React.FC<MobileBookingPanelProps> = ({
     // Handlers for room and guest count changes
     const handleRoomCountChange = (count: number) => {
         setInternalCounts(prev => ({ ...prev, roomCount: count }));
-        onUpdateSearchParams({ roomCount: count });
+        // Use updateUrlParams directly
+        updateUrlParams({ rooms: count });
     };
 
     const handleGuestCountChange = (count: number) => {
         setInternalCounts(prev => ({ ...prev, guestCount: count }));
-        onUpdateSearchParams({ guestCount: count });
+        // Use updateUrlParams directly
+        updateUrlParams({ guests: count });
     };
 
     // Scroll to rooms section
@@ -243,4 +237,4 @@ const MobileBookingPanel: React.FC<MobileBookingPanelProps> = ({
     );
 };
 
-export default MobileBookingPanel;
+export default MobileHotelBookingBottomNav;

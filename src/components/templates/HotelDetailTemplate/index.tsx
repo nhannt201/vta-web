@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, JSX } from 'react';
-import { useRouter } from 'next/router';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { HotelContent } from '@/types/content';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
 import BookingForm from './BookingForm';
@@ -70,15 +70,8 @@ const DEFAULT_SEARCH_PARAMS = {
 
 function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
   const router = useRouter();
-  const { query } = router;
-
-  // State for search parameters
-  const [searchParams, setSearchParams] = useState({
-    checkInDate: DEFAULT_SEARCH_PARAMS.checkInDate,
-    checkOutDate: DEFAULT_SEARCH_PARAMS.checkOutDate,
-    roomCount: DEFAULT_SEARCH_PARAMS.roomCount,
-    guestCount: DEFAULT_SEARCH_PARAMS.guestCount,
-  });
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   // State for image gallery - collect all unique images
   const allImages = Array.from(
@@ -87,12 +80,8 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
 
   // Initialize booking parameters from URL query params - critical to load before anything else
   useEffect(() => {
-    if (!router.isReady) return;
-
     // Improved date validation and parsing
-    const validateDateString = (
-      dateStr: string | string[] | undefined,
-    ): boolean => {
+    const validateDateString = (dateStr: string | null): boolean => {
       if (typeof dateStr !== 'string') return false;
 
       // Try to parse the date - ensure it works with YYYY-MM-DD format
@@ -104,82 +93,50 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
       }
     };
 
-    // Only set parameters that exist in the URL, otherwise use defaults
-    const params = {
-      checkInDate: validateDateString(query.checkIn)
-        ? String(query.checkIn)
-        : DEFAULT_SEARCH_PARAMS.checkInDate,
-      checkOutDate: validateDateString(query.checkOut)
-        ? String(query.checkOut)
-        : DEFAULT_SEARCH_PARAMS.checkOutDate,
-      roomCount:
-        typeof query.rooms === 'string' && !isNaN(parseInt(query.rooms))
-          ? parseInt(query.rooms)
-          : DEFAULT_SEARCH_PARAMS.roomCount,
-      guestCount:
-        typeof query.guests === 'string' && !isNaN(parseInt(query.guests))
-          ? parseInt(query.guests)
-          : DEFAULT_SEARCH_PARAMS.guestCount,
-    };
-
-    // Check if params are different from what's already set to avoid unnecessary updates
-    const isParamsDifferent =
-      params.checkInDate !== searchParams.checkInDate ||
-      params.checkOutDate !== searchParams.checkOutDate ||
-      params.roomCount !== searchParams.roomCount ||
-      params.guestCount !== searchParams.guestCount;
-
-    if (isParamsDifferent) {
-      setSearchParams(params);
-    }
-
     // Improved invalid parameter check - only redirect if parameters exist but are invalid
     const hasInvalidParams =
-      (query.checkIn &&
-        typeof query.checkIn === 'string' &&
-        !validateDateString(query.checkIn)) ||
-      (query.checkOut &&
-        typeof query.checkOut === 'string' &&
-        !validateDateString(query.checkOut)) ||
-      (query.rooms &&
-        typeof query.rooms === 'string' &&
-        isNaN(parseInt(String(query.rooms)))) ||
-      (query.guests &&
-        typeof query.guests === 'string' &&
-        isNaN(parseInt(String(query.guests))));
+      (searchParams.get('checkIn') &&
+        !validateDateString(searchParams.get('checkIn'))) ||
+      (searchParams.get('checkOut') &&
+        !validateDateString(searchParams.get('checkOut'))) ||
+      (searchParams.get('rooms') &&
+        isNaN(parseInt(searchParams.get('rooms')!))) ||
+      (searchParams.get('guests') &&
+        isNaN(parseInt(searchParams.get('guests')!)));
 
     // Only redirect if explicitly invalid parameters are provided
-    if (router.isReady && hasInvalidParams) {
+    if (hasInvalidParams) {
       console.log('Fixing invalid URL parameters');
-      router.replace(
-        {
-          pathname: router.pathname,
-          query: {
-            ...router.query,
-            // Only include params that need to be fixed
-            ...(query.checkIn &&
-              !validateDateString(query.checkIn) && {
-              checkIn: params.checkInDate,
-            }),
-            ...(query.checkOut &&
-              !validateDateString(query.checkOut) && {
-              checkOut: params.checkOutDate,
-            }),
-            ...(query.rooms &&
-              isNaN(parseInt(String(query.rooms))) && {
-              rooms: params.roomCount,
-            }),
-            ...(query.guests &&
-              isNaN(parseInt(String(query.guests))) && {
-              guests: params.guestCount,
-            }),
-          },
-        },
-        undefined,
-        { shallow: true },
-      );
+
+      // Create new URLSearchParams object to build the updated query string
+      const updatedParams = new URLSearchParams();
+
+      // Go through all existing params and copy them
+      searchParams.forEach((value, key) => {
+        updatedParams.set(key, value);
+      });
+
+      // Fix the invalid parameters
+      if (searchParams.get('checkIn') && !validateDateString(searchParams.get('checkIn'))) {
+        updatedParams.set('checkIn', DEFAULT_SEARCH_PARAMS.checkInDate);
+      }
+
+      if (searchParams.get('checkOut') && !validateDateString(searchParams.get('checkOut'))) {
+        updatedParams.set('checkOut', DEFAULT_SEARCH_PARAMS.checkOutDate);
+      }
+
+      if (searchParams.get('rooms') && isNaN(parseInt(searchParams.get('rooms')!))) {
+        updatedParams.set('rooms', DEFAULT_SEARCH_PARAMS.roomCount.toString());
+      }
+
+      if (searchParams.get('guests') && isNaN(parseInt(searchParams.get('guests')!))) {
+        updatedParams.set('guests', DEFAULT_SEARCH_PARAMS.guestCount.toString());
+      }
+
+      // Replace the URL with the fixed parameters
+      router.replace(`${pathname}?${updatedParams.toString()}`);
     }
-  }, [router.isReady, query, router, searchParams]);
+  }, [searchParams, router, pathname]);
 
   const shareHotel = () => {
     if (navigator.share) {
@@ -197,34 +154,6 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
         .then(() => alert('Đã sao chép link vào clipboard'))
         .catch(error => console.log('Error copying link', error));
     }
-  };
-
-  // Handler for updating search params - only place that should update the URL
-  const updateSearchParams = (newParams: Partial<typeof searchParams>) => {
-    // Update local state
-    const updatedParams = { ...searchParams, ...newParams };
-    setSearchParams(updatedParams);
-
-    // Update URL query parameters (shallow to avoid full page reload)
-    const updatedQuery = {
-      ...router.query,
-      // Only include parameters that were actually changed
-      ...(newParams.checkInDate && { checkIn: newParams.checkInDate }),
-      ...(newParams.checkOutDate && { checkOut: newParams.checkOutDate }),
-      ...(newParams.roomCount !== undefined && { rooms: newParams.roomCount }),
-      ...(newParams.guestCount !== undefined && {
-        guests: newParams.guestCount,
-      }),
-    };
-
-    router.replace(
-      {
-        pathname: router.pathname,
-        query: updatedQuery,
-      },
-      undefined,
-      { shallow: true },
-    );
   };
 
   return (
@@ -325,25 +254,22 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
               coordinates={content.coordinates}
             />
 
-            {/* Room list - Remove onUpdateSearchParams prop */}
+            {/* Room list - Không truyền searchParams từ cha xuống nữa */}
             <RoomList
               rooms={content.rooms}
               hotelName={content.title}
-              searchParams={searchParams}
             />
 
             {/* Policies section */}
             <HotelPolicies />
           </div>
 
-          {/* Right column: Booking form - Pass search params and update handler */}
+          {/* Right column: Booking form - Không truyền searchParams và onUpdateSearchParams từ cha xuống nữa */}
           <div className="w-full lg:w-1/3">
             <div className="lg:sticky lg:top-24">
               <BookingForm
                 priceRange={content.priceRange}
                 roomData={content.rooms}
-                searchParams={searchParams}
-                onUpdateSearchParams={updateSearchParams}
               />
             </div>
           </div>

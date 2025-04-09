@@ -30,15 +30,9 @@ const SlideUpModal: React.FC<SlideUpModalProps> = ({
   const contentRef = useRef<HTMLDivElement>(null);
   const setModalOpen = useModalStore(state => state.setModalOpen);
 
-  // Set modal state in store and handle body scroll locking
+  // Handle body scroll locking
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      setModalOpen(true);
-    } else {
-      document.body.style.overflow = '';
-      setModalOpen(false);
-    }
+    setModalOpen(isOpen);
   }, [isOpen, setModalOpen]);
 
   // Only render on client-side

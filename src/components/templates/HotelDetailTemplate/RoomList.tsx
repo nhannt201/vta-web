@@ -1,6 +1,7 @@
+'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/router';
+import { useSearchParams } from 'next/navigation';
 import {
   UserGroupIcon,
   ArrowRightIcon,
@@ -12,29 +13,39 @@ import { RoomContent } from '@/types/content';
 import BookingModal from '@/components/molecules/BookingModal';
 import { AnimatePresence } from 'framer-motion';
 import RoomDetailModal from '@/components/molecules/RoomDetailModal';
-
-interface SearchParamsType {
-  checkInDate: string;
-  checkOutDate: string;
-  roomCount: number;
-  guestCount: number;
-}
+import { format, addDays } from 'date-fns';
 
 interface RoomListProps {
   rooms: RoomContent[];
   hotelName: string;
-  searchParams: SearchParamsType;
 }
+
+// Default search params
+const DEFAULT_SEARCH_PARAMS = {
+  checkInDate: format(new Date(), 'yyyy-MM-dd'),
+  checkOutDate: format(addDays(new Date(), 1), 'yyyy-MM-dd'),
+  roomCount: 1,
+  guestCount: 1,
+};
 
 const RoomList: React.FC<RoomListProps> = ({
   rooms,
   hotelName,
-  searchParams,
 }) => {
-  const router = useRouter();
+  const urlSearchParams = useSearchParams();
 
-  const [roomCount, setRoomCount] = useState(searchParams.roomCount);
-  const [guestCount, setGuestCount] = useState(searchParams.guestCount);
+  // Lấy params trực tiếp từ URL
+  const [roomCount, setRoomCount] = useState(
+    urlSearchParams.get('rooms')
+      ? parseInt(urlSearchParams.get('rooms')!)
+      : DEFAULT_SEARCH_PARAMS.roomCount
+  );
+
+  const [guestCount, setGuestCount] = useState(
+    urlSearchParams.get('guests')
+      ? parseInt(urlSearchParams.get('guests')!)
+      : DEFAULT_SEARCH_PARAMS.guestCount
+  );
 
   const [selectedRoom, setSelectedRoom] = useState<RoomContent | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -70,11 +81,19 @@ const RoomList: React.FC<RoomListProps> = ({
     };
   }, []);
 
-  // Update local state when searchParams changes
+  // Cập nhật từ URL khi URL thay đổi
   useEffect(() => {
-    setRoomCount(searchParams.roomCount);
-    setGuestCount(searchParams.guestCount);
-  }, [searchParams]);
+    const roomsParam = urlSearchParams.get('rooms');
+    const guestsParam = urlSearchParams.get('guests');
+
+    if (roomsParam && !isNaN(parseInt(roomsParam))) {
+      setRoomCount(parseInt(roomsParam));
+    }
+
+    if (guestsParam && !isNaN(parseInt(guestsParam))) {
+      setGuestCount(parseInt(guestsParam));
+    }
+  }, [urlSearchParams]);
 
   // Tính tỷ lệ khách/phòng mong muốn
   const desiredGuestsPerRoom = guestCount / roomCount;
@@ -128,13 +147,11 @@ const RoomList: React.FC<RoomListProps> = ({
       let message = '';
       if (isSuitable) {
         if (roomsNeeded < roomCount) {
-          message = `Bạn có thể đặt ít hơn ${
-            roomCount - roomsNeeded
-          } phòng cho ${guestCount} khách`;
+          message = `Bạn có thể đặt ít hơn ${roomCount - roomsNeeded
+            } phòng cho ${guestCount} khách`;
         } else if (roomsNeeded > roomCount) {
-          message = `Cần thêm ${
-            roomsNeeded - roomCount
-          } phòng cho ${guestCount} khách`;
+          message = `Cần thêm ${roomsNeeded - roomCount
+            } phòng cho ${guestCount} khách`;
         } else {
           message = `Phù hợp cho ${guestCount} khách với ${roomCount} phòng`;
         }
@@ -226,7 +243,7 @@ const RoomList: React.FC<RoomListProps> = ({
         sortedRooms.length > 1 &&
         Math.abs(
           sortedRooms[0].analysis.suitabilityScore -
-            sortedRooms[1].analysis.suitabilityScore,
+          sortedRooms[1].analysis.suitabilityScore,
         ) < 10
       ) {
         // Tính giá sau khi giảm giá
@@ -260,15 +277,19 @@ const RoomList: React.FC<RoomListProps> = ({
             block: 'start',
           });
         }
-      }, 300);
+      }, 100);
     }
   }, [rooms, roomCount, guestCount, desiredGuestsPerRoom, analyzeRoomCapacity]);
 
   // Check if there are search parameters in the URL that would trigger scrolling
   const hasSearchParams = useCallback(() => {
-    const { query } = router;
-    return !!(query.checkIn || query.checkOut || query.rooms || query.guests);
-  }, [router]);
+    return !!(
+      urlSearchParams.get('checkIn') ||
+      urlSearchParams.get('checkOut') ||
+      urlSearchParams.get('rooms') ||
+      urlSearchParams.get('guests')
+    );
+  }, [urlSearchParams]);
 
   // Scroll to optimal room when identified - reduce delays and only scroll with URL params
   useEffect(() => {
@@ -326,32 +347,37 @@ const RoomList: React.FC<RoomListProps> = ({
 
   // Check for URL hash on initial load - only if it has search params
   useEffect(() => {
-    if (router.isReady && router.asPath.includes('#') && hasSearchParams()) {
-      const hash = router.asPath.split('#')[1];
-      if (hash && hash.startsWith('room-')) {
-        // Use a minimal delay
-        setTimeout(() => {
-          const roomElement = document.getElementById(hash);
-          if (roomElement) {
-            const yOffset = -100;
-            const y =
-              roomElement.getBoundingClientRect().top +
-              window.pageYOffset +
-              yOffset;
-            window.scrollTo({
-              top: y,
-              behavior: 'smooth',
-            });
-          }
-        }, 100);
+    const handleHashBasedScrolling = () => {
+      // Kiểm tra xem URL có chứa hash và có search params không
+      if (window.location.hash && hasSearchParams()) {
+        const hash = window.location.hash.substring(1); // Loại bỏ dấu #
+        if (hash && hash.startsWith('room-')) {
+          // Chỉ sử dụng delay tối thiểu
+          setTimeout(() => {
+            const roomElement = document.getElementById(hash);
+            if (roomElement) {
+              const yOffset = -100;
+              const y =
+                roomElement.getBoundingClientRect().top +
+                window.pageYOffset +
+                yOffset;
+              window.scrollTo({
+                top: y,
+                behavior: 'smooth',
+              });
+            }
+          }, 100);
+        }
       }
-    }
-  }, [router.isReady, router.asPath, hasSearchParams]);
+    };
+
+    handleHashBasedScrolling();
+  }, [hasSearchParams, urlSearchParams]);
 
   // Reset scroll state when search params change
   useEffect(() => {
     setHasScrolledToOptimal(false);
-  }, [searchParams]);
+  }, [roomCount, guestCount]);
 
   // Handle booking a room
   const handleBookRoom = (room: RoomContent) => {
@@ -366,6 +392,16 @@ const RoomList: React.FC<RoomListProps> = ({
   const closeModal = () => {
     setIsModalOpen(false);
     setSelectedRoom(null);
+  };
+
+  // Chuẩn bị search params cho modal booking
+  const getSearchParamsForModal = () => {
+    return {
+      checkInDate: urlSearchParams.get('checkIn') || DEFAULT_SEARCH_PARAMS.checkInDate,
+      checkOutDate: urlSearchParams.get('checkOut') || DEFAULT_SEARCH_PARAMS.checkOutDate,
+      roomCount: roomCount,
+      guestCount: guestCount
+    };
   };
 
   // Check if there are any suitable rooms
@@ -397,7 +433,7 @@ const RoomList: React.FC<RoomListProps> = ({
           </h3>
           <div className="mt-1 text-sm text-yellow-700">
             <p>
-              Với {searchParams.guestCount} khách và {searchParams.roomCount}{' '}
+              Với {guestCount} khách và {roomCount}{' '}
               phòng, không có phòng nào phù hợp.
             </p>
             <div className="mt-3 pt-3 border-t border-yellow-100">
@@ -445,9 +481,8 @@ const RoomList: React.FC<RoomListProps> = ({
             <div
               key={room.id}
               id={`room-${room.id}`}
-              className={`bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 transition-shadow hover:shadow-lg ${
-                optimalRoomId === room.id ? 'ring-2 ring-blue-400' : ''
-              } ${!isSuitable ? 'opacity-70' : ''}`}
+              className={`bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 transition-shadow hover:shadow-lg ${optimalRoomId === room.id ? 'ring-2 ring-blue-400' : ''
+                } ${!isSuitable ? 'opacity-70' : ''}`}
               ref={optimalRoomId === room.id ? optimalRoomRef : null}
             >
               {/* Optimal room indicator */}
@@ -590,11 +625,10 @@ const RoomList: React.FC<RoomListProps> = ({
                       <button
                         onClick={() => handleBookRoom(room)}
                         className={`py-2.5 px-4 text-white text-xs sm:text-sm font-medium rounded-lg flex items-center justify-center shadow-sm transition-colors
-                    ${
-                      isSuitable
-                        ? 'bg-blue-600 hover:bg-blue-700'
-                        : 'bg-gray-400 cursor-not-allowed'
-                    }`}
+                    ${isSuitable
+                            ? 'bg-blue-600 hover:bg-blue-700'
+                            : 'bg-gray-400 cursor-not-allowed'
+                          }`}
                         disabled={!isSuitable}
                       >
                         {isSuitable ? (
@@ -622,7 +656,7 @@ const RoomList: React.FC<RoomListProps> = ({
           onClose={closeModal}
           room={selectedRoom}
           hotelName={hotelName}
-          searchParams={searchParams}
+          searchParams={getSearchParamsForModal()}
         />
       )}
 

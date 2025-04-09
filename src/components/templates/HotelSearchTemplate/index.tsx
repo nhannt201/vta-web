@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import { mockHotelData } from '@/data/mock/hotels';
 import { HotelContent } from '@/types/content';
@@ -26,7 +26,15 @@ const DEFAULT_SEARCH_PARAMS = {
 // Component chính của trang tìm kiếm
 const HotelSearchTemplate = () => {
   const router = useRouter();
-  const { type, q, checkIn, checkOut, rooms, guests } = router.query;
+  const searchParams = useSearchParams();
+
+  // Extract query parameters
+  const type = searchParams.get('type');
+  const q = searchParams.get('q');
+  const checkIn = searchParams.get('checkIn');
+  const checkOut = searchParams.get('checkOut');
+  const rooms = searchParams.get('rooms');
+  const guests = searchParams.get('guests');
 
   const setModalOpen = useModalStore(state => state.setModalOpen);
   const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
@@ -61,7 +69,7 @@ const HotelSearchTemplate = () => {
   const [loading, setLoading] = useState(true);
 
   // UI search params state (not yet applied)
-  const [searchParams, setSearchParams] = useState({
+  const [searchParamsState, setSearchParamsState] = useState({
     checkInDate: DEFAULT_SEARCH_PARAMS.checkInDate,
     checkOutDate: DEFAULT_SEARCH_PARAMS.checkOutDate,
     roomCount: DEFAULT_SEARCH_PARAMS.roomCount,
@@ -111,12 +119,10 @@ const HotelSearchTemplate = () => {
 
   // Initialize filters and search params from URL query parameters
   useEffect(() => {
-    if (!router.isReady) return;
-
     setLoading(true);
 
     // Set initial search term from URL query
-    const initialSearchTerm = typeof q === 'string' ? q : '';
+    const initialSearchTerm = q || '';
     setSearchTerm(initialSearchTerm);
     setAppliedSearchTerm(initialSearchTerm);
 
@@ -124,27 +130,27 @@ const HotelSearchTemplate = () => {
     setFilters(prev => ({
       ...prev,
       priceRange: [minPrice, maxPrice],
-      type: typeof type === 'string' ? type : '',
+      type: type || '',
     }));
 
     // Initialize dates, room count and guest count from URL query parameters
     const parsedCheckIn =
-      typeof checkIn === 'string' && isValid(parseISO(checkIn))
+      checkIn && isValid(parseISO(checkIn))
         ? parseISO(checkIn)
         : DEFAULT_SEARCH_PARAMS.checkInDate;
 
     const parsedCheckOut =
-      typeof checkOut === 'string' && isValid(parseISO(checkOut))
+      checkOut && isValid(parseISO(checkOut))
         ? parseISO(checkOut)
         : DEFAULT_SEARCH_PARAMS.checkOutDate;
 
     const parsedRooms =
-      typeof rooms === 'string' && !isNaN(parseInt(rooms))
+      rooms && !isNaN(parseInt(rooms))
         ? parseInt(rooms)
         : DEFAULT_SEARCH_PARAMS.roomCount;
 
     const parsedGuests =
-      typeof guests === 'string' && !isNaN(parseInt(guests))
+      guests && !isNaN(parseInt(guests))
         ? parseInt(guests)
         : DEFAULT_SEARCH_PARAMS.guestCount;
 
@@ -155,12 +161,11 @@ const HotelSearchTemplate = () => {
       guestCount: parsedGuests,
     };
 
-    setSearchParams(initialSearchParams);
+    setSearchParamsState(initialSearchParams);
     setAppliedSearchParams(initialSearchParams);
 
-    // Update URL if params were invalid (only if we're completely ready)
+    // Update URL if params were invalid
     if (
-      router.isReady &&
       (!checkIn ||
         !checkOut ||
         !rooms ||
@@ -170,21 +175,18 @@ const HotelSearchTemplate = () => {
         isNaN(parseInt(String(rooms))) ||
         isNaN(parseInt(String(guests))))
     ) {
-      router.replace(
-        {
-          pathname: router.pathname,
-          query: {
-            ...router.query,
-            q: initialSearchTerm || undefined,
-            checkIn: format(parsedCheckIn, 'yyyy-MM-dd'),
-            checkOut: format(parsedCheckOut, 'yyyy-MM-dd'),
-            rooms: parsedRooms,
-            guests: parsedGuests,
-          },
-        },
-        undefined,
-        { shallow: true },
-      );
+      const params = new URLSearchParams();
+
+      if (initialSearchTerm) {
+        params.set('q', initialSearchTerm);
+      }
+
+      params.set('checkIn', format(parsedCheckIn, 'yyyy-MM-dd'));
+      params.set('checkOut', format(parsedCheckOut, 'yyyy-MM-dd'));
+      params.set('rooms', parsedRooms.toString());
+      params.set('guests', parsedGuests.toString());
+
+      router.replace(`/khach-san?${params.toString()}`);
     }
 
     // Fake loading for UX purposes
@@ -192,7 +194,6 @@ const HotelSearchTemplate = () => {
       setLoading(false);
     }, 500);
   }, [
-    router.isReady,
     type,
     minPrice,
     maxPrice,
@@ -210,7 +211,7 @@ const HotelSearchTemplate = () => {
 
     // Apply the current UI search term and params to filter the results
     setAppliedSearchTerm(searchTerm);
-    setAppliedSearchParams(searchParams);
+    setAppliedSearchParams(searchParamsState);
 
     // Show loading indicator for better UX
     setLoading(true);
@@ -338,19 +339,13 @@ const HotelSearchTemplate = () => {
     setAppliedSearchTerm('');
 
     // Update URL to remove search filters
-    router.replace(
-      {
-        pathname: router.pathname,
-        query: {
-          checkIn: format(appliedSearchParams.checkInDate, 'yyyy-MM-dd'),
-          checkOut: format(appliedSearchParams.checkOutDate, 'yyyy-MM-dd'),
-          rooms: appliedSearchParams.roomCount,
-          guests: appliedSearchParams.guestCount,
-        },
-      },
-      undefined,
-      { shallow: true },
-    );
+    const params = new URLSearchParams();
+    params.set('checkIn', format(appliedSearchParams.checkInDate, 'yyyy-MM-dd'));
+    params.set('checkOut', format(appliedSearchParams.checkOutDate, 'yyyy-MM-dd'));
+    params.set('rooms', appliedSearchParams.roomCount.toString());
+    params.set('guests', appliedSearchParams.guestCount.toString());
+
+    router.replace(`/khach-san?${params.toString()}`);
   };
 
   // Đếm số lượng filter đang áp dụng
@@ -376,8 +371,8 @@ const HotelSearchTemplate = () => {
             <SearchHotel
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
-              searchParams={searchParams}
-              setSearchParams={setSearchParams}
+              searchParams={searchParamsState}
+              setSearchParams={setSearchParamsState}
               onSearch={handleSearch}
             />
           </div>
@@ -480,10 +475,10 @@ const HotelSearchTemplate = () => {
           onSearch={handleSearch}
           initialSearchValues={{
             searchTerm,
-            checkInDate: searchParams.checkInDate,
-            checkOutDate: searchParams.checkOutDate,
-            roomCount: searchParams.roomCount,
-            guestCount: searchParams.guestCount,
+            checkInDate: searchParamsState.checkInDate,
+            checkOutDate: searchParamsState.checkOutDate,
+            roomCount: searchParamsState.roomCount,
+            guestCount: searchParamsState.guestCount,
           }}
           filters={filters}
           setFilters={setFilters}

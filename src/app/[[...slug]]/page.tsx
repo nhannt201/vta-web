@@ -4,6 +4,7 @@ import { findContentBySlug, mockData } from '@/data/mockData';
 import ContentTemplate from '@/components/templates/ContentTemplate';
 import HomePageTemplate from '@/components/templates/HomeTemplate';
 import { notFound } from 'next/navigation';
+import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 
 type Props = {
     params: {
@@ -12,15 +13,17 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { slug } = await params;
+
     // Nếu không có slug hoặc là trang chủ
-    if (!params.slug || params.slug.length === 0) {
+    if (!slug || slug.length === 0) {
         return {
             title: 'Vietnam Tickets',
             description: 'Trang web đặt vé tại Việt Nam',
         };
     }
 
-    const content = findContentBySlug(params.slug);
+    const content = findContentBySlug(slug);
 
     if (!content) {
         return {
@@ -51,12 +54,14 @@ export async function generateStaticParams() {
 }
 
 export default async function Page({ params }: Props) {
+    const { slug } = await params;
+
     // Nếu không có slug hoặc slug rỗng, hiển thị trang chủ
-    if (!params.slug || params.slug.length === 0) {
+    if (!slug || slug.length === 0) {
         return <HomePageTemplate />;
     }
 
-    const content = findContentBySlug(params.slug);
+    const content = findContentBySlug(slug);
 
     // Nếu không tìm thấy nội dung
     if (!content) {
@@ -64,8 +69,8 @@ export default async function Page({ params }: Props) {
     }
 
     return (
-        <main>
+        <LayoutWrapper>
             <ContentTemplate content={content} />
-        </main>
+        </LayoutWrapper>
     );
 }

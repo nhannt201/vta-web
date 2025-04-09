@@ -226,3 +226,17 @@ export const getDateRangeString = (
     locale: vi,
   })}`;
 };
+
+/**
+ * Format a date to ISO format YYYY-MM-DD
+ * @param date Date object to format
+ * @returns Formatted date string in YYYY-MM-DD format
+ */
+export const formatToISODate = (date: Date): string => {
+  if (!isValid(date)) return '';
+  
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
