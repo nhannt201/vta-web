@@ -327,10 +327,8 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
 
             <Link
               href={detailUrl}
-              className={`${
-                isMobile ? 'w-1/2' : 'w-1/3'
-              } py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-center`}
-              target="_blank"
+              className={`${isMobile ? 'w-1/2' : 'w-1/3'
+                } py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-center`}
             >
               Xem chi tiết
             </Link>
@@ -341,11 +339,10 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
             <button
               onClick={onPrevious}
               disabled={currentIndex === 0}
-              className={`flex items-center px-3 py-1.5 rounded ${
-                currentIndex === 0
-                  ? 'text-gray-400 cursor-not-allowed'
-                  : 'text-blue-600 hover:bg-blue-50'
-              }`}
+              className={`flex items-center px-3 py-1.5 rounded ${currentIndex === 0
+                ? 'text-gray-400 cursor-not-allowed'
+                : 'text-blue-600 hover:bg-blue-50'
+                }`}
             >
               <ArrowLeftIcon className="h-4 w-4 mr-1" />
               Trước
@@ -358,11 +355,10 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
             <button
               onClick={onNext}
               disabled={currentIndex === totalHotels - 1}
-              className={`flex items-center px-3 py-1.5 rounded ${
-                currentIndex === totalHotels - 1
-                  ? 'text-gray-400 cursor-not-allowed'
-                  : 'text-blue-600 hover:bg-blue-50'
-              }`}
+              className={`flex items-center px-3 py-1.5 rounded ${currentIndex === totalHotels - 1
+                ? 'text-gray-400 cursor-not-allowed'
+                : 'text-blue-600 hover:bg-blue-50'
+                }`}
             >
               Tiếp
               <ArrowRightIcon className="h-4 w-4 ml-1" />

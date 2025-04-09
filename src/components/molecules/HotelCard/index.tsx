@@ -136,7 +136,6 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
           <Link
             href={detailUrl}
             className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-            target="_blank"
           >
             Xem chi tiết
           </Link>

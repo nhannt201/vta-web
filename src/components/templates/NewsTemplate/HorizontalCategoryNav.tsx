@@ -24,11 +24,10 @@ const HorizontalCategoryNav: React.FC<HorizontalCategoryNavProps> = ({
               key={category}
               onClick={() => onCategoryClick(category)}
               whileTap={{ scale: 0.95 }}
-              className={`flex items-center whitespace-nowrap px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 flex-shrink-0 ${
-                activeCategory === category
-                  ? `${getCategoryBgColor(category)} text-white`
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              className={`cursor-pointer flex items-center whitespace-nowrap px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 flex-shrink-0 ${activeCategory === category
+                ? `${getCategoryBgColor(category)} text-white`
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
             >
               {category === 'Tin hot' && (
                 <FireIcon className="h-3.5 w-3.5 mr-1.5 text-yellow-400" />

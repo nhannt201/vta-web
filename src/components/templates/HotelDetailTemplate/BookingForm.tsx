@@ -306,7 +306,6 @@ const BookingForm: React.FC<BookingFormProps> = ({
       <div className="lg:hidden">
         <MobileBookingPanel
           priceRange={priceRange}
-          roomData={roomData}
           searchParams={searchParams}
           onUpdateSearchParams={onUpdateSearchParams}
           datePickerKey={datePickerKey}
