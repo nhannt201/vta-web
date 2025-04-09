@@ -98,7 +98,7 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
                             Chia sẻ bài viết &quot;{title}&quot; với bạn bè
                         </p>
 
-                        <div className="mb-6">
+                        <div className="mb-0">
                             <ShareButtons />
                         </div>
                     </div>

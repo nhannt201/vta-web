@@ -18,7 +18,7 @@ import {
   ShareIcon,
 } from '@heroicons/react/24/solid';
 import { format, addDays, isValid, parseISO } from 'date-fns';
-import useModalStore from '@/store/useModalStore';
+
 
 // Improved amenity icon mapping with better visual styling
 const getAmenityIcon = (amenity: string) => {
@@ -70,27 +70,6 @@ const DEFAULT_SEARCH_PARAMS = {
 function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
   const router = useRouter();
   const { query } = router;
-  const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
-
-  // Check screen size and set button position accordingly
-  useEffect(() => {
-    const checkScreenSize = () => {
-      const isSmall = window.innerWidth <= 1024;
-      setButtonsPosition(isSmall ? 'top' : 'bottom');
-    };
-
-    // Initial check
-    checkScreenSize();
-
-    // Listen for resize events
-    window.addEventListener('resize', checkScreenSize);
-
-    // Cleanup
-    return () => {
-      window.removeEventListener('resize', checkScreenSize);
-      setButtonsPosition('bottom'); // Reset to bottom when component unmounts
-    };
-  }, [setButtonsPosition]);
 
   // State for search parameters
   const [searchParams, setSearchParams] = useState({
@@ -179,20 +158,20 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
             // Only include params that need to be fixed
             ...(query.checkIn &&
               !validateDateString(query.checkIn) && {
-                checkIn: params.checkInDate,
-              }),
+              checkIn: params.checkInDate,
+            }),
             ...(query.checkOut &&
               !validateDateString(query.checkOut) && {
-                checkOut: params.checkOutDate,
-              }),
+              checkOut: params.checkOutDate,
+            }),
             ...(query.rooms &&
               isNaN(parseInt(String(query.rooms))) && {
-                rooms: params.roomCount,
-              }),
+              rooms: params.roomCount,
+            }),
             ...(query.guests &&
               isNaN(parseInt(String(query.guests))) && {
-                guests: params.guestCount,
-              }),
+              guests: params.guestCount,
+            }),
           },
         },
         undefined,
