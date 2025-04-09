@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { NewsContentItem } from '@/types/content';
 import MainLayout from '@/components/layouts/MainLayout';

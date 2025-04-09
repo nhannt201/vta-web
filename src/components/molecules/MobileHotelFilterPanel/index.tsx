@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import FilterPanel, { FilterValues } from '@/components/molecules/FilterPanel';
 import { Dispatch, SetStateAction } from 'react';

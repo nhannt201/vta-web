@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect } from 'react';
 import { ShareIcon, PhoneIcon } from '@heroicons/react/24/outline';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';

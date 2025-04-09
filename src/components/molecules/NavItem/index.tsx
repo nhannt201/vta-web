@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -13,11 +14,10 @@ const NavItem = ({ href, label, isActive = false }: NavItemProps) => {
     <motion.li whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
       <Link
         href={href}
-        className={`px-3 py-2 text-sm font-medium rounded-md transition-colors relative ${
-          isActive
+        className={`px-3 py-2 text-sm font-medium rounded-md transition-colors relative ${isActive
             ? 'text-white'
             : 'text-gray-300 hover:text-white hover:bg-gray-800'
-        }`}
+          }`}
       >
         {label}
         {isActive && (

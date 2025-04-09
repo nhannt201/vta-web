@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect } from 'react';
 import {
   FireIcon,
@@ -80,11 +81,10 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
           {/* Hot News */}
           <button
             onClick={() => onCategoryChange('Tin hot')}
-            className={`flex flex-col items-center justify-center text-xs ${
-              activeCategory === 'Tin hot'
+            className={`flex flex-col items-center justify-center text-xs ${activeCategory === 'Tin hot'
                 ? 'text-blue-400'
                 : 'text-gray-300 hover:text-white'
-            } transition-colors`}
+              } transition-colors`}
           >
             <FireIcon className="h-5 w-5 mb-1" />
             <span>Tin hot</span>
@@ -93,11 +93,10 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
           {/* Categories Button */}
           <button
             onClick={() => setIsCategoryModalOpen(true)}
-            className={`flex flex-col items-center justify-center text-xs ${
-              activeCategory !== 'Tin hot'
+            className={`flex flex-col items-center justify-center text-xs ${activeCategory !== 'Tin hot'
                 ? 'text-blue-400'
                 : 'text-gray-300 hover:text-white'
-            } transition-colors`}
+              } transition-colors`}
           >
             <Squares2X2Icon className="h-5 w-5 mb-1" />
             <span>Danh mục</span>
@@ -128,11 +127,10 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
                 <button
                   key={category}
                   onClick={() => handleCategorySelect(category)}
-                  className={`p-3 rounded-lg text-left transition-all ${
-                    activeCategory === category
+                  className={`p-3 rounded-lg text-left transition-all ${activeCategory === category
                       ? 'bg-blue-600 text-white'
                       : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
-                  }`}
+                    }`}
                 >
                   <span className="font-medium">{category}</span>
                 </button>

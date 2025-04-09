@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
@@ -186,9 +187,9 @@ export const VectorMapAnimation = ({
       animate={
         animate
           ? {
-              scale: [1, 1.02, 1],
-              opacity: [opacity, opacity * 1.5, opacity],
-            }
+            scale: [1, 1.02, 1],
+            opacity: [opacity, opacity * 1.5, opacity],
+          }
           : {}
       }
       transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}

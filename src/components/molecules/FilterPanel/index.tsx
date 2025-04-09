@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { StarIcon } from '@heroicons/react/24/solid';
@@ -20,8 +21,8 @@ interface FilterPanelProps {
   // From HotelSearchTemplate
   filters: FilterValues;
   setFilters:
-    | Dispatch<SetStateAction<FilterValues>>
-    | ((filters: FilterValues) => void);
+  | Dispatch<SetStateAction<FilterValues>>
+  | ((filters: FilterValues) => void);
   allAmenities: string[];
   availableAccommodationTypes?: AccommodationType[]; // Optional prop to override default types
   minPrice: number;
@@ -137,11 +138,10 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               <button
                 key={type.id}
                 onClick={() => toggleAccommodationType(type.id)}
-                className={`flex items-center px-2.5 py-1.5 rounded-lg border text-xs ${
-                  filters.accommodationTypes.includes(type.id)
+                className={`flex items-center px-2.5 py-1.5 rounded-lg border text-xs ${filters.accommodationTypes.includes(type.id)
                     ? 'bg-blue-50 border-blue-500 text-blue-700'
                     : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-                }`}
+                  }`}
               >
                 {type.name}
               </button>
@@ -157,11 +157,10 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
               <button
                 key={star}
                 onClick={() => toggleStar(star)}
-                className={`flex items-center px-2.5 py-1.5 rounded-lg border ${
-                  filters.stars.includes(star)
+                className={`flex items-center px-2.5 py-1.5 rounded-lg border ${filters.stars.includes(star)
                     ? 'bg-blue-50 border-blue-500 text-blue-700'
                     : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-                }`}
+                  }`}
               >
                 <span className="mr-1 text-xs">{star}</span>
                 <StarIcon className="h-3 w-3 text-yellow-400" />

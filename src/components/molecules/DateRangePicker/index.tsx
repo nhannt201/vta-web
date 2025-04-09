@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CalendarDaysIcon } from '@heroicons/react/24/outline';
 import { formStyles } from '@/styles/formStyles';
@@ -174,9 +175,8 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     }
 
     if (startDate && !endDate) {
-      return `${formatDisplayDate(startDate)} - ${
-        selectionState === 'end' ? 'Chọn ngày về' : ''
-      }`;
+      return `${formatDisplayDate(startDate)} - ${selectionState === 'end' ? 'Chọn ngày về' : ''
+        }`;
     }
 
     return `${formatDisplayDate(startDate)} - ${formatDisplayDate(endDate)}`;

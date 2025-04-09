@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   ChevronDownIcon,
@@ -171,9 +172,8 @@ const AirportInput: React.FC<AirportInputProps> = ({
             autoComplete="off"
           />
           <ChevronDownIcon
-            className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
-              showSuggestions ? 'rotate-180' : ''
-            }`}
+            className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${showSuggestions ? 'rotate-180' : ''
+              }`}
           />
         </div>
 
@@ -187,9 +187,8 @@ const AirportInput: React.FC<AirportInputProps> = ({
               {getFilteredAirports().map(airport => (
                 <div
                   key={airport.code}
-                  className={`airport-item p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${
-                    isAirportSelected(airport) ? 'bg-blue-50' : ''
-                  }`}
+                  className={`airport-item p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${isAirportSelected(airport) ? 'bg-blue-50' : ''
+                    }`}
                   onClick={() => handleSelectAirport(airport)}
                 >
                   <div className="font-medium text-xs sm:text-sm">

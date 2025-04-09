@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import { ContentItem, HotelContent } from '@/types/content';
 import HotelDetailPage from './HotelDetailTemplate';

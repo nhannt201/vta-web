@@ -1,3 +1,4 @@
+'use client';
 import React, { useEffect, useRef } from 'react';
 import MainLayout from '@/components/layouts/MainLayout';
 import { newsItems } from '@/data/mock/news';

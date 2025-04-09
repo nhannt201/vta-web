@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
@@ -166,9 +167,8 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           aria-label="Đổi điểm đi - điểm đến"
         >
           <ArrowsRightLeftIcon
-            className={`h-3.5 w-3.5 text-blue-600 transition-transform duration-300 ${
-              isSwapping ? 'rotate-180' : ''
-            }`}
+            className={`h-3.5 w-3.5 text-blue-600 transition-transform duration-300 ${isSwapping ? 'rotate-180' : ''
+              }`}
           />
         </button>
 

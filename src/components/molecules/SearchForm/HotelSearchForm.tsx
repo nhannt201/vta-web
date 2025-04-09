@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
-import { useRouter } from 'next/router';
+'use client';
+import React from 'react';
+import { useRouter } from 'next/navigation';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import { format } from 'date-fns';
@@ -26,56 +27,6 @@ const HotelSearchForm: React.FC = () => {
     setGuests,
   } = useSearchForm();
 
-  // Check URL for query parameters on component mount
-  useEffect(() => {
-    // Parse query parameters from URL if available
-    if (router.isReady) {
-      const {
-        q,
-        checkIn,
-        checkOut,
-        rooms: roomsParam,
-        guests: guestsParam,
-      } = router.query;
-
-      if (typeof q === 'string' && q) {
-        setHotelLocation(q);
-      }
-
-      if (typeof checkIn === 'string' && checkIn) {
-        try {
-          setCheckInDate(new Date(checkIn));
-        } catch {
-          console.warn('Invalid checkIn date format in URL');
-        }
-      }
-
-      if (typeof checkOut === 'string' && checkOut) {
-        try {
-          setCheckOutDate(new Date(checkOut));
-        } catch {
-          console.warn('Invalid checkOut date format in URL');
-        }
-      }
-
-      if (typeof roomsParam === 'string' && !isNaN(parseInt(roomsParam))) {
-        setRooms(parseInt(roomsParam));
-      }
-
-      if (typeof guestsParam === 'string' && !isNaN(parseInt(guestsParam))) {
-        setGuests(parseInt(guestsParam));
-      }
-    }
-  }, [
-    router.isReady,
-    router.query,
-    setCheckInDate,
-    setCheckOutDate,
-    setGuests,
-    setHotelLocation,
-    setRooms,
-  ]);
-
   // Handle date changes
   const handleHotelDateChange = (checkIn: Date, checkOut?: Date) => {
     setCheckInDate(checkIn);
@@ -98,21 +49,20 @@ const HotelSearchForm: React.FC = () => {
     }
   };
 
-  // Form submit handler - now uses query parameters instead of localStorage
+  // Form submit handler - use URL string for navigation
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
     // Navigate with query params in the URL
-    router.push({
-      pathname: '/khach-san',
-      query: {
-        q: hotelLocation,
-        checkIn: format(checkInDate, 'yyyy-MM-dd'),
-        checkOut: format(checkOutDate, 'yyyy-MM-dd'),
-        rooms,
-        guests,
-      },
-    });
+    const queryString = new URLSearchParams({
+      q: hotelLocation,
+      checkIn: format(checkInDate, 'yyyy-MM-dd'),
+      checkOut: format(checkOutDate, 'yyyy-MM-dd'),
+      rooms: rooms.toString(),
+      guests: guests.toString(),
+    }).toString();
+
+    router.push(`/khach-san?${queryString}`);
   };
 
   return (

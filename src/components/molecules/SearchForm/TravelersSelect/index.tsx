@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { UserGroupIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import { formStyles, counterButtonStyles } from '@/styles/formStyles';
@@ -94,9 +95,8 @@ const TravelersSelect: React.FC<TravelersSelectProps> = ({
 
           <span>{`${localTravelers} du khách`}</span>
           <ChevronDownIcon
-            className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
-              isOpen ? 'rotate-180' : ''
-            }`}
+            className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${isOpen ? 'rotate-180' : ''
+              }`}
           />
         </div>
 
@@ -166,11 +166,10 @@ const TravelersSelect: React.FC<TravelersSelectProps> = ({
               <div className="flex items-center space-x-3">
                 <button
                   type="button"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                    localTravelers <= 1
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${localTravelers <= 1
                       ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                       : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                  }`}
+                    }`}
                   onClick={() => handleTravelerChange(-1)}
                   disabled={localTravelers <= 1}
                 >
@@ -181,11 +180,10 @@ const TravelersSelect: React.FC<TravelersSelectProps> = ({
                 </span>
                 <button
                   type="button"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                    localTravelers >= maxTravelers
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${localTravelers >= maxTravelers
                       ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                       : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                  }`}
+                    }`}
                   onClick={() => handleTravelerChange(1)}
                   disabled={localTravelers >= maxTravelers}
                 >

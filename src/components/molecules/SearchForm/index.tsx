@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -64,10 +65,9 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
   // Generate tab button class based on active state
   const getTabClass = (type: 'flight' | 'hotel' | 'tour') => {
     return `relative py-1.5 sm:py-2 px-2 sm:px-4 md:px-5 font-medium text-[10px] sm:text-xs rounded-xl transition-all duration-200 flex-1 
-      ${
-        searchType === type
-          ? `bg-blue-600 text-white shadow-md`
-          : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
+      ${searchType === type
+        ? `bg-blue-600 text-white shadow-md`
+        : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
       }`;
   };
 

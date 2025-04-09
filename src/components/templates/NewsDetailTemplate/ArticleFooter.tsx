@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import Link from 'next/link';
 import { TagIcon, ShareIcon } from '@heroicons/react/24/outline';

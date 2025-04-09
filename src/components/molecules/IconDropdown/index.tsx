@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import Dropdown from '@/components/atoms/Dropdown';
@@ -29,9 +30,8 @@ const IconDropdown: React.FC<IconDropdownProps> = ({
       </div>
       <span className="block truncate">{value}</span>
       <ChevronDownIcon
-        className={`h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
-          isOpen ? 'rotate-180' : ''
-        }`}
+        className={`h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 transition-transform ${isOpen ? 'rotate-180' : ''
+          }`}
       />
     </div>
   );

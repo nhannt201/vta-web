@@ -1,9 +1,49 @@
+'use client';
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Paragraph } from '../../atoms/Typography';
 import { siteConfig } from '../../../config/site';
-import { paymentPartners } from '../PartnersSections';
+
+
+
+
+// Define interface for payment partner
+export interface PaymentPartner {
+  id: string;
+  name: string;
+  logo: string;
+}
+
+// New payment partners data - exported for Footer use only
+export const paymentPartners: PaymentPartner[] = [
+  {
+    id: 'visa',
+    name: 'Visa',
+    logo: '/images/payments/visa.svg',
+  },
+  {
+    id: 'mastercard',
+    name: 'Mastercard',
+    logo: '/images/payments/mastercard.svg',
+  },
+  {
+    id: 'paypal',
+    name: 'PayPal',
+    logo: '/images/payments/paypal.svg',
+  },
+  {
+    id: 'momo',
+    name: 'MoMo',
+    logo: '/images/payments/momo.webp',
+  },
+  {
+    id: 'vnpay',
+    name: 'VNPay',
+    logo: '/images/payments/vnpay.jpg',
+  },
+];
+
 
 // Compact social media icons with slash separators
 const SocialIconsInline = () => {

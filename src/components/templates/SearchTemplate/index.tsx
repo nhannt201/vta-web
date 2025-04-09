@@ -1,3 +1,4 @@
+'use client';
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
@@ -201,21 +202,19 @@ const SearchTemplate: NextPage = () => {
                 {/* Filters */}
                 <div className="mt-4 flex space-x-2">
                   <button
-                    className={`px-4 py-2 rounded-full ${
-                      activeFilter === 'all'
+                    className={`px-4 py-2 rounded-full ${activeFilter === 'all'
                         ? 'bg-blue-600 text-white'
                         : 'bg-gray-100 text-gray-700'
-                    }`}
+                      }`}
                     onClick={() => setActiveFilter('all')}
                   >
                     Tất cả ({searchResults.length})
                   </button>
                   <button
-                    className={`px-4 py-2 rounded-full ${
-                      activeFilter === 'flight'
+                    className={`px-4 py-2 rounded-full ${activeFilter === 'flight'
                         ? 'bg-blue-600 text-white'
                         : 'bg-gray-100 text-gray-700'
-                    }`}
+                      }`}
                     onClick={() => setActiveFilter('flight')}
                   >
                     Vé máy bay (
@@ -226,11 +225,10 @@ const SearchTemplate: NextPage = () => {
                     )
                   </button>
                   <button
-                    className={`px-4 py-2 rounded-full ${
-                      activeFilter === 'hotel'
+                    className={`px-4 py-2 rounded-full ${activeFilter === 'hotel'
                         ? 'bg-blue-600 text-white'
                         : 'bg-gray-100 text-gray-700'
-                    }`}
+                      }`}
                     onClick={() => setActiveFilter('hotel')}
                   >
                     Khách sạn (
@@ -238,11 +236,10 @@ const SearchTemplate: NextPage = () => {
                     )
                   </button>
                   <button
-                    className={`px-4 py-2 rounded-full ${
-                      activeFilter === 'tour'
+                    className={`px-4 py-2 rounded-full ${activeFilter === 'tour'
                         ? 'bg-blue-600 text-white'
                         : 'bg-gray-100 text-gray-700'
-                    }`}
+                      }`}
                     onClick={() => setActiveFilter('tour')}
                   >
                     Tour du lịch (

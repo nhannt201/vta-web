@@ -1,35 +1,8 @@
+'use client';
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { airlines } from '@/config/site';
 
-// New payment partners data - exported for Footer use only
-export const paymentPartners = [
-  {
-    id: 'visa',
-    name: 'Visa',
-    logo: '/images/payments/visa.svg',
-  },
-  {
-    id: 'mastercard',
-    name: 'Mastercard',
-    logo: '/images/payments/mastercard.svg',
-  },
-  {
-    id: 'paypal',
-    name: 'PayPal',
-    logo: '/images/payments/paypal.svg',
-  },
-  {
-    id: 'momo',
-    name: 'MoMo',
-    logo: '/images/payments/momo.webp',
-  },
-  {
-    id: 'vnpay',
-    name: 'VNPay',
-    logo: '/images/payments/vnpay.jpg',
-  },
-];
 
 // Autoscrolling partners row with infinite loop effect
 const AutoScrollingPartners = ({

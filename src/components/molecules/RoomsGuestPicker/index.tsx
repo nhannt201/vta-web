@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { UserGroupIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import useModalStore from '@/store/useModalStore';
@@ -205,11 +206,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
             <div className="flex items-center space-x-3">
               <button
                 type="button"
-                className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  localRooms <= 1
+                className={`w-8 h-8 rounded-full flex items-center justify-center ${localRooms <= 1
                     ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                     : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                }`}
+                  }`}
                 onClick={() => handleRoomChange(-1)}
                 disabled={localRooms <= 1}
               >
@@ -220,11 +220,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               </span>
               <button
                 type="button"
-                className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  localRooms >= maxRooms
+                className={`w-8 h-8 rounded-full flex items-center justify-center ${localRooms >= maxRooms
                     ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                     : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                }`}
+                  }`}
                 onClick={() => handleRoomChange(1)}
                 disabled={localRooms >= maxRooms}
               >
@@ -246,11 +245,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
             <div className="flex items-center space-x-3">
               <button
                 type="button"
-                className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  localGuests <= Math.max(minGuests, localRooms)
+                className={`w-8 h-8 rounded-full flex items-center justify-center ${localGuests <= Math.max(minGuests, localRooms)
                     ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                     : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                }`}
+                  }`}
                 onClick={() => handleGuestChange(-1)}
                 disabled={localGuests <= Math.max(minGuests, localRooms)}
               >
@@ -261,11 +259,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               </span>
               <button
                 type="button"
-                className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  localGuests >= maxGuests
+                className={`w-8 h-8 rounded-full flex items-center justify-center ${localGuests >= maxGuests
                     ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                     : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                }`}
+                  }`}
                 onClick={() => handleGuestChange(1)}
                 disabled={localGuests >= maxGuests}
               >
@@ -321,11 +318,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
             <div className="flex items-center">
               <button
                 type="button"
-                className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  localRooms <= 1
+                className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${localRooms <= 1
                     ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                     : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                }`}
+                  }`}
                 onClick={() => handleRoomChange(-1)}
                 disabled={localRooms <= 1}
               >
@@ -336,11 +332,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               </span>
               <button
                 type="button"
-                className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  localRooms >= maxRooms
+                className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${localRooms >= maxRooms
                     ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                     : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                }`}
+                  }`}
                 onClick={() => handleRoomChange(1)}
                 disabled={localRooms >= maxRooms}
               >
@@ -357,11 +352,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
             <div className="flex items-center">
               <button
                 type="button"
-                className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  localGuests <= Math.max(minGuests, localRooms)
+                className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${localGuests <= Math.max(minGuests, localRooms)
                     ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                     : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                }`}
+                  }`}
                 onClick={() => handleGuestChange(-1)}
                 disabled={localGuests <= Math.max(minGuests, localRooms)}
               >
@@ -372,11 +366,10 @@ const RoomsGuestPicker: React.FC<RoomsGuestPickerProps> = ({
               </span>
               <button
                 type="button"
-                className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
-                  localGuests >= maxGuests
+                className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${localGuests >= maxGuests
                     ? 'text-gray-300 cursor-not-allowed border border-gray-200'
                     : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                }`}
+                  }`}
                 onClick={() => handleGuestChange(1)}
                 disabled={localGuests >= maxGuests}
               >

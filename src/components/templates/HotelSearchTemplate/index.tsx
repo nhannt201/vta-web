@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
@@ -406,12 +407,12 @@ const HotelSearchTemplate = () => {
                 <p className="text-base font-medium text-gray-700">
                   {appliedSearchTerm
                     ? // Case 1: Has search term
-                      `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
+                    `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
                     : activeFilterCount > 0
                       ? // Case 2: No search term but has active filters
-                        `Đã lọc: tìm thấy ${filteredHotels.length} khách sạn phù hợp`
+                      `Đã lọc: tìm thấy ${filteredHotels.length} khách sạn phù hợp`
                       : // Case 3: No search term and no filters
-                        `Có ${filteredHotels.length} khách sạn mới cập nhật`}
+                      `Có ${filteredHotels.length} khách sạn mới cập nhật`}
                 </p>
               </div>
             </div>

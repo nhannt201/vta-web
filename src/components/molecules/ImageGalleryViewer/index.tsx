@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { createPortal } from 'react-dom';
@@ -195,11 +196,10 @@ const ImageGalleryViewer: React.FC<ImageGalleryViewerProps> = ({
                 <button
                   key={index}
                   onClick={() => setCurrentIndex(index)}
-                  className={`h-10 sm:h-12 md:h-16 w-14 sm:w-16 md:w-24 flex-shrink-0 rounded-md overflow-hidden border-2 transition-colors ${
-                    currentIndex === index
+                  className={`h-10 sm:h-12 md:h-16 w-14 sm:w-16 md:w-24 flex-shrink-0 rounded-md overflow-hidden border-2 transition-colors ${currentIndex === index
                       ? 'border-white'
                       : 'border-transparent opacity-60 hover:opacity-100'
-                  }`}
+                    }`}
                   aria-label={`View image ${index + 1}`}
                   aria-current={currentIndex === index ? 'true' : 'false'}
                 >

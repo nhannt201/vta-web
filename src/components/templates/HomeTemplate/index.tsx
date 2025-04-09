@@ -1,3 +1,4 @@
+'use client';
 import React, { useEffect } from 'react';
 import HeroSection from '../../organisms/HeroSection';
 import TrustSection from '../../organisms/TrustSection';

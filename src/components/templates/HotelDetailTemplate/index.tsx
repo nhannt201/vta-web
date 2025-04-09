@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, JSX } from 'react';
 import { useRouter } from 'next/router';
 import { HotelContent } from '@/types/content';

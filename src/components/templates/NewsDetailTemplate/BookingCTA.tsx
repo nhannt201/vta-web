@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import Link from 'next/link';
 import {
@@ -19,15 +20,13 @@ const BookingCTA: React.FC<BookingCTAProps> = ({
 }) => {
   return (
     <div
-      className={`bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200 ${
-        compact ? 'p-4' : 'p-6'
-      }`}
+      className={`bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200 ${compact ? 'p-4' : 'p-6'
+        }`}
     >
       <div>
         <h3
-          className={`font-bold ${
-            compact ? 'text-lg' : 'text-xl'
-          } mb-2 text-blue-700`}
+          className={`font-bold ${compact ? 'text-lg' : 'text-xl'
+            } mb-2 text-blue-700`}
         >
           {title}
         </h3>
@@ -36,9 +35,8 @@ const BookingCTA: React.FC<BookingCTAProps> = ({
         </p>
 
         <div
-          className={`grid ${
-            compact ? 'grid-cols-1 gap-2' : 'grid-cols-1 md:grid-cols-3 gap-3'
-          }`}
+          className={`grid ${compact ? 'grid-cols-1 gap-2' : 'grid-cols-1 md:grid-cols-3 gap-3'
+            }`}
         >
           <Link
             href="/tickets"
