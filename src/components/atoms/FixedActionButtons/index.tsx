@@ -423,7 +423,7 @@ const FixedActionButtons: React.FC = () => {
         {/* Main contact button with dynamic icon and pulse effect */}
         <motion.button
           onClick={toggleContactPanel}
-          className="relative z-[1000] rounded-full bg-blue-600 p-4 sm:p-3.5 text-white shadow-lg flex items-center justify-center touch-manipulation"
+          className="cursor-pointer relative z-[1000] rounded-full bg-blue-600 p-4 sm:p-3.5 text-white shadow-lg flex items-center justify-center touch-manipulation"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
           initial={{ scale: 0.8, opacity: 0 }}

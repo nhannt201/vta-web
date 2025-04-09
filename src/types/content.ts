@@ -1,4 +1,4 @@
-export type ContentType = 'hotel' | 'news';
+export type ContentType = 'hotel' | 'news' | 'tour';
 
 export interface BaseContent {
   id: string | number;
@@ -66,4 +66,66 @@ export interface NewsContentItem extends BaseContent {
   isHot?: boolean; // New property to mark news as "hot"
 }
 
-export type ContentItem = HotelContent | NewsContentItem;
+export interface TourItineraryDay {
+  day: number;
+  title: string;
+  description: string;
+  meals: {
+    breakfast: boolean;
+    lunch: boolean;
+    dinner: boolean;
+  };
+  activities: string[];
+  accommodation: string;
+  transportInfo?: string;
+  detailedContent?: string; // Can contain HTML for rich formatting
+}
+
+export interface TourAdditionalFee {
+  name: string;
+  description: string;
+  amount: number;
+  isOptional: boolean;
+  currency: string;
+}
+
+export interface TourContent extends BaseContent {
+  starRating: number; // Quality rating of the tour (not the same as hotel stars)
+  tourType: string[]; // City tour, Adventure, Cultural, Beach, etc.
+  transportationType: string[]; // Plane, Bus, Train, Boat, etc.
+  duration: {
+    days: number;
+    nights: number;
+  };
+  departureLocations: string[]; // Where the tour starts from
+  tourCapacity: number; // Number of available seats
+  departureDates: string[]; // List of departure dates
+  returnDates: string[]; // List of return dates
+  price: number;
+  priceIncludes: string[];
+  priceExcludes: string[];
+  itinerary: TourItineraryDay[];
+  highlights: string[];
+  additionalFees: TourAdditionalFee[];
+  regulations: {
+    cancellationPolicy: string;
+    paymentPolicy: string;
+    childrenPolicy: string;
+    otherPolicies?: string[];
+  };
+  discount?: number; // Percentage discount if applicable
+  overview: string; // Tour overview can contain HTML
+  groupSize: {
+    min: number;
+    max: number;
+  };
+  pickupLocations?: string[]; // Specific pickup points
+  tourGuide: {
+    language: string[];
+    included: boolean;
+  };
+  isPromoted?: boolean; // Featured tour
+  images: string[]; // Array of image URLs for the tour
+}
+
+export type ContentItem = HotelContent | NewsContentItem | TourContent;

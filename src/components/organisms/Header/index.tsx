@@ -362,7 +362,7 @@ const Header = () => {
                   />
                   <button
                     type="submit"
-                    className={`bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center search-button ${searchClasses.button}`}
+                    className={`cursor-pointer bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center search-button ${searchClasses.button}`}
                   >
                     <MagnifyingGlassIcon className={searchClasses.icon} />
                   </button>

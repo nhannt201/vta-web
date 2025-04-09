@@ -1,9 +1,10 @@
 import { ContentItem } from '@/types/content';
 import { mockHotelData } from './mock/hotels';
 import { newsItems } from './mock/news';
+import { mockTourData } from './mock/tours';
 
 // Combine all mock data into a single array
-export const mockData: ContentItem[] = [...mockHotelData, ...newsItems];
+export const mockData: ContentItem[] = [...mockHotelData, ...newsItems, ...mockTourData];
 
 // Helper function to find content by slug
 export function findContentBySlug(slug: string[]): ContentItem | null {
