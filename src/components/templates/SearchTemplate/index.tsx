@@ -1,14 +1,9 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { NextPage } from 'next';
-import { useRouter } from 'next/router';
-import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Title, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { siteConfig } from '@/config/site';
 
 // Mock data for search results
 const mockFlights = [
@@ -93,21 +88,11 @@ interface SearchResultItem {
   type: 'flight' | 'hotel' | 'tour';
 }
 
-const SearchTemplate: NextPage = () => {
-  const router = useRouter();
-  const { q } = router.query;
-  const [query, setQuery] = useState<string>('');
+const SearchTemplate = ({ query }: { query: string }) => {
   const [searchResults, setSearchResults] = useState<SearchResultItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<
     'all' | 'flight' | 'hotel' | 'tour'
   >('all');
-
-  // Set query from URL
-  useEffect(() => {
-    if (typeof q === 'string') {
-      setQuery(q);
-    }
-  }, [q]);
 
   // Perform search (mock)
   useEffect(() => {
@@ -122,7 +107,7 @@ const SearchTemplate: NextPage = () => {
       item =>
         item.title.toLowerCase().includes(lowerQuery) ||
         item.description.toLowerCase().includes(lowerQuery),
-    ) as SearchResultItem[]; // Type assertion to fix the error
+    ) as SearchResultItem[];
 
     setSearchResults(results);
   }, [query]);
@@ -132,12 +117,6 @@ const SearchTemplate: NextPage = () => {
     activeFilter === 'all'
       ? searchResults
       : searchResults.filter(item => item.type === activeFilter);
-
-  // Handle search form submit
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    router.push(`/tim-kiem?q=${encodeURIComponent(query)}`);
-  };
 
   // Get title for result type
   const getTypeTitle = (type: string): string => {
@@ -155,39 +134,8 @@ const SearchTemplate: NextPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Head>
-        <title>{`Kết quả tìm kiếm: ${query} - ${siteConfig.name}`}</title>
-        <meta
-          name="description"
-          content={`Kết quả tìm kiếm cho "${query}" tại Vietnam Tickets`}
-        />
-      </Head>
-
       <main className="flex-grow pt-24 pb-16">
         <div className="container mx-auto px-4">
-          {/* Search form */}
-          <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-            <form onSubmit={handleSearch} className="flex">
-              <div className="relative flex-grow">
-                <input
-                  type="text"
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                  placeholder="Tìm kiếm vé máy bay, khách sạn, tour du lịch..."
-                  className="w-full pl-4 pr-10 py-3 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <Button
-                type="submit"
-                variant="primary"
-                className="rounded-l-none rounded-r-lg bg-blue-600 px-4 hover:bg-blue-700 transition-colors"
-              >
-                <MagnifyingGlassIcon className="h-5 w-5 text-white" />
-              </Button>
-            </form>
-          </div>
-
           {/* Search results */}
           {query ? (
             <>
@@ -203,8 +151,8 @@ const SearchTemplate: NextPage = () => {
                 <div className="mt-4 flex space-x-2">
                   <button
                     className={`px-4 py-2 rounded-full ${activeFilter === 'all'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-100 text-gray-700'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700'
                       }`}
                     onClick={() => setActiveFilter('all')}
                   >
@@ -212,8 +160,8 @@ const SearchTemplate: NextPage = () => {
                   </button>
                   <button
                     className={`px-4 py-2 rounded-full ${activeFilter === 'flight'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-100 text-gray-700'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700'
                       }`}
                     onClick={() => setActiveFilter('flight')}
                   >
@@ -226,8 +174,8 @@ const SearchTemplate: NextPage = () => {
                   </button>
                   <button
                     className={`px-4 py-2 rounded-full ${activeFilter === 'hotel'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-100 text-gray-700'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700'
                       }`}
                     onClick={() => setActiveFilter('hotel')}
                   >
@@ -237,8 +185,8 @@ const SearchTemplate: NextPage = () => {
                   </button>
                   <button
                     className={`px-4 py-2 rounded-full ${activeFilter === 'tour'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-100 text-gray-700'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700'
                       }`}
                     onClick={() => setActiveFilter('tour')}
                   >

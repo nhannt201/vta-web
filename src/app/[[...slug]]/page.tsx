@@ -7,9 +7,9 @@ import { notFound } from 'next/navigation';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 
 type Props = {
-    params: {
+    params: Promise<{
         slug?: string[];
-    };
+    }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

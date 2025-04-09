@@ -1,17 +1,10 @@
 'use client';
 import React from 'react';
 
-interface HotelCardSkeletonProps {
-  // Optional props for customization
-  className?: string;
-}
-
-const HotelCardSkeleton: React.FC<HotelCardSkeletonProps> = ({
-  className = '',
-}) => {
+const HotelCardSkeleton: React.FC = () => {
   return (
     <div
-      className={`bg-white rounded-xl shadow-md overflow-hidden animate-pulse ${className}`}
+      className={`bg-white rounded-xl shadow-md overflow-hidden animate-pulse`}
     >
       {/* Image skeleton with location overlay */}
       <div className="relative h-48">

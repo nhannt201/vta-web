@@ -6,7 +6,7 @@ import { mockHotelData } from '@/data/mock/hotels';
 import { HotelContent } from '@/types/content';
 import { format, addDays, isValid, parseISO } from 'date-fns';
 import HotelCard from '@/components/molecules/HotelCard';
-import HotelCardSkeleton from '@/components/molecules/HotelCardSkeleton';
+
 import FilterPanel, { FilterValues } from '@/components/molecules/FilterPanel';
 import ExploreStays from '@/components/templates/HotelDetailTemplate/ExploreStays';
 import SearchHotel from '@/components/templates/HotelSearchTemplate/SearchHotel';
@@ -14,6 +14,13 @@ import HotelPreviewModal from '@/components/molecules/HotelPreviewModal';
 import useModalStore from '@/store/useModalStore';
 import MobileHotelBottomNav from '@/components/molecules/MobileHotelBottomNav';
 import { accommodationTypes } from '@/config/site';
+import dynamic from 'next/dynamic';
+
+const HotelCardSkeleton = dynamic(
+  () => import('@/components/molecules/HotelCardSkeleton'),
+  { ssr: false }
+);
+
 
 // Default search parameters
 const DEFAULT_SEARCH_PARAMS = {
