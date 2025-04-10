@@ -6,7 +6,7 @@ import { mockTourData } from '@/data/mock/tours';
 import { TourContent } from '@/types/content';
 import { format, addDays, isValid, parseISO } from 'date-fns';
 import TourCard from '@/components/molecules/TourCard';
-import TourFilterPanel, { TourFilterValues, tourTypes, transportationTypes } from '@/components/molecules/TourFilterPanel';
+import TourFilterPanel, { TourFilterValues } from '@/components/molecules/TourFilterPanel';
 import ExploreTours from '@/components/templates/TourSearchTemplate/ExploreTours';
 import SearchTour from '@/components/templates/TourSearchTemplate/SearchTour';
 import TourPreviewModal from '@/components/molecules/TourPreviewModal';
@@ -202,7 +202,22 @@ const TourSearchTemplate = () => {
         setTimeout(() => {
             setLoading(false);
         }, 300);
-    };// Filtering logic for tours
+    };
+
+    // Đếm số lượng filter đang áp dụng
+    const getActiveFilterCount = () => {
+        let count = 0;
+        if (filters.stars.length > 0) count++;
+        if (filters.tourTypes.length > 0) count++;
+        if (filters.transportationTypes.length > 0) count++;
+        if (filters.priceRange[0] > minPrice || filters.priceRange[1] < maxPrice) count++;
+        if (filters.duration !== null) count++;
+        return count;
+    };
+
+    const activeFilterCount = getActiveFilterCount();
+
+    // Filtering logic for tours
     const getFilteredTours = () => {
         return tours.filter(tour => {
             // Search term filtering - uses applied search term
@@ -275,32 +290,42 @@ const TourSearchTemplate = () => {
             // Check if tour has enough capacity for travelers
             const hasEnoughCapacity = tour.tourCapacity >= appliedSearchParams.travelers;
 
-            // Check if the tour's date range overlaps with the search date range
-            const tourHasValidDates = tour.departureDates.some(depDate => {
-                const departureDate = new Date(depDate);
-                // Find the corresponding return date
-                const returnDateIndex = tour.departureDates.indexOf(depDate);
-                const returnDate = returnDateIndex >= 0 && returnDateIndex < tour.returnDates.length
-                    ? new Date(tour.returnDates[returnDateIndex])
-                    : null;
+            // Modify the date filtering logic to be less restrictive
+            // Only apply date filtering if search is explicitly performed or filters are active
+            const hasSearchFilters = appliedSearchTerm !== '' || getActiveFilterCount() > 0;
 
-                if (!returnDate) return false;
+            if (hasSearchFilters) {
+                // Check if the tour's date range overlaps with the search date range
+                const tourHasValidDates = tour.departureDates.some(depDate => {
+                    const departureDate = new Date(depDate);
+                    // Find the corresponding return date
+                    const returnDateIndex = tour.departureDates.indexOf(depDate);
+                    const returnDate = returnDateIndex >= 0 && returnDateIndex < tour.returnDates.length
+                        ? new Date(tour.returnDates[returnDateIndex])
+                        : null;
 
-                // Check if search dates overlap with tour dates
-                const searchStartDate = new Date(appliedSearchParams.startDate);
-                const searchEndDate = new Date(appliedSearchParams.endDate);
+                    if (!returnDate) return false;
 
-                // Tours typically have fixed dates, so we're checking if the search dates
-                // are close to or match the tour dates
-                return (
-                    Math.abs(departureDate.getTime() - searchStartDate.getTime()) <= 7 * 24 * 60 * 60 * 1000 &&
-                    Math.abs(returnDate.getTime() - searchEndDate.getTime()) <= 7 * 24 * 60 * 60 * 1000
-                );
-            });
+                    // Check if search dates overlap with tour dates
+                    const searchStartDate = new Date(appliedSearchParams.startDate);
+                    const searchEndDate = new Date(appliedSearchParams.endDate);
 
-            return hasEnoughCapacity && tourHasValidDates;
+                    // Make the date range check less restrictive
+                    return (
+                        Math.abs(departureDate.getTime() - searchStartDate.getTime()) <= 14 * 24 * 60 * 60 * 1000 &&
+                        Math.abs(returnDate.getTime() - searchEndDate.getTime()) <= 14 * 24 * 60 * 60 * 1000
+                    );
+                });
+
+                return hasEnoughCapacity && tourHasValidDates;
+            }
+
+            // If no search term or filters, just check capacity
+            return hasEnoughCapacity;
         });
-    }; const filteredTours = getFilteredTours();
+    };
+
+    const filteredTours = getFilteredTours();
 
     // Handle opening the preview modal
     const handleQuickView = (tour: TourContent) => {
@@ -350,19 +375,6 @@ const TourSearchTemplate = () => {
 
         router.replace(`/tour-du-lich?${params.toString()}`);
     };
-
-    // Đếm số lượng filter đang áp dụng
-    const getActiveFilterCount = () => {
-        let count = 0;
-        if (filters.stars.length > 0) count++;
-        if (filters.tourTypes.length > 0) count++;
-        if (filters.transportationTypes.length > 0) count++;
-        if (filters.priceRange[0] > minPrice || filters.priceRange[1] < maxPrice) count++;
-        if (filters.duration !== null) count++;
-        return count;
-    };
-
-    const activeFilterCount = getActiveFilterCount();
 
     return (
         <div className="min-h-screen">
