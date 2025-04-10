@@ -1,26 +1,21 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ChevronDownIcon,
   Bars3Icon,
   XMarkIcon,
   MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 import Logo from '../../atoms/Logo';
-import { mainNavItems } from '@/config/site';
 import useModalStore from '@/store/useModalStore';
 import MobileSearchModal from './MobileSearchModal';
-
-// Create a properly typed ref callback function
-type RefCallback<T> = (instance: T | null) => void;
+import DesktopNavigation from './DesktopNavigation';
+import MobileNavigation from './MobileNavigation';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [isSearchHovered, setIsSearchHovered] = useState(false);
@@ -28,9 +23,7 @@ const Header = () => {
   const [isTabletView, setIsTabletView] = useState(false);
   const [isShortScreen, setIsShortScreen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
-  const submenuTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchFormRef = useRef<HTMLFormElement>(null);
-  const menuItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const pathname = usePathname();
   const isHomePage = pathname === '/';
   const [isClient, setIsClient] = useState(false);
@@ -94,28 +87,6 @@ const Header = () => {
     };
   }, [isMobileMenuOpen, isSearchModalOpen, setModalOpen]);
 
-  const handleMouseEnter = (title: string) => {
-    if (submenuTimeoutRef.current) {
-      clearTimeout(submenuTimeoutRef.current);
-      submenuTimeoutRef.current = null;
-    }
-    setActiveSubmenu(title);
-  };
-
-  const handleMouseLeave = () => {
-    // Add a small delay before closing submenu to avoid accidental closing
-    submenuTimeoutRef.current = setTimeout(() => {
-      setActiveSubmenu(null);
-    }, 300);
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      window.location.href = `/tim-kiem?q=${encodeURIComponent(searchQuery)}`;
-    }
-  };
-
   const handleSearchMouseEnter = () => {
     setIsSearchHovered(true);
   };
@@ -132,58 +103,11 @@ const Header = () => {
     setIsSearchModalOpen(false);
   };
 
-  // Create a typed ref callback
-  const createRefCallback = (title: string): RefCallback<HTMLLIElement> => {
-    return element => {
-      menuItemRefs.current[title] = element;
-    };
-  };
-
-  // Calculate the number of columns for the submenu based on items
-  const getSubmenuColumnCount = (
-    submenu: (typeof mainNavItems)[0]['submenu'],
-  ) => {
-    if (!submenu) return 1;
-    // On mobile, just 1 column
-    if (isMobileView) return 1;
-    // On tablet, max 2 columns
-    if (isTabletView) return Math.min(submenu.length, 2);
-    // On desktop, max 4 columns
-    return Math.min(submenu.length, 4);
-  };
-
-  // Calculate submenu positioning to prevent overflow
-  const getSubmenuPosition = (title: string) => {
-    if (typeof window === 'undefined') return { left: 0 };
-
-    const menuItem = menuItemRefs.current[title];
-    if (!menuItem) return { left: 0 };
-
-    const rect = menuItem.getBoundingClientRect();
-    const menuItemCenter = rect.left + rect.width / 2;
-    const viewportWidth = window.innerWidth;
-    const submenu = mainNavItems.find(item => item.title === title)?.submenu;
-
-    if (!submenu) return { left: 0 };
-
-    const columns = getSubmenuColumnCount(submenu);
-    const submenuWidth = Math.min(columns * 200, viewportWidth - 40); // 40px margin
-
-    // Calculate initial position (centered under menu item)
-    let left = menuItemCenter - submenuWidth / 2;
-
-    // Adjust if the submenu would go off screen
-    if (left < 20) {
-      left = 20; // 20px from left edge
-    } else if (left + submenuWidth > viewportWidth - 20) {
-      left = viewportWidth - 20 - submenuWidth; // 20px from right edge
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      window.location.href = `/tim-kiem?q=${encodeURIComponent(searchQuery)}`;
     }
-
-    // Return the position relative to the menuItem
-    return {
-      left: left - rect.left,
-      width: submenuWidth,
-    };
   };
 
   // Determine if header should be transparent
@@ -191,7 +115,6 @@ const Header = () => {
   const isHeaderTransparent =
     isHomePage &&
     !isScrolled &&
-    !activeSubmenu &&
     !isMobileView &&
     !isTabletView &&
     !isSearchVisible &&
@@ -246,84 +169,7 @@ const Header = () => {
 
           {/* Desktop Navigation centered */}
           <div className="hidden lg:flex flex-grow justify-center">
-            <nav>
-              <ul className="flex space-x-1">
-                {mainNavItems.map(item => (
-                  <li
-                    key={item.title}
-                    className="relative"
-                    onMouseEnter={() => handleMouseEnter(item.title)}
-                    onMouseLeave={handleMouseLeave}
-                    ref={createRefCallback(item.title)}
-                  >
-                    <Link
-                      href={item.href}
-                      className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${activeSubmenu === item.title
-                        ? 'text-white'
-                        : 'text-gray-300 hover:text-white hover:bg-gray-800'
-                        }`}
-                    >
-                      {item.title}
-                      {item.submenu && (
-                        <ChevronDownIcon className="h-3 w-3 sm:h-4 sm:w-4 ml-0.5 sm:ml-1" />
-                      )}
-                    </Link>
-
-                    {/* Dropdown Menu - Enhanced with animations and better positioning */}
-                    <AnimatePresence>
-                      {item.submenu && activeSubmenu === item.title && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -5 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -5 }}
-                          transition={{ duration: 0.15 }}
-                          className="absolute mt-2 bg-white rounded-lg shadow-xl py-4 z-40 overflow-hidden border border-gray-100"
-                          style={getSubmenuPosition(item.title)}
-                          onMouseEnter={() => handleMouseEnter(item.title)}
-                          onMouseLeave={handleMouseLeave}
-                        >
-                          {/* Decorative arrow pointing to parent menu item */}
-                          <div className="absolute top-0 left-6 transform -translate-y-full">
-                            <div className="border-8 border-transparent border-b-white" />
-                          </div>
-
-                          <div
-                            className="grid gap-2 sm:gap-4 p-2 sm:p-4"
-                            style={{
-                              gridTemplateColumns: `repeat(${getSubmenuColumnCount(
-                                item.submenu,
-                              )}, minmax(160px, 1fr))`,
-                            }}
-                          >
-                            {item.submenu.map(submenu => (
-                              <div key={submenu.title} className="px-2">
-                                <Link href={submenu.href} className="block">
-                                  <h4 className="text-xs sm:text-sm font-bold text-gray-800 mb-1 sm:mb-2 pb-1 border-b border-gray-100 hover:text-blue-600 transition-colors">
-                                    {submenu.title}
-                                  </h4>
-                                </Link>
-                                <ul className="space-y-1">
-                                  {submenu.items.map(subItem => (
-                                    <li key={subItem.title}>
-                                      <Link
-                                        href={subItem.href}
-                                        className="block px-1.5 sm:px-2 py-0.5 sm:py-1 text-xs sm:text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 rounded-md transition-colors"
-                                      >
-                                        {subItem.title}
-                                      </Link>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <DesktopNavigation currentPath={pathname} />
           </div>
 
           {/* Mobile search button and desktop search */}
@@ -381,18 +227,7 @@ const Header = () => {
               exit={{ opacity: 0, height: 0 }}
               className="lg:hidden bg-gray-800 rounded-xl mt-2 mb-4 overflow-hidden shadow-xl"
             >
-              <nav className="pt-1 pb-3">
-                <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto divide-y divide-gray-700">
-                  {mainNavItems.map((item, index, filteredItems) => (
-                    <MobileMenuItem
-                      key={item.title}
-                      item={item}
-                      isFirst={index === 0}
-                      isLast={index === filteredItems.length - 1}
-                    />
-                  ))}
-                </ul>
-              </nav>
+              <MobileNavigation currentPath={pathname} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -404,74 +239,6 @@ const Header = () => {
         onClose={closeSearchModal}
       />
     </header>
-  );
-};
-
-// Component MenuItem cho mobile - improved styling
-const MobileMenuItem = ({
-  item,
-  isFirst = false,
-  isLast = false,
-}: {
-  item: (typeof mainNavItems)[0];
-  isFirst?: boolean;
-  isLast?: boolean;
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <li
-      className={`${isFirst ? 'pt-0' : ''
-        } ${isLast ? 'pb-0' : ''}`}
-    >
-      <div className="flex items-center justify-between px-4 py-3 h-auto text-gray-300">
-        <Link
-          href={item.href}
-          className="flex-grow hover:text-white font-medium text-sm sm:text-base py-1"
-        >
-          {item.title}
-        </Link>
-        {item.submenu && (
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="ml-1 sm:ml-2 p-1 flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 rounded-lg hover:bg-gray-700 submenu-toggle"
-            aria-label={isOpen ? 'Close submenu' : 'Open submenu'}
-          >
-            <ChevronDownIcon
-              className={`h-4 w-4 sm:h-5 sm:w-5 transform transition-transform ${isOpen ? 'rotate-180' : ''
-                }`}
-            />
-          </button>
-        )}
-      </div>
-
-      {item.submenu && isOpen && (
-        <div className="px-4 pb-3 pt-0 max-h-96 overflow-y-auto bg-gray-750">
-          {item.submenu.map(submenu => (
-            <div key={submenu.title} className="mb-3">
-              <Link
-                href={submenu.href}
-                className="block text-sm font-bold text-gray-300 uppercase tracking-wider mb-2 hover:text-blue-400 transition-colors"
-              >
-                {submenu.title}
-              </Link>
-              <ul className="space-y-2 pl-3 border-l border-gray-700">
-                {submenu.items.map(subItem => (
-                  <li key={subItem.title}>
-                    <Link
-                      href={subItem.href}
-                      className="block px-2 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
-                    >
-                      {subItem.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )}
-    </li>
   );
 };
 
