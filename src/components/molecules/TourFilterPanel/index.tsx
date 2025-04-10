@@ -49,6 +49,12 @@ interface TourFilterPanelProps {
     maxPrice: number;
     activeFilterCount: number;
     resetFilters: () => void;
+    onClose?: () => void;
+    showApplyButton?: boolean;
+    onApply?: () => void;
+    title?: string;
+    className?: string;
+    isMobileView?: boolean;
 }
 
 const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
@@ -58,6 +64,11 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
     maxPrice,
     activeFilterCount,
     resetFilters,
+    showApplyButton = false,
+    onApply,
+    className = '',
+    title = 'Bộ lọc tìm kiếm',
+    isMobileView = false,
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const panelRef = useRef<HTMLDivElement>(null);
@@ -163,39 +174,45 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
     };
 
     return (
-        <div ref={panelRef} className="bg-white rounded-xl shadow-md border border-gray-200">
-            {/* Filter header with toggle for mobile */}
-            <div
-                className="flex items-center justify-between p-4 border-b border-gray-200 cursor-pointer lg:cursor-default"
-                onClick={() => setIsOpen(!isOpen)}
-            >
-                <div className="flex items-center">
-                    <h2 className="text-lg font-semibold text-gray-800">Bộ lọc tìm kiếm</h2>
-                    {activeFilterCount > 0 && (
-                        <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                            {activeFilterCount}
-                        </span>
-                    )}
-                </div>
-                <button
-                    onClick={e => {
-                        e.stopPropagation();
-                        resetFilters();
-                    }}
-                    className="text-sm text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+        <div
+            ref={panelRef}
+            className={`bg-white ${isMobileView ? '' : 'rounded-lg shadow-md border border-gray-200'} ${className}`}
+        >
+            {/* Filter header with toggle for mobile - only show when not in mobile view */}
+            {!isMobileView && (
+                <div
+                    className="flex items-center justify-between p-4 border-b border-gray-200 cursor-pointer lg:cursor-default"
+                    onClick={() => setIsOpen(!isOpen)}
                 >
-                    Đặt lại
-                </button>
-            </div>
+                    <div className="flex items-center">
+                        <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
+                        {activeFilterCount > 0 && (
+                            <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                {activeFilterCount}
+                            </span>
+                        )}
+                    </div>
+                    <button
+                        onClick={e => {
+                            e.stopPropagation();
+                            resetFilters();
+                        }}
+                        className="text-sm text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+                    >
+                        Đặt lại
+                    </button>
+                </div>
+            )}
 
-            {/* Filter content - toggles on mobile */}
+            {/* Filter content - always expanded on mobile, toggles on desktop */}
             <div
-                className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-[2000px]' : 'max-h-0 lg:max-h-[2000px]'
+                className={`overflow-hidden transition-all duration-300 ${isMobileView ? 'max-h-[2000px]' : // Always expanded in mobile view
+                    isOpen ? 'max-h-[2000px]' : 'max-h-0 lg:max-h-[2000px]' // Toggle behavior for desktop
                     }`}
             >
                 <div className="p-4 space-y-6 custom-scrollbar">
                     {/* Star rating filter - Updated to use the modified component */}
-                    <div>
+                    <div className="filter-section">
                         <h3 className="text-sm font-medium mb-3 text-gray-700">Xếp hạng tour</h3>
                         <StarRangeFilter
                             selectedStars={filters.stars}
@@ -244,7 +261,7 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
                     </div>
 
                     {/* Duration filter - Improved compact design */}
-                    <div>
+                    <div className="filter-section">
                         <h3 className="text-sm font-medium mb-3 text-gray-700">Thời gian tour</h3>
                         <div className="inline-flex flex-wrap items-center gap-1.5 border border-gray-200 rounded-lg p-1 bg-gray-50">
                             {[
@@ -269,7 +286,7 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
                     </div>
 
                     {/* Price range filter - Updated reset button style */}
-                    <div>
+                    <div className="filter-section">
                         <div className="flex justify-between items-center mb-3">
                             <h3 className="text-sm font-medium text-gray-700">Khoảng giá</h3>
                             <button
@@ -293,6 +310,18 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
                             </div>
                         </div>
                     </div>
+
+                    {/* Apply button if needed */}
+                    {showApplyButton && onApply && (
+                        <div className="mt-4">
+                            <button
+                                onClick={onApply}
+                                className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg"
+                            >
+                                Áp dụng
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

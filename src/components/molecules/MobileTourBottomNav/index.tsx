@@ -1,20 +1,21 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import {
     AdjustmentsHorizontalIcon,
     MagnifyingGlassIcon,
-    XMarkIcon,
+    PhoneIcon,
 } from '@heroicons/react/24/outline';
 
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
-import TourFilterPanel, { TourFilterValues } from '../TourFilterPanel';
 import LocationInput from '@/components/molecules/LocationInput';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import TravelersSelect from '@/components/molecules/SearchForm/TravelersSelect';
 import Button from '@/components/atoms/Button';
 import { formStyles } from '@/styles/formStyles';
-import { tourTypes, transportationTypes } from '../TourFilterPanel';
+import useModalStore from '@/store/useModalStore';
+import MobileTourFilterPanel from '@/components/molecules/MobileTourFilterPanel';
+import { TourFilterValues } from '../TourFilterPanel';
 
 interface MobileTourBottomNavProps {
     onSearch: (e: React.FormEvent) => void;
@@ -45,6 +46,31 @@ const MobileTourBottomNav: React.FC<MobileTourBottomNavProps> = ({
     // States for search and filter modals
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+
+    // Get modal states from store
+    const setModalOpen = useModalStore(state => state.setModalOpen);
+    const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
+
+    // Update modal state when modals open/close
+    useEffect(() => {
+        setModalOpen(isSearchModalOpen || isFilterModalOpen);
+    }, [setModalOpen, isFilterModalOpen, isSearchModalOpen]);
+
+    // Hide fixed buttons when this component is mounted
+    useEffect(() => {
+        // Hide fixed buttons when this component is mounted
+        setShowFixedButtons(false);
+
+        return () => {
+            // Reset when unmounted
+            setShowFixedButtons(true);
+        };
+    }, [setShowFixedButtons]);
+
+    // Handle contact button click - show the fixed buttons menu
+    const handleContactClick = () => {
+        useModalStore.getState().openContactMenu();
+    };
 
     // Local state for search form
     const [searchTerm, setSearchTerm] = useState(initialSearchValues.searchTerm);
@@ -91,28 +117,44 @@ const MobileTourBottomNav: React.FC<MobileTourBottomNavProps> = ({
 
     return (
         <>
-            {/* Bottom navigation bar */}
-            <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 shadow-lg">
-                <div className="flex justify-evenly">
+            {/* Bottom navigation bar - Updated to match MobileHotelBottomNav style */}
+            <div
+                className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
+                style={{ height: '64px' }}
+            >
+                <div className="grid grid-cols-3 divide-x divide-gray-700 h-full">
+                    {/* Search Button */}
                     <button
                         onClick={() => setIsSearchModalOpen(true)}
-                        className="flex flex-col items-center justify-center py-3 flex-1"
+                        className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
                     >
-                        <MagnifyingGlassIcon className="h-6 w-6 text-blue-600" />
-                        <span className="text-xs text-gray-600 mt-1">Tìm kiếm</span>
+                        <MagnifyingGlassIcon className="h-5 w-5 mb-1 text-white" />
+                        <span className="font-medium text-xs">Tìm kiếm</span>
                     </button>
 
+                    {/* Filter Button */}
                     <button
                         onClick={() => setIsFilterModalOpen(true)}
-                        className="flex flex-col items-center justify-center py-3 flex-1 relative"
+                        className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors relative"
                     >
-                        <AdjustmentsHorizontalIcon className="h-6 w-6 text-blue-600" />
-                        <span className="text-xs text-gray-600 mt-1">Bộ lọc</span>
-                        {activeFilterCount > 0 && (
-                            <span className="absolute top-1.5 right-1/3 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
-                                {activeFilterCount}
-                            </span>
-                        )}
+                        <div className="relative">
+                            <AdjustmentsHorizontalIcon className="h-5 w-5 mb-1 text-white" />
+                            {activeFilterCount > 0 && (
+                                <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center text-[10px]">
+                                    {activeFilterCount}
+                                </span>
+                            )}
+                        </div>
+                        <span className="font-medium text-xs">Bộ lọc</span>
+                    </button>
+
+                    {/* Contact Button */}
+                    <button
+                        onClick={handleContactClick}
+                        className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+                    >
+                        <PhoneIcon className="h-5 w-5 mb-1 text-white" />
+                        <span className="font-medium text-xs">Liên hệ</span>
                     </button>
                 </div>
             </div>
@@ -181,46 +223,22 @@ const MobileTourBottomNav: React.FC<MobileTourBottomNavProps> = ({
                 </div>
             </SlideUpModal>
 
-            {/* Filter modal */}
+            {/* Filter Modal - Fixed extra text */}
             <SlideUpModal
                 isOpen={isFilterModalOpen}
                 onClose={() => setIsFilterModalOpen(false)}
                 title="Bộ lọc tìm kiếm"
                 height="tall"
             >
-                <div className="p-4 pb-safe-area-inset">
-                    <div className="flex justify-end mb-4">
-                        <button
-                            onClick={() => {
-                                resetFilters();
-                                setIsFilterModalOpen(false);
-                            }}
-                            className="text-sm text-blue-600"
-                        >
-                            Đặt lại
-                        </button>
-                    </div>
-
-                    <TourFilterPanel
-                        filters={filters}
-                        setFilters={setFilters}
-                        minPrice={minPrice}
-                        maxPrice={maxPrice}
-                        activeFilterCount={activeFilterCount}
-                        resetFilters={resetFilters}
-                    />
-
-                    {/* Apply button at bottom */}
-                    <div className="sticky bottom-0 left-0 right-0 bg-white pt-3 pb-4 mt-4 border-t border-gray-200">
-                        <Button
-                            onClick={() => setIsFilterModalOpen(false)}
-                            fullWidth
-                            className={formStyles.searchButton}
-                        >
-                            Áp dụng
-                        </Button>
-                    </div>
-                </div>
+                <MobileTourFilterPanel
+                    filters={filters}
+                    setFilters={setFilters}
+                    minPrice={minPrice}
+                    maxPrice={maxPrice}
+                    activeFilterCount={activeFilterCount}
+                    resetFilters={resetFilters}
+                    onClose={() => setIsFilterModalOpen(false)}
+                />
             </SlideUpModal>
         </>
     );
