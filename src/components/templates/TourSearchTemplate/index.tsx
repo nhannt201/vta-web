@@ -1,23 +1,53 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import { mockTourData } from '@/data/mock/tours';
 import { TourContent } from '@/types/content';
 import { format, addDays, isValid, parseISO } from 'date-fns';
-import TourCard from '@/components/molecules/TourCard';
-import TourFilterPanel, { TourFilterValues } from '@/components/molecules/TourFilterPanel';
-import ExploreTours from '@/components/templates/TourSearchTemplate/ExploreTours';
-import SearchTour from '@/components/templates/TourSearchTemplate/SearchTour';
-import TourPreviewModal from '@/components/molecules/TourPreviewModal';
-import useModalStore from '@/store/useModalStore';
-import MobileTourBottomNav from '@/components/molecules/MobileTourBottomNav';
+import dynamic from 'next/dynamic';
 
-// Import skeleton components directly
+// Import the ItemCountText component
+import ItemCountText from '@/components/atoms/ItemCountText';
+
+// Import non-dynamic components
+import { TourFilterValues } from '@/components/molecules/TourFilterPanel';
+import useModalStore from '@/store/useModalStore';
+
+// Import skeleton components for fallback
 import TourCardSkeleton from '@/components/molecules/TourCardSkeleton';
 import TourFilterPanelSkeleton from '@/components/molecules/TourFilterPanelSkeleton';
 import SearchTourSkeleton from '@/components/molecules/SearchTourSkeleton';
 import ExploreToursSkeletion from '@/components/templates/TourSearchTemplate/ExploreToursSkeletom';
+
+// Dynamic imports with skeleton fallbacks
+const TourCard = dynamic(() => import('@/components/molecules/TourCard'), {
+    loading: () => <TourCardSkeleton />,
+    ssr: false,
+});
+
+const TourFilterPanel = dynamic(() => import('@/components/molecules/TourFilterPanel'), {
+    loading: () => <TourFilterPanelSkeleton />,
+    ssr: false,
+});
+
+const SearchTour = dynamic(() => import('@/components/templates/TourSearchTemplate/SearchTour'), {
+    loading: () => <SearchTourSkeleton />,
+    ssr: false,
+});
+
+const TourPreviewModal = dynamic(() => import('@/components/molecules/TourPreviewModal'), {
+    ssr: false,
+});
+
+const MobileTourBottomNav = dynamic(() => import('@/components/molecules/MobileTourBottomNav'), {
+    ssr: false,
+});
+
+const ExploreTours = dynamic(() => import('@/components/templates/TourSearchTemplate/ExploreTours'), {
+    loading: () => <ExploreToursSkeletion />,
+    ssr: false,
+});
 
 // Default search parameters for tours
 const DEFAULT_SEARCH_PARAMS = {
@@ -64,7 +94,8 @@ const TourSearchTemplate = () => {
         duration: null, // null means any duration
     });
 
-    const [loading, setLoading] = useState(true);    // UI search params state (not yet applied)
+    // Remove the loading state since we're using dynamic components now
+    const [loading, setLoading] = useState(false);    // UI search params state (not yet applied)
     const [searchParamsState, setSearchParamsState] = useState({
         startDate: DEFAULT_SEARCH_PARAMS.startDate,
         endDate: DEFAULT_SEARCH_PARAMS.endDate,
@@ -104,7 +135,7 @@ const TourSearchTemplate = () => {
 
     // Initialize filters and search params from URL query parameters
     useEffect(() => {
-        setLoading(true);
+        // No need to set loading true/false with dynamic imports
 
         // Set initial search term from URL query
         const initialSearchTerm = q || '';
@@ -161,10 +192,7 @@ const TourSearchTemplate = () => {
             router.replace(`/tour-du-lich?${params.toString()}`);
         }
 
-        // Fake loading for UX purposes
-        setTimeout(() => {
-            setLoading(false);
-        }, 500);
+        // No need for fake loading timeout
     }, [
         type,
         minPrice,
@@ -174,7 +202,9 @@ const TourSearchTemplate = () => {
         endDate,
         travelers,
         router,
-    ]);    // Handle search - apply search parameters to get results
+    ]);
+
+    // Handle search - apply search parameters to get results
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -196,15 +226,11 @@ const TourSearchTemplate = () => {
         // Update URL without reloading the page
         router.replace(`/tour-du-lich?${params.toString()}`, { scroll: false });
 
-        // Show loading indicator for better UX
-        setLoading(true);
-        setTimeout(() => {
-            setLoading(false);
-        }, 300);
+        // No need for fake loading timeout
     };
 
     // Đếm số lượng filter đang áp dụng
-    const getActiveFilterCount = () => {
+    const activeFilterCount = React.useMemo(() => {
         let count = 0;
         if (filters.stars.length > 0) count++;
         if (filters.tourTypes.length > 0) count++;
@@ -212,12 +238,18 @@ const TourSearchTemplate = () => {
         if (filters.priceRange[0] > minPrice || filters.priceRange[1] < maxPrice) count++;
         if (filters.duration !== null) count++;
         return count;
-    };
+    }, [
+        filters.stars,
+        filters.tourTypes,
+        filters.transportationTypes,
+        filters.priceRange,
+        filters.duration,
+        minPrice,
+        maxPrice
+    ]);
 
-    const activeFilterCount = getActiveFilterCount();
-
-    // Filtering logic for tours
-    const getFilteredTours = () => {
+    // Filtering logic for tours - use useMemo to prevent unnecessary recalculations
+    const filteredTours = React.useMemo(() => {
         return tours.filter(tour => {
             // Search term filtering - uses applied search term
             if (appliedSearchTerm) {
@@ -291,7 +323,7 @@ const TourSearchTemplate = () => {
 
             // Modify the date filtering logic to be less restrictive
             // Only apply date filtering if search is explicitly performed or filters are active
-            const hasSearchFilters = appliedSearchTerm !== '' || getActiveFilterCount() > 0;
+            const hasSearchFilters = appliedSearchTerm !== '' || activeFilterCount > 0;
 
             if (hasSearchFilters) {
                 // Check if the tour's date range overlaps with the search date range
@@ -322,9 +354,21 @@ const TourSearchTemplate = () => {
             // If no search term or filters, just check capacity
             return hasEnoughCapacity;
         });
-    };
+    }, [
+        tours,
+        appliedSearchTerm,
+        activeFilterCount,
+        filters.stars,
+        filters.tourTypes,
+        filters.transportationTypes,
+        filters.priceRange,
+        filters.duration,
+        appliedSearchParams.travelers,
+        appliedSearchParams.startDate,
+        appliedSearchParams.endDate
+    ]);
 
-    const filteredTours = getFilteredTours();
+    // Remove the getFilteredTours function and direct call
 
     // Handle opening the preview modal
     const handleQuickView = (tour: TourContent) => {
@@ -381,17 +425,13 @@ const TourSearchTemplate = () => {
                 {/* Search section - only show on non-mobile */}
                 {!isMobileView && (
                     <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-                        {loading ? (
-                            <SearchTourSkeleton />
-                        ) : (
-                            <SearchTour
-                                searchTerm={searchTerm}
-                                setSearchTerm={setSearchTerm}
-                                searchParams={searchParamsState}
-                                setSearchParams={setSearchParamsState}
-                                onSearch={handleSearch}
-                            />
-                        )}
+                        <SearchTour
+                            searchTerm={searchTerm}
+                            setSearchTerm={setSearchTerm}
+                            searchParams={searchParamsState}
+                            setSearchParams={setSearchParamsState}
+                            onSearch={handleSearch}
+                        />
                     </div>
                 )}
 
@@ -399,18 +439,14 @@ const TourSearchTemplate = () => {
                     {/* Filter sidebar - hidden on mobile */}
                     {!isMobileView && (
                         <div className="lg:w-1/4 mb-6 lg:mb-0">
-                            {loading ? (
-                                <TourFilterPanelSkeleton />
-                            ) : (
-                                <TourFilterPanel
-                                    filters={filters}
-                                    setFilters={setFilters}
-                                    minPrice={minPrice}
-                                    maxPrice={maxPrice}
-                                    activeFilterCount={activeFilterCount}
-                                    resetFilters={resetFilters}
-                                />
-                            )}
+                            <TourFilterPanel
+                                filters={filters}
+                                setFilters={setFilters}
+                                minPrice={minPrice}
+                                maxPrice={maxPrice}
+                                activeFilterCount={activeFilterCount}
+                                resetFilters={resetFilters}
+                            />
                         </div>
                     )}
 
@@ -418,28 +454,16 @@ const TourSearchTemplate = () => {
                     <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>
                         <div className="bg-white pb-4">
                             <div className="flex justify-between items-center">
-                                {loading ? (
-                                    <div className="h-6 bg-gray-200 rounded w-64 animate-pulse"></div>
-                                ) : (
-                                    <p className="text-base font-medium text-gray-700">
-                                        {appliedSearchTerm
-                                            ? `${appliedSearchTerm}: tìm thấy ${filteredTours.length} tour du lịch`
-                                            : activeFilterCount > 0
-                                                ? `Đã lọc: tìm thấy ${filteredTours.length} tour du lịch phù hợp`
-                                                : `Có ${filteredTours.length} tour du lịch mới cập nhật`}
-                                    </p>
-                                )}
+                                <ItemCountText
+                                    count={filteredTours.length}
+                                    searchTerm={appliedSearchTerm}
+                                    activeFilterCount={activeFilterCount}
+                                    itemNoun="tour du lịch"
+                                />
                             </div>
                         </div>
 
-                        {loading ? (
-                            // Loading skeleton grid - using TourCardSkeleton
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                                {[...Array(6)].map((_, i) => (
-                                    <TourCardSkeleton key={i} />
-                                ))}
-                            </div>
-                        ) : filteredTours.length > 0 ? (
+                        {filteredTours.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 {filteredTours.map(tour => (
                                     <TourCard
@@ -473,11 +497,7 @@ const TourSearchTemplate = () => {
                 </div>
 
                 {/* Explore Tours Section */}
-                {loading ? (
-                    <ExploreToursSkeletion />
-                ) : (
-                    <ExploreTours />
-                )}
+                <ExploreTours />
             </div>
 
             {/* Tour Preview Modal */}

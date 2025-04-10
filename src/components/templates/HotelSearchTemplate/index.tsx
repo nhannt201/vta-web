@@ -1,24 +1,47 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import { mockHotelData } from '@/data/mock/hotels';
 import { HotelContent } from '@/types/content';
 import { format, addDays, isValid, parseISO } from 'date-fns';
-import HotelCard from '@/components/molecules/HotelCard';
+import dynamic from 'next/dynamic';
 
-import HotelFilterPanel, { FilterValues } from '@/components/molecules/HotelFilterPanel';
+// Import non-dynamic components
+import { FilterValues } from '@/components/molecules/HotelFilterPanel';
 import ExploreStays from '@/components/templates/HotelDetailTemplate/ExploreStays';
-import SearchHotel from '@/components/templates/HotelSearchTemplate/SearchHotel';
-import HotelPreviewModal from '@/components/molecules/HotelPreviewModal';
 import useModalStore from '@/store/useModalStore';
-import MobileHotelBottomNav from '@/components/molecules/MobileHotelBottomNav';
 import { accommodationTypes } from '@/config/site';
+import ItemCountText from '@/components/atoms/ItemCountText'; // Update import
 
-// Import skeleton components directly instead of using dynamic imports
+// Import skeleton components for fallback
 import HotelCardSkeleton from '@/components/molecules/HotelCardSkeleton';
 import SearchHotelSkeleton from '@/components/molecules/SearchHotelSkeleton';
 import HotelFilterPanelSkeleton from '@/components/molecules/HotelFilterPanelSkeleton';
+
+// Dynamic imports with skeleton fallbacks
+const HotelCard = dynamic(() => import('@/components/molecules/HotelCard'), {
+  loading: () => <HotelCardSkeleton />,
+  ssr: false,
+});
+
+const HotelFilterPanel = dynamic(() => import('@/components/molecules/HotelFilterPanel'), {
+  loading: () => <HotelFilterPanelSkeleton />,
+  ssr: false,
+});
+
+const SearchHotel = dynamic(() => import('@/components/templates/HotelSearchTemplate/SearchHotel'), {
+  loading: () => <SearchHotelSkeleton />,
+  ssr: false,
+});
+
+const HotelPreviewModal = dynamic(() => import('@/components/molecules/HotelPreviewModal'), {
+  ssr: false,
+});
+
+const MobileHotelBottomNav = dynamic(() => import('@/components/molecules/MobileHotelBottomNav'), {
+  ssr: false,
+});
 
 // Default search parameters
 const DEFAULT_SEARCH_PARAMS = {
@@ -62,16 +85,14 @@ const HotelSearchTemplate = () => {
   // Applied search parameters (that affect results)
   const [appliedSearchTerm, setAppliedSearchTerm] = useState('');
 
-  // Filters state - Update to match FilterValues interface with accommodationTypes
+  // Filters state
   const [filters, setFilters] = useState<FilterValues>({
     stars: [] as number[],
     amenities: [] as string[],
-    accommodationTypes: [] as string[], // Initialize empty array for accommodation types
+    accommodationTypes: [] as string[],
     priceRange: [0, 10000000] as [number, number],
     type: '',
   });
-
-  const [loading, setLoading] = useState(true);
 
   // UI search params state (not yet applied)
   const [searchParamsState, setSearchParamsState] = useState({
@@ -124,8 +145,6 @@ const HotelSearchTemplate = () => {
 
   // Initialize filters and search params from URL query parameters
   useEffect(() => {
-    setLoading(true);
-
     // Set initial search term from URL query
     const initialSearchTerm = q || '';
     setSearchTerm(initialSearchTerm);
@@ -194,10 +213,7 @@ const HotelSearchTemplate = () => {
       router.replace(`/khach-san?${params.toString()}`);
     }
 
-    // Fake loading for UX purposes
-    setTimeout(() => {
-      setLoading(false);
-    }, 500);
+    // No need for fake loading anymore
   }, [
     type,
     minPrice,
@@ -217,16 +233,11 @@ const HotelSearchTemplate = () => {
     // Apply the current UI search term and params to filter the results
     setAppliedSearchTerm(searchTerm);
     setAppliedSearchParams(searchParamsState);
-
-    // Show loading indicator for better UX
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-    }, 300);
   };
 
   // Filtering logic with room availability check - uses applied search params
-  const getFilteredHotels = () => {
+  // Use useMemo to cache the filtered hotels and prevent unnecessary recalculations
+  const filteredHotels = React.useMemo(() => {
     return hotels.filter(hotel => {
       // Search term filtering - uses applied search term
       if (appliedSearchTerm) {
@@ -267,6 +278,7 @@ const HotelSearchTemplate = () => {
         const hotelAccommodationTypes = hotel.keywords.filter(keyword =>
           filters.accommodationTypes.includes(
             keyword.toLowerCase().replace(/\s+/g, ''),
+
           ),
         );
         if (hotelAccommodationTypes.length === 0) {
@@ -297,9 +309,17 @@ const HotelSearchTemplate = () => {
 
       return hasEnoughRooms;
     });
-  };
-
-  const filteredHotels = getFilteredHotels();
+  }, [
+    hotels,
+    appliedSearchTerm,
+    filters.stars,
+    filters.amenities,
+    filters.accommodationTypes,
+    filters.priceRange,
+    filters.type,
+    appliedSearchParams.roomCount,
+    appliedSearchParams.guestCount
+  ]);
 
   // Handle opening the preview modal
   const handleQuickView = (hotel: HotelContent) => {
@@ -336,7 +356,7 @@ const HotelSearchTemplate = () => {
     setFilters({
       stars: [],
       amenities: [],
-      accommodationTypes: [], // Reset accommodation types
+      accommodationTypes: [],
       priceRange: [minPrice, maxPrice],
       type: '',
     });
@@ -354,7 +374,7 @@ const HotelSearchTemplate = () => {
   };
 
   // Đếm số lượng filter đang áp dụng
-  const getActiveFilterCount = () => {
+  const activeFilterCount = React.useMemo(() => {
     let count = 0;
     if (filters.stars.length > 0) count++;
     if (filters.amenities.length > 0) count++;
@@ -363,9 +383,15 @@ const HotelSearchTemplate = () => {
       count++;
     if (filters.type) count++;
     return count;
-  };
-
-  const activeFilterCount = getActiveFilterCount();
+  }, [
+    filters.stars,
+    filters.amenities,
+    filters.accommodationTypes,
+    filters.priceRange,
+    filters.type,
+    minPrice,
+    maxPrice
+  ]);
 
   return (
     <div className="min-h-screen">
@@ -373,17 +399,13 @@ const HotelSearchTemplate = () => {
         {/* Search section - only show on non-mobile */}
         {!isMobileView && (
           <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-            {loading ? (
-              <SearchHotelSkeleton />
-            ) : (
-              <SearchHotel
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
-                searchParams={searchParamsState}
-                setSearchParams={setSearchParamsState}
-                onSearch={handleSearch}
-              />
-            )}
+            <SearchHotel
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              searchParams={searchParamsState}
+              setSearchParams={setSearchParamsState}
+              onSearch={handleSearch}
+            />
           </div>
         )}
 
@@ -391,20 +413,16 @@ const HotelSearchTemplate = () => {
           {/* Filter sidebar - hidden on mobile */}
           {!isMobileView && (
             <div className="lg:w-1/4 mb-6 lg:mb-0">
-              {loading ? (
-                <HotelFilterPanelSkeleton />
-              ) : (
-                <HotelFilterPanel
-                  filters={filters}
-                  setFilters={setFilters}
-                  allAmenities={allAmenities}
-                  availableAccommodationTypes={accommodationTypes}
-                  minPrice={minPrice}
-                  maxPrice={maxPrice}
-                  activeFilterCount={activeFilterCount}
-                  resetFilters={resetFilters}
-                />
-              )}
+              <HotelFilterPanel
+                filters={filters}
+                setFilters={setFilters}
+                allAmenities={allAmenities}
+                availableAccommodationTypes={accommodationTypes}
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+                activeFilterCount={activeFilterCount}
+                resetFilters={resetFilters}
+              />
             </div>
           )}
 
@@ -412,32 +430,16 @@ const HotelSearchTemplate = () => {
           <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>
             <div className="bg-white pb-4">
               <div className="flex justify-between items-center">
-                {loading ? (
-                  // Skeleton for the text while loading
-                  <div className="h-6 bg-gray-200 rounded w-64 animate-pulse"></div>
-                ) : (
-                  <p className="text-base font-medium text-gray-700">
-                    {appliedSearchTerm
-                      ? // Case 1: Has search term
-                      `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
-                      : activeFilterCount > 0
-                        ? // Case 2: No search term but has active filters
-                        `Đã lọc: tìm thấy ${filteredHotels.length} khách sạn phù hợp`
-                        : // Case 3: No search term and no filters
-                        `Có ${filteredHotels.length} khách sạn mới cập nhật`}
-                  </p>
-                )}
+                <ItemCountText
+                  count={filteredHotels.length}
+                  searchTerm={appliedSearchTerm}
+                  activeFilterCount={activeFilterCount}
+                  itemNoun="khách sạn"
+                />
               </div>
             </div>
 
-            {loading ? (
-              // Loading skeleton grid - matches the actual content grid
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {[...Array(6)].map((_, i) => (
-                  <HotelCardSkeleton key={i} />
-                ))}
-              </div>
-            ) : filteredHotels.length > 0 ? (
+            {filteredHotels.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredHotels.map(hotel => (
                   <HotelCard
@@ -470,7 +472,7 @@ const HotelSearchTemplate = () => {
           </div>
         </div>
 
-        {/* Explore Stays Section - added more bottom margin */}
+        {/* Explore Stays Section */}
         <ExploreStays />
       </div>
 

@@ -45,7 +45,7 @@ const HotelFilterPanel: React.FC<HotelFilterPanelProps> = ({
   availableAccommodationTypes = accommodationTypes, // Use global types as default
   minPrice,
   maxPrice,
-  activeFilterCount,
+  activeFilterCount = 0,
   resetFilters,
   showApplyButton = false,
   onApply,
