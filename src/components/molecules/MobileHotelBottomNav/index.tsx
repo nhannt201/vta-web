@@ -8,7 +8,7 @@ import {
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import MobileHotelSearchPanel from '@/components/molecules/MobileHotelSearchPanel';
 import MobileHotelFilterPanel from '@/components/molecules/MobileHotelFilterPanel';
-import { FilterValues } from '@/components/molecules/FilterPanel';
+import { FilterValues } from '@/components/molecules/HotelFilterPanel';
 import { Dispatch, SetStateAction } from 'react';
 import useModalStore from '@/store/useModalStore';
 import { AccommodationType } from '@/config/site';

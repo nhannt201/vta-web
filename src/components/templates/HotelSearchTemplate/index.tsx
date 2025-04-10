@@ -7,7 +7,7 @@ import { HotelContent } from '@/types/content';
 import { format, addDays, isValid, parseISO } from 'date-fns';
 import HotelCard from '@/components/molecules/HotelCard';
 
-import FilterPanel, { FilterValues } from '@/components/molecules/FilterPanel';
+import HotelFilterPanel, { FilterValues } from '@/components/molecules/HotelFilterPanel';
 import ExploreStays from '@/components/templates/HotelDetailTemplate/ExploreStays';
 import SearchHotel from '@/components/templates/HotelSearchTemplate/SearchHotel';
 import HotelPreviewModal from '@/components/molecules/HotelPreviewModal';
@@ -389,7 +389,7 @@ const HotelSearchTemplate = () => {
           {/* Filter sidebar - hidden on mobile */}
           {!isMobileView && (
             <div className="lg:w-1/4 mb-6 lg:mb-0">
-              <FilterPanel
+              <HotelFilterPanel
                 filters={filters}
                 setFilters={setFilters}
                 allAmenities={allAmenities}
