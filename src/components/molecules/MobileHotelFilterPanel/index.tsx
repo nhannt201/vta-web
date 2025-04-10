@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import FilterPanel, { FilterValues } from '@/components/molecules/HotelFilterPanel';
+import HotelFilterPanel, { FilterValues } from '@/components/molecules/HotelFilterPanel';
 import { Dispatch, SetStateAction } from 'react';
 import { AccommodationType } from '@/config/site';
 
@@ -36,7 +36,7 @@ const MobileHotelFilterPanel: React.FC<MobileHotelFilterPanelProps> = ({
     <div className="flex flex-col h-full">
       {/* Filter content */}
       <div className="flex-grow overflow-y-auto p-4">
-        <FilterPanel
+        <HotelFilterPanel
           filters={filters}
           setFilters={setFilters}
           allAmenities={allAmenities}

@@ -4,13 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
-    StarIcon,
+    StarIcon as StarIconOutline,
     MapPinIcon,
     CalendarIcon,
     UserGroupIcon,
-    EyeIcon,
 } from '@heroicons/react/24/outline';
-import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { StarIcon } from '@heroicons/react/24/solid';
 import { TourContent } from '@/types/content';
 import { formatCurrency } from '@/utils/formatCurrency';
 
@@ -42,123 +41,93 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onQuickView }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="flex flex-col bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow duration-300"
+            className="flex flex-col bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+            onClick={() => onQuickView(tour)}
         >
-            {/* Tour image and promoted badge */}
-            <div className="relative h-48 w-full">
+            {/* Tour image section with location overlay and star rating */}
+            <div className="relative h-48 w-full bg-gray-200">
                 <Image
                     src={tour.images[0]}
                     alt={tour.title}
                     fill
                     className="object-cover"
+                    sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 />
-                {tour.isPromoted && (
-                    <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded">
-                        Nổi bật
+
+                {/* Location overlay */}
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+                    <div className="flex items-center text-white">
+                        <MapPinIcon className="h-4 w-4 mr-1 flex-shrink-0" />
+                        <span className="text-sm truncate">{tour.location}</span>
                     </div>
-                )}
+                </div>
+
+                {/* Star rating - top right */}
+                <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center">
+                    <div className="flex text-yellow-400">
+                        <StarIcon className="h-3.5 w-3.5" />
+                    </div>
+                    <span className="text-xs text-white ml-1 font-medium">
+                        {tour.starRating}/5
+                    </span>
+                </div>
+
+                {/* Discount tag */}
                 {tour.discount > 0 && (
-                    <div className="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded">
+                    <div className="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-lg">
                         -{tour.discount}%
                     </div>
                 )}
             </div>
 
-            {/* Tour content */}
+            {/* Content section */}
             <div className="p-4 flex flex-col flex-grow">
-                {/* Tour title and rating */}
-                <Link href={`/tour-du-lich/${tour.slug[0]}`}>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1 hover:text-blue-600 transition-colors line-clamp-2">
-                        {tour.title}
-                    </h3>
-                </Link>
-
-                {/* Tour rating */}
-                <div className="flex items-center mb-2">
-                    <div className="flex text-yellow-400">
-                        {[...Array(5)].map((_, i) =>
-                            i < tour.starRating ? (
-                                <StarIconSolid key={i} className="h-4 w-4" />
-                            ) : (
-                                <StarIcon key={i} className="h-4 w-4" />
-                            )
-                        )}
-                    </div>
-                    <span className="text-xs text-gray-600 ml-1">
-                        {tour.starRating}/5
-                    </span>
-                </div>
+                {/* Tour title */}
+                <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+                    {tour.title}
+                </h3>
 
                 {/* Tour details */}
-                <div className="space-y-1.5 mb-3">
-                    {/* Location */}
-                    <div className="flex items-center text-sm text-gray-600">
-                        <MapPinIcon className="h-4 w-4 mr-1 flex-shrink-0" />
-                        <span className="line-clamp-1">{tour.location}</span>
-                    </div>
-
+                <div className="mb-4 flex-grow space-y-1.5">
                     {/* Duration */}
                     <div className="flex items-center text-sm text-gray-600">
                         <CalendarIcon className="h-4 w-4 mr-1 flex-shrink-0" />
                         <span>{formatDuration()}</span>
                     </div>
 
-                    {/* Departure */}
+                    {/* Departure & Group size */}
                     <div className="flex items-center text-sm text-gray-600">
                         <UserGroupIcon className="h-4 w-4 mr-1 flex-shrink-0" />
-                        <span>
-                            Từ {departureLocationText} • {tour.groupSize.min}-
-                            {tour.groupSize.max} khách
+                        <span className="truncate">
+                            {departureLocationText} • {tour.groupSize.min}-{tour.groupSize.max} khách
                         </span>
                     </div>
                 </div>
 
-                {/* Tour highlights */}
-                <div className="mb-3 flex-grow">
-                    <p className="text-xs text-gray-500 line-clamp-2">
-                        {tour.highlights.slice(0, 2).join(' • ')}
-                    </p>
-                </div>
+                {/* Price with responsive design for narrow widths */}
+                <div className="mb-3">
+                    <div className="flex flex-wrap items-baseline">
+                        <span className="text-lg font-bold text-blue-600 mr-2">
+                            {formatCurrency(discountedPrice || tour.price)}
+                        </span>
 
-                {/* Price and action buttons */}
-                <div className="mt-auto">
-                    {/* Price */}
-                    <div className="flex items-baseline mb-2">
-                        {discountedPrice ? (
-                            <>
-                                <span className="text-lg font-bold text-blue-600 mr-2">
-                                    {formatCurrency(discountedPrice)}
-                                </span>
-                                <span className="text-sm text-gray-500 line-through">
-                                    {formatCurrency(tour.price)}
-                                </span>
-                            </>
-                        ) : (
-                            <span className="text-lg font-bold text-blue-600">
+                        {discountedPrice && (
+                            <span className="text-sm text-gray-500 line-through mr-1">
                                 {formatCurrency(tour.price)}
                             </span>
                         )}
-                        <span className="text-xs text-gray-500 ml-1">/người</span>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex space-x-2">
-                        <button
-                            onClick={() => onQuickView(tour)}
-                            className="flex-1 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm py-1.5 px-2 rounded flex items-center justify-center"
-                        >
-                            <EyeIcon className="h-4 w-4 mr-1" />
-                            <span>Xem nhanh</span>
-                        </button>
-
-                        <Link
-                            href={`/tour-du-lich/${tour.slug[0]}`}
-                            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm py-1.5 px-2 rounded flex items-center justify-center"
-                        >
-                            Đặt ngay
-                        </Link>
+                        <span className="text-xs text-gray-500">/ người</span>
                     </div>
                 </div>
+
+                {/* Action button - full width */}
+                <Link
+                    href={`/tour-du-lich/${tour.slug[0]}`}
+                    className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 text-sm rounded-lg flex items-center justify-center transition-colors shadow-sm w-full"
+                    onClick={(e) => e.stopPropagation()} // Prevent triggering the card's onClick
+                >
+                    Xem chi tiết
+                </Link>
             </div>
         </motion.div>
     );

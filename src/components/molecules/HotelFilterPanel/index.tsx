@@ -117,7 +117,7 @@ const HotelFilterPanel: React.FC<HotelFilterPanelProps> = ({
       className={`bg-white rounded-lg shadow-md border border-gray-200 ${className}`}
     >
       {/* Filter header with toggle for mobile */}
-      <div
+      {!isMobileView && (<div
         className="flex items-center justify-between p-4 border-b border-gray-200 cursor-pointer lg:cursor-default"
         onClick={() => setIsOpen(!isOpen)}
       >
@@ -139,10 +139,12 @@ const HotelFilterPanel: React.FC<HotelFilterPanelProps> = ({
           Đặt lại
         </button>
       </div>
+      )}
 
-      {/* Filter content - toggles on mobile */}
+      {/* Filter content - always expanded on mobile, toggles on desktop */}
       <div
-        className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-[2000px]' : 'max-h-0 lg:max-h-[2000px]'
+        className={`overflow-hidden transition-all duration-300 ${isMobileView ? 'max-h-[2000px]' : // Always expanded in mobile view
+          isOpen ? 'max-h-[2000px]' : 'max-h-0 lg:max-h-[2000px]' // Toggle behavior for desktop
           }`}
       >
         <div className="p-4 space-y-6">

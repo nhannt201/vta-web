@@ -2,8 +2,10 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
-import { StarIcon, MapPinIcon, UserIcon } from '@heroicons/react/24/solid';
+import { StarIcon as StarIconOutline, UserIcon as UserIconOutline, MapPinIcon } from '@heroicons/react/24/outline';
+import { StarIcon, UserIcon } from '@heroicons/react/24/solid';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { HotelContent } from '@/types/content';
 import { createQueryString, formatSlugPath } from '@/utils/queryParamsUtils';
@@ -33,32 +35,16 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
     };
   }, [hotel.rooms]);
 
-  // Calculate discounted price if applicable
-  const discountedPrice =
-    hotel.discount && hotel.discount > 0
-      ? hotel.priceRange.min * (1 - hotel.discount / 100)
-      : hotel.priceRange.min;
+  // Get the first available room (for image, pricing, etc.)
+  const firstRoom = hotel.rooms && hotel.rooms.length > 0 ? hotel.rooms[0] : null;
 
-  // Get the first available room image as main image
-  const mainImage =
-    hotel.rooms && hotel.rooms.length > 0 && hotel.rooms[0].image
-      ? hotel.rooms[0].image
-      : '/images/placeholder.jpg';
+  // Calculate discounted price based on the room's discount, not hotel's discount
+  const roomDiscount = firstRoom?.discount || 0;
+  const basePrice = hotel.priceRange.min;
+  const discountedPrice = roomDiscount > 0 ? basePrice * (1 - roomDiscount / 100) : basePrice;
 
-  // Handle card click to open quick view
-  const handleCardClick = (e: React.MouseEvent) => {
-    // Only if the click is on the card itself, not on a button or link
-    if (
-      !(
-        e.target instanceof HTMLAnchorElement ||
-        e.target instanceof HTMLButtonElement ||
-        (e.target instanceof HTMLElement &&
-          (e.target.closest('a') || e.target.closest('button')))
-      )
-    ) {
-      onQuickView(hotel);
-    }
-  };
+  // Get the first available room image or use a placeholder
+  const mainImage = firstRoom?.image || null; // Changed to null instead of placeholder path
 
   // Create detail URL with query params
   const detailUrl = `/${formatSlugPath(hotel.slug)}?${createQueryString({
@@ -69,19 +55,24 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
   })}`;
 
   return (
-    <div
-      className="bg-white rounded-xl shadow-md overflow-hidden transition-transform hover:shadow-lg cursor-pointer"
-      onClick={handleCardClick}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="flex flex-col bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+      onClick={() => onQuickView(hotel)}
     >
-      {/* Image section with location overlay */}
-      <div className="relative h-48">
-        <Image
-          src={mainImage}
-          alt={hotel.title}
-          fill
-          className="object-cover"
-          sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-        />
+      {/* Image section with location overlay and star rating */}
+      <div className="relative h-48 w-full bg-gray-200">
+        {mainImage && (
+          <Image
+            src={mainImage}
+            alt={hotel.title}
+            fill
+            className="object-cover"
+            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          />
+        )}
 
         {/* Location overlay */}
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
@@ -91,63 +82,69 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
           </div>
         </div>
 
-        {/* Discount tag if applicable */}
-        {hotel.discount && hotel.discount > 0 && (
-          <div className="absolute top-3 left-3 bg-red-600 text-white px-2 py-1 rounded-md text-xs font-semibold">
-            -{hotel.discount}%
+        {/* Star rating - top right - updated with rounded corners matching button */}
+        <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center">
+          <div className="flex text-yellow-400">
+            <StarIcon className="h-3.5 w-3.5" />
+          </div>
+          <span className="text-xs text-white ml-1 font-medium">
+            {hotel.starHotel}
+          </span>
+        </div>
+
+        {/* Discount tag - updated with rounded corners matching button */}
+        {roomDiscount > 0 && (
+          <div className="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-lg">
+            -{roomDiscount}%
           </div>
         )}
       </div>
 
       {/* Content section */}
-      <div className="p-4">
-        {/* Hotel info */}
-        <div className="flex justify-between items-start mb-2">
-          <h3 className="font-medium text-gray-900 line-clamp-1">
-            {hotel.title}
-          </h3>
-          <div className="flex items-center">
-            <StarIcon className="h-4 w-4 text-yellow-400" />
-            <span className="text-sm text-gray-700 ml-1">
-              {hotel.starHotel}
+      <div className="p-4 flex flex-col flex-grow">
+        {/* Hotel title - removed hover color effect */}
+        <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+          {hotel.title}
+        </h3>
+
+        {/* Hotel details - only guest capacity */}
+        <div className="mb-4 flex-grow">
+          <div className="flex items-center text-sm text-gray-600">
+            <UserIconOutline className="h-4 w-4 mr-1 flex-shrink-0" />
+            <span>
+              {guestCapacityRange.min === guestCapacityRange.max
+                ? `${guestCapacityRange.max} khách/phòng`
+                : `${guestCapacityRange.min} - ${guestCapacityRange.max} khách/phòng`}
             </span>
           </div>
         </div>
 
-        {/* Guest capacity range */}
-        <div className="flex items-center text-gray-600 mb-3">
-          <UserIcon className="h-4 w-4 mr-1 flex-shrink-0 text-gray-500" />
-          <span className="text-sm">
-            {guestCapacityRange.min === guestCapacityRange.max
-              ? `${guestCapacityRange.max} khách/phòng`
-              : `${guestCapacityRange.min} - ${guestCapacityRange.max} khách/phòng`}
-          </span>
-        </div>
-
-        {/* Price section */}
-        <div className="mt-4 pt-3 border-t border-gray-100 flex justify-between items-center">
-          <div>
-            {hotel.discount && hotel.discount > 0 && (
-              <span className="text-sm line-through text-gray-500 block">
-                {formatCurrency(hotel.priceRange.min)}
-              </span>
-            )}
-            <span className="text-lg font-semibold text-blue-600">
+        {/* Price with responsive design for narrow widths */}
+        <div className="mb-3">
+          <div className="flex flex-wrap items-baseline">
+            <span className="text-lg font-bold text-blue-600 mr-2">
               {formatCurrency(discountedPrice)}
             </span>
-            <span className="text-xs text-gray-600 ml-1">/ đêm</span>
-          </div>
 
-          {/* Details button - explicitly navigates to detail page */}
-          <Link
-            href={detailUrl}
-            className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Xem chi tiết
-          </Link>
+            {roomDiscount > 0 && (
+              <span className="text-sm text-gray-500 line-through mr-1">
+                {formatCurrency(basePrice)}
+              </span>
+            )}
+            <span className="text-xs text-gray-500">/ đêm</span>
+          </div>
         </div>
+
+        {/* Action button - full width */}
+        <Link
+          href={detailUrl}
+          className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 text-sm rounded-lg flex items-center justify-center transition-colors shadow-sm w-full"
+          onClick={(e) => e.stopPropagation()} // Prevent triggering the card's onClick
+        >
+          Xem chi tiết
+        </Link>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

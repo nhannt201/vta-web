@@ -12,7 +12,8 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   UserIcon,
-} from '@heroicons/react/24/solid';
+} from '@heroicons/react/24/outline';
+import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { createQueryString, formatSlugPath } from '@/utils/queryParamsUtils';
@@ -216,11 +217,18 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
 
             {/* Right side - Details */}
             <div className={`w-full ${!isMobile ? 'md:w-1/2' : ''}`}>
-              {/* Star rating */}
+              {/* Star rating - Updated to match TourPreviewModal style */}
               <div className="flex items-center mb-2">
-                {[...Array(hotel.starHotel)].map((_, i) => (
-                  <StarIcon key={i} className="h-5 w-5 text-yellow-400" />
-                ))}
+                {[...Array(5)].map((_, i) =>
+                  i < (hotel.starHotel || 0) ? (
+                    <StarIconSolid key={i} className="h-5 w-5 text-yellow-400" />
+                  ) : (
+                    <StarIcon key={i} className="h-5 w-5 text-gray-300" />
+                  )
+                )}
+                <span className="text-xs text-gray-600 ml-1">
+                  {hotel.starHotel}/5
+                </span>
               </div>
 
               <div className="flex items-center text-gray-600 mb-3">
@@ -332,10 +340,10 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
               </div>
             </div>
 
+            {/* Updated to match the style in TourPreviewModal */}
             <Link
               href={detailUrl}
-              className={`${isMobile ? 'w-1/2' : 'w-1/3'
-                } py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-center`}
+              className="py-3 px-4 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-center"
             >
               Xem chi tiết
             </Link>
@@ -398,7 +406,8 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
           width="large"
           contentClassName="p-0"
         >
-          <div className="flex flex-col h-full max-h-[85vh]">
+          {/* Setting fixed height for desktop */}
+          <div className="flex flex-col h-[600px] max-h-[85vh]">
             <ModalContent />
           </div>
         </CenterModal>
