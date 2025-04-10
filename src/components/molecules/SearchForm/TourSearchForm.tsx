@@ -50,18 +50,19 @@ const TourSearchForm: React.FC = () => {
     }
   };
 
-  // Form submit handler
+  // Form submit handler - use URLSearchParams like HotelSearchForm
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
-    router.push(
-      `/tours/search-results?destination=${encodeURIComponent(
-        tourDestination,
-      )}&startDate=${format(tourStartDate, 'yyyy-MM-dd')}&endDate=${format(
-        tourEndDate,
-        'yyyy-MM-dd',
-      )}&travelers=${tourTravelers}`,
-    );
+    // Navigate with query params in the URL
+    const queryString = new URLSearchParams({
+      q: tourDestination,
+      startDate: format(tourStartDate, 'yyyy-MM-dd'),
+      endDate: format(tourEndDate, 'yyyy-MM-dd'),
+      travelers: tourTravelers.toString(),
+    }).toString();
+
+    router.push(`/tour-du-lich?${queryString}`);
   };
 
   return (

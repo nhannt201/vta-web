@@ -37,7 +37,7 @@ export const formStyles = {
 
   // Search button
   searchButton:
-    'w-full px-4 sm:px-6 py-2 sm:py-2.5 bg-blue-600 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-blue-700 flex items-center justify-center transition-colors',
+    'w-full px-4 sm:px-6 py-2 sm:py-2.5 bg-blue-600 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-blue-700 flex items-center justify-center transition-colors cursor-pointer',
 
   // Label style
   label: 'block text-sm font-medium text-gray-700 mb-1',

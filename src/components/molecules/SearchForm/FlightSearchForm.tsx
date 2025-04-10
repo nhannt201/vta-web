@@ -163,7 +163,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
         <button
           type="button"
           onClick={swapOriginDestination}
-          className="absolute left-1/2 top-1/2 hidden sm:flex -translate-x-1/2 -translate-y-1/2 w-7 h-7 bg-white rounded-full border border-gray-200 shadow-sm items-center justify-center hover:bg-gray-50 hover:shadow transition-all z-10"
+          className="absolute left-1/2 top-1/2 hidden sm:flex -translate-x-1/2 -translate-y-1/2 w-7 h-7 bg-white rounded-full border border-gray-200 shadow-sm items-center justify-center hover:bg-gray-50 hover:shadow transition-all z-10 cursor-pointer"
           aria-label="Đổi điểm đi - điểm đến"
         >
           <ArrowsRightLeftIcon
