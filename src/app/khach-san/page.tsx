@@ -2,7 +2,7 @@
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import HotelSearchTemplate from '@/components/templates/HotelSearchTemplate';
 import { Metadata } from 'next';
-import React, { Suspense } from 'react';
+import React from 'react';
 
 type Props = {
     searchParams: Promise<{ q?: string }>;
@@ -22,7 +22,7 @@ export const generateMetadata = async ({ searchParams }: Props): Promise<Metadat
 
 
 const HotelSearchPage = () => {
-    return <LayoutWrapper> <Suspense><HotelSearchTemplate /></Suspense></LayoutWrapper>;
+    return <LayoutWrapper> <HotelSearchTemplate /></LayoutWrapper>;
 };
 
 export default HotelSearchPage;

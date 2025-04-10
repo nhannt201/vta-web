@@ -14,13 +14,11 @@ import HotelPreviewModal from '@/components/molecules/HotelPreviewModal';
 import useModalStore from '@/store/useModalStore';
 import MobileHotelBottomNav from '@/components/molecules/MobileHotelBottomNav';
 import { accommodationTypes } from '@/config/site';
-import dynamic from 'next/dynamic';
 
-const HotelCardSkeleton = dynamic(
-  () => import('@/components/molecules/HotelCardSkeleton'),
-  { ssr: false }
-);
-
+// Import skeleton components directly instead of using dynamic imports
+import HotelCardSkeleton from '@/components/molecules/HotelCardSkeleton';
+import SearchHotelSkeleton from '@/components/molecules/SearchHotelSkeleton';
+import HotelFilterPanelSkeleton from '@/components/molecules/HotelFilterPanelSkeleton';
 
 // Default search parameters
 const DEFAULT_SEARCH_PARAMS = {
@@ -375,13 +373,17 @@ const HotelSearchTemplate = () => {
         {/* Search section - only show on non-mobile */}
         {!isMobileView && (
           <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-            <SearchHotel
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              searchParams={searchParamsState}
-              setSearchParams={setSearchParamsState}
-              onSearch={handleSearch}
-            />
+            {loading ? (
+              <SearchHotelSkeleton />
+            ) : (
+              <SearchHotel
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                searchParams={searchParamsState}
+                setSearchParams={setSearchParamsState}
+                onSearch={handleSearch}
+              />
+            )}
           </div>
         )}
 
@@ -389,16 +391,20 @@ const HotelSearchTemplate = () => {
           {/* Filter sidebar - hidden on mobile */}
           {!isMobileView && (
             <div className="lg:w-1/4 mb-6 lg:mb-0">
-              <HotelFilterPanel
-                filters={filters}
-                setFilters={setFilters}
-                allAmenities={allAmenities}
-                availableAccommodationTypes={accommodationTypes}
-                minPrice={minPrice}
-                maxPrice={maxPrice}
-                activeFilterCount={activeFilterCount}
-                resetFilters={resetFilters}
-              />
+              {loading ? (
+                <HotelFilterPanelSkeleton />
+              ) : (
+                <HotelFilterPanel
+                  filters={filters}
+                  setFilters={setFilters}
+                  allAmenities={allAmenities}
+                  availableAccommodationTypes={accommodationTypes}
+                  minPrice={minPrice}
+                  maxPrice={maxPrice}
+                  activeFilterCount={activeFilterCount}
+                  resetFilters={resetFilters}
+                />
+              )}
             </div>
           )}
 
@@ -406,16 +412,21 @@ const HotelSearchTemplate = () => {
           <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>
             <div className="bg-white pb-4">
               <div className="flex justify-between items-center">
-                <p className="text-base font-medium text-gray-700">
-                  {appliedSearchTerm
-                    ? // Case 1: Has search term
-                    `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
-                    : activeFilterCount > 0
-                      ? // Case 2: No search term but has active filters
-                      `Đã lọc: tìm thấy ${filteredHotels.length} khách sạn phù hợp`
-                      : // Case 3: No search term and no filters
-                      `Có ${filteredHotels.length} khách sạn mới cập nhật`}
-                </p>
+                {loading ? (
+                  // Skeleton for the text while loading
+                  <div className="h-6 bg-gray-200 rounded w-64 animate-pulse"></div>
+                ) : (
+                  <p className="text-base font-medium text-gray-700">
+                    {appliedSearchTerm
+                      ? // Case 1: Has search term
+                      `${appliedSearchTerm}: tìm thấy ${filteredHotels.length} khách sạn`
+                      : activeFilterCount > 0
+                        ? // Case 2: No search term but has active filters
+                        `Đã lọc: tìm thấy ${filteredHotels.length} khách sạn phù hợp`
+                        : // Case 3: No search term and no filters
+                        `Có ${filteredHotels.length} khách sạn mới cập nhật`}
+                  </p>
+                )}
               </div>
             </div>
 

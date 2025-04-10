@@ -1,8 +1,18 @@
 'use client';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
 const HotelCardSkeleton: React.FC = () => {
+  // Use React state instead of Math.random() directly in the JSX
+  const [showDiscount, setShowDiscount] = useState(false);
+  const [showOriginalPrice, setShowOriginalPrice] = useState(false);
+
+  // Set the random states after component mounts on client side
+  useEffect(() => {
+    setShowDiscount(Math.random() > 0.5);
+    setShowOriginalPrice(Math.random() > 0.5);
+  }, []);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -22,13 +32,13 @@ const HotelCardSkeleton: React.FC = () => {
           </div>
         </div>
 
-        {/* Star rating - top right - updated to match TourCardSkeleton style */}
+        {/* Star rating - top right */}
         <div className="absolute top-2 right-2 bg-gray-300 px-2 py-1 rounded-lg flex items-center w-14 h-6">
           {/* Removed yellow bg-yellow-300 color to make it consistent */}
         </div>
 
-        {/* Discount tag - randomly shown */}
-        {Math.random() > 0.5 && (
+        {/* Discount tag - shown based on state instead of inline Math.random() */}
+        {showDiscount && (
           <div className="absolute top-2 left-2 bg-gray-300 w-12 h-6 rounded"></div>
         )}
       </div>
@@ -50,7 +60,7 @@ const HotelCardSkeleton: React.FC = () => {
         <div className="mb-3">
           <div className="flex flex-wrap items-center">
             <div className="h-6 bg-gray-300 rounded w-20 mr-2"></div>
-            {Math.random() > 0.5 && (
+            {showOriginalPrice && (
               <div className="h-4 bg-gray-200 rounded w-16 mr-1"></div>
             )}
             <div className="h-3 bg-gray-200 rounded w-10"></div>
