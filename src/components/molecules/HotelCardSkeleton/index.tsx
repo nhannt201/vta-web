@@ -22,10 +22,9 @@ const HotelCardSkeleton: React.FC = () => {
           </div>
         </div>
 
-        {/* Star rating - top right */}
-        <div className="absolute top-2 right-2 bg-gray-800/50 rounded-lg px-2 py-1 flex items-center">
-          <div className="h-3.5 w-3.5 bg-yellow-300 rounded-full mr-1"></div>
-          <div className="h-3 bg-gray-100 rounded w-4"></div>
+        {/* Star rating - top right - updated to match TourCardSkeleton style */}
+        <div className="absolute top-2 right-2 bg-gray-300 px-2 py-1 rounded-lg flex items-center w-14 h-6">
+          {/* Removed yellow bg-yellow-300 color to make it consistent */}
         </div>
 
         {/* Discount tag - randomly shown */}
