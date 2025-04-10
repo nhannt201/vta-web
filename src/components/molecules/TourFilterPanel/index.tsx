@@ -205,42 +205,40 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
                         />
                     </div>
 
-                    {/* Tour type filter */}
-                    <div>
+                    {/* Tour type filter - Updated to use button grid like HotelFilterPanel */}
+                    <div className="filter-section">
                         <h3 className="text-sm font-medium mb-3 text-gray-700">Loại tour</h3>
                         <div className="grid grid-cols-2 gap-2">
                             {tourTypes.map(type => (
-                                <div key={type} className="flex items-center">
-                                    <label className="flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
-                                            checked={filters.tourTypes.includes(type)}
-                                            onChange={() => handleTourTypeFilter(type)}
-                                        />
-                                        <span className="ml-2 text-sm text-gray-700">{type}</span>
-                                    </label>
-                                </div>
+                                <button
+                                    key={type}
+                                    onClick={() => handleTourTypeFilter(type)}
+                                    className={`flex items-center px-2.5 py-1.5 rounded-lg border text-xs ${filters.tourTypes.includes(type)
+                                        ? 'bg-blue-50 border-blue-500 text-blue-700'
+                                        : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+                                        }`}
+                                >
+                                    {type}
+                                </button>
                             ))}
                         </div>
                     </div>
 
-                    {/* Transportation type filter */}
-                    <div>
+                    {/* Transportation type filter - Updated to use button grid like HotelFilterPanel */}
+                    <div className="filter-section">
                         <h3 className="text-sm font-medium mb-3 text-gray-700">Phương tiện di chuyển</h3>
                         <div className="grid grid-cols-2 gap-2">
                             {transportationTypes.map(type => (
-                                <div key={type} className="flex items-center">
-                                    <label className="flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
-                                            checked={filters.transportationTypes.includes(type)}
-                                            onChange={() => handleTransportationTypeFilter(type)}
-                                        />
-                                        <span className="ml-2 text-sm text-gray-700">{type}</span>
-                                    </label>
-                                </div>
+                                <button
+                                    key={type}
+                                    onClick={() => handleTransportationTypeFilter(type)}
+                                    className={`flex items-center px-2.5 py-1.5 rounded-lg border text-xs ${filters.transportationTypes.includes(type)
+                                        ? 'bg-blue-50 border-blue-500 text-blue-700'
+                                        : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+                                        }`}
+                                >
+                                    {type}
+                                </button>
                             ))}
                         </div>
                     </div>
