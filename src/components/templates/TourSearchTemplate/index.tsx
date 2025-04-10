@@ -14,11 +14,10 @@ import useModalStore from '@/store/useModalStore';
 import MobileTourBottomNav from '@/components/molecules/MobileTourBottomNav';
 import dynamic from 'next/dynamic';
 
-const HotelCardSkeleton = dynamic(
-    () => import('@/components/molecules/HotelCardSkeleton'),
+const TourCardSkeleton = dynamic(
+    () => import('@/components/molecules/TourCardSkeleton'),
     { ssr: false }
 );
-
 
 // Default search parameters for tours
 const DEFAULT_SEARCH_PARAMS = {
@@ -379,7 +378,8 @@ const TourSearchTemplate = () => {
     return (
         <div className="min-h-screen">
             <div className="container mx-auto py-6 px-4">
-                {/* Search section - only show on non-mobile */}                {!isMobileView && (
+                {/* Search section - only show on non-mobile */}
+                {!isMobileView && (
                     <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
                         <SearchTour
                             searchTerm={searchTerm}
@@ -409,22 +409,25 @@ const TourSearchTemplate = () => {
                     {/* Hotel list */}
                     <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>
                         <div className="bg-white pb-4">
-                            <div className="flex justify-between items-center">                                <p className="text-base font-medium text-gray-700">
-                                {appliedSearchTerm
-                                    ? // Case 1: Has search term
-                                    `${appliedSearchTerm}: tìm thấy ${filteredTours.length} tour du lịch`
-                                    : activeFilterCount > 0
-                                        ? // Case 2: No search term but has active filters
-                                        `Đã lọc: tìm thấy ${filteredTours.length} tour du lịch phù hợp`
-                                        : // Case 3: No search term and no filters
-                                        `Có ${filteredTours.length} tour du lịch mới cập nhật`}
-                            </p>
+                            <div className="flex justify-between items-center">
+                                <p className="text-base font-medium text-gray-700">
+                                    {appliedSearchTerm
+                                        ? // Case 1: Has search term
+                                        `${appliedSearchTerm}: tìm thấy ${filteredTours.length} tour du lịch`
+                                        : activeFilterCount > 0
+                                            ? // Case 2: No search term but has active filters
+                                            `Đã lọc: tìm thấy ${filteredTours.length} tour du lịch phù hợp`
+                                            : // Case 3: No search term and no filters
+                                            `Có ${filteredTours.length} tour du lịch mới cập nhật`}
+                                </p>
                             </div>
-                        </div>                        {loading ? (
-                            // Loading skeleton grid - matches the actual content grid
+                        </div>
+
+                        {loading ? (
+                            // Loading skeleton grid - using TourCardSkeleton instead of HotelCardSkeleton
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 {[...Array(6)].map((_, i) => (
-                                    <HotelCardSkeleton key={i} />
+                                    <TourCardSkeleton key={i} />
                                 ))}
                             </div>
                         ) : filteredTours.length > 0 ? (
@@ -458,9 +461,13 @@ const TourSearchTemplate = () => {
                             </div>
                         )}
                     </div>
-                </div>                {/* Explore Tours Section - added more bottom margin */}
+                </div>
+
+                {/* Explore Tours Section - added more bottom margin */}
                 <ExploreTours />
-            </div>            {/* Tour Preview Modal */}
+            </div>
+
+            {/* Tour Preview Modal */}
             <TourPreviewModal
                 isOpen={isModalOpen}
                 onClose={() => {

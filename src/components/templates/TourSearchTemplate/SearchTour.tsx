@@ -116,7 +116,7 @@ const SearchTour: React.FC<SearchTourProps> = ({
                 </div>
 
                 {/* Travelers */}
-                <div className="md:w-1/5">
+                <div className="md:w-1/4">
                     <TravelersSelect
                         travelers={searchParams.travelers}
                         onChange={handleTravelersChange}
