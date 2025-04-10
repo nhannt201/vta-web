@@ -6,12 +6,12 @@ import {
   PhoneIcon,
 } from '@heroicons/react/24/outline';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
-import MobileHotelSearchPanel from '@/components/molecules/MobileHotelSearchPanel';
-import MobileHotelFilterPanel from '@/components/molecules/MobileHotelFilterPanel';
-import { FilterValues } from '@/components/molecules/HotelFilterPanel';
 import { Dispatch, SetStateAction } from 'react';
 import useModalStore from '@/store/useModalStore';
 import { AccommodationType } from '@/config/site';
+import MobileHotelSearchPanel from '../MobileHotelSearchPanel';
+import MobileHotelFilterPanel from '../MobileHotelFilterPanel';
+import { FilterValues } from '../HotelFilterPanel';
 
 interface MobileHotelBottomNavProps {
   filters: FilterValues;

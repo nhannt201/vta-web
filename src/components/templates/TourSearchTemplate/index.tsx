@@ -1,32 +1,31 @@
 'use client';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import { mockTourData } from '@/data/mock/tours';
 import { TourContent } from '@/types/content';
 import dynamic from 'next/dynamic';
 
 // Import custom hooks
-import useTourSearchParams from './useTourSearchParams';
 import useTourFiltering from './useTourFiltering';
 
 // Import components
 import ItemCountText from '@/components/atoms/ItemCountText';
 import useModalStore from '@/store/useModalStore';
-import MobileTourBottomNav from '@/components/molecules/MobileTourBottomNav';
+import MobileTourBottomNav from './MobileTourBottomNav';
 
 // Import skeleton components for fallback
-import TourCardSkeleton from '@/components/molecules/TourCardSkeleton';
-import TourFilterPanelSkeleton from '@/components/molecules/TourFilterPanelSkeleton';
-import SearchTourSkeleton from '@/components/molecules/SearchTourSkeleton';
+import TourCardSkeleton from './TourCardSkeleton';
+import TourFilterPanelSkeleton from './TourFilterPanelSkeleton';
+import SearchTourSkeleton from './SearchTourSkeleton';
 import ExploreToursSkeletion from './ExploreToursSkeletom';
 
 // Dynamic imports with skeletons
-const TourCard = dynamic(() => import('@/components/molecules/TourCard'), {
+const TourCard = dynamic(() => import('./TourCard'), {
     ssr: false,
     loading: () => <TourCardSkeleton />
 });
 
-const TourFilterPanel = dynamic(() => import('@/components/molecules/TourFilterPanel'), {
+const TourFilterPanel = dynamic(() => import('./TourFilterPanel'), {
     ssr: false,
     loading: () => <TourFilterPanelSkeleton />
 });
@@ -36,7 +35,7 @@ const SearchTour = dynamic(() => import('./SearchTour'), {
     loading: () => <SearchTourSkeleton />
 });
 
-const TourPreviewModal = dynamic(() => import('@/components/molecules/TourPreviewModal'), {
+const TourPreviewModal = dynamic(() => import('./TourPreviewModal'), {
     ssr: false
 });
 
@@ -47,7 +46,6 @@ const ExploreTours = dynamic(() => import('./ExploreTours'), {
 
 const TourSearchTemplate = () => {
     const { setModalOpen, setButtonsPosition } = useModalStore();
-    const { parseSearchParams, updateSearchParamsUrl } = useTourSearchParams();
 
     // Modal state
     const [previewTour, setPreviewTour] = useState<TourContent | null>(null);
@@ -74,24 +72,17 @@ const TourSearchTemplate = () => {
     const {
         filters,
         setFilters,
-        searchTerm,
-        setSearchTerm,
         appliedSearchTerm,
         setAppliedSearchTerm,
-        searchParamsState,
-        setSearchParamsState,
-        appliedSearchParams,
-        setAppliedSearchParams,
         activeFilterCount,
         resetFilters,
-        filterTours,
-        applySearch
+        filterTours
     } = useTourFiltering(minPrice, maxPrice, tours);
 
     // Filtered tours result
     const filteredTours = useMemo(() => filterTours(), [filterTours]);
 
-    // Check for mobile view
+    // Setup mobile view detection
     useEffect(() => {
         const checkScreenSize = () => {
             const isMobile = window.innerWidth <= 1024;
@@ -104,110 +95,51 @@ const TourSearchTemplate = () => {
         return () => window.removeEventListener('resize', checkScreenSize);
     }, [setButtonsPosition]);
 
-    // Initialize from URL search parameters
+    // Simply initialize filters based on min/max price
     useEffect(() => {
-        const { parsedParams, searchParamsValid } = parseSearchParams();
-
-        // Set initial search term and filters
-        setSearchTerm(parsedParams.searchTerm);
-        setAppliedSearchTerm(parsedParams.searchTerm);
-
         setFilters(prev => ({
             ...prev,
             priceRange: [minPrice, maxPrice]
         }));
-
-        // Set search parameters
-        const initialSearchParams = {
-            startDate: parsedParams.startDate,
-            endDate: parsedParams.endDate,
-            travelers: parsedParams.travelers,
-        };
-
-        setSearchParamsState(initialSearchParams);
-        setAppliedSearchParams(initialSearchParams);
-
-        // Update URL if params were invalid
-        if (!searchParamsValid) {
-            updateSearchParamsUrl({
-                q: parsedParams.searchTerm,
-                ...initialSearchParams
-            });
-        }
-    }, [
-        parseSearchParams,
-        updateSearchParamsUrl,
-        minPrice,
-        maxPrice,
-        setSearchTerm,
-        setAppliedSearchTerm,
-        setFilters,
-        setSearchParamsState,
-        setAppliedSearchParams
-    ]);
-
-    // Handle search form submission
-    const handleSearch = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        // If the event comes from the mobile search panel, it will have a target property
-        // with searchTerm, startDate, endDate, and travelers
-        if (e.target && 'searchTerm' in e.target) {
-            const target = e.target as any;
-            setSearchTerm(target.searchTerm.value || '');
-
-            // Update search params state with values from the form
-            setSearchParamsState({
-                startDate: new Date(target.startDate.value),
-                endDate: new Date(target.endDate.value),
-                travelers: parseInt(target.travelers.value, 10),
-            });
-        }
-
-        applySearch();
-
-        // Update URL with new search parameters
-        updateSearchParamsUrl({
-            q: searchTerm,
-            ...searchParamsState
-        }, { scroll: false });
-    };
+    }, [minPrice, maxPrice, setFilters]);
 
     // Handle opening quick view modal
-    const handleQuickView = (tour: TourContent) => {
+    const handleQuickView = useCallback((tour: TourContent) => {
         setPreviewTour(tour);
         setIsModalOpen(true);
-    };
+        setModalOpen(true);
+    }, [setModalOpen]);
 
     // Navigate to previous/next tour in preview modal
-    const handlePreviousTour = () => {
+    const handlePreviousTour = useCallback(() => {
         if (!previewTour) return;
 
         const currentIndex = filteredTours.findIndex(t => t.id === previewTour.id);
         if (currentIndex > 0) {
             setPreviewTour(filteredTours[currentIndex - 1]);
         }
-    };
+    }, [previewTour, filteredTours]);
 
-    const handleNextTour = () => {
+    const handleNextTour = useCallback(() => {
         if (!previewTour) return;
 
         const currentIndex = filteredTours.findIndex(t => t.id === previewTour.id);
         if (currentIndex < filteredTours.length - 1) {
             setPreviewTour(filteredTours[currentIndex + 1]);
         }
-    };
+    }, [previewTour, filteredTours]);
 
     // Handle resetting filters
-    const handleResetFilters = () => {
+    const handleResetFilters = useCallback(() => {
         resetFilters();
         setAppliedSearchTerm('');
+    }, [resetFilters, setAppliedSearchTerm]);
 
-        // Update URL to remove search filters
-        updateSearchParamsUrl({
-            ...appliedSearchParams
-        });
-    };
+    // Handle modal close
+    const handleModalClose = useCallback(() => {
+        setIsModalOpen(false);
+        setModalOpen(false);
+    }, [setModalOpen]);
 
     return (
         <div className="min-h-screen">
@@ -216,11 +148,9 @@ const TourSearchTemplate = () => {
                 {!isMobileView && (
                     <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
                         <SearchTour
-                            searchTerm={searchTerm}
-                            setSearchTerm={setSearchTerm}
-                            searchParams={searchParamsState}
-                            setSearchParams={setSearchParamsState}
-                            onSearch={handleSearch}
+                            tours={tours}
+                            minPrice={minPrice}
+                            maxPrice={maxPrice}
                         />
                     </div>
                 )}
@@ -293,10 +223,7 @@ const TourSearchTemplate = () => {
             {/* Tour Preview Modal */}
             <TourPreviewModal
                 isOpen={isModalOpen}
-                onClose={() => {
-                    setIsModalOpen(false);
-                    setModalOpen(false);
-                }}
+                onClose={handleModalClose}
                 tour={previewTour}
                 tours={filteredTours}
                 onPrevious={handlePreviousTour}

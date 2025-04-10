@@ -1,43 +1,57 @@
 'use client';
-import React, { useState } from 'react';
-import { format, addDays, addMonths } from 'date-fns';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { addDays, addMonths } from 'date-fns';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import LocationInput from '@/components/molecules/LocationInput';
 import TravelersSelect from '@/components/molecules/SearchForm/TravelersSelect';
+import useTourSearchParams from './useTourSearchParams';
+import useTourFiltering from './useTourFiltering';
+import { TourContent } from '@/types/content';
 
 interface SearchTourProps {
-    searchTerm: string;
-    setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
-    searchParams: {
-        startDate: Date;
-        endDate: Date;
-        travelers: number;
-    };
-    setSearchParams: React.Dispatch<
-        React.SetStateAction<{
-            startDate: Date;
-            endDate: Date;
-            travelers: number;
-        }>
-    >;
-    onSearch: (e: React.FormEvent) => void;
+    tours: TourContent[];
+    minPrice: number;
+    maxPrice: number;
 }
 
 const SearchTour: React.FC<SearchTourProps> = ({
-    searchTerm,
-    setSearchTerm,
-    searchParams,
-    setSearchParams,
-    onSearch,
+    tours,
+    minPrice,
+    maxPrice,
 }) => {
-    const router = useRouter();
+    const { parseSearchParams, updateSearchParamsUrl } = useTourSearchParams();
+
+    // Get filtering functionality
+    const {
+        setSearchTerm,
+        setSearchParamsState,
+        applySearch
+    } = useTourFiltering(minPrice, maxPrice, tours);
+
+    // Use useRef to store the parsed params to avoid re-renders
+    const parsedParamsRef = useRef(parseSearchParams().parsedParams);
+
+    // Initialize state only once with the ref values
+    const [localSearchTerm, setLocalSearchTerm] = useState(parsedParamsRef.current.searchTerm);
+    const [localSearchParams, setLocalSearchParams] = useState({
+        startDate: parsedParamsRef.current.startDate,
+        endDate: parsedParamsRef.current.endDate,
+        travelers: parsedParamsRef.current.travelers,
+    });
+
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+
+    // Sync local state with useTourFiltering when component mounts
+    useEffect(() => {
+        setSearchTerm(localSearchTerm);
+        setSearchParamsState(localSearchParams);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // Handle date changes for tour
     const handleDateChange = (startDate: Date, endDate?: Date) => {
-        setSearchParams(prev => ({
+        setLocalSearchParams(prev => ({
             ...prev,
             startDate,
             endDate: endDate || addDays(startDate, 7), // Default to 7 days if no end date selected
@@ -46,7 +60,7 @@ const SearchTour: React.FC<SearchTourProps> = ({
 
     // Handle travelers count change
     const handleTravelersChange = (travelers: number) => {
-        setSearchParams(prev => ({
+        setLocalSearchParams(prev => ({
             ...prev,
             travelers,
         }));
@@ -62,30 +76,36 @@ const SearchTour: React.FC<SearchTourProps> = ({
     };
 
     // Form submit handler - update URL query params when search button is clicked
-    const handleSearch = (e: React.FormEvent): void => {
+    const handleSearch = useCallback((e: React.FormEvent): void => {
         e.preventDefault();
 
-        // Create URLSearchParams object for the query parameters
-        const params = new URLSearchParams();
+        // Update the filtering hook's state
+        setSearchTerm(localSearchTerm);
+        setSearchParamsState(localSearchParams);
 
-        if (searchTerm) {
-            params.set('q', searchTerm);
-        }
+        // Update URL with search parameters
+        updateSearchParamsUrl({
+            q: localSearchTerm,
+            startDate: localSearchParams.startDate,
+            endDate: localSearchParams.endDate,
+            travelers: localSearchParams.travelers
+        });
 
-        params.set('startDate', format(searchParams.startDate, 'yyyy-MM-dd'));
-        params.set('endDate', format(searchParams.endDate, 'yyyy-MM-dd'));
-        params.set('travelers', searchParams.travelers.toString());
+        // Apply the search
+        applySearch();
 
-        // Navigate to the URL with the new query parameters
-        router.push(`/tour-du-lich?${params.toString()}`);
 
-        // Then perform the search
-        onSearch(e);
-    };
+    }, [
+        localSearchTerm,
+        localSearchParams,
+        setSearchTerm,
+        setSearchParamsState,
+        updateSearchParamsUrl,
+        applySearch,
+    ]);
 
     return (
         <div className="w-full">
-
             <form
                 onSubmit={handleSearch}
                 className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-3"
@@ -94,8 +114,8 @@ const SearchTour: React.FC<SearchTourProps> = ({
                 <div className="md:w-1/3">
                     <LocationInput
                         id="tour-destination"
-                        value={searchTerm}
-                        onChange={setSearchTerm}
+                        value={localSearchTerm}
+                        onChange={setLocalSearchTerm}
                         placeholder="Bạn muốn du lịch đến đâu?"
                         labelText="Điểm đến"
                     />
@@ -105,8 +125,8 @@ const SearchTour: React.FC<SearchTourProps> = ({
                 <div className="md:w-1/3">
                     <DateRangePicker
                         mode="range"
-                        startDate={searchParams.startDate}
-                        endDate={searchParams.endDate}
+                        startDate={localSearchParams.startDate}
+                        endDate={localSearchParams.endDate}
                         onChange={handleDateChange}
                         minDate={new Date()}
                         maxDate={addMonths(new Date(), 12)}
@@ -118,7 +138,7 @@ const SearchTour: React.FC<SearchTourProps> = ({
                 {/* Travelers */}
                 <div className="md:w-1/4">
                     <TravelersSelect
-                        travelers={searchParams.travelers}
+                        travelers={localSearchParams.travelers}
                         onChange={handleTravelersChange}
                         label="Du khách"
                         isOpen={openDropdown === 'travelers'}

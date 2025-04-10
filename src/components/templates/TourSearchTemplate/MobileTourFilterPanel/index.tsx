@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import TourFilterPanel, { TourFilterValues } from '@/components/molecules/TourFilterPanel';
+import TourFilterPanel, { TourFilterValues } from '@/components/templates/TourSearchTemplate/TourFilterPanel';
 
 interface MobileTourFilterPanelProps {
     filters: TourFilterValues;

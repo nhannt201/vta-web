@@ -8,9 +8,9 @@ import {
 
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import useModalStore from '@/store/useModalStore';
-import MobileTourFilterPanel from '@/components/molecules/MobileTourFilterPanel';
+import MobileTourFilterPanel from '@/components/templates/TourSearchTemplate/MobileTourFilterPanel';
 import { TourFilterValues } from '../TourFilterPanel';
-import MobileTourSearchPanel from '@/components/molecules/MobileTourSearchPanel';
+import MobileTourSearchPanel from '@/components/templates/TourSearchTemplate/MobileTourSearchPanel';
 
 interface MobileTourBottomNavProps {
     filters: TourFilterValues;

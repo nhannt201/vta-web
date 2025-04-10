@@ -18,21 +18,21 @@ import ExploreStays from '@/components/templates/HotelDetailTemplate/ExploreStay
 import ItemCountText from '@/components/atoms/ItemCountText';
 
 // Import skeleton components for fallback
-import HotelCardSkeleton from '@/components/molecules/HotelCardSkeleton';
-import SearchHotelSkeleton from '@/components/molecules/SearchHotelSkeleton';
-import HotelFilterPanelSkeleton from '@/components/molecules/HotelFilterPanelSkeleton';
-import MobileHotelBottomNav from '@/components/molecules/MobileHotelBottomNav';
+import HotelCardSkeleton from './HotelCardSkeleton';
+import SearchHotelSkeleton from './SearchHotelSkeleton';
+import HotelFilterPanelSkeleton from './HotelFilterPanelSkeleton';
+import MobileHotelBottomNav from './MobileHotelBottomNav';
 
 // Dynamic imports with skeletons
-const HotelCard = dynamic(() => import('@/components/molecules/HotelCard'), { ssr: false, loading: () => <HotelCardSkeleton /> });
-const HotelFilterPanel = dynamic(() => import('@/components/molecules/HotelFilterPanel'), { ssr: false, loading: () => <HotelFilterPanelSkeleton /> });
-const SearchHotel = dynamic(() => import('@/components/templates/HotelSearchTemplate/SearchHotel'), { ssr: false, loading: () => <SearchHotelSkeleton /> });
-const HotelPreviewModal = dynamic(() => import('@/components/molecules/HotelPreviewModal'), { ssr: false, loading: () => <HotelCardSkeleton /> });
+const HotelCard = dynamic(() => import('./HotelCard'), { ssr: false, loading: () => <HotelCardSkeleton /> });
+const HotelFilterPanel = dynamic(() => import('./HotelFilterPanel'), { ssr: false, loading: () => <HotelFilterPanelSkeleton /> });
+const SearchHotel = dynamic(() => import('./SearchHotel'), { ssr: false, loading: () => <SearchHotelSkeleton /> });
+const HotelPreviewModal = dynamic(() => import('./HotelPreviewModal'), { ssr: false, loading: () => <HotelCardSkeleton /> });
 
 // Main component
 const HotelSearchTemplate = () => {
   const { setModalOpen, setButtonsPosition } = useModalStore();
-  const { parseSearchParams, updateSearchParamsUrl } = useHotelSearchParams();
+  const { parseSearchParams } = useHotelSearchParams();
 
   // Get all hotels data
   const hotels = useMemo(() =>
@@ -52,18 +52,13 @@ const HotelSearchTemplate = () => {
   const {
     filters,
     setFilters,
-    searchTerm,
-    setSearchTerm,
     appliedSearchTerm,
     setAppliedSearchTerm,
-    searchParamsState,
     setSearchParamsState,
-    appliedSearchParams,
     setAppliedSearchParams,
     activeFilterCount,
     resetFilters,
     filterHotels,
-    applySearch
   } = useHotelFiltering(minPrice, maxPrice);
 
   // Modal and preview state
@@ -78,10 +73,9 @@ const HotelSearchTemplate = () => {
 
   // Initialize from URL search parameters
   useEffect(() => {
-    const { parsedParams, searchParamsValid } = parseSearchParams();
+    const { parsedParams } = parseSearchParams();
 
     // Set initial search term and filters
-    setSearchTerm(parsedParams.searchTerm);
     setAppliedSearchTerm(parsedParams.searchTerm);
 
     setFilters(prev => ({
@@ -100,16 +94,7 @@ const HotelSearchTemplate = () => {
 
     setSearchParamsState(initialSearchParams);
     setAppliedSearchParams(initialSearchParams);
-
-    // Update URL if params were invalid
-    if (!searchParamsValid) {
-      updateSearchParamsUrl({
-        q: parsedParams.searchTerm,
-        type: parsedParams.type,
-        ...initialSearchParams
-      });
-    }
-  }, [parseSearchParams, updateSearchParamsUrl, minPrice, maxPrice, setFilters, setSearchTerm, setAppliedSearchTerm, setSearchParamsState, setAppliedSearchParams]);
+  }, [parseSearchParams, minPrice, maxPrice, setFilters, setAppliedSearchTerm, setSearchParamsState, setAppliedSearchParams]);
 
   // Check for mobile view
   useEffect(() => {
@@ -124,18 +109,10 @@ const HotelSearchTemplate = () => {
     return () => window.removeEventListener('resize', checkScreenSize);
   }, [setButtonsPosition]);
 
-  // Handle search form submission
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    applySearch();
-
-    // Update URL with new search parameters
-    updateSearchParamsUrl({
-      q: searchTerm,
-      type: filters.type,
-      ...searchParamsState
-    });
-  };
+  // Handle search form submission - simplified, as most logic is now in SearchHotel
+  const handleSearch = useCallback(() => {
+    // No need for additional logic here as it's now in SearchHotel
+  }, []);
 
   // Handle opening quick view modal
   const handleQuickView = useCallback((hotel: HotelContent) => {
@@ -166,12 +143,7 @@ const HotelSearchTemplate = () => {
   const handleResetFilters = useCallback(() => {
     resetFilters();
     setAppliedSearchTerm('');
-
-    // Update URL to remove search filters
-    updateSearchParamsUrl({
-      ...appliedSearchParams
-    });
-  }, [resetFilters, appliedSearchParams, updateSearchParamsUrl, setAppliedSearchTerm]);
+  }, [resetFilters, setAppliedSearchTerm]);
 
   return (
     <div className="min-h-screen">
@@ -179,15 +151,12 @@ const HotelSearchTemplate = () => {
         {/* Search section - only show on non-mobile */}
         {!isMobileView && (
           <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-
+            {/* Pass minimal props to SearchHotel */}
             <SearchHotel
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              searchParams={searchParamsState}
-              setSearchParams={setSearchParamsState}
+              minPrice={minPrice}
+              maxPrice={maxPrice}
               onSearch={handleSearch}
             />
-
           </div>
         )}
 

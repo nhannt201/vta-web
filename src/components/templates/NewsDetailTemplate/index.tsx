@@ -9,7 +9,7 @@ import ArticleHeader from './ArticleHeader';
 import ArticleContent from './ArticleContent';
 import ArticleFooter from './ArticleFooter';
 import BookingCTA from './BookingCTA';
-import MobileNewsDetailBottomNav from '@/components/molecules/MobileNewsDetailBottomNav';
+import MobileNewsDetailBottomNav from '@/components/templates/NewsDetailTemplate/MobileNewsDetailBottomNav';
 import useModalStore from '@/store/useModalStore';
 
 const NewsDetailTemplate: React.FC = () => {

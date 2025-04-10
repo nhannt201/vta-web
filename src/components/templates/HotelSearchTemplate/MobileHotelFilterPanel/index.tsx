@@ -1,8 +1,8 @@
 'use client';
 import React from 'react';
-import HotelFilterPanel, { FilterValues } from '@/components/molecules/HotelFilterPanel';
 import { Dispatch, SetStateAction } from 'react';
 import { AccommodationType } from '@/config/site';
+import HotelFilterPanel, { FilterValues } from '../HotelFilterPanel';
 
 interface MobileHotelFilterPanelProps {
   filters: FilterValues;

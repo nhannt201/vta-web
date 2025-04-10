@@ -12,7 +12,7 @@ import { scrollToElement } from '@/utils/scrollUtils';
 import useModalStore from '@/store/useModalStore';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { format, addDays } from 'date-fns';
-import MobileHotelBookingBottomNav from '@/components/molecules/MobileHotelBookingBottomNav';
+import MobileHotelBookingBottomNav from './MobileHotelBookingBottomNav';
 
 interface BookingFormProps {
   priceRange: { min: number; max: number };

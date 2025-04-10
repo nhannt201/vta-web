@@ -13,7 +13,7 @@ import NewsSection from '../../organisms/NewsSection';
 import ContactSection from '../../organisms/ContactSection';
 import Newsletter from '../../organisms/Newsletter';
 import MainLayout from '../../layouts/MainLayout';
-import MobileHomeSearchBottomNav from '../../molecules/MobileHomeSearchBottomNav';
+import MobileHomeSearchBottomNav from './MobileHomeSearchBottomNav';
 import useModalStore from '@/store/useModalStore';
 
 const HomeTemplate: React.FC = () => {

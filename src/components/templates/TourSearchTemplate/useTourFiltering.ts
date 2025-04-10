@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { TourContent } from '@/types/content';
-import { TourFilterValues } from '@/components/molecules/TourFilterPanel';
+import { TourFilterValues } from '@/components/templates/TourSearchTemplate/TourFilterPanel';
 import { DEFAULT_SEARCH_PARAMS } from './useTourSearchParams';
 
 /**
@@ -174,8 +174,6 @@ const useTourFiltering = (minPrice: number, maxPrice: number, tours: TourContent
         filters.priceRange,
         filters.duration,
         appliedSearchParams.travelers,
-        appliedSearchParams.startDate,
-        appliedSearchParams.endDate,
         minPrice,
         maxPrice
     ]);

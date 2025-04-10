@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { HotelContent } from '@/types/content';
-import { FilterValues } from '@/components/molecules/HotelFilterPanel';
+import { FilterValues } from '@/components/templates/HotelSearchTemplate/HotelFilterPanel';
 import { DEFAULT_SEARCH_PARAMS } from './useHotelSearchParams';
 
 /**

@@ -1,11 +1,10 @@
 'use client';
 import React, { useState } from 'react';
-import { format } from 'date-fns';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import LocationInput from '@/components/molecules/LocationInput';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
-import useHotelSearchParams from '@/components/templates/HotelSearchTemplate/useHotelSearchParams';
+import useHotelSearchParams from '../useHotelSearchParams';
 
 interface MobileHotelSearchPanelProps {
   onClose?: () => void;

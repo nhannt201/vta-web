@@ -1,86 +1,75 @@
 import React from 'react';
-import { useRouter } from 'next/navigation';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import LocationInput from '@/components/molecules/LocationInput';
 import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
-import { format } from 'date-fns';
+
+
+// Import custom hooks
+import useHotelSearchParams from './useHotelSearchParams';
+import useHotelFiltering from './useHotelFiltering';
 
 interface SearchHotelProps {
-  searchTerm: string;
-  setSearchTerm: (value: string) => void;
-  searchParams: {
-    checkInDate: Date;
-    checkOutDate: Date;
-    roomCount: number;
-    guestCount: number;
-  };
-  setSearchParams: React.Dispatch<
-    React.SetStateAction<{
-      checkInDate: Date;
-      checkOutDate: Date;
-      roomCount: number;
-      guestCount: number;
-    }>
-  >;
-  onSearch: (e: React.FormEvent) => void;
+  minPrice: number;
+  maxPrice: number;
+  onSearch: () => void;
 }
 
 const SearchHotel: React.FC<SearchHotelProps> = ({
-  searchTerm,
-  setSearchTerm,
-  searchParams,
-  setSearchParams,
-  onSearch,
+  minPrice,
+  maxPrice,
+  onSearch
 }) => {
-  const router = useRouter();
+  const { updateSearchParamsUrl } = useHotelSearchParams();
+  const {
+    searchTerm,
+    setSearchTerm,
+    searchParamsState,
+    setSearchParamsState,
+    filters,
+    applySearch
+  } = useHotelFiltering(minPrice, maxPrice);
 
   // Handle date changes - only update local state, not URL
   const handleDateChange = (startDate: Date, endDate?: Date) => {
-    const newParams = {
-      ...searchParams,
+    setSearchParamsState(prev => ({
+      ...prev,
       checkInDate: startDate,
-      checkOutDate: endDate || searchParams.checkOutDate,
-    };
-
-    setSearchParams(newParams);
-    // Don't update URL until search button is clicked
+      checkOutDate: endDate || prev.checkOutDate,
+    }));
   };
 
   // Handle room and guest changes - only update local state, not URL
   const handleRoomChange = (value: number) => {
-    const newParams = { ...searchParams, roomCount: value };
-    setSearchParams(newParams);
-    // Don't update URL until search button is clicked
+    setSearchParamsState(prev => ({
+      ...prev,
+      roomCount: value
+    }));
   };
 
   const handleGuestChange = (value: number) => {
-    const newParams = { ...searchParams, guestCount: value };
-    setSearchParams(newParams);
-    // Don't update URL until search button is clicked
+    setSearchParamsState(prev => ({
+      ...prev,
+      guestCount: value
+    }));
   };
 
   // Form submit handler - now updates URL query params when search button is clicked
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
-    // Create URLSearchParams object for the query parameters
-    const params = new URLSearchParams();
+    // Apply search filters
+    applySearch();
 
-    if (searchTerm) {
-      params.set('q', searchTerm);
-    }
+    // Update URL with new search parameters
+    updateSearchParamsUrl({
+      q: searchTerm,
+      type: filters.type,
+      ...searchParamsState
+    });
 
-    params.set('checkIn', format(searchParams.checkInDate, 'yyyy-MM-dd'));
-    params.set('checkOut', format(searchParams.checkOutDate, 'yyyy-MM-dd'));
-    params.set('rooms', searchParams.roomCount.toString());
-    params.set('guests', searchParams.guestCount.toString());
-
-    // Navigate to the URL with the new query parameters
-    router.push(`/khach-san?${params.toString()}`);
-
-    // Then perform the search
-    onSearch(e);
+    // Notify parent component
+    onSearch();
   };
 
   // Only horizontal layout
@@ -107,8 +96,8 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
         <div className="md:w-1/3">
           <DateRangePicker
             mode="range"
-            startDate={searchParams.checkInDate}
-            endDate={searchParams.checkOutDate}
+            startDate={searchParamsState.checkInDate}
+            endDate={searchParamsState.checkOutDate}
             onChange={handleDateChange}
             minDate={new Date()}
             startPlaceholder="Nhận phòng"
@@ -120,8 +109,8 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
         <div className="md:w-1/4">
           <RoomsGuestPicker
             id="room-guest"
-            rooms={searchParams.roomCount}
-            guests={searchParams.guestCount}
+            rooms={searchParamsState.roomCount}
+            guests={searchParamsState.guestCount}
             onRoomsChange={handleRoomChange}
             onGuestsChange={handleGuestChange}
             maxRooms={5}

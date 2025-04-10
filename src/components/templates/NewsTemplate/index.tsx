@@ -9,7 +9,7 @@ import PageHeader from './PageHeader';
 import MobileHotNewsCarousel from './MobileHotNewsCarousel';
 import MobileHotNewsCompactRow from './MobileHotNewsCompactRow';
 import useModalStore from '@/store/useModalStore';
-import MobileNewsBottomNav from '@/components/molecules/MobileNewsBottomNav';
+import MobileNewsBottomNav from '@/components/templates/NewsTemplate/MobileNewsBottomNav';
 import HorizontalCategoryNav from './HorizontalCategoryNav';
 import ModernHotNewsSection from './ModernHotNewsSection';
 
