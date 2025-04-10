@@ -1,8 +1,9 @@
 
+import Loading from '@/components/atoms/Loading';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import HotelSearchTemplate from '@/components/templates/HotelSearchTemplate';
 import { Metadata } from 'next';
-import React from 'react';
+import React, { Suspense } from 'react';
 
 type Props = {
     searchParams: Promise<{ q?: string }>;
@@ -22,7 +23,7 @@ export const generateMetadata = async ({ searchParams }: Props): Promise<Metadat
 
 
 const HotelSearchPage = () => {
-    return <LayoutWrapper> <HotelSearchTemplate /></LayoutWrapper>;
+    return <LayoutWrapper> <Suspense fallback={<Loading size="lg" fullScreen={true} showText={true} />}><HotelSearchTemplate /></Suspense></LayoutWrapper>;
 };
 
 export default HotelSearchPage;

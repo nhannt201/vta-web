@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, Suspense, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, Suspense, useMemo, useCallback, lazy } from 'react';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import dynamic from 'next/dynamic';
 
@@ -14,20 +14,37 @@ import { accommodationTypes } from '@/config/site';
 import useModalStore from '@/store/useModalStore';
 
 // Import non-dynamic components
-import ExploreStays from '@/components/templates/HotelDetailTemplate/ExploreStays';
 import ItemCountText from '@/components/atoms/ItemCountText';
 
 // Import skeleton components for fallback
 import HotelCardSkeleton from './HotelCardSkeleton';
 import SearchHotelSkeleton from './SearchHotelSkeleton';
 import HotelFilterPanelSkeleton from './HotelFilterPanelSkeleton';
-import MobileHotelBottomNav from './MobileHotelBottomNav';
 
-// Dynamic imports with skeletons
-const HotelCard = dynamic(() => import('./HotelCard'), { ssr: false, loading: () => <HotelCardSkeleton /> });
-const HotelFilterPanel = dynamic(() => import('./HotelFilterPanel'), { ssr: false, loading: () => <HotelFilterPanelSkeleton /> });
-const SearchHotel = dynamic(() => import('./SearchHotel'), { ssr: false, loading: () => <SearchHotelSkeleton /> });
-const HotelPreviewModal = dynamic(() => import('./HotelPreviewModal'), { ssr: false, loading: () => <HotelCardSkeleton /> });
+// Lazy loaded components for client-side
+const ExploreStays = lazy(() => import('@/components/templates/HotelDetailTemplate/ExploreStays'));
+const MobileHotelBottomNav = lazy(() => import('./MobileHotelBottomNav'));
+
+// Dynamic imports with loading states using the built-in Next.js dynamic loading
+const HotelCard = dynamic(() => import('./HotelCard'), {
+  ssr: false,
+  loading: () => <HotelCardSkeleton />
+});
+
+const HotelFilterPanel = dynamic(() => import('./HotelFilterPanel'), {
+  ssr: false,
+  loading: () => <HotelFilterPanelSkeleton />
+});
+
+const SearchHotel = dynamic(() => import('./SearchHotel'), {
+  ssr: false,
+  loading: () => <SearchHotelSkeleton />
+});
+
+// Modal import without loading state since we're conditionally rendering it
+const HotelPreviewModal = dynamic(() => import('./HotelPreviewModal'), {
+  ssr: false
+});
 
 // Main component
 const HotelSearchTemplate = () => {
@@ -67,6 +84,8 @@ const HotelSearchTemplate = () => {
 
   // Mobile view detection
   const [isMobileView, setIsMobileView] = useState(false);
+  // Performance optimization: prevent layout shifts with initial status
+  const [isClient, setIsClient] = useState(false);
 
   // Filtered hotels result
   const filteredHotels = useMemo(() => filterHotels(hotels), [filterHotels, hotels]);
@@ -96,8 +115,9 @@ const HotelSearchTemplate = () => {
     setAppliedSearchParams(initialSearchParams);
   }, [parseSearchParams, minPrice, maxPrice, setFilters, setAppliedSearchTerm, setSearchParamsState, setAppliedSearchParams]);
 
-  // Check for mobile view
+  // Check for mobile view - run once on client
   useEffect(() => {
+    setIsClient(true);
     const checkScreenSize = () => {
       const isMobile = window.innerWidth <= 1024;
       setIsMobileView(isMobile);
@@ -108,11 +128,6 @@ const HotelSearchTemplate = () => {
     window.addEventListener('resize', checkScreenSize);
     return () => window.removeEventListener('resize', checkScreenSize);
   }, [setButtonsPosition]);
-
-  // Handle search form submission - simplified, as most logic is now in SearchHotel
-  const handleSearch = useCallback(() => {
-    // No need for additional logic here as it's now in SearchHotel
-  }, []);
 
   // Handle opening quick view modal
   const handleQuickView = useCallback((hotel: HotelContent) => {
@@ -145,26 +160,45 @@ const HotelSearchTemplate = () => {
     setAppliedSearchTerm('');
   }, [resetFilters, setAppliedSearchTerm]);
 
+  // Empty hotel results component
+  const EmptyHotelResults = () => (
+    <div className="bg-white rounded-xl p-8 text-center shadow-md">
+      <div className="max-w-md mx-auto">
+        <ArchiveBoxXMarkIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+        <h3 className="text-lg font-medium text-gray-900 mb-2">
+          Không tìm thấy khách sạn phù hợp
+        </h3>
+        <p className="text-gray-500 mb-6">
+          Không có khách sạn nào phù hợp với tiêu chí tìm kiếm của
+          bạn. Vui lòng thử lại với các tiêu chí khác.
+        </p>
+        <button
+          onClick={handleResetFilters}
+          className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          Xóa bộ lọc
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen">
       <div className="container mx-auto py-6 px-4">
-        {/* Search section - only show on non-mobile */}
-        {!isMobileView && (
+        {/* Only render UI components that depend on client state when we're on client */}
+        {isClient && !isMobileView && (
           <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-            {/* Pass minimal props to SearchHotel */}
             <SearchHotel
               minPrice={minPrice}
               maxPrice={maxPrice}
-              onSearch={handleSearch}
             />
           </div>
         )}
 
         <div className="lg:flex gap-6">
           {/* Filter sidebar - hidden on mobile */}
-          {!isMobileView && (
+          {isClient && !isMobileView && (
             <div className="lg:w-1/4 mb-6 lg:mb-0">
-
               <HotelFilterPanel
                 filters={filters}
                 setFilters={setFilters}
@@ -175,7 +209,6 @@ const HotelSearchTemplate = () => {
                 activeFilterCount={activeFilterCount}
                 resetFilters={handleResetFilters}
               />
-
             </div>
           )}
 
@@ -195,53 +228,36 @@ const HotelSearchTemplate = () => {
             {filteredHotels.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredHotels.map(hotel => (
-
                   <HotelCard
                     key={hotel.id}
                     hotel={hotel}
                     onQuickView={handleQuickView}
                   />
-
                 ))}
               </div>
             ) : (
-              <div className="bg-white rounded-xl p-8 text-center shadow-md">
-                <div className="max-w-md mx-auto">
-                  <ArchiveBoxXMarkIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">
-                    Không tìm thấy khách sạn phù hợp
-                  </h3>
-                  <p className="text-gray-500 mb-6">
-                    Không có khách sạn nào phù hợp với tiêu chí tìm kiếm của
-                    bạn. Vui lòng thử lại với các tiêu chí khác.
-                  </p>
-                  <button
-                    onClick={handleResetFilters}
-                    className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                  >
-                    Xóa bộ lọc
-                  </button>
-                </div>
-              </div>
+              <EmptyHotelResults />
             )}
           </div>
         </div>
 
-        {/* Explore Stays Section */}
-        <Suspense fallback={<div className="mt-12 animate-pulse">
-          <div className="h-10 bg-gray-200 rounded w-1/3 mb-6"></div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="bg-gray-100 h-64 rounded-lg"></div>
-            ))}
-          </div>
-        </div>}>
-          <ExploreStays />
-        </Suspense>
+        {/* Explore Stays Section - Lazy load */}
+        {isClient && (
+          <Suspense fallback={<div className="mt-12 animate-pulse">
+            <div className="h-10 bg-gray-200 rounded w-1/3 mb-6"></div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="bg-gray-100 h-64 rounded-lg"></div>
+              ))}
+            </div>
+          </div>}>
+            <ExploreStays />
+          </Suspense>
+        )}
       </div>
 
-      {/* Hotel Preview Modal */}
-      <Suspense fallback={null}>
+      {/* Hotel Preview Modal - Directly render when needed */}
+      {isModalOpen && (
         <HotelPreviewModal
           isOpen={isModalOpen}
           onClose={() => {
@@ -253,39 +269,23 @@ const HotelSearchTemplate = () => {
           onPrevious={handlePreviousHotel}
           onNext={handleNextHotel}
         />
-      </Suspense>
-
-      {/* Mobile Bottom Navigation - only visible on mobile screens */}
-      {isMobileView && (
-        <MobileHotelBottomNav
-          filters={filters}
-          setFilters={setFilters}
-          allAmenities={allAmenities}
-          availableAccommodationTypes={accommodationTypes}
-          minPrice={minPrice}
-          maxPrice={maxPrice}
-          activeFilterCount={activeFilterCount}
-          resetFilters={handleResetFilters}
-        />
       )}
 
-      {/* Custom scrollbar styles */}
-      <style jsx global>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: #f1f1f1;
-          border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #ddd;
-          border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #ccc;
-        }
-      `}</style>
+      {/* Mobile Bottom Navigation - only visible on mobile screens */}
+      {isClient && isMobileView && (
+        <Suspense fallback={<div className="fixed bottom-0 left-0 right-0 h-14 bg-gray-100"></div>}>
+          <MobileHotelBottomNav
+            filters={filters}
+            setFilters={setFilters}
+            allAmenities={allAmenities}
+            availableAccommodationTypes={accommodationTypes}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            activeFilterCount={activeFilterCount}
+            resetFilters={handleResetFilters}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

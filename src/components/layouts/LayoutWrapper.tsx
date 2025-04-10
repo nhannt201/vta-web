@@ -13,9 +13,8 @@ const LayoutWrapper: React.FC<LayoutWrapperProps> = ({
 }) => {
   return (
     <div
-      className={`pt-16 md:pt-20 ${
-        noPadding ? '' : 'px-4 sm:px-6 lg:px-8'
-      } ${className}`}
+      className={`pt-16 md:pt-20 ${noPadding ? '' : 'px-4 sm:px-6 lg:px-8'
+        } ${className}`}
     >
       {children}
     </div>

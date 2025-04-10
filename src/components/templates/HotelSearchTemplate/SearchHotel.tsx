@@ -12,13 +12,11 @@ import useHotelFiltering from './useHotelFiltering';
 interface SearchHotelProps {
   minPrice: number;
   maxPrice: number;
-  onSearch: () => void;
 }
 
 const SearchHotel: React.FC<SearchHotelProps> = ({
   minPrice,
   maxPrice,
-  onSearch
 }) => {
   const { updateSearchParamsUrl } = useHotelSearchParams();
   const {
@@ -68,8 +66,6 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
       ...searchParamsState
     });
 
-    // Notify parent component
-    onSearch();
   };
 
   // Only horizontal layout

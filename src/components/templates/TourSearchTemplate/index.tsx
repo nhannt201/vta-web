@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import { mockTourData } from '@/data/mock/tours';
 import { TourContent } from '@/types/content';
@@ -11,7 +11,6 @@ import useTourFiltering from './useTourFiltering';
 // Import components
 import ItemCountText from '@/components/atoms/ItemCountText';
 import useModalStore from '@/store/useModalStore';
-import MobileTourBottomNav from './MobileTourBottomNav';
 
 // Import skeleton components for fallback
 import TourCardSkeleton from './TourCardSkeleton';
@@ -19,7 +18,10 @@ import TourFilterPanelSkeleton from './TourFilterPanelSkeleton';
 import SearchTourSkeleton from './SearchTourSkeleton';
 import ExploreToursSkeletion from './ExploreToursSkeletom';
 
-// Dynamic imports with skeletons
+// Lazy loaded components for client-side
+const MobileTourBottomNav = lazy(() => import('./MobileTourBottomNav'));
+
+// Dynamic imports with loading states
 const TourCard = dynamic(() => import('./TourCard'), {
     ssr: false,
     loading: () => <TourCardSkeleton />
@@ -35,6 +37,7 @@ const SearchTour = dynamic(() => import('./SearchTour'), {
     loading: () => <SearchTourSkeleton />
 });
 
+// Modal import without loading state
 const TourPreviewModal = dynamic(() => import('./TourPreviewModal'), {
     ssr: false
 });
@@ -53,6 +56,8 @@ const TourSearchTemplate = () => {
 
     // Mobile view detection
     const [isMobileView, setIsMobileView] = useState(false);
+    // Performance optimization: prevent layout shifts with initial status
+    const [isClient, setIsClient] = useState(false);
 
     // Get all tours
     const tours = useMemo(() =>
@@ -82,8 +87,9 @@ const TourSearchTemplate = () => {
     // Filtered tours result
     const filteredTours = useMemo(() => filterTours(), [filterTours]);
 
-    // Setup mobile view detection
+    // Setup mobile view detection and client state
     useEffect(() => {
+        setIsClient(true);
         const checkScreenSize = () => {
             const isMobile = window.innerWidth <= 1024;
             setIsMobileView(isMobile);
@@ -141,11 +147,33 @@ const TourSearchTemplate = () => {
         setModalOpen(false);
     }, [setModalOpen]);
 
+    // Empty tour results component
+    const EmptyTourResults = () => (
+        <div className="bg-white rounded-xl p-8 text-center shadow-md">
+            <div className="max-w-md mx-auto">
+                <ArchiveBoxXMarkIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                    Không tìm thấy tour du lịch phù hợp
+                </h3>
+                <p className="text-gray-500 mb-6">
+                    Không có tour du lịch nào phù hợp với tiêu chí tìm kiếm của
+                    bạn. Vui lòng thử lại với các tiêu chí khác.
+                </p>
+                <button
+                    onClick={handleResetFilters}
+                    className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                    Xóa bộ lọc
+                </button>
+            </div>
+        </div>
+    );
+
     return (
         <div className="min-h-screen">
             <div className="container mx-auto py-6 px-4">
-                {/* Search section - only show on non-mobile */}
-                {!isMobileView && (
+                {/* Only render UI components that depend on client state when we're on client */}
+                {isClient && !isMobileView && (
                     <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
                         <SearchTour
                             tours={tours}
@@ -157,7 +185,7 @@ const TourSearchTemplate = () => {
 
                 <div className="lg:flex gap-6">
                     {/* Filter sidebar - hidden on mobile */}
-                    {!isMobileView && (
+                    {isClient && !isMobileView && (
                         <div className="lg:w-1/4 mb-6 lg:mb-0">
                             <TourFilterPanel
                                 filters={filters}
@@ -194,71 +222,44 @@ const TourSearchTemplate = () => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="bg-white rounded-xl p-8 text-center shadow-md">
-                                <div className="max-w-md mx-auto">
-                                    <ArchiveBoxXMarkIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                                    <h3 className="text-lg font-medium text-gray-900 mb-2">
-                                        Không tìm thấy tour du lịch phù hợp
-                                    </h3>
-                                    <p className="text-gray-500 mb-6">
-                                        Không có tour du lịch nào phù hợp với tiêu chí tìm kiếm của
-                                        bạn. Vui lòng thử lại với các tiêu chí khác.
-                                    </p>
-                                    <button
-                                        onClick={handleResetFilters}
-                                        className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                                    >
-                                        Xóa bộ lọc
-                                    </button>
-                                </div>
-                            </div>
+                            <EmptyTourResults />
                         )}
                     </div>
                 </div>
 
-                {/* Explore Tours Section */}
-                <ExploreTours />
+                {/* Explore Tours Section - load only when client has mounted */}
+                {isClient && (
+                    <div className="mt-12">
+                        <ExploreTours />
+                    </div>
+                )}
             </div>
 
-            {/* Tour Preview Modal */}
-            <TourPreviewModal
-                isOpen={isModalOpen}
-                onClose={handleModalClose}
-                tour={previewTour}
-                tours={filteredTours}
-                onPrevious={handlePreviousTour}
-                onNext={handleNextTour}
-            />
-
-            {/* Mobile Bottom Navigation - only visible on mobile screens */}
-            {isMobileView && (
-                <MobileTourBottomNav
-                    filters={filters}
-                    setFilters={setFilters}
-                    minPrice={minPrice}
-                    maxPrice={maxPrice}
-                    activeFilterCount={activeFilterCount}
-                    resetFilters={handleResetFilters}
+            {/* Tour Preview Modal - Only load when needed */}
+            {isModalOpen && (
+                <TourPreviewModal
+                    isOpen={isModalOpen}
+                    onClose={handleModalClose}
+                    tour={previewTour}
+                    tours={filteredTours}
+                    onPrevious={handlePreviousTour}
+                    onNext={handleNextTour}
                 />
             )}
 
-            {/* Custom scrollbar styles */}
-            <style jsx global>{`
-                .custom-scrollbar::-webkit-scrollbar {
-                    width: 6px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-track {
-                    background: #f1f1f1;
-                    border-radius: 10px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-thumb {
-                    background: #ddd;
-                    border-radius: 10px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-                    background: #ccc;
-                }
-            `}</style>
+            {/* Mobile Bottom Navigation - only visible on mobile screens */}
+            {isClient && isMobileView && (
+                <Suspense fallback={<div className="fixed bottom-0 left-0 right-0 h-14 bg-gray-100"></div>}>
+                    <MobileTourBottomNav
+                        filters={filters}
+                        setFilters={setFilters}
+                        minPrice={minPrice}
+                        maxPrice={maxPrice}
+                        activeFilterCount={activeFilterCount}
+                        resetFilters={handleResetFilters}
+                    />
+                </Suspense>
+            )}
         </div>
     );
 };

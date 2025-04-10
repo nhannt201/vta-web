@@ -1,10 +1,13 @@
 import { Inter } from 'next/font/google';
 import { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import Header from '@/components/organisms/Header';
 import Footer from '@/components/organisms/Footer';
 import '@/styles/globals.css';
-import FixedActionButtons from '@/components/atoms/FixedActionButtons';
+import { Suspense, lazy } from 'react';
+import HeaderSkeleton from '@/components/organisms/Header/HeaderSkeleton';
+
+const LazyFixedActionButtons = lazy(() => import('@/components/atoms/FixedActionButtons'));
+const LazyHeader = lazy(() => import('@/components/organisms/Header'));
 
 
 const inter = Inter({ subsets: ['latin'] });
@@ -52,17 +55,17 @@ export default function RootLayout({
 }: {
     children: React.ReactNode;
 }) {
-
-
     return (
         <html lang="vi">
             <body className="antialiased suppressHydrationWarning">
-                <Header />
+                <Suspense fallback={<HeaderSkeleton />}>
+                    <LazyHeader />
+                </Suspense>
                 <main className={inter.className}>
                     {children}
                 </main>
-                <Footer />
-                <FixedActionButtons />
+                <Suspense><Footer /></Suspense>
+                <Suspense><LazyFixedActionButtons /></Suspense>
             </body>
         </html>
     );
