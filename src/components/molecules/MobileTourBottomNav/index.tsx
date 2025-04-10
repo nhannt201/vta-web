@@ -212,7 +212,6 @@ const MobileTourBottomNav: React.FC<MobileTourBottomNavProps> = ({
                         <div className="pt-2">
                             <Button
                                 type="submit"
-                                fullWidth
                                 className={formStyles.searchButton}
                             >
                                 <MagnifyingGlassIcon className="h-5 w-5 mr-2" />

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import { mockTourData } from '@/data/mock/tours';
 import { TourContent } from '@/types/content';
@@ -52,17 +52,51 @@ const DEFAULT_SEARCH_PARAMS = {
     travelers: 2, // Default number of travelers
 };
 
-const TourSearchTemplate = () => {
-    const router = useRouter();
-    const searchParams = useSearchParams();    // Extract query parameters for tours
+// New component to handle search params
+import { useSearchParams } from 'next/navigation';
+
+type SearchParamsData = {
+    type: string | null;
+    q: string | null;
+    startDate: string | null;
+    endDate: string | null;
+    travelers: string | null;
+};
+
+type SearchParamsProviderProps = {
+    onParamsReady: (params: SearchParamsData) => void;
+};
+
+const SearchParamsProvider: React.FC<SearchParamsProviderProps> = ({ onParamsReady }) => {
+    const searchParams = useSearchParams();
+
+    // Extract query parameters for tours
     const type = searchParams.get('type');
     const q = searchParams.get('q');
     const startDate = searchParams.get('startDate');
     const endDate = searchParams.get('endDate');
     const travelers = searchParams.get('travelers');
 
+    React.useEffect(() => {
+        onParamsReady({
+            type,
+            q,
+            startDate,
+            endDate,
+            travelers
+        });
+    }, [type, q, startDate, endDate, travelers, onParamsReady]);
+
+    return null; // This component doesn't render anything
+};
+
+const TourSearchTemplate = () => {
+    const router = useRouter();
     const setModalOpen = useModalStore(state => state.setModalOpen);
     const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
+
+    // State to store search params data
+    const [searchParamsData, setSearchParamsData] = useState<SearchParamsData | null>(null);
 
     useEffect(() => {
         const checkScreenSize = () => {
@@ -128,10 +162,10 @@ const TourSearchTemplate = () => {
 
     // Initialize filters and search params from URL query parameters
     useEffect(() => {
-        // No need to set loading true/false with dynamic imports
+        if (!searchParamsData) return;
 
         // Set initial search term from URL query
-        const initialSearchTerm = q || '';
+        const initialSearchTerm = searchParamsData.q || '';
         setSearchTerm(initialSearchTerm);
         setAppliedSearchTerm(initialSearchTerm);
 
@@ -139,21 +173,21 @@ const TourSearchTemplate = () => {
         setFilters(prev => ({
             ...prev,
             priceRange: [minPrice, maxPrice],
-            type: type || '',
+            type: searchParamsData.type || '',
         }));        // Initialize dates and travelers from URL query parameters
         const parsedStartDate =
-            startDate && isValid(parseISO(startDate))
-                ? parseISO(startDate)
+            searchParamsData.startDate && isValid(parseISO(searchParamsData.startDate))
+                ? parseISO(searchParamsData.startDate)
                 : DEFAULT_SEARCH_PARAMS.startDate;
 
         const parsedEndDate =
-            endDate && isValid(parseISO(endDate))
-                ? parseISO(endDate)
+            searchParamsData.endDate && isValid(parseISO(searchParamsData.endDate))
+                ? parseISO(searchParamsData.endDate)
                 : DEFAULT_SEARCH_PARAMS.endDate;
 
         const parsedTravelers =
-            travelers && !isNaN(parseInt(travelers))
-                ? parseInt(travelers)
+            searchParamsData.travelers && !isNaN(parseInt(searchParamsData.travelers))
+                ? parseInt(searchParamsData.travelers)
                 : DEFAULT_SEARCH_PARAMS.travelers;
 
         const initialSearchParams = {
@@ -165,12 +199,12 @@ const TourSearchTemplate = () => {
         setSearchParamsState(initialSearchParams);
         setAppliedSearchParams(initialSearchParams);        // Update URL if params were invalid
         if (
-            (!startDate ||
-                !endDate ||
-                !travelers ||
-                !isValid(parseISO(String(startDate))) ||
-                !isValid(parseISO(String(endDate))) ||
-                isNaN(parseInt(String(travelers))))
+            (!searchParamsData.startDate ||
+                !searchParamsData.endDate ||
+                !searchParamsData.travelers ||
+                !isValid(parseISO(String(searchParamsData.startDate))) ||
+                !isValid(parseISO(String(searchParamsData.endDate))) ||
+                isNaN(parseInt(String(searchParamsData.travelers))))
         ) {
             const params = new URLSearchParams();
 
@@ -187,13 +221,9 @@ const TourSearchTemplate = () => {
 
         // No need for fake loading timeout
     }, [
-        type,
+        searchParamsData,
         minPrice,
         maxPrice,
-        q,
-        startDate,
-        endDate,
-        travelers,
         router,
     ]);
 
@@ -414,6 +444,11 @@ const TourSearchTemplate = () => {
 
     return (
         <div className="min-h-screen">
+            {/* Add Suspense boundary for SearchParamsProvider */}
+            <Suspense fallback={null}>
+                <SearchParamsProvider onParamsReady={setSearchParamsData} />
+            </Suspense>
+
             <div className="container mx-auto py-6 px-4">
                 {/* Search section - only show on non-mobile */}
                 {!isMobileView && (

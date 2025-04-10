@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import { mockHotelData } from '@/data/mock/hotels';
 import { HotelContent } from '@/types/content';
@@ -48,9 +48,23 @@ const DEFAULT_SEARCH_PARAMS = {
   guestCount: 2,
 };
 
-// Component chính của trang tìm kiếm
-const HotelSearchTemplate = () => {
-  const router = useRouter();
+// New component to handle search params
+import { useSearchParams } from 'next/navigation';
+
+type SearchParamsData = {
+  type: string | null;
+  q: string | null;
+  checkIn: string | null;
+  checkOut: string | null;
+  rooms: string | null;
+  guests: string | null;
+};
+
+type SearchParamsProviderProps = {
+  onParamsReady: (params: SearchParamsData) => void;
+};
+
+const SearchParamsProvider: React.FC<SearchParamsProviderProps> = ({ onParamsReady }) => {
   const searchParams = useSearchParams();
 
   // Extract query parameters
@@ -61,8 +75,28 @@ const HotelSearchTemplate = () => {
   const rooms = searchParams.get('rooms');
   const guests = searchParams.get('guests');
 
+  React.useEffect(() => {
+    onParamsReady({
+      type,
+      q,
+      checkIn,
+      checkOut,
+      rooms,
+      guests
+    });
+  }, [type, q, checkIn, checkOut, rooms, guests, onParamsReady]);
+
+  return null; // This component doesn't render anything
+};
+
+// Component chính của trang tìm kiếm
+const HotelSearchTemplate = () => {
+  const router = useRouter();
   const setModalOpen = useModalStore(state => state.setModalOpen);
   const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
+
+  // State to store search params data
+  const [searchParamsData, setSearchParamsData] = useState<SearchParamsData | null>(null);
 
   useEffect(() => {
     const checkScreenSize = () => {
@@ -142,8 +176,10 @@ const HotelSearchTemplate = () => {
 
   // Initialize filters and search params from URL query parameters
   useEffect(() => {
+    if (!searchParamsData) return;
+
     // Set initial search term from URL query
-    const initialSearchTerm = q || '';
+    const initialSearchTerm = searchParamsData.q || '';
     setSearchTerm(initialSearchTerm);
     setAppliedSearchTerm(initialSearchTerm);
 
@@ -151,28 +187,28 @@ const HotelSearchTemplate = () => {
     setFilters(prev => ({
       ...prev,
       priceRange: [minPrice, maxPrice],
-      type: type || '',
+      type: searchParamsData.type || '',
     }));
 
     // Initialize dates, room count and guest count from URL query parameters
     const parsedCheckIn =
-      checkIn && isValid(parseISO(checkIn))
-        ? parseISO(checkIn)
+      searchParamsData.checkIn && isValid(parseISO(searchParamsData.checkIn))
+        ? parseISO(searchParamsData.checkIn)
         : DEFAULT_SEARCH_PARAMS.checkInDate;
 
     const parsedCheckOut =
-      checkOut && isValid(parseISO(checkOut))
-        ? parseISO(checkOut)
+      searchParamsData.checkOut && isValid(parseISO(searchParamsData.checkOut))
+        ? parseISO(searchParamsData.checkOut)
         : DEFAULT_SEARCH_PARAMS.checkOutDate;
 
     const parsedRooms =
-      rooms && !isNaN(parseInt(rooms))
-        ? parseInt(rooms)
+      searchParamsData.rooms && !isNaN(parseInt(searchParamsData.rooms))
+        ? parseInt(searchParamsData.rooms)
         : DEFAULT_SEARCH_PARAMS.roomCount;
 
     const parsedGuests =
-      guests && !isNaN(parseInt(guests))
-        ? parseInt(guests)
+      searchParamsData.guests && !isNaN(parseInt(searchParamsData.guests))
+        ? parseInt(searchParamsData.guests)
         : DEFAULT_SEARCH_PARAMS.guestCount;
 
     const initialSearchParams = {
@@ -187,14 +223,14 @@ const HotelSearchTemplate = () => {
 
     // Update URL if params were invalid
     if (
-      (!checkIn ||
-        !checkOut ||
-        !rooms ||
-        !guests ||
-        !isValid(parseISO(String(checkIn))) ||
-        !isValid(parseISO(String(checkOut))) ||
-        isNaN(parseInt(String(rooms))) ||
-        isNaN(parseInt(String(guests))))
+      (!searchParamsData.checkIn ||
+        !searchParamsData.checkOut ||
+        !searchParamsData.rooms ||
+        !searchParamsData.guests ||
+        !isValid(parseISO(String(searchParamsData.checkIn))) ||
+        !isValid(parseISO(String(searchParamsData.checkOut))) ||
+        isNaN(parseInt(String(searchParamsData.rooms))) ||
+        isNaN(parseInt(String(searchParamsData.guests))))
     ) {
       const params = new URLSearchParams();
 
@@ -211,17 +247,7 @@ const HotelSearchTemplate = () => {
     }
 
     // No need for fake loading anymore
-  }, [
-    type,
-    minPrice,
-    maxPrice,
-    q,
-    checkIn,
-    checkOut,
-    rooms,
-    guests,
-    router,
-  ]);
+  }, [searchParamsData, minPrice, maxPrice, router]);
 
   // Handle search - apply search parameters to get results
   const handleSearch = (e: React.FormEvent) => {
@@ -392,6 +418,11 @@ const HotelSearchTemplate = () => {
 
   return (
     <div className="min-h-screen">
+      {/* Add Suspense boundary for SearchParamsProvider */}
+      <Suspense fallback={null}>
+        <SearchParamsProvider onParamsReady={setSearchParamsData} />
+      </Suspense>
+
       <div className="container mx-auto py-6 px-4">
         {/* Search section - only show on non-mobile */}
         {!isMobileView && (

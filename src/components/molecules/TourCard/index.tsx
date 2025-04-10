@@ -24,8 +24,8 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onQuickView }) => {
         return `${tour.duration.days} ngày ${tour.duration.nights} đêm`;
     };
 
-    // Calculate discounted price
-    const discountedPrice = tour.discount
+    // Calculate discounted price with null check
+    const discountedPrice = tour.discount !== undefined && tour.discount > 0
         ? tour.price * (1 - tour.discount / 100)
         : null;
 
@@ -71,8 +71,8 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onQuickView }) => {
                     </span>
                 </div>
 
-                {/* Discount tag */}
-                {tour.discount > 0 && (
+                {/* Discount tag - only show if discount exists and is greater than 0 */}
+                {tour.discount !== undefined && tour.discount > 0 && (
                     <div className="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-lg">
                         -{tour.discount}%
                     </div>
