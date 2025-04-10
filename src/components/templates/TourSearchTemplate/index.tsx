@@ -1,9 +1,8 @@
 'use client';
-import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, Suspense, lazy } from 'react';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import { mockTourData } from '@/data/mock/tours';
 import { TourContent } from '@/types/content';
-import dynamic from 'next/dynamic';
 
 // Import custom hooks
 import useTourFiltering from './useTourFiltering';
@@ -18,33 +17,13 @@ import SearchTourSkeleton from './SearchTourSkeleton';
 import ExploreToursSkeletion from './ExploreToursSkeletom';
 import TourListSkeleton from './TourListSkeleton';
 import MobileTourBottomNav from './MobileTourBottomNav';
+import TourPreviewModal from './TourPreviewModal';
 
-// Dynamic imports with loading states
-const TourFilterPanel = dynamic(() => import('./TourFilterPanel'), {
-    ssr: false,
-    loading: () => <TourFilterPanelSkeleton />
-});
-
-const SearchTour = dynamic(() => import('./SearchTour'), {
-    ssr: false,
-    loading: () => <SearchTourSkeleton />
-});
-
-// Create a separate dynamically loaded component for the tour list
-const TourList = dynamic(() => import('./TourList'), {
-    ssr: false,
-    loading: () => <TourListSkeleton />
-});
-
-// Modal import without loading state
-const TourPreviewModal = dynamic(() => import('./TourPreviewModal'), {
-    ssr: false
-});
-
-const ExploreTours = dynamic(() => import('./ExploreTours'), {
-    ssr: false,
-    loading: () => <ExploreToursSkeletion />
-});
+// Lazy load components instead of using dynamic imports
+const TourFilterPanel = lazy(() => import('./TourFilterPanel'));
+const SearchTour = lazy(() => import('./SearchTour'));
+const TourList = lazy(() => import('./TourList'));
+const ExploreTours = lazy(() => import('./ExploreTours'));
 
 const TourSearchTemplate = () => {
     const { setModalOpen, setButtonsPosition } = useModalStore();
@@ -174,11 +153,13 @@ const TourSearchTemplate = () => {
                 {/* Only render UI components that depend on client state when we're on client */}
                 {isClient && !isMobileView && (
                     <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-                        <SearchTour
-                            tours={tours}
-                            minPrice={minPrice}
-                            maxPrice={maxPrice}
-                        />
+                        <Suspense fallback={<SearchTourSkeleton />}>
+                            <SearchTour
+                                tours={tours}
+                                minPrice={minPrice}
+                                maxPrice={maxPrice}
+                            />
+                        </Suspense>
                     </div>
                 )}
 
@@ -186,14 +167,16 @@ const TourSearchTemplate = () => {
                     {/* Filter sidebar - hidden on mobile */}
                     {isClient && !isMobileView && (
                         <div className="lg:w-1/4 mb-6 lg:mb-0">
-                            <TourFilterPanel
-                                filters={filters}
-                                setFilters={setFilters}
-                                minPrice={minPrice}
-                                maxPrice={maxPrice}
-                                activeFilterCount={activeFilterCount}
-                                resetFilters={handleResetFilters}
-                            />
+                            <Suspense fallback={<TourFilterPanelSkeleton />}>
+                                <TourFilterPanel
+                                    filters={filters}
+                                    setFilters={setFilters}
+                                    minPrice={minPrice}
+                                    maxPrice={maxPrice}
+                                    activeFilterCount={activeFilterCount}
+                                    resetFilters={handleResetFilters}
+                                />
+                            </Suspense>
                         </div>
                     )}
 
@@ -212,10 +195,12 @@ const TourSearchTemplate = () => {
 
                         {isClient ? (
                             filteredTours.length > 0 ? (
-                                <TourList
-                                    tours={filteredTours}
-                                    onQuickView={handleQuickView}
-                                />
+                                <Suspense fallback={<TourListSkeleton />}>
+                                    <TourList
+                                        tours={filteredTours}
+                                        onQuickView={handleQuickView}
+                                    />
+                                </Suspense>
                             ) : (
                                 <EmptyTourResults />
                             )
@@ -228,7 +213,9 @@ const TourSearchTemplate = () => {
                 {/* Explore Tours Section - load only when client has mounted */}
                 {isClient && (
                     <div className="mt-12">
-                        <ExploreTours />
+                        <Suspense fallback={<ExploreToursSkeletion />}>
+                            <ExploreTours />
+                        </Suspense>
                     </div>
                 )}
             </div>

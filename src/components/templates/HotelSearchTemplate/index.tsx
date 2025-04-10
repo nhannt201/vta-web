@@ -1,7 +1,6 @@
 'use client';
 import React, { useState, useEffect, Suspense, useMemo, useCallback, lazy } from 'react';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
-import dynamic from 'next/dynamic';
 
 // Import custom hooks
 import useHotelSearchParams from './useHotelSearchParams';
@@ -21,30 +20,13 @@ import SearchHotelSkeleton from './SearchHotelSkeleton';
 import HotelFilterPanelSkeleton from './HotelFilterPanelSkeleton';
 import HotelListSkeleton from './HotelListSkeleton';
 import MobileHotelBottomNav from './MobileHotelBottomNav';
+import HotelPreviewModal from './HotelPreviewModal';
 
-// Lazy loaded components for client-side
+// Lazy load components instead of using dynamic imports
 const ExploreStays = lazy(() => import('@/components/templates/HotelDetailTemplate/ExploreStays'));
-
-const HotelFilterPanel = dynamic(() => import('./HotelFilterPanel'), {
-  ssr: false,
-  loading: () => <HotelFilterPanelSkeleton />
-});
-
-const SearchHotel = dynamic(() => import('./SearchHotel'), {
-  ssr: false,
-  loading: () => <SearchHotelSkeleton />
-});
-
-// Create a separate dynamically loaded component for the hotel list
-const HotelList = dynamic(() => import('./HotelList'), {
-  ssr: false,
-  loading: () => <HotelListSkeleton />
-});
-
-// Modal import without loading state since we're conditionally rendering it
-const HotelPreviewModal = dynamic(() => import('./HotelPreviewModal'), {
-  ssr: false
-});
+const HotelFilterPanel = lazy(() => import('./HotelFilterPanel'));
+const SearchHotel = lazy(() => import('./SearchHotel'));
+const HotelList = lazy(() => import('./HotelList'));
 
 // Main component
 const HotelSearchTemplate = () => {
@@ -133,7 +115,8 @@ const HotelSearchTemplate = () => {
   const handleQuickView = useCallback((hotel: HotelContent) => {
     setPreviewHotel(hotel);
     setIsModalOpen(true);
-  }, []);
+    setModalOpen(true);
+  }, [setModalOpen]);
 
   // Navigate to previous/next hotel in preview modal
   const handlePreviousHotel = useCallback(() => {
@@ -159,6 +142,12 @@ const HotelSearchTemplate = () => {
     resetFilters();
     setAppliedSearchTerm('');
   }, [resetFilters, setAppliedSearchTerm]);
+
+  // Handle modal close
+  const handleModalClose = useCallback(() => {
+    setIsModalOpen(false);
+    setModalOpen(false);
+  }, [setModalOpen]);
 
   // Empty hotel results component
   const EmptyHotelResults = () => (
@@ -188,10 +177,12 @@ const HotelSearchTemplate = () => {
         {/* Only render UI components that depend on client state when we're on client */}
         {isClient && !isMobileView && (
           <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-            <SearchHotel
-              minPrice={minPrice}
-              maxPrice={maxPrice}
-            />
+            <Suspense fallback={<SearchHotelSkeleton />}>
+              <SearchHotel
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+              />
+            </Suspense>
           </div>
         )}
 
@@ -199,16 +190,18 @@ const HotelSearchTemplate = () => {
           {/* Filter sidebar - hidden on mobile */}
           {isClient && !isMobileView && (
             <div className="lg:w-1/4 mb-6 lg:mb-0">
-              <HotelFilterPanel
-                filters={filters}
-                setFilters={setFilters}
-                allAmenities={allAmenities}
-                availableAccommodationTypes={accommodationTypes}
-                minPrice={minPrice}
-                maxPrice={maxPrice}
-                activeFilterCount={activeFilterCount}
-                resetFilters={handleResetFilters}
-              />
+              <Suspense fallback={<HotelFilterPanelSkeleton />}>
+                <HotelFilterPanel
+                  filters={filters}
+                  setFilters={setFilters}
+                  allAmenities={allAmenities}
+                  availableAccommodationTypes={accommodationTypes}
+                  minPrice={minPrice}
+                  maxPrice={maxPrice}
+                  activeFilterCount={activeFilterCount}
+                  resetFilters={handleResetFilters}
+                />
+              </Suspense>
             </div>
           )}
 
@@ -227,10 +220,12 @@ const HotelSearchTemplate = () => {
 
             {isClient ? (
               filteredHotels.length > 0 ? (
-                <HotelList
-                  hotels={filteredHotels}
-                  onQuickView={handleQuickView}
-                />
+                <Suspense fallback={<HotelListSkeleton />}>
+                  <HotelList
+                    hotels={filteredHotels}
+                    onQuickView={handleQuickView}
+                  />
+                </Suspense>
               ) : (
                 <EmptyHotelResults />
               )
@@ -250,19 +245,18 @@ const HotelSearchTemplate = () => {
               ))}
             </div>
           </div>}>
-            <ExploreStays />
+            <div className="mt-12">
+              <ExploreStays />
+            </div>
           </Suspense>
         )}
       </div>
 
-      {/* Hotel Preview Modal - Directly render when needed */}
+      {/* Hotel Preview Modal - Only render when needed */}
       {isModalOpen && (
         <HotelPreviewModal
           isOpen={isModalOpen}
-          onClose={() => {
-            setIsModalOpen(false);
-            setModalOpen(false);
-          }}
+          onClose={handleModalClose}
           hotel={previewHotel}
           hotels={filteredHotels}
           onPrevious={handlePreviousHotel}
