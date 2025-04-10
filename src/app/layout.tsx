@@ -4,10 +4,9 @@ import { siteConfig } from '@/config/site';
 import Footer from '@/components/organisms/Footer';
 import '@/styles/globals.css';
 import { Suspense, lazy } from 'react';
-import HeaderSkeleton from '@/components/organisms/Header/HeaderSkeleton';
+import Header from '@/components/organisms/Header';
 
 const LazyFixedActionButtons = lazy(() => import('@/components/atoms/FixedActionButtons'));
-const LazyHeader = lazy(() => import('@/components/organisms/Header'));
 
 
 const inter = Inter({ subsets: ['latin'] });
@@ -58,9 +57,7 @@ export default function RootLayout({
     return (
         <html lang="vi">
             <body className="antialiased suppressHydrationWarning">
-                <Suspense fallback={<HeaderSkeleton />}>
-                    <LazyHeader />
-                </Suspense>
+                <Header />
                 <main className={inter.className}>
                     {children}
                 </main>

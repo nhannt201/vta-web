@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import { mockTourData } from '@/data/mock/tours';
 import { TourContent } from '@/types/content';
@@ -13,20 +13,13 @@ import ItemCountText from '@/components/atoms/ItemCountText';
 import useModalStore from '@/store/useModalStore';
 
 // Import skeleton components for fallback
-import TourCardSkeleton from './TourCardSkeleton';
 import TourFilterPanelSkeleton from './TourFilterPanelSkeleton';
 import SearchTourSkeleton from './SearchTourSkeleton';
 import ExploreToursSkeletion from './ExploreToursSkeletom';
-
-// Lazy loaded components for client-side
-const MobileTourBottomNav = lazy(() => import('./MobileTourBottomNav'));
+import TourListSkeleton from './TourListSkeleton';
+import MobileTourBottomNav from './MobileTourBottomNav';
 
 // Dynamic imports with loading states
-const TourCard = dynamic(() => import('./TourCard'), {
-    ssr: false,
-    loading: () => <TourCardSkeleton />
-});
-
 const TourFilterPanel = dynamic(() => import('./TourFilterPanel'), {
     ssr: false,
     loading: () => <TourFilterPanelSkeleton />
@@ -35,6 +28,12 @@ const TourFilterPanel = dynamic(() => import('./TourFilterPanel'), {
 const SearchTour = dynamic(() => import('./SearchTour'), {
     ssr: false,
     loading: () => <SearchTourSkeleton />
+});
+
+// Create a separate dynamically loaded component for the tour list
+const TourList = dynamic(() => import('./TourList'), {
+    ssr: false,
+    loading: () => <TourListSkeleton />
 });
 
 // Modal import without loading state
@@ -211,18 +210,17 @@ const TourSearchTemplate = () => {
                             </div>
                         </div>
 
-                        {filteredTours.length > 0 ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                                {filteredTours.map(tour => (
-                                    <TourCard
-                                        key={tour.id}
-                                        tour={tour}
-                                        onQuickView={handleQuickView}
-                                    />
-                                ))}
-                            </div>
+                        {isClient ? (
+                            filteredTours.length > 0 ? (
+                                <TourList
+                                    tours={filteredTours}
+                                    onQuickView={handleQuickView}
+                                />
+                            ) : (
+                                <EmptyTourResults />
+                            )
                         ) : (
-                            <EmptyTourResults />
+                            <TourListSkeleton />
                         )}
                     </div>
                 </div>

@@ -17,19 +17,13 @@ import useModalStore from '@/store/useModalStore';
 import ItemCountText from '@/components/atoms/ItemCountText';
 
 // Import skeleton components for fallback
-import HotelCardSkeleton from './HotelCardSkeleton';
 import SearchHotelSkeleton from './SearchHotelSkeleton';
 import HotelFilterPanelSkeleton from './HotelFilterPanelSkeleton';
+import HotelListSkeleton from './HotelListSkeleton';
+import MobileHotelBottomNav from './MobileHotelBottomNav';
 
 // Lazy loaded components for client-side
 const ExploreStays = lazy(() => import('@/components/templates/HotelDetailTemplate/ExploreStays'));
-const MobileHotelBottomNav = lazy(() => import('./MobileHotelBottomNav'));
-
-// Dynamic imports with loading states using the built-in Next.js dynamic loading
-const HotelCard = dynamic(() => import('./HotelCard'), {
-  ssr: false,
-  loading: () => <HotelCardSkeleton />
-});
 
 const HotelFilterPanel = dynamic(() => import('./HotelFilterPanel'), {
   ssr: false,
@@ -39,6 +33,12 @@ const HotelFilterPanel = dynamic(() => import('./HotelFilterPanel'), {
 const SearchHotel = dynamic(() => import('./SearchHotel'), {
   ssr: false,
   loading: () => <SearchHotelSkeleton />
+});
+
+// Create a separate dynamically loaded component for the hotel list
+const HotelList = dynamic(() => import('./HotelList'), {
+  ssr: false,
+  loading: () => <HotelListSkeleton />
 });
 
 // Modal import without loading state since we're conditionally rendering it
@@ -225,18 +225,17 @@ const HotelSearchTemplate = () => {
               </div>
             </div>
 
-            {filteredHotels.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredHotels.map(hotel => (
-                  <HotelCard
-                    key={hotel.id}
-                    hotel={hotel}
-                    onQuickView={handleQuickView}
-                  />
-                ))}
-              </div>
+            {isClient ? (
+              filteredHotels.length > 0 ? (
+                <HotelList
+                  hotels={filteredHotels}
+                  onQuickView={handleQuickView}
+                />
+              ) : (
+                <EmptyHotelResults />
+              )
             ) : (
-              <EmptyHotelResults />
+              <HotelListSkeleton />
             )}
           </div>
         </div>
