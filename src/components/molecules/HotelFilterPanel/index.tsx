@@ -1,7 +1,5 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
-import { StarIcon } from '@heroicons/react/24/solid';
 import { formatCurrency } from '@/utils/formatCurrency';
 import PriceRangeSlider from '@/components/atoms/PriceRangeSlider';
 import AmenitiesFilter from '@/components/atoms/AmenitiesFilter';

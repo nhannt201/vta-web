@@ -1,10 +1,9 @@
 'use client';
-import React, { useRef, useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
 import {
-    XMarkIcon,
     ArrowLeftIcon,
     ArrowRightIcon,
     StarIcon,
@@ -37,7 +36,6 @@ const TourPreviewModal: React.FC<TourPreviewModalProps> = ({
     onPrevious,
     onNext,
 }) => {
-    const closeButtonRef = useRef<HTMLButtonElement>(null);
     const [isMobile, setIsMobile] = useState(false);
 
     // State for image viewer

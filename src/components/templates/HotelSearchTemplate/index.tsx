@@ -19,28 +19,25 @@ import HotelCardSkeleton from '@/components/molecules/HotelCardSkeleton';
 import SearchHotelSkeleton from '@/components/molecules/SearchHotelSkeleton';
 import HotelFilterPanelSkeleton from '@/components/molecules/HotelFilterPanelSkeleton';
 
-// Dynamic imports with skeleton fallbacks
+// Dynamic imports
 const HotelCard = dynamic(() => import('@/components/molecules/HotelCard'), {
-  loading: () => <HotelCardSkeleton />,
-  ssr: false,
+  ssr: true,
 });
 
 const HotelFilterPanel = dynamic(() => import('@/components/molecules/HotelFilterPanel'), {
-  loading: () => <HotelFilterPanelSkeleton />,
-  ssr: false,
+  ssr: true,
 });
 
 const SearchHotel = dynamic(() => import('@/components/templates/HotelSearchTemplate/SearchHotel'), {
-  loading: () => <SearchHotelSkeleton />,
-  ssr: false,
+  ssr: true,
 });
 
 const HotelPreviewModal = dynamic(() => import('@/components/molecules/HotelPreviewModal'), {
-  ssr: false,
+  ssr: true,
 });
 
 const MobileHotelBottomNav = dynamic(() => import('@/components/molecules/MobileHotelBottomNav'), {
-  ssr: false,
+  ssr: true,
 });
 
 // Default search parameters
@@ -399,13 +396,15 @@ const HotelSearchTemplate = () => {
         {/* Search section - only show on non-mobile */}
         {!isMobileView && (
           <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-            <SearchHotel
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              searchParams={searchParamsState}
-              setSearchParams={setSearchParamsState}
-              onSearch={handleSearch}
-            />
+            <Suspense fallback={<SearchHotelSkeleton />}>
+              <SearchHotel
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                searchParams={searchParamsState}
+                setSearchParams={setSearchParamsState}
+                onSearch={handleSearch}
+              />
+            </Suspense>
           </div>
         )}
 
@@ -413,16 +412,18 @@ const HotelSearchTemplate = () => {
           {/* Filter sidebar - hidden on mobile */}
           {!isMobileView && (
             <div className="lg:w-1/4 mb-6 lg:mb-0">
-              <HotelFilterPanel
-                filters={filters}
-                setFilters={setFilters}
-                allAmenities={allAmenities}
-                availableAccommodationTypes={accommodationTypes}
-                minPrice={minPrice}
-                maxPrice={maxPrice}
-                activeFilterCount={activeFilterCount}
-                resetFilters={resetFilters}
-              />
+              <Suspense fallback={<HotelFilterPanelSkeleton />}>
+                <HotelFilterPanel
+                  filters={filters}
+                  setFilters={setFilters}
+                  allAmenities={allAmenities}
+                  availableAccommodationTypes={accommodationTypes}
+                  minPrice={minPrice}
+                  maxPrice={maxPrice}
+                  activeFilterCount={activeFilterCount}
+                  resetFilters={resetFilters}
+                />
+              </Suspense>
             </div>
           )}
 
@@ -442,11 +443,12 @@ const HotelSearchTemplate = () => {
             {filteredHotels.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredHotels.map(hotel => (
-                  <HotelCard
-                    key={hotel.id}
-                    hotel={hotel}
-                    onQuickView={handleQuickView}
-                  />
+                  <Suspense key={hotel.id} fallback={<HotelCardSkeleton />}>
+                    <HotelCard
+                      hotel={hotel}
+                      onQuickView={handleQuickView}
+                    />
+                  </Suspense>
                 ))}
               </div>
             ) : (
@@ -473,42 +475,59 @@ const HotelSearchTemplate = () => {
         </div>
 
         {/* Explore Stays Section */}
-        <ExploreStays />
+        <Suspense fallback={<div className="mt-12 animate-pulse">
+          <div className="h-10 bg-gray-200 rounded w-1/3 mb-6"></div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="bg-gray-100 h-64 rounded-lg"></div>
+            ))}
+          </div>
+        </div>}>
+          <ExploreStays />
+        </Suspense>
       </div>
 
       {/* Hotel Preview Modal */}
-      <HotelPreviewModal
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          setModalOpen(false);
-        }}
-        hotel={previewHotel}
-        hotels={filteredHotels}
-        onPrevious={handlePreviousHotel}
-        onNext={handleNextHotel}
-      />
+      <Suspense fallback={null}>
+        <HotelPreviewModal
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setModalOpen(false);
+          }}
+          hotel={previewHotel}
+          hotels={filteredHotels}
+          onPrevious={handlePreviousHotel}
+          onNext={handleNextHotel}
+        />
+      </Suspense>
 
       {/* Mobile Bottom Navigation - only visible on mobile screens */}
       {isMobileView && (
-        <MobileHotelBottomNav
-          onSearch={handleSearch}
-          initialSearchValues={{
-            searchTerm,
-            checkInDate: searchParamsState.checkInDate,
-            checkOutDate: searchParamsState.checkOutDate,
-            roomCount: searchParamsState.roomCount,
-            guestCount: searchParamsState.guestCount,
-          }}
-          filters={filters}
-          setFilters={setFilters}
-          allAmenities={allAmenities}
-          availableAccommodationTypes={accommodationTypes}
-          minPrice={minPrice}
-          maxPrice={maxPrice}
-          activeFilterCount={activeFilterCount}
-          resetFilters={resetFilters}
-        />
+        <Suspense fallback={
+          <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 animate-pulse">
+            <div className="h-12 bg-gray-200 rounded"></div>
+          </div>
+        }>
+          <MobileHotelBottomNav
+            onSearch={handleSearch}
+            initialSearchValues={{
+              searchTerm,
+              checkInDate: searchParamsState.checkInDate,
+              checkOutDate: searchParamsState.checkOutDate,
+              roomCount: searchParamsState.roomCount,
+              guestCount: searchParamsState.guestCount,
+            }}
+            filters={filters}
+            setFilters={setFilters}
+            allAmenities={allAmenities}
+            availableAccommodationTypes={accommodationTypes}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            activeFilterCount={activeFilterCount}
+            resetFilters={resetFilters}
+          />
+        </Suspense>
       )}
 
       {/* Custom scrollbar styles */}

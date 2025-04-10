@@ -20,33 +20,29 @@ import TourFilterPanelSkeleton from '@/components/molecules/TourFilterPanelSkele
 import SearchTourSkeleton from '@/components/molecules/SearchTourSkeleton';
 import ExploreToursSkeletion from '@/components/templates/TourSearchTemplate/ExploreToursSkeletom';
 
-// Dynamic imports with skeleton fallbacks
+// Dynamic imports
 const TourCard = dynamic(() => import('@/components/molecules/TourCard'), {
-    loading: () => <TourCardSkeleton />,
-    ssr: false,
+    ssr: true,
 });
 
 const TourFilterPanel = dynamic(() => import('@/components/molecules/TourFilterPanel'), {
-    loading: () => <TourFilterPanelSkeleton />,
-    ssr: false,
+    ssr: true,
 });
 
 const SearchTour = dynamic(() => import('@/components/templates/TourSearchTemplate/SearchTour'), {
-    loading: () => <SearchTourSkeleton />,
-    ssr: false,
+    ssr: true,
 });
 
 const TourPreviewModal = dynamic(() => import('@/components/molecules/TourPreviewModal'), {
-    ssr: false,
+    ssr: true,
 });
 
 const MobileTourBottomNav = dynamic(() => import('@/components/molecules/MobileTourBottomNav'), {
-    ssr: false,
+    ssr: true,
 });
 
 const ExploreTours = dynamic(() => import('@/components/templates/TourSearchTemplate/ExploreTours'), {
-    loading: () => <ExploreToursSkeletion />,
-    ssr: false,
+    ssr: true,
 });
 
 // Default search parameters for tours
@@ -56,7 +52,6 @@ const DEFAULT_SEARCH_PARAMS = {
     travelers: 2, // Default number of travelers
 };
 
-// Component chính của trang tìm kiếm
 const TourSearchTemplate = () => {
     const router = useRouter();
     const searchParams = useSearchParams();    // Extract query parameters for tours
@@ -94,8 +89,6 @@ const TourSearchTemplate = () => {
         duration: null, // null means any duration
     });
 
-    // Remove the loading state since we're using dynamic components now
-    const [loading, setLoading] = useState(false);    // UI search params state (not yet applied)
     const [searchParamsState, setSearchParamsState] = useState({
         startDate: DEFAULT_SEARCH_PARAMS.startDate,
         endDate: DEFAULT_SEARCH_PARAMS.endDate,
@@ -425,13 +418,15 @@ const TourSearchTemplate = () => {
                 {/* Search section - only show on non-mobile */}
                 {!isMobileView && (
                     <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-                        <SearchTour
-                            searchTerm={searchTerm}
-                            setSearchTerm={setSearchTerm}
-                            searchParams={searchParamsState}
-                            setSearchParams={setSearchParamsState}
-                            onSearch={handleSearch}
-                        />
+                        <Suspense fallback={<SearchTourSkeleton />}>
+                            <SearchTour
+                                searchTerm={searchTerm}
+                                setSearchTerm={setSearchTerm}
+                                searchParams={searchParamsState}
+                                setSearchParams={setSearchParamsState}
+                                onSearch={handleSearch}
+                            />
+                        </Suspense>
                     </div>
                 )}
 
@@ -439,14 +434,16 @@ const TourSearchTemplate = () => {
                     {/* Filter sidebar - hidden on mobile */}
                     {!isMobileView && (
                         <div className="lg:w-1/4 mb-6 lg:mb-0">
-                            <TourFilterPanel
-                                filters={filters}
-                                setFilters={setFilters}
-                                minPrice={minPrice}
-                                maxPrice={maxPrice}
-                                activeFilterCount={activeFilterCount}
-                                resetFilters={resetFilters}
-                            />
+                            <Suspense fallback={<TourFilterPanelSkeleton />}>
+                                <TourFilterPanel
+                                    filters={filters}
+                                    setFilters={setFilters}
+                                    minPrice={minPrice}
+                                    maxPrice={maxPrice}
+                                    activeFilterCount={activeFilterCount}
+                                    resetFilters={resetFilters}
+                                />
+                            </Suspense>
                         </div>
                     )}
 
@@ -466,11 +463,12 @@ const TourSearchTemplate = () => {
                         {filteredTours.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 {filteredTours.map(tour => (
-                                    <TourCard
-                                        key={tour.id}
-                                        tour={tour}
-                                        onQuickView={handleQuickView}
-                                    />
+                                    <Suspense key={tour.id} fallback={<TourCardSkeleton />}>
+                                        <TourCard
+                                            tour={tour}
+                                            onQuickView={handleQuickView}
+                                        />
+                                    </Suspense>
                                 ))}
                             </div>
                         ) : (
@@ -497,37 +495,49 @@ const TourSearchTemplate = () => {
                 </div>
 
                 {/* Explore Tours Section */}
-                <ExploreTours />
+                <Suspense fallback={<ExploreToursSkeletion />}>
+                    <ExploreTours />
+                </Suspense>
             </div>
 
             {/* Tour Preview Modal */}
-            <TourPreviewModal
-                isOpen={isModalOpen}
-                onClose={() => {
-                    setIsModalOpen(false);
-                    setModalOpen(false);
-                }}
-                tour={previewTour}
-                tours={filteredTours}
-                onPrevious={handlePreviousTour}
-                onNext={handleNextTour}
-            />            {/* Mobile Bottom Navigation - only visible on mobile screens */}
-            {isMobileView && (
-                <MobileTourBottomNav
-                    onSearch={handleSearch}
-                    initialSearchValues={{
-                        searchTerm,
-                        startDate: searchParamsState.startDate,
-                        endDate: searchParamsState.endDate,
-                        travelers: searchParamsState.travelers,
+            <Suspense fallback={null}>
+                <TourPreviewModal
+                    isOpen={isModalOpen}
+                    onClose={() => {
+                        setIsModalOpen(false);
+                        setModalOpen(false);
                     }}
-                    filters={filters}
-                    setFilters={setFilters}
-                    minPrice={minPrice}
-                    maxPrice={maxPrice}
-                    activeFilterCount={activeFilterCount}
-                    resetFilters={resetFilters}
+                    tour={previewTour}
+                    tours={filteredTours}
+                    onPrevious={handlePreviousTour}
+                    onNext={handleNextTour}
                 />
+            </Suspense>
+
+            {/* Mobile Bottom Navigation - only visible on mobile screens */}
+            {isMobileView && (
+                <Suspense fallback={
+                    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 animate-pulse">
+                        <div className="h-12 bg-gray-200 rounded"></div>
+                    </div>
+                }>
+                    <MobileTourBottomNav
+                        onSearch={handleSearch}
+                        initialSearchValues={{
+                            searchTerm,
+                            startDate: searchParamsState.startDate,
+                            endDate: searchParamsState.endDate,
+                            travelers: searchParamsState.travelers,
+                        }}
+                        filters={filters}
+                        setFilters={setFilters}
+                        minPrice={minPrice}
+                        maxPrice={maxPrice}
+                        activeFilterCount={activeFilterCount}
+                        resetFilters={resetFilters}
+                    />
+                </Suspense>
             )}
 
             {/* Custom scrollbar styles */}

@@ -1,13 +1,6 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import {
-    AdjustmentsHorizontalIcon,
-    XMarkIcon,
-    StarIcon,
-} from '@heroicons/react/24/outline';
-import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import PriceRangeSlider from '@/components/atoms/PriceRangeSlider';
-import StarRatingFilter from '@/components/atoms/StarRatingFilter';
 import StarRangeFilter from '@/components/atoms/StarRangeFilter';
 import { formatCurrency } from '@/utils/formatCurrency';
 
@@ -106,11 +99,6 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
         });
     };
 
-    // Get current star rating value (for the range filter)
-    const getCurrentStarRating = () => {
-        if (filters.stars.length === 0) return 3; // Default value
-        return Math.min(...filters.stars); // Get the minimum selected value
-    };
 
     // Handle tour type filter
     const handleTourTypeFilter = (type: string) => {
