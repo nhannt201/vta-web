@@ -88,7 +88,7 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
             <StarIcon className="h-3.5 w-3.5" />
           </div>
           <span className="text-xs text-white ml-1 font-medium">
-            {hotel.starHotel}
+            {hotel.starHotel}/5
           </span>
         </div>
 

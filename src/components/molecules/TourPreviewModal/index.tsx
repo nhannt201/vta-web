@@ -251,19 +251,19 @@ const TourPreviewModal: React.FC<TourPreviewModalProps> = ({
                             {/* Tour highlights */}
                             <div className="mb-4">
                                 <h3 className="text-sm font-medium mb-1">Điểm nổi bật:</h3>
-                                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
-                                    {tour.highlights.slice(0, isMobile ? 4 : 6).map((highlight, index) => (
+                                <ul className="grid grid-cols-1 gap-y-1">
+                                    {tour.highlights.slice(0, 3).map((highlight, index) => (
                                         <li
                                             key={index}
                                             className="text-sm text-gray-700 flex items-start"
                                         >
-                                            <span className="text-blue-500 mr-1">•</span>
-                                            <span className="truncate">{highlight}</span>
+                                            <span className="text-blue-500 mr-1 flex-shrink-0">•</span>
+                                            <span>{highlight}</span>
                                         </li>
                                     ))}
-                                    {tour.highlights.length > (isMobile ? 4 : 6) && (
+                                    {tour.highlights.length > 3 && (
                                         <li className="text-sm text-blue-600">
-                                            +{tour.highlights.length - (isMobile ? 4 : 6)} điểm nổi bật khác
+                                            +{tour.highlights.length - 3} điểm nổi bật khác
                                         </li>
                                     )}
                                 </ul>

@@ -69,108 +69,100 @@ const useTourFiltering = (minPrice: number, maxPrice: number, tours: TourContent
     // Filter tours based on current filters and search parameters
     const filterTours = useCallback(() => {
         return tours.filter(tour => {
-            // Search term filtering
-            if (appliedSearchTerm) {
+            // Search term filtering - only apply if term exists
+            if (appliedSearchTerm && appliedSearchTerm.trim() !== '') {
                 const searchTerms = appliedSearchTerm
                     .toLowerCase()
                     .split(',')
-                    .map(t => t.trim());
-                const matchesSearch = searchTerms.some(term => {
-                    return (
+                    .map(t => t.trim())
+                    .filter(t => t !== ''); // Remove empty terms
+                
+                if (searchTerms.length > 0) {
+                    const matchesSearch = searchTerms.some(term => 
                         tour.keywords.some(k => k.toLowerCase().includes(term)) ||
                         tour.location.toLowerCase().includes(term) ||
                         tour.title.toLowerCase().includes(term) ||
-                        tour.description.toLowerCase().includes(term)) ||
+                        tour.description.toLowerCase().includes(term) ||
                         tour.departureLocations.some(loc => loc.toLowerCase().includes(term))
-                        ;
-                });
+                    );
 
-                if (!matchesSearch) return false;
+                    if (!matchesSearch) return false;
+                }
             }
 
-            // Star rating filter (using starRating for tours instead of starHotel)
-            if (
-                filters.stars.length > 0 &&
-                !filters.stars.includes(tour.starRating)
-            ) {
-                return false;
+            // Star rating filter - only apply if stars are selected
+            if (filters.stars.length > 0) {
+                if (!filters.stars.includes(tour.starRating)) return false;
             }
 
-            // Tour type filter
-            if (
-                filters.tourTypes.length > 0 &&
-                !filters.tourTypes.some(type => tour.tourType.includes(type))
-            ) {
-                return false;
-            }
-
-            // Transportation type filter
-            if (filters.transportationTypes.length > 0) {
-                const matchingTransportTypes = tour.transportationType.filter(type =>
-                    filters.transportationTypes.includes(type)
+            // Tour type filter - only apply if tour types are selected
+            if (filters.tourTypes.length > 0) {
+                // Check if ANY of the selected tour types match with ANY of the tour's types
+                const hasMatchingType = filters.tourTypes.some(selectedType => 
+                    tour.tourType.includes(selectedType)
                 );
-                if (matchingTransportTypes.length === 0) {
-                    return false;
-                }
+                
+                if (!hasMatchingType) return false;
             }
 
-            // Price range filter - account for discount
+            // Transportation type filter - only apply if transport types are selected
+            if (filters.transportationTypes.length > 0) {
+                // Check if ANY of the selected transportation types match with ANY of the tour's types
+                const hasMatchingTransport = filters.transportationTypes.some(selectedType =>
+                    tour.transportationType.includes(selectedType)
+                );
+                
+                if (!hasMatchingTransport) return false;
+            }
+
+            // Price range filter - always apply, but check if it's different from min/max
             const discountedPrice = tour.price * (1 - (tour.discount || 0) / 100);
-            if (
-                discountedPrice > filters.priceRange[1] ||
-                discountedPrice < filters.priceRange[0]
-            ) {
-                return false;
-            }
-
-            // Duration filter
-            if (filters.duration !== null) {
-                if (filters.duration === 1 && tour.duration.days !== 1) {
-                    return false;
-                } else if (filters.duration === 2 && (tour.duration.days < 2 || tour.duration.days > 3)) {
-                    return false;
-                } else if (filters.duration === 4 && (tour.duration.days < 4 || tour.duration.days > 7)) {
-                    return false;
-                } else if (filters.duration === 7 && tour.duration.days < 7) {
+            const isPriceFiltered = filters.priceRange[0] > minPrice || filters.priceRange[1] < maxPrice;
+            
+            if (isPriceFiltered) {
+                if (discountedPrice > filters.priceRange[1] || discountedPrice < filters.priceRange[0]) {
                     return false;
                 }
             }
 
-            // Check if tour has enough capacity for travelers
-            const hasEnoughCapacity = tour.tourCapacity >= appliedSearchParams.travelers;
+            // Duration filter - only apply if a duration is selected
+            if (filters.duration !== null) {
+                let durationMatches = false;
+                
+                if (filters.duration === 1 && tour.duration.days === 1) {
+                    durationMatches = true;
+                } else if (filters.duration === 2 && tour.duration.days >= 2 && tour.duration.days <= 3) {
+                    durationMatches = true;
+                } else if (filters.duration === 4 && tour.duration.days >= 4 && tour.duration.days <= 7) {
+                    durationMatches = true;
+                } else if (filters.duration === 7 && tour.duration.days >= 7) {
+                    durationMatches = true;
+                }
+                
+                if (!durationMatches) return false;
+            }
 
-            // Modify the date filtering logic to be less restrictive
-            // Only apply date filtering if search is explicitly performed or filters are active
+            // Capacity check - always apply
+            const hasEnoughCapacity = tour.tourCapacity >= appliedSearchParams.travelers;
+            if (!hasEnoughCapacity) return false;
+
+            // Only perform date filtering if there's a search term or active filters
             const hasSearchFilters = appliedSearchTerm !== '' || activeFilterCount > 0;
 
             if (hasSearchFilters) {
-                // Check if the tour's date range overlaps with the search date range
-                const tourHasValidDates = tour.departureDates.some(depDate => {
-                    const departureDate = new Date(depDate);
-                    // Find the corresponding return date
-                    const returnDateIndex = tour.departureDates.indexOf(depDate);
-                    const returnDate = returnDateIndex >= 0 && returnDateIndex < tour.returnDates.length
-                        ? new Date(tour.returnDates[returnDateIndex])
-                        : null;
-
-                    if (!returnDate) return false;
-
-                    // Check if search dates overlap with tour dates
-                    const searchStartDate = new Date(appliedSearchParams.startDate);
-                    const searchEndDate = new Date(appliedSearchParams.endDate);
-
-                    // Make the date range check less restrictive
-                    return (
-                        Math.abs(departureDate.getTime() - searchStartDate.getTime()) <= 14 * 24 * 60 * 60 * 1000 &&
-                        Math.abs(returnDate.getTime() - searchEndDate.getTime()) <= 14 * 24 * 60 * 60 * 1000
-                    );
-                });
-
-                return hasEnoughCapacity && tourHasValidDates;
+                // Make date filtering more lenient
+                if (tour.departureDates.length === 0) return false;
+                
+                // Simplified date check - just ensure there's at least one valid pair
+                const hasValidDates = tour.departureDates.some((_, index) => 
+                    index < tour.returnDates.length
+                );
+                
+                if (!hasValidDates) return false;
             }
 
-            // If no search term or filters, just check capacity
-            return hasEnoughCapacity;
+            // Tour passed all filters
+            return true;
         });
     }, [
         tours,
@@ -183,7 +175,9 @@ const useTourFiltering = (minPrice: number, maxPrice: number, tours: TourContent
         filters.duration,
         appliedSearchParams.travelers,
         appliedSearchParams.startDate,
-        appliedSearchParams.endDate
+        appliedSearchParams.endDate,
+        minPrice,
+        maxPrice
     ]);
 
     // Apply search parameters (when search button is clicked)

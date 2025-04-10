@@ -12,8 +12,8 @@ export const mockTourData: TourContent[] = [
     createdAt: '2023-12-01',
     updatedAt: '2023-12-15',
     starRating: 4,
-    tourType: ['Cultural', 'Nature', 'Sightseeing'],
-    transportationType: ['Bus', 'Boat'],
+    tourType: ['Văn hóa', 'Thiên nhiên', 'Tham quan'],
+    transportationType: ['Xe buýt', 'Thuyền'],
     duration: {
       days: 3,
       nights: 2
@@ -207,8 +207,8 @@ export const mockTourData: TourContent[] = [
     createdAt: '2023-12-07',
     updatedAt: '2023-12-19',
     starRating: 4,
-    tourType: ['Cultural', 'Eco Tourism', 'River'],
-    transportationType: ['Bus', 'Boat'],
+    tourType: ['Văn hóa', 'Du lịch sinh thái', 'Sông nước'],
+    transportationType: ['Xe buýt', 'Thuyền'],
     duration: {
       days: 2,
       nights: 1

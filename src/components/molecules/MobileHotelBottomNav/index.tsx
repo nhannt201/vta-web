@@ -14,18 +14,10 @@ import useModalStore from '@/store/useModalStore';
 import { AccommodationType } from '@/config/site';
 
 interface MobileHotelBottomNavProps {
-  onSearch: (e: React.FormEvent) => void;
-  initialSearchValues: {
-    searchTerm: string;
-    checkInDate: Date;
-    checkOutDate: Date;
-    roomCount: number;
-    guestCount: number;
-  };
   filters: FilterValues;
   setFilters: Dispatch<SetStateAction<FilterValues>>;
   allAmenities: string[];
-  availableAccommodationTypes?: AccommodationType[]; // Add this prop
+  availableAccommodationTypes?: AccommodationType[];
   minPrice: number;
   maxPrice: number;
   activeFilterCount: number;
@@ -33,12 +25,10 @@ interface MobileHotelBottomNavProps {
 }
 
 const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
-  onSearch,
-  initialSearchValues,
   filters,
   setFilters,
   allAmenities,
-  availableAccommodationTypes, // Use this prop
+  availableAccommodationTypes,
   minPrice,
   maxPrice,
   activeFilterCount,
@@ -122,11 +112,7 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
         height="tall"
       >
         <MobileHotelSearchPanel
-          initialValues={initialSearchValues}
-          onSearch={e => {
-            onSearch(e);
-            setIsSearchModalOpen(false);
-          }}
+          onClose={() => setIsSearchModalOpen(false)}
         />
       </SlideUpModal>
 
@@ -141,7 +127,7 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
           filters={filters}
           setFilters={setFilters}
           allAmenities={allAmenities}
-          availableAccommodationTypes={availableAccommodationTypes} // Pass the prop here
+          availableAccommodationTypes={availableAccommodationTypes}
           minPrice={minPrice}
           maxPrice={maxPrice}
           activeFilterCount={activeFilterCount}

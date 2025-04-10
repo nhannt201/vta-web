@@ -149,6 +149,21 @@ const TourSearchTemplate = () => {
     // Handle search form submission
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
+
+        // If the event comes from the mobile search panel, it will have a target property
+        // with searchTerm, startDate, endDate, and travelers
+        if (e.target && 'searchTerm' in e.target) {
+            const target = e.target as any;
+            setSearchTerm(target.searchTerm.value || '');
+
+            // Update search params state with values from the form
+            setSearchParamsState({
+                startDate: new Date(target.startDate.value),
+                endDate: new Date(target.endDate.value),
+                travelers: parseInt(target.travelers.value, 10),
+            });
+        }
+
         applySearch();
 
         // Update URL with new search parameters
@@ -291,13 +306,6 @@ const TourSearchTemplate = () => {
             {/* Mobile Bottom Navigation - only visible on mobile screens */}
             {isMobileView && (
                 <MobileTourBottomNav
-                    onSearch={handleSearch}
-                    initialSearchValues={{
-                        searchTerm,
-                        startDate: searchParamsState.startDate,
-                        endDate: searchParamsState.endDate,
-                        travelers: searchParamsState.travelers,
-                    }}
                     filters={filters}
                     setFilters={setFilters}
                     minPrice={minPrice}

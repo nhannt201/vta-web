@@ -288,16 +288,7 @@ const HotelSearchTemplate = () => {
 
       {/* Mobile Bottom Navigation - only visible on mobile screens */}
       {isMobileView && (
-
         <MobileHotelBottomNav
-          onSearch={handleSearch}
-          initialSearchValues={{
-            searchTerm,
-            checkInDate: searchParamsState.checkInDate,
-            checkOutDate: searchParamsState.checkOutDate,
-            roomCount: searchParamsState.roomCount,
-            guestCount: searchParamsState.guestCount,
-          }}
           filters={filters}
           setFilters={setFilters}
           allAmenities={allAmenities}
@@ -307,7 +298,6 @@ const HotelSearchTemplate = () => {
           activeFilterCount={activeFilterCount}
           resetFilters={handleResetFilters}
         />
-
       )}
 
       {/* Custom scrollbar styles */}

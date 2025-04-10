@@ -1,36 +1,30 @@
 'use client';
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import LocationInput from '@/components/molecules/LocationInput';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
-
-interface SearchValues {
-  searchTerm: string;
-  checkInDate: Date;
-  checkOutDate: Date;
-  roomCount: number;
-  guestCount: number;
-}
+import useHotelSearchParams from '@/components/templates/HotelSearchTemplate/useHotelSearchParams';
 
 interface MobileHotelSearchPanelProps {
-  initialValues: SearchValues;
-  onSearch: (e: React.FormEvent) => void;
+  onClose?: () => void;
 }
 
 const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
-  initialValues,
-  onSearch,
+  onClose,
 }) => {
-  const router = useRouter();
-  const [searchTerm, setSearchTerm] = useState(initialValues.searchTerm);
+  // Use the custom hooks directly
+  const { parseSearchParams, updateSearchParamsUrl } = useHotelSearchParams();
+  const { parsedParams } = parseSearchParams();
+
+  // Local state for form values
+  const [searchTerm, setSearchTerm] = useState(parsedParams.searchTerm);
   const [searchValues, setSearchValues] = useState({
-    checkInDate: initialValues.checkInDate,
-    checkOutDate: initialValues.checkOutDate,
-    roomCount: initialValues.roomCount,
-    guestCount: initialValues.guestCount,
+    checkInDate: parsedParams.checkInDate,
+    checkOutDate: parsedParams.checkOutDate,
+    roomCount: parsedParams.roomCount,
+    guestCount: parsedParams.guestCount,
   });
 
   // Handle date changes
@@ -51,33 +45,27 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
     setSearchValues({ ...searchValues, guestCount: value });
   };
 
-  // Form submit handler
-  const handleSubmit = (e: React.FormEvent) => {
+  // Form submit handler - update URL query params when search button is clicked
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Create URLSearchParams object for the query parameters
-    const params = new URLSearchParams();
+    // Update URL with search parameters
+    updateSearchParamsUrl({
+      q: searchTerm,
+      checkInDate: searchValues.checkInDate,
+      checkOutDate: searchValues.checkOutDate,
+      roomCount: searchValues.roomCount,
+      guestCount: searchValues.guestCount,
+    });
 
-    if (searchTerm) {
-      params.set('q', searchTerm);
-    }
-
-    params.set('checkIn', format(searchValues.checkInDate, 'yyyy-MM-dd'));
-    params.set('checkOut', format(searchValues.checkOutDate, 'yyyy-MM-dd'));
-    params.set('rooms', searchValues.roomCount.toString());
-    params.set('guests', searchValues.guestCount.toString());
-
-    // Update URL without refreshing the page, keeping the current path
-    router.push(`?${params.toString()}`);
-
-    // Call the onSearch callback with the event
-    onSearch(e);
+    // Close the modal if onClose is provided
+    if (onClose) onClose();
   };
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-grow p-4 space-y-6">
-        {/* Location Input - replaced label with labelText prop */}
+      <div className="flex-grow p-4 space-y-4">
+        {/* Location Input */}
         <div className="space-y-2">
           <LocationInput
             id="mobile-location"
@@ -88,7 +76,7 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
           />
         </div>
 
-        {/* Date Range Picker - using built-in labels */}
+        {/* Date Range Picker */}
         <div className="space-y-2">
           <DateRangePicker
             mode="range"
@@ -101,7 +89,7 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
           />
         </div>
 
-        {/* Rooms & Guests - using labelText prop */}
+        {/* Rooms & Guests */}
         <div className="space-y-2">
           <RoomsGuestPicker
             id="mobile-room-guest"
@@ -120,7 +108,7 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
       {/* Bottom fixed search button */}
       <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
         <button
-          onClick={handleSubmit}
+          onClick={handleSearch}
           className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg flex items-center justify-center"
         >
           <MagnifyingGlassIcon className="h-5 w-5 mr-2" />

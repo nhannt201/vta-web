@@ -6,25 +6,26 @@ import { formatCurrency } from '@/utils/formatCurrency';
 
 // Tour types and transportation types for filters
 export const tourTypes = [
-    'Cultural',
-    'Nature',
-    'Adventure',
-    'Beach',
-    'Eco Tourism',
-    'Sightseeing',
-    'Culinary',
-    'River',
-    'Historical',
+    'Văn hóa',
+    'Thiên nhiên',
+    'Phiêu lưu',
+    'Bãi biển',
+    'Du lịch sinh thái',
+    'Tham quan',
+    'Ẩm thực',
+    'Sông nước',
+    'Lịch sử',
 ];
 
 export const transportationTypes = [
-    'Bus',
-    'Boat',
-    'Train',
-    'Plane',
-    'Motorbike',
-    'Walking',
+    'Xe buýt',
+    'Thuyền',
+    'Tàu hỏa',
+    'Máy bay',
+    'Xe máy',
+    'Đi bộ',
 ];
+
 
 // Define the filter values interface specific to tours
 export interface TourFilterValues {
