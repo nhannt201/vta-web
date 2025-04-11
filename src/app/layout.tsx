@@ -28,10 +28,10 @@ export const metadata: Metadata = {
     openGraph: {
         type: 'website',
         locale: 'vi_VN',
-        url: 'https://vietnametickets.com',
-        title: 'VietName Tickets - Đặt vé máy bay, tour và khách sạn',
+        url: 'https://vietnam-tickets.com',
+        title: 'VietNam Tickets - Đặt vé máy bay, tour và khách sạn',
         description: 'Hệ thống đặt vé máy bay, khách sạn và tour du lịch hàng đầu Việt Nam.',
-        siteName: 'VietName Tickets',
+        siteName: 'VietNam Tickets',
         images: [{
             url: 'https://picsum.photos/1200/630?random=1',
             width: 1200,
