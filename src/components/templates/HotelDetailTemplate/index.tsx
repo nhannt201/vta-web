@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, JSX, Suspense } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { HotelContent } from '@/types/content';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
@@ -24,41 +24,6 @@ import { format, addDays, isValid, parseISO } from 'date-fns';
 const BookingForm = React.lazy(() => import('./BookingForm'));
 const ExploreStays = React.lazy(() => import('./ExploreStays'));
 
-
-// Improved amenity icon mapping with better visual styling
-const getAmenityIcon = (amenity: string) => {
-  const iconMap: Record<string, JSX.Element> = {
-    // "Wifi miễn phí": (
-    //   <div className="h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-    //     <WifiIcon className="h-4 w-4 text-blue-600" />
-    //   </div>
-    // ),
-    // "Hồ bơi": (
-    //   <div className="h-8 w-8 bg-cyan-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-    //     <SparklesIcon className="h-4 w-4 text-cyan-600" />
-    //   </div>
-    // ),
-    // "TV màn hình phẳng": (
-    //   <div className="h-8 w-8 bg-purple-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-    //     <TvIcon className="h-4 w-4 text-purple-600" />
-    //   </div>
-    // ),
-    // "Điều hòa": (
-    //   <div className="h-8 w-8 bg-green-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-    //     <HomeModernIcon className="h-4 w-4 text-green-600" />
-    //   </div>
-    // ),
-    // Add more amenity icons as needed
-  };
-
-  return (
-    iconMap[amenity] || (
-      <div className="h-8 w-8 bg-gray-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-        <StarIcon className="h-4 w-4 text-gray-600" />
-      </div>
-    )
-  );
-};
 
 interface HotelDetailTemplateProps {
   content: HotelContent;
