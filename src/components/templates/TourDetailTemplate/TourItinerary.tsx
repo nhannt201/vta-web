@@ -2,24 +2,9 @@
 import React, { useState } from 'react';
 import { ChevronDownIcon, ChevronUpIcon, MapPinIcon, CakeIcon, SunIcon, MoonIcon } from '@heroicons/react/24/outline';
 import { CalendarDaysIcon } from '@heroicons/react/24/solid';
-
-interface ItineraryDay {
-    day: number;
-    title: string;
-    description: string;
-    activities: string[];
-    meals: {
-        breakfast: boolean;
-        lunch: boolean;
-        dinner: boolean;
-    };
-    accommodation: string;
-    transportInfo: string;
-    detailedContent: string;
-}
-
+import { TourItineraryDay } from '@/types/content';
 interface TourItineraryProps {
-    itinerary: ItineraryDay[];
+    itinerary: TourItineraryDay[];
 }
 
 const TourItinerary: React.FC<TourItineraryProps> = ({ itinerary }) => {
@@ -143,7 +128,7 @@ const TourItinerary: React.FC<TourItineraryProps> = ({ itinerary }) => {
                                     <h4 className="font-medium text-gray-800 mb-3">Chi tiết lịch trình:</h4>
                                     <div
                                         className="prose prose-sm max-w-none text-gray-700"
-                                        dangerouslySetInnerHTML={{ __html: day.detailedContent }}
+                                        dangerouslySetInnerHTML={{ __html: day.detailedContent || '' }}
                                     />
                                 </div>
                             </div>
