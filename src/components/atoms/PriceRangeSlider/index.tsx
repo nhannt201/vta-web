@@ -257,7 +257,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
       <div
         ref={minThumbRef}
         className={`absolute w-6 h-6 bg-white border-2 border-blue-500 rounded-full top-1/2 transform -translate-x-1/2 -translate-y-1/2 cursor-pointer 
-        ${dragging === 'min' ? 'z-20 ring-2 ring-blue-300' : 'z-10'} touch-none`}
+        ${dragging === 'min' ? 'z-20 ring-2 ring-blue-300' : 'z-0'} touch-none`}
         style={{ left: `${valueToPercent(localValue[0])}%` }}
         onMouseDown={startDrag('min')}
         onTouchStart={startDrag('min')}
@@ -267,7 +267,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
       <div
         ref={maxThumbRef}
         className={`absolute w-6 h-6 bg-white border-2 border-blue-500 rounded-full top-1/2 transform -translate-x-1/2 -translate-y-1/2 cursor-pointer 
-        ${dragging === 'max' ? 'z-20 ring-2 ring-blue-300' : 'z-10'} touch-none`}
+        ${dragging === 'max' ? 'z-20 ring-2 ring-blue-300' : 'z-0'} touch-none`}
         style={{ left: `${valueToPercent(localValue[1])}%` }}
         onMouseDown={startDrag('max')}
         onTouchStart={startDrag('max')}

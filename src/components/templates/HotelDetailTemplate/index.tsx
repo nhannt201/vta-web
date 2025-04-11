@@ -162,30 +162,30 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
 
   return (
     <div className="bg-white min-h-screen">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {/* Gallery - Full width at top - Using ImageGalleryViewer instead of EnhancedImageGallery */}
-        <div className="mb-6 rounded-xl overflow-hidden shadow-md">
+        <div className="mb-4 sm:mb-6 rounded-xl overflow-hidden shadow-md">
           <ImageGalleryViewer images={allImages} title={content.title} />
         </div>
 
         {/* Two-column layout for content and booking form */}
-        <div className="flex flex-col lg:flex-row gap-6 relative">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 relative">
           {/* Left column: Hotel information */}
           <div className="w-full lg:w-2/3">
             {/* Hotel overview - with title, stars, tags and location */}
-            <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-              <div className="flex flex-col sm:flex-row gap-4">
+            <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-4 sm:mb-6">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                 {/* Hotel info section */}
                 <div className="flex-grow">
-                  <div className="flex justify-between items-center mb-2">
-                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+                  <div className="flex justify-between items-start mb-2">
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 pr-2">
                       {content.title}
                     </h1>
 
-                    {/* Share button - positioned cleanly at top right */}
+                    {/* Share button - positioned cleanly at top right, more touch-friendly */}
                     <button
                       onClick={shareHotel}
-                      className="ml-4 p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex-shrink-0"
+                      className="ml-2 p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex-shrink-0 touch-manipulation"
                       title="Chia sẻ"
                       aria-label="Chia sẻ"
                     >
@@ -194,59 +194,61 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
                   </div>
 
                   {/* Star rating */}
-                  <div className="flex items-center mb-3">
+                  <div className="flex items-center mb-2 sm:mb-3">
                     {[...Array(content.starHotel)].map((_, i) => (
                       <StarIcon key={i} className="h-4 w-4 text-yellow-400" />
                     ))}
-                    <span className="text-gray-500 text-sm ml-2">
+                    <span className="text-gray-500 text-xs sm:text-sm ml-2">
                       {content.starHotel} sao
                     </span>
                   </div>
 
                   {/* Location */}
-                  <p className="flex items-center text-gray-600 mb-4">
-                    <MapPinIcon className="h-5 w-5 mr-1 text-red-500" />
-                    {content.location}
+                  <p className="flex items-center text-gray-600 text-sm sm:text-base mb-3 sm:mb-4">
+                    <MapPinIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1 text-red-500 flex-shrink-0" />
+                    <span className="line-clamp-2">{content.location}</span>
                   </p>
                 </div>
               </div>
 
               {/* Keywords as tags */}
               {content.keywords.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-5">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-5">
                   {content.keywords.map((keyword, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
+                      className="inline-flex items-center px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
                     >
-                      <TagIcon className="h-3 w-3 mr-1 text-gray-500" />
+                      <TagIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3 mr-0.5 sm:mr-1 text-gray-500" />
                       {keyword}
                     </span>
                   ))}
                 </div>
               )}
 
-              <div className="border-t border-gray-100 pt-5">
-                <h2 className="text-xl font-semibold mb-4">Tổng quan</h2>
+              <div className="border-t border-gray-100 pt-4 sm:pt-5">
+                <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Tổng quan</h2>
                 {/* Sử dụng dangerouslySetInnerHTML để hỗ trợ nội dung HTML sau này */}
                 <div
-                  className="prose prose-sm max-w-none text-gray-700"
+                  className="prose prose-sm max-w-none text-gray-700 text-sm sm:text-base"
                   dangerouslySetInnerHTML={{ __html: content.description }}
                 />
               </div>
             </div>
 
-            {/* Amenities in separate card - improved UI */}
-            <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-              <h2 className="text-xl font-semibold mb-5 flex items-center">
-                <HomeModernIcon className="h-5 w-5  mr-2" />
+            {/* Amenities in separate card - improved UI with better mobile support */}
+            <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-4 sm:mb-6">
+              <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-5 flex items-center">
+                <HomeModernIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-1.5 sm:mr-2" />
                 Tiện ích khách sạn
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
                 {content.amenities.map((amenity, index) => (
                   <div key={index} className="flex items-center py-1">
-                    {getAmenityIcon(amenity)}
-                    <span className="text-gray-700">{amenity}</span>
+                    <div className="h-7 w-7 sm:h-8 sm:w-8 bg-gray-50 rounded-full flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
+                      <StarIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-600" />
+                    </div>
+                    <span className="text-sm sm:text-base text-gray-700">{amenity}</span>
                   </div>
                 ))}
               </div>

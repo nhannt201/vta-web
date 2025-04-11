@@ -46,18 +46,20 @@ const HotelBookingModal: React.FC<HotelBookingModalProps> = ({
 
   const [isDetailsExpanded, setIsDetailsExpanded] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [isExtraSmallScreen, setIsExtraSmallScreen] = useState(false);
 
-  // Check if we're on desktop
+  // Check screen sizes
   useEffect(() => {
-    const checkIfDesktop = () => {
+    const checkScreenSizes = () => {
       setIsDesktop(window.innerWidth >= 1024);
+      setIsExtraSmallScreen(window.innerWidth < 500);
     };
 
-    checkIfDesktop();
-    window.addEventListener('resize', checkIfDesktop);
+    checkScreenSizes();
+    window.addEventListener('resize', checkScreenSizes);
 
     return () => {
-      window.removeEventListener('resize', checkIfDesktop);
+      window.removeEventListener('resize', checkScreenSizes);
     };
   }, []);
 
@@ -201,8 +203,8 @@ const HotelBookingModal: React.FC<HotelBookingModalProps> = ({
     <SlideUpModal
       isOpen={isOpen}
       onClose={onClose}
-      title={step === 'form' ? 'Đặt phòng' : 'Đặt phòng thành công'}
-      height="tall"
+      title={isExtraSmallScreen ? 'Đặt phòng' : (step === 'form' ? 'Đặt phòng' : 'Đặt phòng thành công')}
+      height={isExtraSmallScreen ? "tall" : "tall"}
     >
       <MobileContent {...mobileContentProps} />
     </SlideUpModal>

@@ -81,6 +81,23 @@ const RoomList: React.FC<RoomListProps> = ({
     };
   }, []);
 
+  // Add state for very small screens
+  const [isExtraSmallScreen, setIsExtraSmallScreen] = useState(false);
+
+  // Check for extra small screens (under 500px)
+  useEffect(() => {
+    const checkExtraSmallScreen = () => {
+      setIsExtraSmallScreen(window.innerWidth < 500);
+    };
+
+    checkExtraSmallScreen();
+    window.addEventListener('resize', checkExtraSmallScreen);
+
+    return () => {
+      window.removeEventListener('resize', checkExtraSmallScreen);
+    };
+  }, []);
+
   // Cập nhật từ URL khi URL thay đổi
   useEffect(() => {
     const roomsParam = urlSearchParams.get('rooms');
@@ -505,7 +522,7 @@ const RoomList: React.FC<RoomListProps> = ({
                       alt={room.name}
                       className="object-cover"
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      sizes="(max-width: 500px) 100vw, (max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
 
                     {/* Discount badge */}
@@ -521,7 +538,7 @@ const RoomList: React.FC<RoomListProps> = ({
                       onClick={() => openDetailModal(room)}
                     >
                       <ArrowsPointingOutIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5 mr-1 text-white" />
-                      Xem chi tiết
+                      {isExtraSmallScreen ? 'Chi tiết' : 'Xem chi tiết'}
                     </button>
                   </div>
                 </div>
@@ -540,7 +557,7 @@ const RoomList: React.FC<RoomListProps> = ({
                     <div className="flex flex-wrap items-center text-xs sm:text-sm text-gray-600 gap-x-4 gap-y-1 mb-3">
                       <div className="flex items-center">
                         <UserGroupIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 text-gray-500" />
-                        <span>Tối đa {room.maxGuests} khách</span>
+                        <span>{isExtraSmallScreen ? room.maxGuests : `Tối đa ${room.maxGuests} khách`}</span>
                       </div>
                       {room.squareMeters > 0 && (
                         <div className="flex items-center">
@@ -589,7 +606,7 @@ const RoomList: React.FC<RoomListProps> = ({
                     <div className="flex flex-wrap gap-2 items-center justify-between">
                       {/* Price section */}
                       <div>
-                        <div className="flex items-baseline">
+                        <div className="flex items-baseline flex-wrap">
                           {room.discount && room.discount > 0 ? (
                             <>
                               <span className="line-through text-gray-400 text-xs sm:text-sm mr-1">
@@ -610,7 +627,7 @@ const RoomList: React.FC<RoomListProps> = ({
                           <span className="text-xs sm:text-sm text-gray-500 ml-1">
                             / đêm
                           </span>
-                          {room.discount && room.discount > 0 && (
+                          {room.discount && room.discount > 0 && !isExtraSmallScreen && (
                             <span className="ml-2 hidden sm:inline-block bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full">
                               Tiết kiệm {room.discount}%
                             </span>
@@ -625,7 +642,7 @@ const RoomList: React.FC<RoomListProps> = ({
                       <button
                         onClick={() => handleBookRoom(room)}
                         className={`py-2.5 px-4 text-white text-xs sm:text-sm font-medium rounded-lg flex items-center justify-center shadow-sm transition-colors
-                    ${isSuitable
+                      ${isSuitable
                             ? 'bg-blue-600 hover:bg-blue-700'
                             : 'bg-gray-400 cursor-not-allowed'
                           }`}
@@ -633,11 +650,11 @@ const RoomList: React.FC<RoomListProps> = ({
                       >
                         {isSuitable ? (
                           <>
-                            Đặt ngay
+                            {isExtraSmallScreen ? 'Đặt' : 'Đặt ngay'}
                             <ArrowRightIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 ml-1" />
                           </>
                         ) : (
-                          'Không đủ chỗ'
+                          isExtraSmallScreen ? 'Không đủ chỗ' : 'Không đủ chỗ'
                         )}
                       </button>
                     </div>
