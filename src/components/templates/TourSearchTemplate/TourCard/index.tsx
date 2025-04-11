@@ -105,7 +105,7 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onQuickView }) => {
 
                 {/* Action button */}
                 <Link
-                    href={`/tour-du-lich/${tour.slug[0]}`}
+                    href={`/${tour.slug.join('/')}`}
                     className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 text-sm rounded-lg flex items-center justify-center transition-colors shadow-sm w-full"
                     onClick={(e) => e.stopPropagation()}
                 >

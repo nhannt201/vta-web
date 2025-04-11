@@ -12,6 +12,7 @@ import {
     CalendarDaysIcon,
     TruckIcon,
     CurrencyDollarIcon,
+    CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import Image from 'next/image';
@@ -257,12 +258,12 @@ const TourPreviewModal: React.FC<TourPreviewModalProps> = ({
                                             key={index}
                                             className="text-sm text-gray-700 flex items-start"
                                         >
-                                            <span className="text-blue-500 mr-1 flex-shrink-0">•</span>
+                                            <CheckCircleIcon className="h-4 w-4 text-blue-500 mr-1.5 flex-shrink-0 mt-0.5" />
                                             <span>{highlight}</span>
                                         </li>
                                     ))}
                                     {tour.highlights.length > 3 && (
-                                        <li className="text-sm text-blue-600">
+                                        <li className="text-sm text-blue-600 pl-5.5">
                                             +{tour.highlights.length - 3} điểm nổi bật khác
                                         </li>
                                     )}
@@ -299,7 +300,7 @@ const TourPreviewModal: React.FC<TourPreviewModalProps> = ({
 
                         {/* Updated to match the style in HotelPreviewModal */}
                         <Link
-                            href={`/tour-du-lich/${tour.slug[0]}`}
+                            href={`/${tour.slug.join('/')}`}
                             className="py-3 px-4 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-center"
                         >
                             Xem chi tiết
