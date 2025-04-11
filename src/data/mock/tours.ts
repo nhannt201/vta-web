@@ -188,14 +188,29 @@ export const mockTourData: TourContent[] = [
         currency: 'VND'
       }
     ],
-    regulations: {
-      cancellationPolicy: 'Hủy tour trước 7 ngày: hoàn 80% tổng giá tour. Hủy tour từ 3-6 ngày: hoàn 50% tổng giá tour. Hủy tour trong vòng 48h: không hoàn tiền.',
-      paymentPolicy: 'Đặt cọc 50% khi đăng ký tour, thanh toán số tiền còn lại trước 7 ngày khởi hành.',
-      otherPolicies: [
-        'Đề nghị quý khách mang theo hành lý gọn nhẹ và giấy tờ tùy thân.',
-        'Chương trình tour có thể thay đổi thứ tự các điểm tham quan để phù hợp với tình hình thực tế nhưng vẫn đảm bảo đầy đủ các điểm tham quan.'
-      ]
-    },
+    regulations: [
+      {
+        name: 'Chính sách hủy tour',
+        items: [
+          'Hủy tour trước 7 ngày: hoàn 80% tổng giá tour.',
+          'Hủy tour từ 3-6 ngày: hoàn 50% tổng giá tour.',
+          'Hủy tour trong vòng 48h: không hoàn tiền.'
+        ]
+      },
+      {
+        name: 'Chính sách thanh toán',
+        items: [
+          'Đặt cọc 50% khi đăng ký tour, thanh toán số tiền còn lại trước 7 ngày khởi hành.'
+        ]
+      },
+      {
+        name: 'Quy định khác',
+        items: [
+          'Đề nghị quý khách mang theo hành lý gọn nhẹ và giấy tờ tùy thân.',
+          'Chương trình tour có thể thay đổi thứ tự các điểm tham quan để phù hợp với tình hình thực tế nhưng vẫn đảm bảo đầy đủ các điểm tham quan.'
+        ]
+      }
+    ],
     overview: `
       <p>Hành trình 3 ngày 2 đêm đưa quý khách khám phá vẻ đẹp miền Bắc Việt Nam với những điểm đến nổi tiếng: Hạ Long - Ninh Bình - Hà Nội.</p>
       <p>Quý khách sẽ được chiêm ngưỡng vẻ đẹp kỳ vĩ của vịnh Hạ Long - kỳ quan thiên nhiên thế giới với hàng nghìn hòn đảo đá vôi sừng sững giữa biển khơi. Tiếp đến là Ninh Bình - "Hạ Long trên cạn" với danh thắng Tràng An, núi Hang Múa và cố đô Hoa Lư đầy dấu ấn lịch sử.</p>
@@ -372,14 +387,29 @@ export const mockTourData: TourContent[] = [
         currency: 'VND'
       }
     ],
-    regulations: {
-      cancellationPolicy: 'Hủy tour trước 7 ngày: hoàn 80% tổng giá tour. Hủy tour từ 3-6 ngày: hoàn 50% tổng giá tour. Hủy tour trong vòng 48h: không hoàn tiền.',
-      paymentPolicy: 'Đặt cọc 50% khi đăng ký tour, thanh toán số tiền còn lại trước 3 ngày khởi hành.',
-      otherPolicies: [
-        'Quý khách nên mang theo quần áo gọn nhẹ, mũ nón, kem chống nắng...',
-        'Nên chuẩn bị một ít đồ ăn nhẹ, thuốc chống say xe, thuốc chống côn trùng...'
-      ]
-    },
+    regulations: [
+      {
+        name: 'Chính sách hủy tour',
+        items: [
+          'Hủy tour trước 7 ngày: hoàn 80% tổng giá tour.',
+          'Hủy tour từ 3-6 ngày: hoàn 50% tổng giá tour.',
+          'Hủy tour trong vòng 48h: không hoàn tiền.'
+        ]
+      },
+      {
+        name: 'Chính sách thanh toán',
+        items: [
+          'Đặt cọc 50% khi đăng ký tour, thanh toán số tiền còn lại trước 3 ngày khởi hành.'
+        ]
+      },
+      {
+        name: 'Quy định khác',
+        items: [
+          'Quý khách nên mang theo quần áo gọn nhẹ, mũ nón, kem chống nắng...',
+          'Nên chuẩn bị một ít đồ ăn nhẹ, thuốc chống say xe, thuốc chống côn trùng...'
+        ]
+      }
+    ],
     overview: `
       <p>Tour Miền Tây Sông Nước 2 ngày 1 đêm sẽ đưa quý khách đến với vùng đất trù phú của đồng bằng sông Cửu Long. Quý khách sẽ có cơ hội tham quan chợ nổi Cái Răng - một nét văn hóa đặc trưng của miền Tây Nam Bộ, tìm hiểu về các làng nghề truyền thống và thưởng thức ẩm thực độc đáo của vùng sông nước.</p>
       <p>Hành trình còn đưa quý khách đến Bến Tre - vùng đất của dừa, để khám phá cuộc sống bình dị của người dân miệt vườn, đi xuồng ba lá len lỏi trong những con rạch nhỏ và thưởng thức trái cây tươi ngon theo mùa.</p>

@@ -116,11 +116,7 @@ export interface TourContent extends BaseContent {
   itinerary: TourItineraryDay[];
   highlights: string[];
   additionalFees: TourAdditionalFee[];
-  regulations: {
-    cancellationPolicy: string;
-    paymentPolicy: string;
-    otherPolicies?: string[];
-  };
+  regulations: TourPolicy[];
   discount?: number; // Percentage discount if applicable
   overview: string; // Tour overview can contain HTML
   groupSize: {
@@ -134,6 +130,11 @@ export interface TourContent extends BaseContent {
   };
   isPromoted?: boolean; // Featured tour
   images: string[]; // Array of image URLs for the tour
+}
+
+export interface TourPolicy {
+  name: string;
+  items: string[];
 }
 
 export type ContentItem = HotelContent | NewsContentItem | TourContent;
