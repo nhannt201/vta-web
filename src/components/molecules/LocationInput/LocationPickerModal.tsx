@@ -24,14 +24,18 @@ interface LocationPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelect: (item: LocationItem) => void;
+  onUseCustomValue?: (value: string) => void; // New prop for custom value
   initialValue?: string;
+  allowCustomInput?: boolean; // New prop to allow custom input
 }
 
 const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
   isOpen,
   onClose,
   onSelect,
+  onUseCustomValue,
   initialValue = '',
+  allowCustomInput = true,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<string>('all');
@@ -68,6 +72,13 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
   const handleSelectItem = (item: LocationItem) => {
     onSelect(item);
     onClose();
+  };
+
+  // Handle custom value selection
+  const handleUseCustomValue = () => {
+    if (onUseCustomValue && searchTerm.trim()) {
+      onUseCustomValue(searchTerm.trim());
+    }
   };
 
   const getIconForItem = (item: LocationItem) => {
@@ -207,41 +218,37 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
           <div className="flex space-x-3 overflow-x-auto scrollbar-hide">
             <button
               onClick={() => setActiveTab('all')}
-              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${
-                activeTab === 'all'
-                  ? 'bg-blue-100 text-blue-800'
-                  : 'bg-gray-100 text-gray-700'
-              }`}
+              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${activeTab === 'all'
+                ? 'bg-blue-100 text-blue-800'
+                : 'bg-gray-100 text-gray-700'
+                }`}
             >
               Tất cả
             </button>
             <button
               onClick={() => setActiveTab('cities')}
-              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${
-                activeTab === 'cities'
-                  ? 'bg-blue-100 text-blue-800'
-                  : 'bg-gray-100 text-gray-700'
-              }`}
+              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${activeTab === 'cities'
+                ? 'bg-blue-100 text-blue-800'
+                : 'bg-gray-100 text-gray-700'
+                }`}
             >
               Thành phố
             </button>
             <button
               onClick={() => setActiveTab('hotels')}
-              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${
-                activeTab === 'hotels'
-                  ? 'bg-blue-100 text-blue-800'
-                  : 'bg-gray-100 text-gray-700'
-              }`}
+              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${activeTab === 'hotels'
+                ? 'bg-blue-100 text-blue-800'
+                : 'bg-gray-100 text-gray-700'
+                }`}
             >
               Khách sạn
             </button>
             <button
               onClick={() => setActiveTab('categories')}
-              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${
-                activeTab === 'categories'
-                  ? 'bg-blue-100 text-blue-800'
-                  : 'bg-gray-100 text-gray-700'
-              }`}
+              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${activeTab === 'categories'
+                ? 'bg-blue-100 text-blue-800'
+                : 'bg-gray-100 text-gray-700'
+                }`}
             >
               Thể loại
             </button>
@@ -253,11 +260,34 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
           {searchResults.length === 0 && searchTerm.trim() !== '' ? (
             <div className="p-8 text-center text-gray-500">
               <p>Không tìm thấy kết quả phù hợp</p>
+
+              {/* Add button to use custom input */}
+              {allowCustomInput && searchTerm.trim() && (
+                <button
+                  className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 transition-colors"
+                  onClick={handleUseCustomValue}
+                >
+                  Sử dụng "{searchTerm.trim()}"
+                </button>
+              )}
             </div>
           ) : (
             renderContent()
           )}
         </div>
+
+        {/* Footer with custom value button */}
+        {allowCustomInput && searchTerm.trim() && searchResults.length > 0 && (
+          <div className="px-4 py-4 border-t border-gray-200 bg-gray-50">
+            <button
+              className="w-full py-2.5 px-4 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center"
+              onClick={handleUseCustomValue}
+            >
+              <MapPinIcon className="h-5 w-5 mr-2" />
+              Sử dụng "{searchTerm.trim()}"
+            </button>
+          </div>
+        )}
       </div>
     </SlideUpModal>
   );

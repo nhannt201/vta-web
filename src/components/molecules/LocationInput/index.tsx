@@ -16,6 +16,7 @@ interface LocationInputProps {
   className?: string;
   id?: string;
   labelText?: string;
+  allowCustomInput?: boolean; // New prop to allow custom input
 }
 
 const LocationInput: React.FC<LocationInputProps> = ({
@@ -25,6 +26,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
   className = '',
   id = 'location-input',
   labelText = 'Điểm đến',
+  allowCustomInput = true, // Default to true to allow custom input
 }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [searchResults, setSearchResults] = useState<LocationItem[]>([]);
@@ -100,8 +102,13 @@ const LocationInput: React.FC<LocationInputProps> = ({
     }
   };
 
-  const handleSelect = (location: LocationItem) => {
-    onChange(location.name);
+  const handleSelect = (location: LocationItem | null, customValue?: string) => {
+    // If location is null but customValue is provided, use the custom value
+    if (!location && customValue) {
+      onChange(customValue);
+    } else if (location) {
+      onChange(location.name);
+    }
     setIsFocused(false);
   };
 
@@ -219,6 +226,20 @@ const LocationInput: React.FC<LocationInputProps> = ({
                 Không tìm thấy kết quả phù hợp
               </div>
             )}
+
+            {/* Add option to use custom text if allowCustomInput is true and we have input text */}
+            {allowCustomInput && value && searchResults.length === 0 && (
+              <div
+                className="px-4 py-3 hover:bg-gray-50 cursor-pointer flex items-center border-t border-gray-100"
+                onClick={() => handleSelect(null, value)}
+              >
+                <MapPinIcon className="h-5 w-5 text-blue-500 mr-2" />
+                <div>
+                  <div className="text-sm text-blue-600 font-medium">Sử dụng "{value}"</div>
+                  <div className="text-xs text-gray-500">Tìm kiếm với địa điểm tự nhập</div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -227,11 +248,16 @@ const LocationInput: React.FC<LocationInputProps> = ({
       <LocationPickerModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSelect={item => {
+        onSelect={(item) => {
           onChange(item.name);
           setIsModalOpen(false);
         }}
+        onUseCustomValue={(customValue) => {
+          onChange(customValue);
+          setIsModalOpen(false);
+        }}
         initialValue={value}
+        allowCustomInput={allowCustomInput}
       />
     </div>
   );
