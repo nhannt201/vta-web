@@ -1,13 +1,13 @@
 'use client';
-import React, { useEffect, JSX } from 'react';
+import React, { useEffect, JSX, Suspense } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { HotelContent } from '@/types/content';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
-import BookingForm from './BookingForm';
 import RoomList from './RoomList';
 import HotelPolicies from './HotelPolicies';
 import NearbyPlaces from './NearbyPlaces';
-import ExploreStays from './ExploreStays';
+import BookingFormSkeleton from './BookingFormSkeleton';
+import ExploreStaysSkeleton from './ExploreStaysSkeleton';
 import {
   StarIcon,
   MapPinIcon,
@@ -19,6 +19,10 @@ import {
   ShareIcon,
 } from '@heroicons/react/24/solid';
 import { format, addDays, isValid, parseISO } from 'date-fns';
+
+
+const BookingForm = React.lazy(() => import('./BookingForm'));
+const ExploreStays = React.lazy(() => import('./ExploreStays'));
 
 
 // Improved amenity icon mapping with better visual styling
@@ -264,19 +268,23 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
             <HotelPolicies />
           </div>
 
-          {/* Right column: Booking form - Không truyền searchParams và onUpdateSearchParams từ cha xuống nữa */}
+          {/* Right column: Booking form - Updated with Suspense and Skeleton */}
           <div className="w-full lg:w-1/3">
             <div className="lg:sticky lg:top-24">
-              <BookingForm
-                priceRange={content.priceRange}
-                roomData={content.rooms}
-              />
+              <Suspense fallback={<BookingFormSkeleton />}>
+                <BookingForm
+                  priceRange={content.priceRange}
+                  roomData={content.rooms}
+                />
+              </Suspense>
             </div>
           </div>
         </div>
 
-        {/* Explore by types of stays */}
-        <ExploreStays />
+        {/* Explore by types of stays - Updated with Suspense and Skeleton */}
+        <Suspense fallback={<ExploreStaysSkeleton />}>
+          <ExploreStays />
+        </Suspense>
       </div>
     </div>
   );

@@ -17,11 +17,12 @@ import {
     ShareIcon,
 } from '@heroicons/react/24/solid';
 import { format, addDays, isValid, parseISO } from 'date-fns';
-import TourBookingForm from './TourBookingForm';
+import TourBookingFormSkeleton from './TourBookingFormSkeleton';
 
 // Lazy load ExploreTours component
 const ExploreTours = lazy(() => import('../../organisms/ExploreTours'));
 const ExploreToursSkeletion = lazy(() => import('../../organisms/ExploreToursSkeletom'));
+const TourBookingForm = lazy(() => import('./TourBookingForm'));
 
 interface TourDetailTemplateProps {
     content: TourContent;
@@ -406,15 +407,17 @@ function TourDetailTemplate({ content }: TourDetailTemplateProps) {
                     {/* Right column: Booking form */}
                     <div className="w-full lg:w-1/3">
                         <div className="lg:sticky lg:top-24">
-                            <TourBookingForm
-                                price={content.price}
-                                childCategories={content.childCategories}
-                                discount={content.discount}
-                                duration={content.duration}
-                                departureLocations={content.departureLocations}
-                                pickupLocations={content.pickupLocations || []}
-                                tourInfo={content}  // Add this prop to pass the full tour info
-                            />
+                            <Suspense fallback={<TourBookingFormSkeleton />}>
+                                <TourBookingForm
+                                    price={content.price}
+                                    childCategories={content.childCategories}
+                                    discount={content.discount}
+                                    duration={content.duration}
+                                    departureLocations={content.departureLocations}
+                                    pickupLocations={content.pickupLocations || []}
+                                    tourInfo={content}  // Add this prop to pass the full tour info
+                                />
+                            </Suspense>
                         </div>
                     </div>
                 </div>
