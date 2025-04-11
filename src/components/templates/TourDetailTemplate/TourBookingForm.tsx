@@ -49,6 +49,8 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
 
     // Add a ref to track URL parameter updates to prevent loops
     const isUpdatingUrlParams = useRef(false);
+    // Add a ref to track initial loading from URL
+    const initialLoadFromUrlRef = useRef(true);
 
     // Setup state directly from URL search params
     const [internalDates, setInternalDates] = useState({
@@ -73,6 +75,9 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
             : DEFAULT_SEARCH_PARAMS.infants,
     });
 
+    // Add a ref to store the latest passengers value - MOVED HERE after passengers is defined
+    const passengersRef = useRef(passengers);
+
     // State for tracking date picker key to force remounts
     const [datePickerKey, setDatePickerKey] = useState(0);
 
@@ -94,7 +99,12 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
     const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
     // Get setModalOpen from store
-    const setModalOpen = useModalStore(state => state.setModalOpen);    // Update state when URL changes
+    const setModalOpen = useModalStore(state => state.setModalOpen);    // Update the ref when passengers state changes
+    useEffect(() => {
+        passengersRef.current = passengers;
+    }, [passengers]);
+
+    // Update state when URL changes
     useEffect(() => {
         // Skip if we're currently updating URL parameters to prevent loops
         if (isUpdatingUrlParams.current) return;
@@ -133,22 +143,26 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
         let newPassengers = null;
 
         if (adultsFromUrl && !isNaN(parseInt(adultsFromUrl))) {
-            if (!newPassengers) newPassengers = { ...passengers };
+            if (!newPassengers) newPassengers = { ...passengersRef.current };
             newPassengers.adults = parseInt(adultsFromUrl);
         }
 
         if (childrenFromUrl && !isNaN(parseInt(childrenFromUrl))) {
-            if (!newPassengers) newPassengers = { ...passengers };
+            if (!newPassengers) newPassengers = { ...passengersRef.current };
             newPassengers.children = parseInt(childrenFromUrl);
         }
 
         if (infantsFromUrl && !isNaN(parseInt(infantsFromUrl))) {
-            if (!newPassengers) newPassengers = { ...passengers };
+            if (!newPassengers) newPassengers = { ...passengersRef.current };
             newPassengers.infants = parseInt(infantsFromUrl);
         }
 
-        // Only update state if we have changes
-        if (newPassengers) {
+        // Only update state if we have changes and passengers are different
+        if (newPassengers && (
+            newPassengers.adults !== passengersRef.current.adults ||
+            newPassengers.children !== passengersRef.current.children ||
+            newPassengers.infants !== passengersRef.current.infants
+        )) {
             setPassengers(newPassengers);
         }
 
@@ -163,7 +177,10 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
 
         // Force date picker to rerender with new dates
         setDatePickerKey(prev => prev + 1);
-    }, [urlSearchParams, departureLocations]); // Removed passengers from dependency array
+
+        // Set initialLoad to false after the first render
+        initialLoadFromUrlRef.current = false;
+    }, [urlSearchParams, departureLocations]); // No need to add passengersRef as it's a ref
 
     // Get formatted dates for calculations
     const formattedDates = {

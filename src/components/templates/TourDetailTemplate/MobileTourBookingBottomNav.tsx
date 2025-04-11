@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
     CurrencyDollarIcon,
@@ -64,6 +64,9 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
         infants: 0,
     });
 
+    // Add a ref to store the latest passengers value - MOVED HERE after passengers is defined
+    const passengersRef = useRef(passengers);
+
     // State for locations
     const [selectedPickupLocation, setSelectedPickupLocation] = useState<string>(props.selectedPickupLocation || '');
     const [selectedDepartureLocation, setSelectedDepartureLocation] = useState<string>(
@@ -95,7 +98,12 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
     // Update modal state when expanded
     useEffect(() => {
         setModalOpen(isExpanded);
-    }, [isExpanded, setModalOpen]);    // Initialize dates and passengers from URL if available
+    }, [isExpanded, setModalOpen]);    // Update the ref when passengers state changes
+    useEffect(() => {
+        passengersRef.current = passengers;
+    }, [passengers]);
+
+    // Initialize dates and passengers from URL if available
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
         const departureDateParam = searchParams.get('departureDate');
@@ -125,22 +133,26 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
         let newPassengers = null;
 
         if (adultsParam && !isNaN(parseInt(adultsParam))) {
-            if (!newPassengers) newPassengers = { ...passengers };
+            if (!newPassengers) newPassengers = { ...passengersRef.current };
             newPassengers.adults = parseInt(adultsParam);
         }
 
         if (childrenParam && !isNaN(parseInt(childrenParam))) {
-            if (!newPassengers) newPassengers = { ...passengers };
+            if (!newPassengers) newPassengers = { ...passengersRef.current };
             newPassengers.children = parseInt(childrenParam);
         }
 
         if (infantsParam && !isNaN(parseInt(infantsParam))) {
-            if (!newPassengers) newPassengers = { ...passengers };
+            if (!newPassengers) newPassengers = { ...passengersRef.current };
             newPassengers.infants = parseInt(infantsParam);
         }
 
-        // Only update state if we actually have changes
-        if (newPassengers) {
+        // Only update state if we actually have changes and values are different
+        if (newPassengers && (
+            newPassengers.adults !== passengersRef.current.adults ||
+            newPassengers.children !== passengersRef.current.children ||
+            newPassengers.infants !== passengersRef.current.infants
+        )) {
             setPassengers(newPassengers);
         }
 
@@ -155,7 +167,7 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
 
         // Force DateRangePicker to rerender
         setDatePickerKey(prev => prev + 1);
-    }, [props.departureLocations]); // Removed passengers from dependency array
+    }, [props.departureLocations]); // No need to add passengersRef as it's a ref
 
     // Check which mode we're using based on passed props
     const isDirectBookingMode = props.tourId !== undefined && props.price !== undefined;
