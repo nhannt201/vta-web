@@ -23,10 +23,6 @@ interface TourBookingFormProps {
     };
     departureLocations: string[];
     pickupLocations: string[];
-    groupSize: {
-        min: number;
-        max: number;
-    };
     tourInfo?: TourContent;
 }
 

@@ -3,7 +3,7 @@ import React from 'react';
 import SearchTourSkeleton from './SearchTourSkeleton';
 import TourFilterPanelSkeleton from './TourFilterPanelSkeleton';
 import TourListSkeleton from './TourListSkeleton';
-import ExploreToursSkeletion from './ExploreToursSkeletom';
+import ExploreToursSkeletion from '../../organisms/ExploreToursSkeletom';
 
 const TourSearchTemplateSkeleton: React.FC = () => {
     return (

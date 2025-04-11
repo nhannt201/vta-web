@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { TourContent } from '@/types/content';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
@@ -18,6 +18,10 @@ import {
 } from '@heroicons/react/24/solid';
 import { format, addDays, isValid, parseISO } from 'date-fns';
 import TourBookingForm from './TourBookingForm';
+
+// Lazy load ExploreTours component
+const ExploreTours = lazy(() => import('../../organisms/ExploreTours'));
+const ExploreToursSkeletion = lazy(() => import('../../organisms/ExploreToursSkeletom'));
 
 interface TourDetailTemplateProps {
     content: TourContent;
@@ -407,19 +411,23 @@ function TourDetailTemplate({ content }: TourDetailTemplateProps) {
                                 childCategories={content.childCategories}
                                 discount={content.discount}
                                 duration={content.duration}
-                                departureDates={content.departureDates}
-                                returnDates={content.returnDates}
                                 departureLocations={content.departureLocations}
                                 pickupLocations={content.pickupLocations || []}
-                                groupSize={content.groupSize}
                                 tourInfo={content}  // Add this prop to pass the full tour info
                             />
                         </div>
                     </div>
                 </div>
+
+                {/* Explore Tours Section - load only when client has mounted */}
+                {isClient && (
+                    <div className="mt-12">
+                        <Suspense fallback={<ExploreToursSkeletion />}>
+                            <ExploreTours />
+                        </Suspense>
+                    </div>
+                )}
             </div>
-
-
         </div>
     );
 }

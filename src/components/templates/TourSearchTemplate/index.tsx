@@ -15,7 +15,7 @@ import useModalStore from '@/store/useModalStore';
 // Import skeleton components for fallback
 import TourFilterPanelSkeleton from './TourFilterPanelSkeleton';
 import SearchTourSkeleton from './SearchTourSkeleton';
-import ExploreToursSkeletion from './ExploreToursSkeletom';
+import ExploreToursSkeletion from '../../organisms/ExploreToursSkeletom';
 import TourListSkeleton from './TourListSkeleton';
 import MobileTourBottomNav from './MobileTourBottomNav';
 import TourPreviewModal from './TourPreviewModal';
@@ -24,7 +24,7 @@ import TourPreviewModal from './TourPreviewModal';
 const TourFilterPanel = lazy(() => import('./TourFilterPanel'));
 const SearchTour = lazy(() => import('./SearchTour'));
 const TourList = lazy(() => import('./TourList'));
-const ExploreTours = lazy(() => import('./ExploreTours'));
+const ExploreTours = lazy(() => import('../../organisms/ExploreTours'));
 
 const TourSearchTemplate = () => {
     const { setModalOpen, setButtonsPosition } = useModalStore();
