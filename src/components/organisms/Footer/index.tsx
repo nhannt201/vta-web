@@ -132,28 +132,27 @@ const SocialIconsInline = () => {
 };
 
 const Footer = () => {
-  // Removed unused state variables and function
-
   return (
-    <footer className="bg-gray-900 text-white pt-10 pb-6">
+    <footer className="bg-gray-900 text-white pt-6 sm:pt-10 pb-4 sm:pb-6">
       <div className="container mx-auto px-4">
-        {/* Grid with equal-width columns */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+        {/* Grid with equal-width columns - mobile first approach */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-6 sm:mb-8">
           {/* Column 1: Enhanced Company Info */}
           <div className="flex flex-col">
-            <div className="mb-4">
+            <div className="mb-3 sm:mb-4">
               <Image
                 src="/images/vietnam-tickets-logo.png"
                 alt="Vietnam Tickets"
-                width={320}
-                height={74}
+                width={260}
+                height={60}
                 style={{ width: 'auto', height: 'auto' }}
+                className="max-w-[220px] sm:max-w-[260px]"
               />
             </div>
-            <h2 className="text-lg font-bold uppercase mb-3">
+            <h2 className="text-base sm:text-lg font-bold uppercase mb-2 sm:mb-3">
               CÔNG TY CỔ PHẦN VIỆT NAM TICKETS
             </h2>
-            <Paragraph className="text-gray-300 mb-4 text-sm leading-relaxed">
+            <Paragraph className="text-gray-300 mb-4 text-xs sm:text-sm leading-relaxed">
               Việt Nam Tickets là đơn vị hàng đầu trong lĩnh vực đặt vé máy bay,
               tour du lịch, khách sạn trong và ngoài nước. Chúng tôi cam kết
               mang đến cho khách hàng những trải nghiệm du lịch tuyệt vời với
@@ -163,10 +162,10 @@ const Footer = () => {
 
           {/* Column 2: Services Only */}
           <div>
-            <h3 className="text-base font-semibold mb-4 pb-2 border-b border-gray-800">
+            <h3 className="text-sm sm:text-base font-semibold mb-3 sm:mb-4 pb-1 sm:pb-2 border-b border-gray-800">
               Dịch vụ của chúng tôi
             </h3>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
               <li>
                 <Link
                   href="/flights"
@@ -220,10 +219,10 @@ const Footer = () => {
 
           {/* Column 3: Liên kết nhanh (moved from column 2) */}
           <div>
-            <h3 className="text-base font-semibold mb-4 pb-2 border-b border-gray-800">
+            <h3 className="text-sm sm:text-base font-semibold mb-3 sm:mb-4 pb-1 sm:pb-2 border-b border-gray-800">
               Liên kết nhanh
             </h3>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
               <li>
                 <Link
                   href="/about"
@@ -276,8 +275,8 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Footer image moved to above copyright section */}
-        <div className="w-full flex justify-center mb-6">
+        {/* Footer image moved to above copyright section - hidden on mobile */}
+        <div className="w-full hidden sm:flex justify-center mb-6">
           <Image
             src="/images/footer.svg"
             alt="Footer decoration"
@@ -287,37 +286,37 @@ const Footer = () => {
           />
         </div>
 
-        {/* Copyright, Social and Payment Partners in 3-column layout */}
+        {/* Copyright, Social and Payment Partners in stacked layout on mobile, 3-column on desktop */}
         <div className="border-t border-gray-800 pt-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
             {/* Copyright on the left */}
-            <div className="flex flex-col">
-              <p className="text-gray-400 text-xs">
+            <div className="flex flex-col items-center md:items-start mb-3 md:mb-0">
+              <p className="text-gray-400 text-xs text-center md:text-left">
                 © {new Date().getFullYear()} Vietnam Tickets. Tất cả các quyền
                 được bảo lưu.
               </p>
             </div>
 
             {/* Social icons in the center with slash separators */}
-            <div className="flex justify-center">
+            <div className="flex justify-center mb-3 md:mb-0">
               <SocialIconsInline />
             </div>
 
             {/* Payment partners on the right */}
-            <div className="flex flex-col items-end">
-              <p className="text-xs text-gray-400 mb-1">Thanh toán qua:</p>
-              <div className="flex flex-wrap justify-end gap-2">
+            <div className="flex flex-col items-center md:items-end">
+              <p className="text-xs text-gray-400 mb-1 text-center md:text-right">Thanh toán qua:</p>
+              <div className="flex flex-wrap justify-center md:justify-end gap-2">
                 {paymentPartners.map(partner => (
                   <div
                     key={partner.id}
-                    className="w-8 h-5 relative bg-white rounded overflow-hidden"
+                    className="w-7 h-4 sm:w-8 sm:h-5 relative bg-white rounded overflow-hidden"
                   >
                     <Image
                       src={partner.logo}
                       alt={partner.name}
                       fill
-                      className="object-contain p-1"
-                      sizes="32px" // Size of the small payment icons
+                      className="object-contain p-0.5 sm:p-1"
+                      sizes="(max-width: 640px) 28px, 32px"
                     />
                   </div>
                 ))}
