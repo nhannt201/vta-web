@@ -5,7 +5,7 @@ import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
 import LocationInput from '@/components/molecules/LocationInput';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
-import TravelersSelect from '@/components/molecules/SearchForm/TravelersSelect';
+import PassengersSelect from '@/components/molecules/PassengersSelect';
 import useTourSearchParams from '@/components/templates/TourSearchTemplate/useTourSearchParams';
 
 interface MobileTourSearchPanelProps {
@@ -25,7 +25,7 @@ const MobileTourSearchPanel: React.FC<MobileTourSearchPanelProps> = ({
     const [searchParams, setSearchParams] = useState({
         startDate: parsedParams.startDate,
         endDate: parsedParams.endDate,
-        travelers: parsedParams.travelers
+        passengers: parsedParams.passengers
     });
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
@@ -38,15 +38,15 @@ const MobileTourSearchPanel: React.FC<MobileTourSearchPanelProps> = ({
         }));
     };
 
-    // Handle travelers count change
-    const handleTravelersChange = (travelers: number) => {
+    // Handle passengers count change
+    const handlePassengersChange = (passengers: { adults: number; children: number; infants: number }) => {
         setSearchParams(prev => ({
             ...prev,
-            travelers,
+            passengers,
         }));
     };
 
-    // Toggle dropdown for travelers
+    // Toggle dropdown for passengers
     const toggleDropdown = (dropdown: string) => {
         if (openDropdown === dropdown) {
             setOpenDropdown(null);
@@ -64,7 +64,7 @@ const MobileTourSearchPanel: React.FC<MobileTourSearchPanelProps> = ({
             q: searchTerm,
             startDate: searchParams.startDate,
             endDate: searchParams.endDate,
-            travelers: searchParams.travelers
+            passengers: searchParams.passengers
         }, { scroll: false });
 
         // Close the modal if onClose is provided
@@ -103,16 +103,15 @@ const MobileTourSearchPanel: React.FC<MobileTourSearchPanelProps> = ({
                         />
                     </div>
 
-                    {/* Travelers */}
+                    {/* Passengers */}
                     <div className="relative">
-                        <TravelersSelect
-                            travelers={searchParams.travelers}
-                            onChange={handleTravelersChange}
+                        <PassengersSelect
+                            passengers={searchParams.passengers}
+                            onChange={handlePassengersChange}
                             label="Số khách"
                             isMobileView={true}
-                            isOpen={openDropdown === 'travelers'}
-                            onToggle={() => toggleDropdown('travelers')}
-                            maxTravelers={20}
+                            isOpen={openDropdown === 'passengers'}
+                            onToggle={() => toggleDropdown('passengers')}
                         />
                     </div>
                 </form>

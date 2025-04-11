@@ -103,7 +103,7 @@ const HotelSearchForm: React.FC = () => {
             maxGuests={10}
             minGuests={1}
             immediateUpdate={true}
-            labelText="Phòng & Khách"
+            labelText="Số phòng & khách"
           />
         </div>
       </div>

@@ -1,0 +1,118 @@
+'use client';
+import React from 'react';
+import { CurrencyDollarIcon, CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
+
+interface AdditionalFee {
+    name: string;
+    description: string;
+    amount: number;
+    isOptional: boolean;
+    currency: string;
+}
+
+interface TourOverviewProps {
+    priceIncludes: string[];
+    priceExcludes: string[];
+    additionalFees: AdditionalFee[];
+}
+
+const TourOverview: React.FC<TourOverviewProps> = ({
+    priceIncludes,
+    priceExcludes,
+    additionalFees
+}) => {
+    return (
+        <div className="bg-white rounded-xl shadow-md p-6 mb-6">
+            <h2 className="text-xl font-semibold mb-5 flex items-center">
+                <CurrencyDollarIcon className="h-5 w-5 text-green-600 mr-2" />
+                Thông tin giá tour
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                {/* Price includes */}
+                <div className="space-y-1">
+                    <h3 className="text-base font-medium text-green-700 mb-3 pb-2 border-b border-gray-100">
+                        Giá tour bao gồm
+                    </h3>
+                    <ul className="space-y-2">
+                        {priceIncludes.map((item, index) => (
+                            <li key={index} className="flex items-start text-gray-700">
+                                <CheckCircleIcon className="h-5 w-5 text-green-500 mr-2 flex-shrink-0" />
+                                <span>{item}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                {/* Price excludes */}
+                <div className="space-y-1">
+                    <h3 className="text-base font-medium text-red-700 mb-3 pb-2 border-b border-gray-100">
+                        Giá tour không bao gồm
+                    </h3>
+                    <ul className="space-y-2">
+                        {priceExcludes.map((item, index) => (
+                            <li key={index} className="flex items-start text-gray-700">
+                                <XCircleIcon className="h-5 w-5 text-red-500 mr-2 flex-shrink-0" />
+                                <span>{item}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+
+            {/* Additional fees if any */}
+            {additionalFees && additionalFees.length > 0 && (
+                <div className="mt-6">
+                    <h3 className="text-base font-medium text-gray-800 mb-4">Chi phí bổ sung (Tùy chọn)</h3>
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gray-50">
+                                <tr>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Dịch vụ
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Mô tả
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Giá tiền
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Loại
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                                {additionalFees.map((fee, index) => (
+                                    <tr key={index} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                                            {fee.name}
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-gray-500">
+                                            {fee.description}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
+                                            {fee.amount.toLocaleString()} {fee.currency}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
+                                            <span
+                                                className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${fee.isOptional
+                                                        ? 'bg-blue-100 text-blue-800'
+                                                        : 'bg-amber-100 text-amber-800'
+                                                    }`}
+                                            >
+                                                {fee.isOptional ? 'Tùy chọn' : 'Bắt buộc'}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default TourOverview;

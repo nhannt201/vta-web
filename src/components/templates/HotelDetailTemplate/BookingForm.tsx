@@ -243,6 +243,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
               maxGuests={30}
               minGuests={1}
               immediateUpdate={true}
+              labelText="Số phòng và khách"
             />
           </div>
 

@@ -7,6 +7,8 @@ import { MapPinIcon } from '@heroicons/react/24/outline';
 import { StarIcon } from '@heroicons/react/24/solid';
 import { TourContent } from '@/types/content';
 import { formatCurrency } from '@/utils/formatCurrency';
+import { useSearchParams } from 'next/navigation';
+import { format } from 'date-fns';
 
 interface TourCardProps {
     tour: TourContent;
@@ -14,6 +16,9 @@ interface TourCardProps {
 }
 
 const TourCard: React.FC<TourCardProps> = ({ tour, onQuickView }) => {
+    // Use the search params to get the current values
+    const searchParams = useSearchParams();
+
     // Format tour duration
     const formatDuration = () => {
         if (tour.duration.days === 1) return '1 ngày';
@@ -24,6 +29,31 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onQuickView }) => {
     const discountedPrice = tour.discount !== undefined && tour.discount > 0
         ? tour.price * (1 - tour.discount / 100)
         : null;
+
+    // Create search params for the detail page URL
+    const createDetailParams = () => {
+        const params = new URLSearchParams();
+
+        // Get current search parameters
+        const startDate = searchParams.get('startDate');
+        const endDate = searchParams.get('endDate');
+        const adults = searchParams.get('adults');
+        const children = searchParams.get('children');
+        const infants = searchParams.get('infants');
+
+        // Add them to the detail URL only if they exist
+        if (startDate) params.set('departureDate', startDate);
+        if (endDate) params.set('returnDate', endDate);
+        if (adults) params.set('adults', adults);
+        if (children && parseInt(children) > 0) params.set('children', children);
+        if (infants && parseInt(infants) > 0) params.set('infants', infants);
+
+        return params.toString();
+    };
+
+    // Get URL params string
+    const detailParamsString = createDetailParams();
+    const detailUrl = `/${tour.slug.join('/')}${detailParamsString ? `?${detailParamsString}` : ''}`;
 
     return (
         <motion.div
@@ -105,7 +135,7 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onQuickView }) => {
 
                 {/* Action button */}
                 <Link
-                    href={`/${tour.slug.join('/')}`}
+                    href={detailUrl}
                     className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 text-sm rounded-lg flex items-center justify-center transition-colors shadow-sm w-full"
                     onClick={(e) => e.stopPropagation()}
                 >

@@ -3,6 +3,12 @@ import { TourContent } from '@/types/content';
 import { TourFilterValues } from '@/components/templates/TourSearchTemplate/TourFilterPanel';
 import { DEFAULT_SEARCH_PARAMS } from './useTourSearchParams';
 
+interface PassengerCounts {
+    adults: number;
+    children: number;
+    infants: number;
+}
+
 /**
  * Custom hook for tour filtering logic
  */
@@ -24,14 +30,14 @@ const useTourFiltering = (minPrice: number, maxPrice: number, tours: TourContent
     const [searchParamsState, setSearchParamsState] = useState({
         startDate: DEFAULT_SEARCH_PARAMS.startDate,
         endDate: DEFAULT_SEARCH_PARAMS.endDate,
-        travelers: DEFAULT_SEARCH_PARAMS.travelers,
+        passengers: DEFAULT_SEARCH_PARAMS.passengers,
     });
 
     // Applied search params (that affect results)
     const [appliedSearchParams, setAppliedSearchParams] = useState({
         startDate: DEFAULT_SEARCH_PARAMS.startDate,
         endDate: DEFAULT_SEARCH_PARAMS.endDate,
-        travelers: DEFAULT_SEARCH_PARAMS.travelers,
+        passengers: DEFAULT_SEARCH_PARAMS.passengers,
     });
 
     // Calculate active filter count
@@ -143,7 +149,12 @@ const useTourFiltering = (minPrice: number, maxPrice: number, tours: TourContent
             }
 
             // Capacity check - always apply
-            const hasEnoughCapacity = tour.tourCapacity >= appliedSearchParams.travelers;
+            const totalPassengers = 
+                appliedSearchParams.passengers.adults + 
+                appliedSearchParams.passengers.children + 
+                appliedSearchParams.passengers.infants;
+                
+            const hasEnoughCapacity = tour.tourCapacity >= totalPassengers;
             if (!hasEnoughCapacity) return false;
 
             // Only perform date filtering if there's a search term or active filters
@@ -173,7 +184,7 @@ const useTourFiltering = (minPrice: number, maxPrice: number, tours: TourContent
         filters.transportationTypes,
         filters.priceRange,
         filters.duration,
-        appliedSearchParams.travelers,
+        appliedSearchParams.passengers,
         minPrice,
         maxPrice
     ]);

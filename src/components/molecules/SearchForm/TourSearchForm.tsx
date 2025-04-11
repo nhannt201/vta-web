@@ -8,7 +8,7 @@ import DateRangePicker from '../../molecules/DateRangePicker';
 import { useSearchForm } from './SearchFormContext';
 import { formStyles } from '@/styles/formStyles';
 import LocationInput from '@/components/molecules/LocationInput';
-import TravelersSelect from './TravelersSelect';
+import PassengersSelect from '@/components/molecules/PassengersSelect';
 
 const TourSearchForm: React.FC = () => {
   const router = useRouter();
@@ -19,8 +19,8 @@ const TourSearchForm: React.FC = () => {
     setTourStartDate,
     tourEndDate,
     setTourEndDate,
-    tourTravelers,
-    setTourTravelers,
+    tourPassengers,
+    setTourPassengers,
     openDropdown,
     toggleDropdown,
   } = useSearchForm();
@@ -54,12 +54,21 @@ const TourSearchForm: React.FC = () => {
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
+    // Calculate total travelers for URL
+    const totalTravelers =
+      tourPassengers.adults +
+      tourPassengers.children +
+      tourPassengers.infants;
+
     // Navigate with query params in the URL
     const queryString = new URLSearchParams({
       q: tourDestination,
       startDate: format(tourStartDate, 'yyyy-MM-dd'),
       endDate: format(tourEndDate, 'yyyy-MM-dd'),
-      travelers: tourTravelers.toString(),
+      travelers: totalTravelers.toString(),
+      adults: tourPassengers.adults.toString(),
+      children: tourPassengers.children.toString(),
+      infants: tourPassengers.infants.toString(),
     }).toString();
 
     router.push(`/tour-du-lich?${queryString}`);
@@ -86,20 +95,19 @@ const TourSearchForm: React.FC = () => {
             endDate={tourEndDate}
             onChange={handleTourDateChange}
             minDate={new Date()}
-            startPlaceholder="Ngày bắt đầu"
-            endPlaceholder="Ngày kết thúc"
+            startPlaceholder="Ngày đi"
+            endPlaceholder="Ngày về"
           />
         </div>
 
-        {/* Travelers - using TravelersSelect component */}
-        <TravelersSelect
-          travelers={tourTravelers}
-          onChange={setTourTravelers}
-          label="Du khách"
+        {/* Passengers - using PassengersSelect component */}
+        <PassengersSelect
+          passengers={tourPassengers}
+          onChange={setTourPassengers}
+          label="Số khách"
           isMobileView={isMobileView}
           isOpen={openDropdown === 'tourPassengers'}
           onToggle={() => toggleDropdown('tourPassengers')}
-          maxTravelers={20}
         />
       </div>
 

@@ -4,7 +4,7 @@ import { addDays, addMonths } from 'date-fns';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import LocationInput from '@/components/molecules/LocationInput';
-import TravelersSelect from '@/components/molecules/SearchForm/TravelersSelect';
+import PassengersSelect from '@/components/molecules/PassengersSelect';
 import useTourSearchParams from './useTourSearchParams';
 import useTourFiltering from './useTourFiltering';
 import { TourContent } from '@/types/content';
@@ -37,7 +37,7 @@ const SearchTour: React.FC<SearchTourProps> = ({
     const [localSearchParams, setLocalSearchParams] = useState({
         startDate: parsedParamsRef.current.startDate,
         endDate: parsedParamsRef.current.endDate,
-        travelers: parsedParamsRef.current.travelers,
+        passengers: parsedParamsRef.current.passengers,
     });
 
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -45,7 +45,11 @@ const SearchTour: React.FC<SearchTourProps> = ({
     // Sync local state with useTourFiltering when component mounts
     useEffect(() => {
         setSearchTerm(localSearchTerm);
-        setSearchParamsState(localSearchParams);
+        setSearchParamsState({
+            startDate: localSearchParams.startDate,
+            endDate: localSearchParams.endDate,
+            passengers: localSearchParams.passengers
+        });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -58,15 +62,15 @@ const SearchTour: React.FC<SearchTourProps> = ({
         }));
     };
 
-    // Handle travelers count change
-    const handleTravelersChange = (travelers: number) => {
+    // Handle passengers count change
+    const handlePassengersChange = (passengers: { adults: number; children: number; infants: number }) => {
         setLocalSearchParams(prev => ({
             ...prev,
-            travelers,
+            passengers,
         }));
     };
 
-    // Toggle dropdown for travelers
+    // Toggle dropdown for passengers
     const toggleDropdown = (dropdown: string) => {
         if (openDropdown === dropdown) {
             setOpenDropdown(null);
@@ -81,20 +85,22 @@ const SearchTour: React.FC<SearchTourProps> = ({
 
         // Update the filtering hook's state
         setSearchTerm(localSearchTerm);
-        setSearchParamsState(localSearchParams);
+        setSearchParamsState({
+            startDate: localSearchParams.startDate,
+            endDate: localSearchParams.endDate,
+            passengers: localSearchParams.passengers
+        });
 
         // Update URL with search parameters
         updateSearchParamsUrl({
             q: localSearchTerm,
             startDate: localSearchParams.startDate,
             endDate: localSearchParams.endDate,
-            travelers: localSearchParams.travelers
+            passengers: localSearchParams.passengers
         });
 
         // Apply the search
         applySearch();
-
-
     }, [
         localSearchTerm,
         localSearchParams,
@@ -147,15 +153,14 @@ const SearchTour: React.FC<SearchTourProps> = ({
                     />
                 </div>
 
-                {/* Travelers */}
+                {/* Passengers */}
                 <div className="md:w-1/4">
-                    <TravelersSelect
-                        travelers={localSearchParams.travelers}
-                        onChange={handleTravelersChange}
+                    <PassengersSelect
+                        passengers={localSearchParams.passengers}
+                        onChange={handlePassengersChange}
                         label="Số khách"
-                        isOpen={openDropdown === 'travelers'}
-                        onToggle={() => toggleDropdown('travelers')}
-                        maxTravelers={50}
+                        isOpen={openDropdown === 'passengers'}
+                        onToggle={() => toggleDropdown('passengers')}
                     />
                 </div>
 

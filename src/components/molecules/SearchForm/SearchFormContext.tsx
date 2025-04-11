@@ -43,8 +43,8 @@ interface SearchFormContextType {
   setTourStartDate: (date: Date) => void;
   tourEndDate: Date;
   setTourEndDate: (date: Date) => void;
-  tourTravelers: number;
-  setTourTravelers: (travelers: number) => void;
+  tourPassengers: Passengers;
+  setTourPassengers: (passengers: Passengers) => void;
 
   // Dropdown management
   openDropdown: string | null;
@@ -100,7 +100,11 @@ export const SearchFormContextProvider: React.FC<{ children: ReactNode }> = ({
   const [tourDestination, setTourDestination] = useState<string>('');
   const [tourStartDate, setTourStartDate] = useState<Date>(new Date());
   const [tourEndDate, setTourEndDate] = useState<Date>(addDays(new Date(), 5));
-  const [tourTravelers, setTourTravelers] = useState<number>(2);
+  const [tourPassengers, setTourPassengers] = useState<Passengers>({
+    adults: 1,
+    children: 0,
+    infants: 0,
+  });
 
   // Dropdown management
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -153,8 +157,8 @@ export const SearchFormContextProvider: React.FC<{ children: ReactNode }> = ({
         setTourStartDate,
         tourEndDate,
         setTourEndDate,
-        tourTravelers,
-        setTourTravelers,
+        tourPassengers,
+        setTourPassengers,
 
         openDropdown,
         setOpenDropdown,

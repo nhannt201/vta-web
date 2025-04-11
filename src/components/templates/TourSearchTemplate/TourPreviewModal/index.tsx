@@ -17,6 +17,7 @@ import {
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { TourContent } from '@/types/content';
 import { formatCurrency } from '@/utils/formatCurrency';
 
@@ -38,6 +39,7 @@ const TourPreviewModal: React.FC<TourPreviewModalProps> = ({
     onNext,
 }) => {
     const [isMobile, setIsMobile] = useState(false);
+    const searchParams = useSearchParams();
 
     // State for image viewer
     const [viewerOpen, setViewerOpen] = useState(false);
@@ -91,6 +93,31 @@ const TourPreviewModal: React.FC<TourPreviewModalProps> = ({
         if (tour.duration.days === 1) return '1 ngày';
         return `${tour.duration.days} ngày ${tour.duration.nights} đêm`;
     };
+
+    // Create search params for the detail page URL
+    const createDetailParams = () => {
+        const params = new URLSearchParams();
+
+        // Get current search parameters
+        const startDate = searchParams.get('startDate');
+        const endDate = searchParams.get('endDate');
+        const adults = searchParams.get('adults');
+        const children = searchParams.get('children');
+        const infants = searchParams.get('infants');
+
+        // Add them to the detail URL only if they exist
+        if (startDate) params.set('departureDate', startDate);
+        if (endDate) params.set('returnDate', endDate);
+        if (adults) params.set('adults', adults);
+        if (children && parseInt(children) > 0) params.set('children', children);
+        if (infants && parseInt(infants) > 0) params.set('infants', infants);
+
+        return params.toString();
+    };
+
+    // Get URL params string
+    const detailParamsString = createDetailParams();
+    const detailUrl = `/${tour.slug.join('/')}${detailParamsString ? `?${detailParamsString}` : ''}`;
 
     // Image viewer handler
     const openImageViewer = (index: number) => {
@@ -298,9 +325,9 @@ const TourPreviewModal: React.FC<TourPreviewModalProps> = ({
                             </div>
                         </div>
 
-                        {/* Updated to match the style in HotelPreviewModal */}
+                        {/* Updated link to include search params */}
                         <Link
-                            href={`/${tour.slug.join('/')}`}
+                            href={detailUrl}
                             className="py-3 px-4 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors text-center"
                         >
                             Xem chi tiết

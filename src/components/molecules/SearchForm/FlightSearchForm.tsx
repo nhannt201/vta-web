@@ -12,7 +12,7 @@ import { useSearchForm } from './SearchFormContext';
 import { airports } from '@/config/site';
 import { formStyles } from '@/styles/formStyles';
 import AirportInput from './AirportInput';
-import PassengersSelect from './PassengersSelect';
+import PassengersSelect from '../PassengersSelect';
 
 interface FlightSearchFormProps {
   showTripType?: boolean;
