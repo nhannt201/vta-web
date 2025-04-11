@@ -41,20 +41,39 @@ const MobileHotelBookingBottomNav: React.FC<MobileHotelBookingBottomNavProps> = 
         guestCount: searchParams.guestCount,
     });
 
+    // Add state for screen width to detect mobile vs desktop
+    const [isMobile, setIsMobile] = useState(false);
+
+    // Function to check if we're on mobile
+    const checkIfMobile = () => {
+        setIsMobile(window.innerWidth < 1024); // Typically 1024px is the lg breakpoint in Tailwind
+    };
+
     // Get store functions for handling fixed buttons visibility
     const setModalOpen = useModalStore(state => state.setModalOpen);
     const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
 
-    // Hide fixed buttons when component mounts, show them when it unmounts
+    // Only hide fixed buttons on mobile when component mounts
     useEffect(() => {
-        // Hide fixed buttons on mobile
-        setShowFixedButtons(false);
+        // Check initial screen size
+        checkIfMobile();
+
+        // Add resize listener
+        window.addEventListener('resize', checkIfMobile);
+
+        // Only hide buttons on mobile
+        if (isMobile) {
+            setShowFixedButtons(false);
+        }
 
         return () => {
-            // Show fixed buttons when unmounting
+            // Clean up resize listener
+            window.removeEventListener('resize', checkIfMobile);
+
+            // Always show fixed buttons when unmounting
             setShowFixedButtons(true);
         };
-    }, [setShowFixedButtons]);
+    }, [setShowFixedButtons, isMobile]);
 
     // Update modal state when expanded
     useEffect(() => {
@@ -144,46 +163,48 @@ const MobileHotelBookingBottomNav: React.FC<MobileHotelBookingBottomNavProps> = 
 
     return (
         <>
-            {/* Bottom bar that's always visible - modified to include contact button */}
-            <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40 h-16">
-                <div className="grid grid-cols-5 h-full">
-                    {/* Booking info and button - Taking first 4 columns */}
-                    <div
-                        className="cursor-pointer flex items-center p-3 col-span-4"
-                        onClick={() => setIsExpanded(true)}
-                    >
-                        <div className="flex-1 flex flex-col">
-                            <h3 className="font-semibold text-gray-300 text-sm sm:text-base">
-                                Đặt phòng của bạn
-                            </h3>
-                            {showSummary && (
-                                <p className="text-xs text-gray-400">
-                                    {nights} đêm · {internalCounts.roomCount} phòng
-                                </p>
-                            )}
-                        </div>
-                        <div className="flex items-center">
-                            {showSummary && (
-                                <span className="mr-2 font-bold text-white text-sm sm:text-base">
-                                    {priceEstimate.min.toLocaleString()}₫
-                                </span>
-                            )}
-                            <div className="p-1 rounded-full bg-gray-800">
-                                <ChevronUpIcon className="h-5 w-5 text-gray-300" />
+            {/* Only show bottom bar on mobile devices */}
+            {isMobile && (
+                <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40 h-16">
+                    <div className="grid grid-cols-5 h-full">
+                        {/* Booking info and button - Taking first 4 columns */}
+                        <div
+                            className="cursor-pointer flex items-center p-3 col-span-4"
+                            onClick={() => setIsExpanded(true)}
+                        >
+                            <div className="flex-1 flex flex-col">
+                                <h3 className="font-semibold text-gray-300 text-sm sm:text-base">
+                                    Đặt phòng của bạn
+                                </h3>
+                                {showSummary && (
+                                    <p className="text-xs text-gray-400">
+                                        {nights} đêm · {internalCounts.roomCount} phòng
+                                    </p>
+                                )}
+                            </div>
+                            <div className="flex items-center">
+                                {showSummary && (
+                                    <span className="mr-2 font-bold text-white text-sm sm:text-base">
+                                        {priceEstimate.min.toLocaleString()}₫
+                                    </span>
+                                )}
+                                <div className="p-1 rounded-full bg-gray-800">
+                                    <ChevronUpIcon className="h-5 w-5 text-gray-300" />
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    {/* Contact button - Taking only 1 column with border */}
-                    <button
-                        onClick={handleContactClick}
-                        className="flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white transition-colors border-l border-gray-700"
-                    >
-                        <PhoneIcon className="h-5 w-5 mb-1" />
-                        <span>Liên hệ</span>
-                    </button>
+                        {/* Contact button - Taking only 1 column with border */}
+                        <button
+                            onClick={handleContactClick}
+                            className="flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white transition-colors border-l border-gray-700"
+                        >
+                            <PhoneIcon className="h-5 w-5 mb-1" />
+                            <span>Liên hệ</span>
+                        </button>
+                    </div>
                 </div>
-            </div>
+            )}
 
             {/* SlideUpModal for expanded form */}
             <SlideUpModal
@@ -231,8 +252,8 @@ const MobileHotelBookingBottomNav: React.FC<MobileHotelBookingBottomNavProps> = 
                 </div>
             </SlideUpModal>
 
-            {/* Bottom spacing to prevent content being hidden behind the bar */}
-            <div className="h-16"></div>
+            {/* Bottom spacing only on mobile */}
+            {isMobile && <div className="h-16"></div>}
         </>
     );
 };
