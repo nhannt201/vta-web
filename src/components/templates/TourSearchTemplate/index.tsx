@@ -6,6 +6,7 @@ import { TourContent } from '@/types/content';
 
 // Import custom hooks
 import useTourFiltering from './useTourFiltering';
+import useTourSearchParams from './useTourSearchParams'; // Add this import
 
 // Import components
 import ItemCountText from '@/components/atoms/ItemCountText';
@@ -27,6 +28,7 @@ const ExploreTours = lazy(() => import('./ExploreTours'));
 
 const TourSearchTemplate = () => {
     const { setModalOpen, setButtonsPosition } = useModalStore();
+    const { parseSearchParams } = useTourSearchParams(); // Add this line
 
     // Modal state
     const [previewTour, setPreviewTour] = useState<TourContent | null>(null);
@@ -57,6 +59,8 @@ const TourSearchTemplate = () => {
         setFilters,
         appliedSearchTerm,
         setAppliedSearchTerm,
+        setSearchParamsState,         // Add this
+        setAppliedSearchParams,       // Add this
         activeFilterCount,
         resetFilters,
         filterTours
@@ -146,6 +150,26 @@ const TourSearchTemplate = () => {
             </div>
         </div>
     );
+
+    // Initialize from URL search parameters - Add this useEffect
+    useEffect(() => {
+        if (isClient) {
+            const { parsedParams } = parseSearchParams();
+
+            // Set initial search term from URL 'q' parameter
+            setAppliedSearchTerm(parsedParams.searchTerm);
+
+            // Set search parameters from URL
+            const initialSearchParams = {
+                startDate: parsedParams.startDate,
+                endDate: parsedParams.endDate,
+                passengers: parsedParams.passengers,
+            };
+
+            setSearchParamsState(initialSearchParams);
+            setAppliedSearchParams(initialSearchParams);
+        }
+    }, [isClient, parseSearchParams, setAppliedSearchTerm, setSearchParamsState, setAppliedSearchParams]);
 
     return (
         <div className="min-h-screen">
