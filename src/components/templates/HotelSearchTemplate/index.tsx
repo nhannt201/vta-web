@@ -176,7 +176,7 @@ const HotelSearchTemplate = () => {
       <div className="container mx-auto py-6 px-4">
         {/* Only render UI components that depend on client state when we're on client */}
         {isClient && !isMobileView && (
-          <div className="mb-8 bg-white p-4 rounded-xl shadow-md border border-gray-200">
+          <div className="mb-6 bg-white p-4 rounded-xl shadow-md border border-gray-200">
             <Suspense fallback={<SearchHotelSkeleton />}>
               <SearchHotel
                 minPrice={minPrice}
