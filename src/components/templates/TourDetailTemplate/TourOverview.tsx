@@ -76,13 +76,13 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
-                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4 sm:w-1/5">
                                         Độ tuổi
                                     </th>
-                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4 sm:w-1/5">
                                         Giá tiền
                                     </th>
-                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-2/4 sm:w-3/5">
                                         Mô tả
                                     </th>
                                 </tr>
@@ -90,10 +90,10 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                             <tbody className="bg-white divide-y divide-gray-200">
                                 {childCategories.map((category, index) => (
                                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                                        <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        <td className="px-3 py-3 text-sm font-medium text-gray-900">
                                             {category.ageFrom} - {category.ageTo} tuổi
                                         </td>
-                                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                                        <td className="px-3 py-3 text-sm text-gray-500">
                                             {category.price
                                                 ? `${category.price.toLocaleString()}₫`
                                                 : category.pricePercent
@@ -101,7 +101,7 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                                                     : 'Liên hệ'
                                             }
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-500">
+                                        <td className="px-3 py-3 text-sm text-gray-500">
                                             {category.description || '-'}
                                         </td>
                                     </tr>
@@ -120,16 +120,16 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/5">
                                         Dịch vụ
                                     </th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-2/5 sm:w-3/5">
                                         Mô tả
                                     </th>
-                                    <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th scope="col" className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-1/5 sm:w-1/10">
                                         Giá tiền
                                     </th>
-                                    <th scope="col" className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    <th scope="col" className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-1/5 sm:w-1/10">
                                         Loại
                                     </th>
                                 </tr>
@@ -137,16 +137,16 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                             <tbody className="bg-white divide-y divide-gray-200">
                                 {additionalFees.map((fee, index) => (
                                     <tr key={index} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                                        <td className="px-3 py-3 text-sm text-gray-900 font-medium">
                                             {fee.name}
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-500">
+                                        <td className="px-3 py-3 text-sm text-gray-500 break-words">
                                             {fee.description}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
+                                        <td className="px-3 py-3 text-sm text-gray-900 text-right whitespace-nowrap">
                                             {fee.amount.toLocaleString()} {fee.currency}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
+                                        <td className="px-3 py-3 text-sm text-center whitespace-nowrap">
                                             <span
                                                 className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${fee.isOptional
                                                     ? 'bg-blue-100 text-blue-800'
