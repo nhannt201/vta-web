@@ -72,7 +72,9 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                         <UserGroupIcon className="h-5 w-5 text-blue-500 mr-2" />
                         Giá tour cho trẻ em
                     </h3>
-                    <div className="overflow-x-auto">
+
+                    {/* Desktop view - Table */}
+                    <div className="hidden sm:block overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
@@ -109,6 +111,35 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                             </tbody>
                         </table>
                     </div>
+
+                    {/* Mobile view - Cards */}
+                    <div className="sm:hidden space-y-4">
+                        {childCategories.map((category, index) => (
+                            <div key={index} className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                <div className="mb-2">
+                                    <span className="text-xs uppercase font-medium text-gray-500">Độ tuổi</span>
+                                    <div className="font-medium">{category.ageFrom} - {category.ageTo} tuổi</div>
+                                </div>
+                                <div className="mb-2">
+                                    <span className="text-xs uppercase font-medium text-gray-500">Giá tiền</span>
+                                    <div className="text-blue-600 font-medium">
+                                        {category.price
+                                            ? `${category.price.toLocaleString()}₫`
+                                            : category.pricePercent
+                                                ? `${category.pricePercent}% (${Math.round(price * category.pricePercent / 100).toLocaleString()}₫)`
+                                                : 'Liên hệ'
+                                        }
+                                    </div>
+                                </div>
+                                {category.description && (
+                                    <div>
+                                        <span className="text-xs uppercase font-medium text-gray-500">Mô tả</span>
+                                        <div className="text-sm text-gray-600">{category.description}</div>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
                 </div>
             )}
 
@@ -116,7 +147,9 @@ const TourOverview: React.FC<TourOverviewProps> = ({
             {additionalFees && additionalFees.length > 0 && (
                 <div className="mt-6">
                     <h3 className="text-base font-medium text-gray-800 mb-4">Chi phí bổ sung (Tùy chọn)</h3>
-                    <div className="overflow-x-auto">
+
+                    {/* Desktop view - Table */}
+                    <div className="hidden sm:block overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
@@ -160,6 +193,29 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                                 ))}
                             </tbody>
                         </table>
+                    </div>
+
+                    {/* Mobile view - Cards */}
+                    <div className="sm:hidden space-y-4">
+                        {additionalFees.map((fee, index) => (
+                            <div key={index} className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                <div className="flex justify-between items-start mb-2">
+                                    <div className="font-medium text-gray-900">{fee.name}</div>
+                                    <span
+                                        className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${fee.isOptional
+                                            ? 'bg-blue-100 text-blue-800'
+                                            : 'bg-amber-100 text-amber-800'
+                                            }`}
+                                    >
+                                        {fee.isOptional ? 'Tùy chọn' : 'Bắt buộc'}
+                                    </span>
+                                </div>
+                                <div className="mb-2 text-sm text-gray-600">{fee.description}</div>
+                                <div className="font-medium text-blue-600">
+                                    {fee.amount.toLocaleString()} {fee.currency}
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
             )}
