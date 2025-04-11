@@ -18,17 +18,7 @@ const TourFilterPanelSkeleton: React.FC = () => {
 
             {/* Filter sections */}
             <div className="p-4 space-y-6">
-                {/* Star rating filter skeleton */}
-                <div className="space-y-3">
-                    <div className="h-5 w-28 bg-gray-300 rounded"></div>
-                    <div className="flex space-x-2">
-                        {[...Array(5)].map((_, i) => (
-                            <div key={i} className="h-8 w-8 bg-gray-200 rounded-md"></div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Tour type filter skeleton */}
+                {/* Tour type filter skeleton - First section */}
                 <div className="space-y-3">
                     <div className="h-5 w-20 bg-gray-300 rounded"></div>
                     <div className="grid grid-cols-2 gap-2">
@@ -41,7 +31,7 @@ const TourFilterPanelSkeleton: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Transportation type filter skeleton */}
+                {/* Transportation type filter skeleton - Second section */}
                 <div className="space-y-3">
                     <div className="h-5 w-40 bg-gray-300 rounded"></div>
                     <div className="grid grid-cols-2 gap-2">
@@ -54,7 +44,7 @@ const TourFilterPanelSkeleton: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Duration filter skeleton */}
+                {/* Duration filter skeleton - Third section */}
                 <div className="space-y-3">
                     <div className="h-5 w-28 bg-gray-300 rounded"></div>
                     <div className="inline-flex flex-wrap items-center gap-1.5 border border-gray-200 rounded-lg p-1 bg-gray-50">
@@ -64,7 +54,17 @@ const TourFilterPanelSkeleton: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Price range skeleton */}
+                {/* Star rating filter skeleton - Fourth section */}
+                <div className="space-y-3">
+                    <div className="h-5 w-28 bg-gray-300 rounded"></div>
+                    <div className="flex space-x-2">
+                        {[...Array(5)].map((_, i) => (
+                            <div key={i} className="h-8 w-8 bg-gray-200 rounded-md"></div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Price range skeleton - Last section */}
                 <div className="space-y-3">
                     <div className="flex justify-between items-center">
                         <div className="h-5 w-24 bg-gray-300 rounded"></div>

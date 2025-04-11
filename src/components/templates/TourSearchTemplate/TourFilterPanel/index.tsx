@@ -200,18 +200,7 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
                     }`}
             >
                 <div className="p-4 space-y-6 custom-scrollbar">
-                    {/* Star rating filter - Updated to use the modified component */}
-                    <div className="filter-section">
-                        <h3 className="text-sm font-medium mb-3 text-gray-700">Xếp hạng tour</h3>
-                        <StarRangeFilter
-                            selectedStars={filters.stars}
-                            onChange={handleStarFilter}
-                            maxStars={5}
-                            minStars={1}
-                        />
-                    </div>
-
-                    {/* Tour type filter - Updated to use button grid like HotelFilterPanel */}
+                    {/* Tour type filter - First filter to choose the type of experience */}
                     <div className="filter-section">
                         <h3 className="text-sm font-medium mb-3 text-gray-700">Loại tour</h3>
                         <div className="grid grid-cols-2 gap-2">
@@ -230,7 +219,7 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
                         </div>
                     </div>
 
-                    {/* Transportation type filter - Updated to use button grid like HotelFilterPanel */}
+                    {/* Transportation type filter - Second to choose how to travel */}
                     <div className="filter-section">
                         <h3 className="text-sm font-medium mb-3 text-gray-700">Phương tiện di chuyển</h3>
                         <div className="grid grid-cols-2 gap-2">
@@ -249,7 +238,7 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
                         </div>
                     </div>
 
-                    {/* Duration filter - Improved compact design */}
+                    {/* Duration filter - Third for time commitment */}
                     <div className="filter-section">
                         <h3 className="text-sm font-medium mb-3 text-gray-700">Thời gian tour</h3>
                         <div className="inline-flex flex-wrap items-center gap-1.5 border border-gray-200 rounded-lg p-1 bg-gray-50">
@@ -274,7 +263,18 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
                         </div>
                     </div>
 
-                    {/* Price range filter - Updated reset button style */}
+                    {/* Star rating filter - Fourth for quality assessment */}
+                    <div className="filter-section">
+                        <h3 className="text-sm font-medium mb-3 text-gray-700">Xếp hạng tour</h3>
+                        <StarRangeFilter
+                            selectedStars={filters.stars}
+                            onChange={handleStarFilter}
+                            maxStars={5}
+                            minStars={1}
+                        />
+                    </div>
+
+                    {/* Price range filter - Last filter as it's often the final decision factor */}
                     <div className="filter-section">
                         <div className="flex justify-between items-center mb-3">
                             <h3 className="text-sm font-medium text-gray-700">Khoảng giá</h3>
