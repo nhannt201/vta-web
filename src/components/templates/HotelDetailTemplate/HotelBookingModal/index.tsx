@@ -13,7 +13,7 @@ interface SearchParamsType {
   guestCount: number;
 }
 
-interface BookingModalProps {
+interface HotelBookingModalProps {
   isOpen: boolean;
   onClose: () => void;
   room: RoomContent;
@@ -22,7 +22,7 @@ interface BookingModalProps {
   searchParams?: SearchParamsType;
 }
 
-const BookingModal: React.FC<BookingModalProps> = ({
+const HotelBookingModal: React.FC<HotelBookingModalProps> = ({
   isOpen,
   onClose,
   room,
@@ -209,4 +209,4 @@ const BookingModal: React.FC<BookingModalProps> = ({
   );
 };
 
-export default BookingModal;
+export default HotelBookingModal;

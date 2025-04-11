@@ -89,6 +89,14 @@ export interface TourAdditionalFee {
   currency: string;
 }
 
+export interface ChildPriceCategory {
+  ageFrom: number;  // Starting age (inclusive)
+  ageTo: number;    // Ending age (inclusive)
+  price?: number;   // Fixed price for this age range
+  pricePercent?: number; // Percentage of adult price (e.g., 70 means 70% of adult price)
+  description?: string; // Description of what's included/excluded for this age category
+}
+
 export interface TourContent extends BaseContent {
   starRating: number; // Quality rating of the tour (not the same as hotel stars)
   tourType: string[]; // City tour, Adventure, Cultural, Beach, etc.
@@ -102,6 +110,7 @@ export interface TourContent extends BaseContent {
   departureDates: string[]; // List of departure dates
   returnDates: string[]; // List of return dates
   price: number;
+  childCategories: ChildPriceCategory[]; // Structured way to handle different child age ranges
   priceIncludes: string[];
   priceExcludes: string[];
   itinerary: TourItineraryDay[];
@@ -110,7 +119,6 @@ export interface TourContent extends BaseContent {
   regulations: {
     cancellationPolicy: string;
     paymentPolicy: string;
-    childrenPolicy: string;
     otherPolicies?: string[];
   };
   discount?: number; // Percentage discount if applicable

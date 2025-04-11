@@ -10,7 +10,7 @@ import {
   CheckBadgeIcon,
 } from '@heroicons/react/24/outline';
 import { RoomContent } from '@/types/content';
-import BookingModal from '@/components/molecules/BookingModal';
+import HotelBookingModal from './HotelBookingModal';
 import { AnimatePresence } from 'framer-motion';
 import RoomDetailModal from '@/components/molecules/RoomDetailModal';
 import { format, addDays } from 'date-fns';
@@ -651,7 +651,7 @@ const RoomList: React.FC<RoomListProps> = ({
 
       {/* Booking modal */}
       {selectedRoom && (
-        <BookingModal
+        <HotelBookingModal
           isOpen={isModalOpen}
           onClose={closeModal}
           room={selectedRoom}

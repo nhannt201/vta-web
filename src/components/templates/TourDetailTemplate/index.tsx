@@ -7,7 +7,6 @@ import TourItinerary from './TourItinerary';
 import TourHighlights from './TourHighlights';
 import TourPolicies from './TourPolicies';
 import TourOverview from './TourOverview';
-import MobileTourBookingBottomNav from './MobileTourBookingBottomNav';
 import {
     StarIcon,
     MapPinIcon,
@@ -33,74 +32,88 @@ const DEFAULT_SEARCH_PARAMS = {
     infantCount: 0,
 };
 
-// Map tour types to icons
+// Map tour types to icons with consistent styling
 const getTourTypeIcon = (type: string) => {
+    // Determine color scheme based on tour type
+    let bgColor = 'bg-gray-50';
+    let textColor = 'text-gray-600';
+    let label = type.charAt(0).toUpperCase();
+
     switch (type.toLowerCase()) {
         case 'văn hóa':
-            return <div className="h-8 w-8 bg-indigo-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-indigo-600">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z" />
-                </svg>
-            </div>;
+            bgColor = 'bg-indigo-50';
+            textColor = 'text-indigo-600';
+            label = 'VH';
+            break;
         case 'thiên nhiên':
-            return <div className="h-8 w-8 bg-green-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-green-600">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
-                </svg>
-            </div>;
+            bgColor = 'bg-green-50';
+            textColor = 'text-green-600';
+            label = 'TN';
+            break;
         case 'tham quan':
-            return <div className="h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-blue-600">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-                </svg>
-            </div>;
+            bgColor = 'bg-blue-50';
+            textColor = 'text-blue-600';
+            label = 'TQ';
+            break;
         case 'du lịch sinh thái':
-            return <div className="h-8 w-8 bg-emerald-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-emerald-600">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-                </svg>
-            </div>;
+            bgColor = 'bg-emerald-50';
+            textColor = 'text-emerald-600';
+            label = 'ST';
+            break;
         case 'sông nước':
-            return <div className="h-8 w-8 bg-cyan-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-cyan-600">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
-                </svg>
-            </div>;
-        default:
-            return <div className="h-8 w-8 bg-gray-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-gray-600">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" />
-                </svg>
-            </div>;
+            bgColor = 'bg-cyan-50';
+            textColor = 'text-cyan-600';
+            label = 'SN';
+            break;
     }
+
+    return (
+        <div className={`h-8 w-8 ${bgColor} rounded-full flex items-center justify-center mr-3 flex-shrink-0`}>
+            <span className={`text-xs font-semibold ${textColor}`}>{label}</span>
+        </div>
+    );
 };
 
-// Map transportation types to icons
+// Map transportation types to icons with consistent styling
 const getTransportTypeIcon = (type: string) => {
+    // Determine color scheme based on transportation type
+    let bgColor = 'bg-gray-50';
+    let textColor = 'text-gray-600';
+    let label = type.charAt(0).toUpperCase();
+
     switch (type.toLowerCase()) {
         case 'xe buýt':
-            return <div className="h-8 w-8 bg-amber-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-amber-600">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
-                </svg>
-            </div>;
+            bgColor = 'bg-amber-50';
+            textColor = 'text-amber-600';
+            label = 'XB';
+            break;
         case 'thuyền':
-            return <div className="h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-blue-600">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
-                </svg>
-            </div>;
+            bgColor = 'bg-blue-50';
+            textColor = 'text-blue-600';
+            label = 'TH';
+            break;
         case 'máy bay':
-            return <div className="h-8 w-8 bg-sky-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-sky-600">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
-                </svg>
-            </div>;
-        default:
-            return <div className="h-8 w-8 bg-gray-50 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <TruckIcon className="h-4 w-4 text-gray-600" />
-            </div>;
+            bgColor = 'bg-sky-50';
+            textColor = 'text-sky-600';
+            label = 'MB';
+            break;
+        case 'tàu hỏa':
+            bgColor = 'bg-rose-50';
+            textColor = 'text-rose-600';
+            label = 'TH';
+            break;
+        case 'xe ô tô':
+            bgColor = 'bg-orange-50';
+            textColor = 'text-orange-600';
+            label = 'OT';
+            break;
     }
+
+    return (
+        <div className={`h-8 w-8 ${bgColor} rounded-full flex items-center justify-center mr-3 flex-shrink-0`}>
+            <span className={`text-xs font-semibold ${textColor}`}>{label}</span>
+        </div>
+    );
 };
 
 function TourDetailTemplate({ content }: TourDetailTemplateProps) {
@@ -383,6 +396,8 @@ function TourDetailTemplate({ content }: TourDetailTemplateProps) {
                             priceIncludes={content.priceIncludes}
                             priceExcludes={content.priceExcludes}
                             additionalFees={content.additionalFees}
+                            childCategories={content.childCategories}
+                            price={content.price}
                         />
 
                         {/* Tour Policies */}
@@ -394,6 +409,7 @@ function TourDetailTemplate({ content }: TourDetailTemplateProps) {
                         <div className="lg:sticky lg:top-24">
                             <TourBookingForm
                                 price={content.price}
+                                childCategories={content.childCategories}
                                 discount={content.discount}
                                 duration={content.duration}
                                 departureDates={content.departureDates}
@@ -401,19 +417,14 @@ function TourDetailTemplate({ content }: TourDetailTemplateProps) {
                                 departureLocations={content.departureLocations}
                                 pickupLocations={content.pickupLocations || []}
                                 groupSize={content.groupSize}
+                                tourInfo={content}  // Add this prop to pass the full tour info
                             />
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Mobile booking navigation - Update to use correct props */}
-            {/* Remove this comment and uncomment the component with fixed props */}
-            {/* <MobileTourBookingBottomNav
-                tourId={content.id}
-                price={content.price}
-                discount={content.discount}
-            /> */}
+
         </div>
     );
 }

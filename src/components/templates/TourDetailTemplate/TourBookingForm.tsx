@@ -9,9 +9,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { format, addDays } from 'date-fns';
 import MobileTourBookingBottomNav from './MobileTourBookingBottomNav';
 import PassengersSelect from '@/components/molecules/PassengersSelect';
+import { ChildPriceCategory, TourContent } from '@/types/content';
+import TourBookingModal from './TourBookingModal';
 
 interface TourBookingFormProps {
     price: number;
+    childCategories: ChildPriceCategory[];
     discount?: number;
     duration: {
         days: number;
@@ -25,6 +28,7 @@ interface TourBookingFormProps {
         min: number;
         max: number;
     };
+    tourInfo?: TourContent;
 }
 
 // Default search params
@@ -38,6 +42,7 @@ const DEFAULT_SEARCH_PARAMS = {
 
 const TourBookingForm: React.FC<TourBookingFormProps> = ({
     price,
+    childCategories = [],
     discount = 0,
     duration,
     departureDates,
@@ -45,6 +50,7 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
     departureLocations,
     pickupLocations,
     groupSize,
+    tourInfo,
 }) => {
     const router = useRouter();
     const urlSearchParams = useSearchParams();
@@ -77,6 +83,15 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
 
     // State for dropdown
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    // State for pickup location
+    const [selectedPickupLocation, setSelectedPickupLocation] = useState<string>('');
+    const [selectedDepartureLocation, setSelectedDepartureLocation] = useState<string>(
+        departureLocations.length > 0 ? departureLocations[0] : ''
+    );
+
+    // Booking modal state
+    const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
     // Get setModalOpen from store
     const setModalOpen = useModalStore(state => state.setModalOpen);
@@ -193,10 +208,35 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
         });
     };
 
+    // Calculate average child price from categories for estimation
+    const getAverageChildPrice = (): number => {
+        if (childCategories.length === 0) {
+            return price * 0.75; // Default to 75% if no categories
+        }
+
+        // Calculate the average price from all child categories
+        let totalPrice = 0;
+        let categoriesWithPrice = 0;
+
+        childCategories.forEach(category => {
+            if (category.price) {
+                totalPrice += category.price;
+                categoriesWithPrice++;
+            } else if (category.pricePercent) {
+                totalPrice += price * (category.pricePercent / 100);
+                categoriesWithPrice++;
+            }
+        });
+
+        return categoriesWithPrice > 0 ? totalPrice / categoriesWithPrice : price * 0.75;
+    };
+
     // Calculate price estimation
     const basePrice = price;
-    const totalPrice = basePrice * passengers.adults +
-        (basePrice * 0.75) * passengers.children;
+    const childPrice = getAverageChildPrice();
+    const adultTotal = basePrice * passengers.adults;
+    const childrenTotal = childPrice * passengers.children;
+    const totalPrice = adultTotal + childrenTotal;
 
     // Calculate discount price if applicable
     const discountedPrice = discount > 0
@@ -214,12 +254,55 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
         setIsDropdownOpen(!isDropdownOpen);
     };
 
+    // Handle validation and opening booking modal
+    const handleBookNow = () => {
+        // Check if pickup location is required and selected
+        if (pickupLocations.length > 0 && !selectedPickupLocation) {
+            alert("Vui lòng chọn điểm đón của bạn");
+            return;
+        }
+
+        // Open booking modal
+        setIsBookingModalOpen(true);
+    };
+
+    // Handle pickup location change
+    const handlePickupLocationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        setSelectedPickupLocation(e.target.value);
+    };
+
+    // Handle departure location change
+    const handleDepartureLocationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        setSelectedDepartureLocation(e.target.value);
+    };
+
+    // Handle validation error (for mobile nav)
+    const handleValidationError = (message: string) => {
+        alert(message);
+    };
+
     // Cleanup modal state on unmount
     useEffect(() => {
         return () => {
             setModalOpen(false);
         };
     }, [setModalOpen]);
+
+    // Find the middle price category for display when there are multiple
+    const getRepresentativeChildCategory = (): ChildPriceCategory | null => {
+        if (childCategories.length === 0) return null;
+
+        // Sort by age (midpoint) to find categories in age order
+        const sortedCategories = [...childCategories].sort((a, b) =>
+            ((a.ageFrom + a.ageTo) / 2) - ((b.ageFrom + b.ageTo) / 2)
+        );
+
+        // Get the middle category (or close to it)
+        const middleIndex = Math.floor(sortedCategories.length / 2);
+        return sortedCategories[middleIndex];
+    };
+
+    const representativeChildCategory = getRepresentativeChildCategory();
 
     return (
         <>
@@ -242,7 +325,7 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
                             endPlaceholder="Ngày về"
                         />
 
-                        {/* Replace custom traveler selector with PassengersSelect component */}
+                        {/* Standard passenger selector */}
                         <PassengersSelect
                             passengers={passengers}
                             onChange={handlePassengersChange}
@@ -254,12 +337,19 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
                         {/* Location selector */}
                         {departureLocations.length > 1 && (
                             <div className="relative">
-                                <select className="w-full border border-gray-300 rounded-lg p-3 text-sm appearance-none bg-white">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Điểm khởi hành
+                                </label>
+                                <select
+                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm appearance-none bg-white"
+                                    value={selectedDepartureLocation}
+                                    onChange={handleDepartureLocationChange}
+                                >
                                     {departureLocations.map(location => (
                                         <option key={location} value={location}>{location}</option>
                                     ))}
                                 </select>
-                                <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <div className="absolute inset-y-0 right-0 bottom-0 flex items-center pr-3 pointer-events-none">
                                     <svg className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                     </svg>
@@ -270,13 +360,20 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
                         {/* Pickup location selector */}
                         {pickupLocations.length > 0 && (
                             <div className="relative">
-                                <select className="w-full border border-gray-300 rounded-lg p-3 text-sm appearance-none bg-white">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Điểm đón khách
+                                </label>
+                                <select
+                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm appearance-none bg-white"
+                                    value={selectedPickupLocation}
+                                    onChange={handlePickupLocationChange}
+                                >
                                     <option value="">Chọn địa điểm đón</option>
                                     {pickupLocations.map(location => (
                                         <option key={location} value={location}>{location}</option>
                                     ))}
                                 </select>
-                                <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <div className="absolute inset-y-0 right-0 bottom-0 flex items-center pr-3 pointer-events-none">
                                     <svg className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                     </svg>
@@ -304,7 +401,9 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
                             <div className="flex justify-between">
                                 <span>Số du khách:</span>
                                 <span className="font-medium">
-                                    {totalTravelers} khách
+                                    {totalTravelers} khách ({passengers.adults} người lớn
+                                    {passengers.children > 0 && `, ${passengers.children} trẻ em`}
+                                    {passengers.infants > 0 && `, ${passengers.infants} em bé`})
                                 </span>
                             </div>
                         </div>
@@ -313,16 +412,36 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
                         <div className="pt-2 border-t border-blue-100">
                             <div className="flex justify-between items-center">
                                 <span className="text-sm text-blue-700">Giá tour:</span>
-                                <span className="font-semibold text-blue-800">
-                                    {basePrice.toLocaleString()}₫/người lớn
-                                </span>
+                                <div className="text-right">
+                                    <div className="font-semibold text-blue-800">
+                                        {basePrice.toLocaleString()}₫/người lớn
+                                    </div>
+
+                                    {/* Simplified child price display - just show a representative price */}
+                                    {representativeChildCategory && (
+                                        <div className="text-xs text-blue-700">
+                                            {representativeChildCategory.price
+                                                ? `${representativeChildCategory.price.toLocaleString()}₫`
+                                                : `${representativeChildCategory.pricePercent}% giá người lớn`} /trẻ em
+                                        </div>
+                                    )}
+                                </div>
                             </div>
+
                             {/* Total price estimation */}
                             <div className="flex justify-between items-center mt-1">
-                                <span className="text-sm text-blue-700">Tổng tiền:</span>
+                                <span className="text-sm text-blue-700">Ước tính tổng tiền:</span>
                                 <span className="font-semibold text-blue-800">
                                     {totalPrice.toLocaleString()}₫
                                 </span>
+                            </div>
+
+                            {/* Note about additional fees */}
+                            <div className="text-xs text-blue-600 mt-1 italic">
+                                *Chưa bao gồm phụ phí và các khoản phát sinh
+                            </div>
+                            <div className="text-xs text-blue-600 italic">
+                                *Giá trẻ em và em bé sẽ được tư vấn khi đặt tour
                             </div>
                         </div>
                     </div>
@@ -341,6 +460,7 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
                                 {discountedPrice && (
                                     <p className="text-xs text-amber-800 font-medium mt-1">
                                         Chỉ còn: {discountedPrice.toLocaleString()}₫
+                                        <span className="text-xs italic ml-1">*Ước tính</span>
                                     </p>
                                 )}
                             </div>
@@ -349,13 +469,12 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
 
                     {/* Booking button */}
                     <div className="mt-auto pt-4">
-                        <a
-                            href="#booking"
-                            onClick={handleScrollToBooking}
+                        <button
+                            onClick={handleBookNow}
                             className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors shadow-sm flex items-center justify-center"
                         >
                             Đặt tour ngay
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -366,8 +485,30 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
                     tourId=""
                     price={price}
                     discount={discount}
+                    pickupLocations={pickupLocations}
+                    selectedPickupLocation={selectedPickupLocation}
+                    onOpenBookingModal={handleBookNow}
+                    onValidationError={handleValidationError}
                 />
             </div>
+
+            {/* Tour Booking Modal */}
+            {tourInfo && (
+                <TourBookingModal
+                    isOpen={isBookingModalOpen}
+                    onClose={() => setIsBookingModalOpen(false)}
+                    tour={tourInfo}
+                    bookingParams={{
+                        departureDate: formattedDates.departureDate,
+                        returnDate: formattedDates.returnDate,
+                        adults: passengers.adults,
+                        children: passengers.children,
+                        infants: passengers.infants,
+                        pickupLocation: selectedPickupLocation,
+                        departureLocation: selectedDepartureLocation,
+                    }}
+                />
+            )}
         </>
     );
 };

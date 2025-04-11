@@ -20,6 +20,12 @@ interface MobileTourBookingBottomNavProps {
     };
     updateUrlParams?: (params: Record<string, string | number>) => void;
     datePickerKey?: number;
+
+    // Properties for booking validation and modal
+    selectedPickupLocation?: string;
+    pickupLocations?: string[];
+    onOpenBookingModal?: () => void;
+    onValidationError?: (message: string) => void;
 }
 
 const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (props) => {
@@ -58,6 +64,21 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
 
     // Handle booking button click
     const handleBookingClick = () => {
+        // Check if pickup location is required and selected
+        if (props.pickupLocations && props.pickupLocations.length > 0 && !props.selectedPickupLocation) {
+            // Show validation error if pickup location is required but not selected
+            if (props.onValidationError) {
+                props.onValidationError("Vui lòng chọn điểm đón của bạn");
+            }
+            return;
+        }
+
+        // If we have a modal function, use it instead of navigation
+        if (props.onOpenBookingModal) {
+            props.onOpenBookingModal();
+            return;
+        }
+
         if (isDirectBookingMode && props.tourId) {
             const searchParams = new URLSearchParams(window.location.search);
 
@@ -75,7 +96,9 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
                 bookingElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
-    }; return (
+    };
+
+    return (
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 z-50 lg:hidden">
             <div className="flex items-center justify-between">
                 <div className="flex flex-col">

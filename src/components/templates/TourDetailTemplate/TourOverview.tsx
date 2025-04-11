@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
-import { CurrencyDollarIcon, CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
+import { CurrencyDollarIcon, CheckCircleIcon, XCircleIcon, UserGroupIcon } from '@heroicons/react/24/outline';
+import { ChildPriceCategory } from '@/types/content';
 
 interface AdditionalFee {
     name: string;
@@ -14,12 +15,16 @@ interface TourOverviewProps {
     priceIncludes: string[];
     priceExcludes: string[];
     additionalFees: AdditionalFee[];
+    childCategories?: ChildPriceCategory[];
+    price?: number; // Base price needed to calculate child percentages
 }
 
 const TourOverview: React.FC<TourOverviewProps> = ({
     priceIncludes,
     priceExcludes,
-    additionalFees
+    additionalFees,
+    childCategories = [],
+    price = 0
 }) => {
     return (
         <div className="bg-white rounded-xl shadow-md p-6 mb-6">
@@ -60,6 +65,53 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                 </div>
             </div>
 
+            {/* Child pricing categories */}
+            {childCategories && childCategories.length > 0 && (
+                <div className="mt-6 mb-6">
+                    <h3 className="text-base font-medium text-gray-800 mb-4 flex items-center">
+                        <UserGroupIcon className="h-5 w-5 text-blue-500 mr-2" />
+                        Giá tour cho trẻ em
+                    </h3>
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gray-50">
+                                <tr>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Độ tuổi
+                                    </th>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Giá tiền
+                                    </th>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Mô tả
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                                {childCategories.map((category, index) => (
+                                    <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                                        <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            {category.ageFrom} - {category.ageTo} tuổi
+                                        </td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                                            {category.price
+                                                ? `${category.price.toLocaleString()}₫`
+                                                : category.pricePercent
+                                                    ? `${category.pricePercent}% (${Math.round(price * category.pricePercent / 100).toLocaleString()}₫)`
+                                                    : 'Liên hệ'
+                                            }
+                                        </td>
+                                        <td className="px-4 py-3 text-sm text-gray-500">
+                                            {category.description || '-'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+
             {/* Additional fees if any */}
             {additionalFees && additionalFees.length > 0 && (
                 <div className="mt-6">
@@ -97,8 +149,8 @@ const TourOverview: React.FC<TourOverviewProps> = ({
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
                                             <span
                                                 className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${fee.isOptional
-                                                        ? 'bg-blue-100 text-blue-800'
-                                                        : 'bg-amber-100 text-amber-800'
+                                                    ? 'bg-blue-100 text-blue-800'
+                                                    : 'bg-amber-100 text-amber-800'
                                                     }`}
                                             >
                                                 {fee.isOptional ? 'Tùy chọn' : 'Bắt buộc'}

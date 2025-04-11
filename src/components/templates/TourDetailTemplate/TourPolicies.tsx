@@ -5,7 +5,6 @@ import { ClipboardDocumentCheckIcon, ShieldCheckIcon, ClipboardDocumentListIcon 
 interface TourRegulations {
     cancellationPolicy: string;
     paymentPolicy: string;
-    childrenPolicy: string;
     otherPolicies?: string[];
 }
 
@@ -29,8 +28,8 @@ const TourPolicies: React.FC<TourPoliciesProps> = ({ regulations }) => {
                     <button
                         onClick={() => setActiveTab('cancellation')}
                         className={`py-2 px-3 border-b-2 text-sm font-medium whitespace-nowrap ${activeTab === 'cancellation'
-                                ? 'border-blue-600 text-blue-600'
-                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                            ? 'border-blue-600 text-blue-600'
+                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                             }`}
                     >
                         Chính sách hủy tour
@@ -38,27 +37,19 @@ const TourPolicies: React.FC<TourPoliciesProps> = ({ regulations }) => {
                     <button
                         onClick={() => setActiveTab('payment')}
                         className={`py-2 px-3 border-b-2 text-sm font-medium whitespace-nowrap ${activeTab === 'payment'
-                                ? 'border-blue-600 text-blue-600'
-                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                            ? 'border-blue-600 text-blue-600'
+                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                             }`}
                     >
                         Thanh toán
                     </button>
-                    <button
-                        onClick={() => setActiveTab('children')}
-                        className={`py-2 px-3 border-b-2 text-sm font-medium whitespace-nowrap ${activeTab === 'children'
-                                ? 'border-blue-600 text-blue-600'
-                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                            }`}
-                    >
-                        Trẻ em
-                    </button>
+
                     {regulations.otherPolicies && regulations.otherPolicies.length > 0 && (
                         <button
                             onClick={() => setActiveTab('other')}
                             className={`py-2 px-3 border-b-2 text-sm font-medium whitespace-nowrap ${activeTab === 'other'
-                                    ? 'border-blue-600 text-blue-600'
-                                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                ? 'border-blue-600 text-blue-600'
+                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                                 }`}
                         >
                             Quy định khác
@@ -95,19 +86,6 @@ const TourPolicies: React.FC<TourPoliciesProps> = ({ regulations }) => {
                     </div>
                 )}
 
-                {activeTab === 'children' && (
-                    <div className="space-y-4">
-                        <div className="flex items-start">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-5 w-5 text-blue-500 mr-2 mt-0.5">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                            </svg>
-                            <div>
-                                <h3 className="text-base font-medium text-gray-800 mb-2">Chính sách cho trẻ em</h3>
-                                <p className="text-gray-600 whitespace-pre-line">{regulations.childrenPolicy}</p>
-                            </div>
-                        </div>
-                    </div>
-                )}
 
                 {activeTab === 'other' && regulations.otherPolicies && (
                     <div className="space-y-4">

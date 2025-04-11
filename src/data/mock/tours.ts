@@ -23,6 +23,33 @@ export const mockTourData: TourContent[] = [
     departureDates: ['2024-01-15', '2024-01-22', '2024-01-29', '2024-02-05', '2024-02-12'],
     returnDates: ['2024-01-17', '2024-01-24', '2024-01-31', '2024-02-07', '2024-02-14'],
     price: 3950000,
+    childCategories: [
+      {
+        ageFrom: 0,
+        ageTo: 2,
+        pricePercent: 0,
+        description: 'Miễn phí vé tour, ăn chung, ngủ chung với bố mẹ, không có giường riêng'
+      },
+      {
+        ageFrom: 3,
+        ageTo: 5,
+        pricePercent: 30,
+        description: 'Ăn chung, ngủ chung với bố mẹ, không có giường riêng'
+      },
+      {
+        ageFrom: 6,
+        ageTo: 10,
+        pricePercent: 70,
+        price: 2765000,
+        description: 'Có xuất ăn và chỗ ngồi riêng trên xe, ngủ chung với bố mẹ'
+      },
+      {
+        ageFrom: 11,
+        ageTo: 15,
+        pricePercent: 90,
+        description: 'Có xuất ăn, chỗ ngồi riêng và giường riêng'
+      }
+    ],
     discount: 10,
     priceIncludes: [
       'Xe du lịch đời mới máy lạnh theo hành trình',
@@ -164,7 +191,6 @@ export const mockTourData: TourContent[] = [
     regulations: {
       cancellationPolicy: 'Hủy tour trước 7 ngày: hoàn 80% tổng giá tour. Hủy tour từ 3-6 ngày: hoàn 50% tổng giá tour. Hủy tour trong vòng 48h: không hoàn tiền.',
       paymentPolicy: 'Đặt cọc 50% khi đăng ký tour, thanh toán số tiền còn lại trước 7 ngày khởi hành.',
-      childrenPolicy: 'Trẻ em dưới 5 tuổi: miễn phí (ăn chung, ngủ chung với bố mẹ). Trẻ em từ 5-10 tuổi: 75% giá tour người lớn. Trẻ em trên 10 tuổi: tính như người lớn.',
       otherPolicies: [
         'Đề nghị quý khách mang theo hành lý gọn nhẹ và giấy tờ tùy thân.',
         'Chương trình tour có thể thay đổi thứ tự các điểm tham quan để phù hợp với tình hình thực tế nhưng vẫn đảm bảo đầy đủ các điểm tham quan.'
@@ -218,6 +244,33 @@ export const mockTourData: TourContent[] = [
     departureDates: ['2024-02-03', '2024-02-10', '2024-02-17', '2024-02-24', '2024-03-02'],
     returnDates: ['2024-02-04', '2024-02-11', '2024-02-18', '2024-02-25', '2024-03-03'],
     price: 1950000,
+    childCategories: [
+      {
+        ageFrom: 0,
+        ageTo: 3,
+        pricePercent: 0,
+        description: 'Miễn phí vé tour, ăn chung, ngủ chung với bố mẹ'
+      },
+      {
+        ageFrom: 4,
+        ageTo: 6,
+        pricePercent: 35,
+        description: 'Ăn chung, ngủ chung với bố mẹ, không có giường riêng'
+      },
+      {
+        ageFrom: 7,
+        ageTo: 11,
+        pricePercent: 65,
+        price: 1267500,
+        description: 'Có xuất ăn và chỗ ngồi riêng trên xe, ngủ chung với bố mẹ'
+      },
+      {
+        ageFrom: 12,
+        ageTo: 15,
+        pricePercent: 85,
+        description: 'Có xuất ăn, chỗ ngồi riêng và giường riêng'
+      }
+    ],
     discount: 8,
     priceIncludes: [
       'Xe du lịch đời mới máy lạnh theo hành trình',
@@ -322,7 +375,6 @@ export const mockTourData: TourContent[] = [
     regulations: {
       cancellationPolicy: 'Hủy tour trước 7 ngày: hoàn 80% tổng giá tour. Hủy tour từ 3-6 ngày: hoàn 50% tổng giá tour. Hủy tour trong vòng 48h: không hoàn tiền.',
       paymentPolicy: 'Đặt cọc 50% khi đăng ký tour, thanh toán số tiền còn lại trước 3 ngày khởi hành.',
-      childrenPolicy: 'Trẻ em dưới 5 tuổi: miễn phí (ăn chung, ngủ chung với bố mẹ). Trẻ em từ 5-10 tuổi: 75% giá tour người lớn.',
       otherPolicies: [
         'Quý khách nên mang theo quần áo gọn nhẹ, mũ nón, kem chống nắng...',
         'Nên chuẩn bị một ít đồ ăn nhẹ, thuốc chống say xe, thuốc chống côn trùng...'
