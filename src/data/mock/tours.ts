@@ -433,5 +433,460 @@ export const mockTourData: TourContent[] = [
       'https://picsum.photos/800/500?random=206',
       'https://picsum.photos/800/500?random=207'
     ]
+  },
+  // --- Các tour mock bổ sung ---
+  {
+    id: 'tour-003',
+    slug: ['tour-da-nang-hoi-an-hue-4-ngay'],
+    title: 'Tour Đà Nẵng - Hội An - Huế 4 Ngày 3 Đêm',
+    keywords: ['Đà Nẵng', 'Hội An', 'Huế', 'Tour miền Trung', 'Du lịch Việt Nam'],
+    description: 'Trải nghiệm văn hóa và lịch sử miền Trung qua hành trình 4 ngày thăm quan Đà Nẵng, Hội An cổ kính và Huế tráng lệ.',
+    location: 'Miền Trung, Việt Nam',
+    contentType: 'tour',
+    createdAt: '2023-12-10',
+    updatedAt: '2023-12-20',
+    starRating: 5,
+    tourType: ['Văn hóa', 'Lịch sử', 'Tham quan'],
+    transportationType: ['Xe du lịch'],
+    duration: {
+      days: 4,
+      nights: 3
+    },
+    departureLocations: ['Đà Nẵng'],
+    tourCapacity: 25,
+    departureDates: ['2024-03-05', '2024-03-12', '2024-03-19', '2024-03-26'],
+    returnDates: ['2024-03-08', '2024-03-15', '2024-03-22', '2024-03-29'],
+    price: 5250000,
+    childCategories: [
+      {
+        ageFrom: 0,
+        ageTo: 2,
+        pricePercent: 0,
+        description: 'Miễn phí vé tour, ngủ chung với bố mẹ'
+      },
+      {
+        ageFrom: 3,
+        ageTo: 5,
+        pricePercent: 30,
+        description: 'Ăn chung, ngủ chung với bố mẹ'
+      },
+      {
+        ageFrom: 6,
+        ageTo: 10,
+        pricePercent: 70,
+        price: 3675000,
+        description: 'Có xuất ăn, chỗ ngồi riêng trên xe'
+      },
+      {
+        ageFrom: 11,
+        ageTo: 15,
+        pricePercent: 90,
+        description: 'Có xuất ăn, chỗ ngồi riêng và giường riêng'
+      }
+    ],
+    discount: 12,
+    priceIncludes: [
+      'Xe du lịch đời mới máy lạnh theo hành trình',
+      'Khách sạn 3 sao tại Đà Nẵng, Hội An và Huế (2 người/phòng, phụ thu phòng đơn)',
+      'Các bữa ăn theo chương trình',
+      'Vé tham quan các điểm du lịch nổi tiếng',
+      'Hướng dẫn viên chuyên nghiệp và bảo hiểm du lịch'
+    ],
+    priceExcludes: [
+      'Chi phí cá nhân, đồ uống, giặt ủi',
+      'Thuế VAT và tiền tip cho hướng dẫn viên, tài xế',
+      'Các chi phí không có trong chương trình'
+    ],
+    itinerary: [
+      {
+        day: 1,
+        title: 'ĐÀ NẴNG - KHÁM PHÁ THÀNH PHỐ',
+        description: 'Đón khách và tham quan thành phố Đà Nẵng với các điểm du lịch nổi tiếng như cầu Rồng, chợ Hàn.',
+        meals: {
+          breakfast: false,
+          lunch: true,
+          dinner: true
+        },
+        activities: [
+          'Đón khách tại điểm hẹn ở Đà Nẵng',
+          'Tham quan cầu Rồng và bán đảo Sơn Trà',
+          'Ghé thăm chợ Hàn và thưởng thức ẩm thực đường phố'
+        ],
+        accommodation: 'Khách sạn 3 sao tại Đà Nẵng',
+        transportInfo: 'Xe du lịch',
+        detailedContent: `
+          <h3>Hành trình ngày 1 tại Đà Nẵng</h3>
+          <p>08:00: Xe và hướng dẫn viên đón quý khách tại điểm hẹn ở Đà Nẵng.</p>
+          <p>09:00: Tham quan cầu Rồng và khu vực Biển Mỹ Khê.</p>
+          <p>12:00: Dùng bữa trưa tại nhà hàng địa phương.</p>
+          <p>14:00: Thăm bán đảo Sơn Trà, ngắm nhìn toàn cảnh thành phố.</p>
+          <p>18:00: Nhận phòng khách sạn, nghỉ ngơi và dùng bữa tối.</p>
+        `
+      },
+      {
+        day: 2,
+        title: 'ĐÀ NẴNG - HỘI AN',
+        description: 'Di chuyển đến Hội An cổ kính, tham quan phố cổ và thưởng thức ẩm thực độc đáo.',
+        meals: {
+          breakfast: true,
+          lunch: true,
+          dinner: true
+        },
+        activities: [
+          'Khởi hành đến Hội An',
+          'Tham quan phố cổ Hội An',
+          'Chuyến tham quan làng gốm và làng mộc'
+        ],
+        accommodation: 'Khách sạn 3 sao tại Hội An',
+        transportInfo: 'Xe du lịch',
+        detailedContent: `
+          <h3>Khám phá Hội An</h3>
+          <p>07:00: Dùng bữa sáng tại khách sạn ở Đà Nẵng và làm thủ tục trả phòng.</p>
+          <p>08:00: Di chuyển đến Hội An, nghỉ trưa tại nhà hàng địa phương.</p>
+          <p>13:00: Tham quan phố cổ, các cửa hàng thủ công mỹ nghệ và chùa Cầu.</p>
+          <p>17:00: Tự do khám phá ẩm thực đường phố Hội An và mua sắm.</p>
+          <p>19:00: Dùng bữa tối tại nhà hàng địa phương.</p>
+        `
+      },
+      {
+        day: 3,
+        title: 'HỘI AN - HUẾ',
+        description: 'Di chuyển đến Huế, tham quan Đại Nội và các lăng tẩm tráng lệ.',
+        meals: {
+          breakfast: true,
+          lunch: true,
+          dinner: true
+        },
+        activities: [
+          'Khởi hành từ Hội An đến Huế',
+          'Tham quan Đại Nội Huế',
+          'Khám phá các lăng tẩm của vua chúa Nguyễn'
+        ],
+        accommodation: 'Khách sạn 3 sao tại Huế',
+        transportInfo: 'Xe du lịch',
+        detailedContent: `
+          <h3>Trải nghiệm Huế cổ kính</h3>
+          <p>06:30: Dùng bữa sáng tại Hội An, sau đó khởi hành đi Huế.</p>
+          <p>11:00: Đến Huế, dùng bữa trưa với các món đặc sản cung đình.</p>
+          <p>13:00: Tham quan Đại Nội và các khu vực lịch sử của Huế.</p>
+          <p>16:00: Thăm quan một số lăng tẩm nổi tiếng.</p>
+          <p>18:00: Nhận phòng khách sạn và dùng bữa tối tại địa phương.</p>
+        `
+      },
+      {
+        day: 4,
+        title: 'HUẾ - ĐÀ NẴNG',
+        description: 'Hoàn tất chuyến tham quan Huế và di chuyển về Đà Nẵng.',
+        meals: {
+          breakfast: true,
+          lunch: true,
+          dinner: false
+        },
+        activities: [
+          'Dùng bữa sáng tại khách sạn',
+          'Tham quan chợ Đông Ba Huế',
+          'Di chuyển về Đà Nẵng, ghé qua bảo tàng Chăm'
+        ],
+        accommodation: 'Không bao gồm',
+        transportInfo: 'Xe du lịch',
+        detailedContent: `
+          <h3>Kết thúc hành trình tại Huế</h3>
+          <p>07:00: Dùng bữa sáng tại khách sạn và làm thủ tục trả phòng.</p>
+          <p>08:00: Tham quan chợ Đông Ba Huế và mua sắm quà lưu niệm.</p>
+          <p>10:00: Khởi hành về Đà Nẵng.</p>
+          <p>12:00: Dừng nghỉ và dùng bữa trưa tại nhà hàng địa phương trên đường về.</p>
+          <p>15:00: Về đến Đà Nẵng, kết thúc chương trình tour.</p>
+        `
+      }
+    ],
+    highlights: [
+      'Tham quan thành phố Đà Nẵng hiện đại cùng thiên nhiên hùng vĩ',
+      'Khám phá phố cổ Hội An đầy màu sắc và văn hóa độc đáo',
+      'Trải nghiệm lịch sử cung đình Huế qua Đại Nội và các lăng tẩm',
+      'Ẩm thực miền Trung phong phú và tinh tế'
+    ],
+    additionalFees: [
+      {
+        name: 'Phòng đơn',
+        description: 'Phụ thu nếu khách ở phòng đơn',
+        amount: 700000,
+        isOptional: true,
+        currency: 'VND'
+      },
+      {
+        name: 'Bảo hiểm du lịch bổ sung',
+        description: 'Mức bồi thường thêm nếu có sự cố ngoài dự kiến',
+        amount: 250000,
+        isOptional: true,
+        currency: 'VND'
+      },
+      {
+        name: 'Thuế VAT',
+        description: 'Thuế giá trị gia tăng',
+        amount: 525000,
+        isOptional: false,
+        currency: 'VND'
+      }
+    ],
+    regulations: [
+      {
+        name: 'Chính sách hủy tour',
+        items: [
+          'Hủy tour trước 7 ngày: hoàn 80% tổng giá tour.',
+          'Hủy tour từ 3-6 ngày: hoàn 50% tổng giá tour.',
+          'Hủy tour trong vòng 48h: không hoàn tiền.'
+        ]
+      },
+      {
+        name: 'Chính sách thanh toán',
+        items: [
+          'Đặt cọc 50% khi đăng ký tour, thanh toán số tiền còn lại trước 5 ngày khởi hành.'
+        ]
+      },
+      {
+        name: 'Quy định khác',
+        items: [
+          'Quý khách nên mang theo quần áo gọn nhẹ và đồ dùng cá nhân cần thiết.',
+          'Chương trình tour có thể thay đổi lịch trình theo điều kiện thời tiết.'
+        ]
+      }
+    ],
+    overview: `
+      <p>Tour Đà Nẵng - Hội An - Huế 4 Ngày 3 Đêm là cơ hội để quý khách khám phá tâm hồn miền Trung với sự giao thoa giữa hiện đại và truyền thống. Hành trình đưa du khách từ bãi biển Đà Nẵng, qua phố cổ Hội An lãng mạn và kết thúc tại Huế cổ kính với những dấu ấn lịch sử đặc sắc.</p>
+      <p>Mỗi điểm đến mang đến những trải nghiệm khác biệt, từ những tòa nhà hiện đại, cảnh quan thiên nhiên tuyệt đẹp đến những di sản văn hóa đậm đà bản sắc Việt.</p>
+    `,
+    groupSize: {
+      min: 10,
+      max: 25
+    },
+    pickupLocations: [
+      'Sân bay Đà Nẵng',
+      'Khách sạn trung tâm Đà Nẵng'
+    ],
+    tourGuide: {
+      language: ['Tiếng Việt', 'Tiếng Anh (có phụ thu)'],
+      included: true
+    },
+    isPromoted: true,
+    images: [
+      'https://picsum.photos/800/500?random=208',
+      'https://picsum.photos/800/500?random=209',
+      'https://picsum.photos/800/500?random=210'
+    ]
+  },
+  {
+    id: 'tour-004',
+    slug: ['tour-sai-gon-cu-chi-mekong-3-ngay'],
+    title: 'Tour Sài Gòn - Củ Chi - Mekong 3 Ngày 2 Đêm',
+    keywords: ['Sài Gòn', 'Củ Chi', 'Mekong', 'Tour miền Nam', 'Du lịch Việt Nam'],
+    description: 'Hành trình khám phá Sài Gòn sôi động, địa đạo Củ Chi lịch sử và vùng Đồng bằng sông Cửu Long thơ mộng qua tour 3 ngày 2 đêm.',
+    location: 'Miền Nam, Việt Nam',
+    contentType: 'tour',
+    createdAt: '2023-12-12',
+    updatedAt: '2023-12-22',
+    starRating: 4,
+    tourType: ['Lịch sử', 'Văn hóa', 'Tham quan'],
+    transportationType: ['Xe buýt', 'Tàu/Feribot', 'Xuồng ba lá'],
+    duration: {
+      days: 3,
+      nights: 2
+    },
+    departureLocations: ['TP. Hồ Chí Minh'],
+    tourCapacity: 20,
+    departureDates: ['2024-04-05', '2024-04-12', '2024-04-19', '2024-04-26'],
+    returnDates: ['2024-04-07', '2024-04-14', '2024-04-21', '2024-04-28'],
+    price: 3150000,
+    childCategories: [
+      {
+        ageFrom: 0,
+        ageTo: 2,
+        pricePercent: 0,
+        description: 'Miễn phí vé tour, ăn chung, ngủ chung với bố mẹ'
+      },
+      {
+        ageFrom: 3,
+        ageTo: 5,
+        pricePercent: 30,
+        description: 'Ăn chung, ngủ chung với bố mẹ'
+      },
+      {
+        ageFrom: 6,
+        ageTo: 10,
+        pricePercent: 70,
+        price: 2205000,
+        description: 'Có xuất ăn và chỗ ngồi riêng trên xe'
+      },
+      {
+        ageFrom: 11,
+        ageTo: 15,
+        pricePercent: 90,
+        description: 'Có xuất ăn, chỗ ngồi riêng và giường riêng'
+      }
+    ],
+    discount: 10,
+    priceIncludes: [
+      'Xe du lịch máy lạnh theo hành trình',
+      'Khách sạn 3 sao (2 người/phòng, phụ thu phòng đơn nếu lẻ người)',
+      'Các bữa ăn theo chương trình',
+      'Vé tham quan địa đạo Củ Chi và tour Mekong',
+      'Hướng dẫn viên tiếng Việt nhiệt tình'
+    ],
+    priceExcludes: [
+      'Chi phí cá nhân: đồ uống, giặt ủi, minibar',
+      'Thuế VAT và tiền tip cho hướng dẫn viên, tài xế',
+      'Các chi phí ngoài chương trình'
+    ],
+    itinerary: [
+      {
+        day: 1,
+        title: 'SÀI GÒN - KHỞI HÀNH VÀ THAM QUAN ĐỊA ĐẠO',
+        description: 'Bắt đầu hành trình tại Sài Gòn với tham quan các địa điểm nổi tiếng và di tích lịch sử của thành phố.',
+        meals: {
+          breakfast: false,
+          lunch: true,
+          dinner: true
+        },
+        activities: [
+          'Đón khách tại điểm hẹn ở Sài Gòn',
+          'Tham quan Dinh Độc Lập và Nhà thờ Đức Bà',
+          'Trải nghiệm ẩm thực đường phố Sài Gòn'
+        ],
+        accommodation: 'Khách sạn 3 sao tại Sài Gòn',
+        transportInfo: 'Xe du lịch',
+        detailedContent: `
+          <h3>Bắt đầu hành trình Sài Gòn</h3>
+          <p>07:30: Xe và hướng dẫn viên đón quý khách tại trung tâm Sài Gòn.</p>
+          <p>08:30: Tham quan Dinh Độc Lập và Nhà thờ Đức Bà.</p>
+          <p>12:00: Dùng bữa trưa tại nhà hàng địa phương.</p>
+          <p>14:00: Tham quan các khu chợ và trải nghiệm văn hóa sống động của Sài Gòn.</p>
+          <p>18:30: Nhận phòng khách sạn và dùng bữa tối tại Sài Gòn.</p>
+        `
+      },
+      {
+        day: 2,
+        title: 'CỦ CHI - KHÁM PHÁ ĐỊA ĐẠO LỊCH SỬ',
+        description: 'Tham quan địa đạo Củ Chi, tìm hiểu lịch sử và khám phá những câu chuyện anh hùng của miền Nam.',
+        meals: {
+          breakfast: true,
+          lunch: true,
+          dinner: true
+        },
+        activities: [
+          'Di chuyển đến Củ Chi',
+          'Tham quan địa đạo Củ Chi',
+          'Trải nghiệm các hoạt động tìm hiểu lịch sử'
+        ],
+        accommodation: 'Khách sạn tại Củ Chi hoặc Sài Gòn',
+        transportInfo: 'Xe du lịch',
+        detailedContent: `
+          <h3>Khám phá địa đạo Củ Chi</h3>
+          <p>06:30: Dùng bữa sáng tại khách sạn, sau đó khởi hành đi Củ Chi.</p>
+          <p>08:30: Tham quan địa đạo Củ Chi, trải nghiệm cuộc sống và lịch sử hào hùng của người Việt.</p>
+          <p>12:00: Dùng bữa trưa tại địa phương.</p>
+          <p>14:00: Tham gia các hoạt động trải nghiệm như bắn súng trường và chạy xe jeep (tùy chọn).</p>
+          <p>18:00: Về lại khách sạn, dùng bữa tối và nghỉ ngơi.</p>
+        `
+      },
+      {
+        day: 3,
+        title: 'MÈKONG - CHIÊM NGƯNG CẢNH SẮC THIÊN NHIÊN',
+        description: 'Trải nghiệm cuộc sống ven sông tại Đồng bằng sông Cửu Long với tour Mekong đặc sắc và di chuyển về Sài Gòn.',
+        meals: {
+          breakfast: true,
+          lunch: true,
+          dinner: false
+        },
+        activities: [
+          'Khởi hành đi tour Mekong',
+          'Tham quan các vườn trái cây và làng nghề truyền thống',
+          'Trải nghiệm du thuyền trên sông Mekong',
+          'Di chuyển về Sài Gòn'
+        ],
+        accommodation: 'Không bao gồm',
+        transportInfo: 'Xe du lịch, tàu/ferry, xuồng ba lá',
+        detailedContent: `
+          <h3>Hành trình trên sông Mekong</h3>
+          <p>06:30: Dùng bữa sáng tại khách sạn và khởi hành đi tour Mekong.</p>
+          <p>08:30: Đưa quý khách đi tham quan khu vườn trái cây, làng nghề truyền thống và cảm nhận nhịp sống ven sông.</p>
+          <p>12:00: Dùng bữa trưa tại nhà hàng địa phương trên sông.</p>
+          <p>14:00: Du thuyền trên sông Mekong, thưởng ngoạn khung cảnh thiên nhiên thơ mộng.</p>
+          <p>16:30: Khởi hành về Sài Gòn.</p>
+          <p>18:00: Về đến Sài Gòn, kết thúc hành trình tour.</p>
+        `
+      }
+    ],
+    highlights: [
+      'Khám phá Sài Gòn năng động với nét lịch sử pha trộn hiện đại',
+      'Trải nghiệm địa đạo Củ Chi độc đáo và cảm nhận lịch sử anh hùng',
+      'Du thuyền trên sông Mekong, thưởng ngoạn cảnh sắc thiên nhiên tuyệt đẹp'
+    ],
+    additionalFees: [
+      {
+        name: 'Phòng đơn',
+        description: 'Phụ thu nếu khách ở phòng đơn',
+        amount: 500000,
+        isOptional: true,
+        currency: 'VND'
+      },
+      {
+        name: 'Bảo hiểm du lịch',
+        description: 'Bảo hiểm rủi ro với mức bồi thường tối đa',
+        amount: 200000,
+        isOptional: true,
+        currency: 'VND'
+      },
+      {
+        name: 'Thuế VAT',
+        description: 'Thuế giá trị gia tăng',
+        amount: 315000,
+        isOptional: false,
+        currency: 'VND'
+      }
+    ],
+    regulations: [
+      {
+        name: 'Chính sách hủy tour',
+        items: [
+          'Hủy tour trước 7 ngày: hoàn 80% tổng giá tour.',
+          'Hủy tour từ 3-6 ngày: hoàn 50% tổng giá tour.',
+          'Hủy tour trong vòng 48h: không hoàn tiền.'
+        ]
+      },
+      {
+        name: 'Chính sách thanh toán',
+        items: [
+          'Đặt cọc 50% khi đăng ký tour, thanh toán số tiền còn lại trước 3 ngày khởi hành.'
+        ]
+      },
+      {
+        name: 'Quy định khác',
+        items: [
+          'Khuyến khích mang theo nước uống và đồ ăn nhẹ.',
+          'Chương trình tour có thể thay đổi theo điều kiện thời tiết.'
+        ]
+      }
+    ],
+    overview: `
+      <p>Tour Sài Gòn - Củ Chi - Mekong 3 Ngày 2 Đêm mang đến trải nghiệm đa dạng từ nhịp sống sôi động của thành phố, những di tích lịch sử của địa đạo Củ Chi cho đến khung cảnh hữu tình của sông Mekong.</p>
+      <p>Hành trình không chỉ giúp quý khách hiểu hơn về lịch sử và văn hóa miền Nam mà còn là dịp thư giãn bên bờ sông và thưởng thức đặc sản địa phương.</p>
+    `,
+    groupSize: {
+      min: 8,
+      max: 20
+    },
+    pickupLocations: [
+      'Trung tâm Sài Gòn',
+      'Các khách sạn lớn tại Quận 1'
+    ],
+    tourGuide: {
+      language: ['Tiếng Việt', 'Tiếng Anh (có phụ thu)'],
+      included: true
+    },
+    isPromoted: true,
+    images: [
+      'https://picsum.photos/800/500?random=211',
+      'https://picsum.photos/800/500?random=212',
+      'https://picsum.photos/800/500?random=213'
+    ]
   }
 ];
