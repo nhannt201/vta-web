@@ -95,9 +95,7 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
     // Update modal state when expanded
     useEffect(() => {
         setModalOpen(isExpanded);
-    }, [isExpanded, setModalOpen]);
-
-    // Initialize dates and passengers from URL if available
+    }, [isExpanded, setModalOpen]);    // Initialize dates and passengers from URL if available
     useEffect(() => {
         const searchParams = new URLSearchParams(window.location.search);
         const departureDateParam = searchParams.get('departureDate');
@@ -123,26 +121,26 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
             }
         }
 
-        // Update passengers if present in URL
-        const newPassengers = { ...passengers };
-        let updated = false;
+        // Update passengers if present in URL - only create new object if needed
+        let newPassengers = null;
 
         if (adultsParam && !isNaN(parseInt(adultsParam))) {
+            if (!newPassengers) newPassengers = { ...passengers };
             newPassengers.adults = parseInt(adultsParam);
-            updated = true;
         }
 
         if (childrenParam && !isNaN(parseInt(childrenParam))) {
+            if (!newPassengers) newPassengers = { ...passengers };
             newPassengers.children = parseInt(childrenParam);
-            updated = true;
         }
 
         if (infantsParam && !isNaN(parseInt(infantsParam))) {
+            if (!newPassengers) newPassengers = { ...passengers };
             newPassengers.infants = parseInt(infantsParam);
-            updated = true;
         }
 
-        if (updated) {
+        // Only update state if we actually have changes
+        if (newPassengers) {
             setPassengers(newPassengers);
         }
 
@@ -157,7 +155,7 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
 
         // Force DateRangePicker to rerender
         setDatePickerKey(prev => prev + 1);
-    }, [passengers, props.departureLocations]);
+    }, [props.departureLocations]); // Removed passengers from dependency array
 
     // Check which mode we're using based on passed props
     const isDirectBookingMode = props.tourId !== undefined && props.price !== undefined;

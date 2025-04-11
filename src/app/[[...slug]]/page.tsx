@@ -5,6 +5,8 @@ import ContentTemplate from '@/components/templates/ContentTemplate';
 import HomePageTemplate from '@/components/templates/HomeTemplate';
 import { notFound } from 'next/navigation';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
+import { Suspense } from 'react';
+import AppLoading from '../loading';
 
 type Props = {
     params: Promise<{
@@ -69,8 +71,10 @@ export default async function Page({ params }: Props) {
     }
 
     return (
-        <LayoutWrapper>
-            <ContentTemplate content={content} />
-        </LayoutWrapper>
+        <Suspense fallback={<AppLoading />}>
+            <LayoutWrapper>
+                <ContentTemplate content={content} />
+            </LayoutWrapper>
+        </Suspense>
     );
 }

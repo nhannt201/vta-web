@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { CalendarDaysIcon, TagIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import { formatToISODate, parseDate } from '@/utils/dateUtils';
@@ -47,6 +47,9 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
     const router = useRouter();
     const urlSearchParams = useSearchParams();
 
+    // Add a ref to track URL parameter updates to prevent loops
+    const isUpdatingUrlParams = useRef(false);
+
     // Setup state directly from URL search params
     const [internalDates, setInternalDates] = useState({
         departureDate: parseDate(
@@ -91,10 +94,11 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
     const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
     // Get setModalOpen from store
-    const setModalOpen = useModalStore(state => state.setModalOpen);
-
-    // Update state when URL changes
+    const setModalOpen = useModalStore(state => state.setModalOpen);    // Update state when URL changes
     useEffect(() => {
+        // Skip if we're currently updating URL parameters to prevent loops
+        if (isUpdatingUrlParams.current) return;
+
         // Parse values from URL
         const departureDateFromUrl = urlSearchParams.get('departureDate');
         const returnDateFromUrl = urlSearchParams.get('returnDate');
@@ -125,26 +129,26 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
             }
         }
 
-        // Update travelers if needed
-        const newPassengers = { ...passengers };
-        let updated = false;
+        // Update travelers if needed - Only create new object if we need to update
+        let newPassengers = null;
 
         if (adultsFromUrl && !isNaN(parseInt(adultsFromUrl))) {
+            if (!newPassengers) newPassengers = { ...passengers };
             newPassengers.adults = parseInt(adultsFromUrl);
-            updated = true;
         }
 
         if (childrenFromUrl && !isNaN(parseInt(childrenFromUrl))) {
+            if (!newPassengers) newPassengers = { ...passengers };
             newPassengers.children = parseInt(childrenFromUrl);
-            updated = true;
         }
 
         if (infantsFromUrl && !isNaN(parseInt(infantsFromUrl))) {
+            if (!newPassengers) newPassengers = { ...passengers };
             newPassengers.infants = parseInt(infantsFromUrl);
-            updated = true;
         }
 
-        if (updated) {
+        // Only update state if we have changes
+        if (newPassengers) {
             setPassengers(newPassengers);
         }
 
@@ -159,39 +163,63 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
 
         // Force date picker to rerender with new dates
         setDatePickerKey(prev => prev + 1);
-    }, [urlSearchParams, departureLocations, passengers]);
+    }, [urlSearchParams, departureLocations]); // Removed passengers from dependency array
 
     // Get formatted dates for calculations
     const formattedDates = {
         departureDate: formatToISODate(internalDates.departureDate),
         returnDate: formatToISODate(internalDates.returnDate),
-    };
-
-    // Total travelers count
+    };    // Total travelers count
     const totalTravelers = passengers.adults + passengers.children + passengers.infants;
 
-    // Function to update URL params - common handler for both desktop and mobile
+    // Function to update URL params - more robust to prevent loops
     const updateUrlParams = (params: Record<string, string | number>) => {
+        // Skip if already updating URL parameters
+        if (isUpdatingUrlParams.current) return;
+
+        // Set flag to indicate we're updating URL params
+        isUpdatingUrlParams.current = true;
+
         // Get current URL to preserve all information (including hash)
         const url = new URL(window.location.href);
+
+        // Track if any changes were actually made
+        let hasChanges = false;
 
         // Update only the new parameters
         Object.entries(params).forEach(([key, value]) => {
             if (value !== undefined && value !== null && value !== '') {
-                url.searchParams.set(key, value.toString());
-            } else if (value === '') {
-                // Remove empty params
+                const currentValue = url.searchParams.get(key);
+                // Only update if the value is different
+                if (currentValue !== value.toString()) {
+                    url.searchParams.set(key, value.toString());
+                    hasChanges = true;
+                }
+            } else if (value === '' && url.searchParams.has(key)) {
+                // Remove empty params only if they exist
                 url.searchParams.delete(key);
+                hasChanges = true;
             }
         });
 
-        // Change URL without page reload and without changing scroll position
-        router.replace(url.pathname + url.search + url.hash, {
-            scroll: false // Important: prevent Next.js from auto-scrolling
-        });
+        // Only update URL if something actually changed
+        if (hasChanges) {
+            // Change URL without page reload and without changing scroll position
+            router.replace(url.pathname + url.search + url.hash, {
+                scroll: false // Important: prevent Next.js from auto-scrolling
+            });
+        } else {
+            // If no changes were made, immediately clear the updating flag
+            isUpdatingUrlParams.current = false;
+        }
+
+        // Reset flag after a short delay to allow router update to complete
+        setTimeout(() => {
+            isUpdatingUrlParams.current = false;
+        }, 100);
     };
 
-    // Handle date changes
+    // Handle date changes - modified to avoid excessive URL updates
     const handleDateChange = (departureDate: Date, returnDate?: Date) => {
         // Always update internal state
         setInternalDates({
@@ -199,15 +227,20 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
             returnDate: returnDate || internalDates.returnDate,
         });
 
-        // Update URL params
-        const formattedDepartureDate = formatToISODate(departureDate);
-        const formattedReturnDate = formatToISODate(returnDate || internalDates.returnDate);
+        // Only update URL when both dates are selected (complete range)
+        // or we're in single date mode and one date is selected
+        if (returnDate) {
+            // Format dates for URL
+            const formattedDepartureDate = formatToISODate(departureDate);
+            const formattedReturnDate = formatToISODate(returnDate);
 
-        // Update URL directly
-        updateUrlParams({
-            departureDate: formattedDepartureDate,
-            returnDate: formattedReturnDate,
-        });
+            // Update URL directly
+            updateUrlParams({
+                departureDate: formattedDepartureDate,
+                returnDate: formattedReturnDate,
+            });
+        }
+        // Skip URL update when only selecting the first date in a range
     };
 
     // Handle passengers change
