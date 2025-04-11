@@ -38,17 +38,20 @@ export interface NavItemSubmenu {
   title: string;
   href: string; // Added href for submenu sections
   items: NavItemSubmenuItem[];
+  type: string; // Type for submenu items
 }
 
 export interface NavItemSubmenuItem {
   title: string;
   href: string;
+  type: string; // Added type property to match the parent type
 }
 
 export interface NavItem {
   title: string;
   href: string;
   submenu?: NavItemSubmenu[];
+  type: string;
 }
 
 export interface Airline {
@@ -230,26 +233,32 @@ export const mainNavItems: NavItem[] = [
   {
     title: 'Trang chủ',
     href: '/',
+    type: 'home',
   },
   {
     title: 'Vé máy bay',
     href: '/dat-ve-may-bay',
+    type: 'flight',
   },
   {
     title: 'Tour du lịch',
     href: '/tour-du-lich',
+    type: 'tour',
   },
   {
     title: 'Khách sạn',
     href: '/khach-san',
+    type: 'hotel',
   },
   {
     title: 'Khuyến mãi',
     href: '/khuyen-mai',
+    type: 'promotion',
   },
   {
     title: 'Tin tức',
     href: '/tin-tuc',
+    type: 'news',
   },
 ];
 

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { motion, AnimatePresence } from 'framer-motion';
 import { mainNavItems, NavItem } from '@/config/site';
+import { findContentBySlug } from '@/data/mockData';
+import { ContentType } from '@/types/content';
 
 type RefCallback<T> = (instance: T | null) => void;
 
@@ -100,14 +102,27 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({ currentPath }) =>
     };
 
     // Check if a menu item is active
-    const isMenuItemActive = (itemPath: string) => {
+    const isMenuItemActive = (itemPath: string, itemType: string) => {
         // Exact match for homepage
         if (itemPath === '/' && currentPath === '/') return true;
 
         // For other pages, check if currentPath starts with the item path
         // but avoid matching partial segments (e.g. /khach-san shouldn't match /khach)
-        if (itemPath !== '/') {
-            return currentPath.startsWith(itemPath + '/') || currentPath === itemPath;
+        if (itemPath !== '/' && (currentPath.startsWith(itemPath + '/') || currentPath === itemPath)) {
+            return true;
+        }
+
+        // For content pages, check if the content type matches the menu item type
+        // Extract slug from the path
+        const pathParts = currentPath.split('/').filter(Boolean);
+        if (pathParts.length > 0) {
+            // Use findContentBySlug to get the content
+            const content = findContentBySlug(pathParts);
+
+            // If content exists and its type matches the menu item type, consider it active
+            if (content && content.contentType === itemType) {
+                return true;
+            }
         }
 
         return false;
@@ -126,7 +141,7 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({ currentPath }) =>
                     >
                         <Link
                             href={item.href}
-                            className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${isMenuItemActive(item.href)
+                            className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${isMenuItemActive(item.href, item.type)
                                 ? 'text-white font-bold'
                                 : activeSubmenu === item.title
                                     ? 'text-white'
@@ -138,7 +153,7 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({ currentPath }) =>
                                 <ChevronDownIcon className="h-3 w-3 sm:h-4 sm:w-4 ml-0.5 sm:ml-1" />
                             )}
 
-                            {isMenuItemActive(item.href) && (
+                            {isMenuItemActive(item.href, item.type) && (
                                 <span className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-blue-400 bg-opacity-70"></span>
                             )}
                         </Link>
@@ -181,7 +196,7 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({ currentPath }) =>
                                                         <li key={subItem.title}>
                                                             <Link
                                                                 href={subItem.href}
-                                                                className={`block px-1.5 sm:px-2 py-0.5 sm:py-1 text-xs sm:text-sm rounded-md transition-colors ${isMenuItemActive(subItem.href)
+                                                                className={`block px-1.5 sm:px-2 py-0.5 sm:py-1 text-xs sm:text-sm rounded-md transition-colors ${isMenuItemActive(subItem.href, subItem.type)
                                                                     ? 'bg-blue-50 text-blue-700 font-medium'
                                                                     : 'text-gray-700 hover:bg-blue-50 hover:text-blue-700'
                                                                     }`}

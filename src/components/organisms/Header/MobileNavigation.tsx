@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { mainNavItems, NavItem } from '@/config/site';
+import { findContentBySlug } from '@/data/mockData';
 
 interface MobileNavigationProps {
     currentPath: string;
@@ -41,11 +42,11 @@ const MobileMenuItem = ({
     const [isOpen, setIsOpen] = useState(false);
 
     // Check if the current menu item is active
-    const isActive = isMenuItemActive(item.href, currentPath);
+    const isActive = isMenuItemActive(item.href, item.type, currentPath);
 
     // Check if any of the submenu items are active
     const hasActiveSubmenu = item.submenu?.some(submenu =>
-        submenu.items.some(subItem => isMenuItemActive(subItem.href, currentPath))
+        submenu.items.some(subItem => isMenuItemActive(subItem.href, subItem.type, currentPath))
     );
 
     // If a submenu item is active, automatically open the submenu
@@ -94,7 +95,7 @@ const MobileMenuItem = ({
                             </Link>
                             <ul className="space-y-2 pl-3 border-l border-gray-700">
                                 {submenu.items.map(subItem => {
-                                    const isSubItemActive = isMenuItemActive(subItem.href, currentPath);
+                                    const isSubItemActive = isMenuItemActive(subItem.href, subItem.type, currentPath);
                                     return (
                                         <li key={subItem.title}>
                                             <Link
@@ -118,15 +119,27 @@ const MobileMenuItem = ({
     );
 };
 
-// Helper function to determine if a path is active
-const isMenuItemActive = (itemPath: string, currentPath: string) => {
+// Updated helper function to determine if a path is active
+const isMenuItemActive = (itemPath: string, itemType: string, currentPath: string) => {
     // Exact match for homepage
     if (itemPath === '/' && currentPath === '/') return true;
 
     // For other pages, check if currentPath starts with the item path
     // but avoid matching partial segments
-    if (itemPath !== '/') {
-        return currentPath.startsWith(itemPath + '/') || currentPath === itemPath;
+    if (itemPath !== '/' && (currentPath.startsWith(itemPath + '/') || currentPath === itemPath)) {
+        return true;
+    }
+
+    // For content pages, check if the content type matches the menu item type
+    const pathParts = currentPath.split('/').filter(Boolean);
+    if (pathParts.length > 0) {
+        // Use findContentBySlug to get the content
+        const content = findContentBySlug(pathParts);
+
+        // If content exists and its type matches the menu item type, consider it active
+        if (content && content.contentType === itemType) {
+            return true;
+        }
     }
 
     return false;
