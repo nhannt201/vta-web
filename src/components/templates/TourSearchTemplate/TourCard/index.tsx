@@ -3,11 +3,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import {
-    MapPinIcon,
-    CalendarIcon,
-    UserGroupIcon,
-} from '@heroicons/react/24/outline';
+import { MapPinIcon } from '@heroicons/react/24/outline';
 import { StarIcon } from '@heroicons/react/24/solid';
 import { TourContent } from '@/types/content';
 import { formatCurrency } from '@/utils/formatCurrency';
@@ -28,12 +24,6 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onQuickView }) => {
     const discountedPrice = tour.discount !== undefined && tour.discount > 0
         ? tour.price * (1 - tour.discount / 100)
         : null;
-
-    // Format departure locations
-    const departureLocationText =
-        tour.departureLocations.length > 1
-            ? `${tour.departureLocations[0]} & ${tour.departureLocations.length - 1} địa điểm khác`
-            : tour.departureLocations[0];
 
     return (
         <motion.div
@@ -86,44 +76,38 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onQuickView }) => {
                     {tour.title}
                 </h3>
 
-                {/* Tour details */}
-                <div className="mb-4 flex-grow space-y-1.5">
-                    {/* Duration */}
-                    <div className="flex items-center text-sm text-gray-600">
-                        <CalendarIcon className="h-4 w-4 mr-1 flex-shrink-0" />
+                {/* Tour details - Combined on one line without icons */}
+                <div className="mb-4 flex-grow">
+                    <div className="flex flex-wrap items-center text-sm text-gray-600">
                         <span>{formatDuration()}</span>
-                    </div>
-
-                    {/* Departure & Group size */}
-                    <div className="flex items-center text-sm text-gray-600">
-                        <UserGroupIcon className="h-4 w-4 mr-1 flex-shrink-0" />
-                        <span className="truncate">
-                            {departureLocationText} • {tour.groupSize.min}-{tour.groupSize.max} khách
-                        </span>
+                        <span className="mx-2 text-gray-400">•</span>
+                        <span>{tour.groupSize.min}-{tour.groupSize.max} khách</span>
                     </div>
                 </div>
 
-                {/* Price with responsive design for narrow widths */}
+                {/* Price section */}
                 <div className="mb-3">
-                    <div className="flex flex-wrap items-baseline">
-                        <span className="text-lg font-bold text-blue-600 mr-2">
-                            {formatCurrency(discountedPrice || tour.price)}
-                        </span>
+                    <div className="flex flex-col">
+                        <div className="flex items-center">
+                            <span className="text-lg font-bold text-blue-600">
+                                {formatCurrency(discountedPrice || tour.price)}
+                            </span>
+                            <span className="text-xs text-gray-500 ml-1">/ người</span>
+                        </div>
 
                         {discountedPrice && (
-                            <span className="text-sm text-gray-500 line-through mr-1">
+                            <span className="text-sm text-gray-500 line-through">
                                 {formatCurrency(tour.price)}
                             </span>
                         )}
-                        <span className="text-xs text-gray-500">/ người</span>
                     </div>
                 </div>
 
-                {/* Action button - full width */}
+                {/* Action button */}
                 <Link
                     href={`/tour-du-lich/${tour.slug[0]}`}
                     className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 text-sm rounded-lg flex items-center justify-center transition-colors shadow-sm w-full"
-                    onClick={(e) => e.stopPropagation()} // Prevent triggering the card's onClick
+                    onClick={(e) => e.stopPropagation()}
                 >
                     Xem chi tiết
                 </Link>

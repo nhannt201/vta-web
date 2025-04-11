@@ -29,18 +29,10 @@ const TourCardSkeleton: React.FC = () => {
                 <div className="h-6 bg-gray-200 rounded w-3/4 mb-2"></div>
                 <div className="h-6 bg-gray-200 rounded w-1/2 mb-2"></div>
 
-                {/* Tour details skeleton */}
-                <div className="mb-4 flex-grow space-y-1.5">
-                    {/* Duration */}
+                {/* Tour details skeleton - Simplified without icons */}
+                <div className="mb-4 flex-grow">
                     <div className="flex items-center">
-                        <div className="h-4 w-4 bg-gray-200 rounded-full mr-1 flex-shrink-0"></div>
                         <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                    </div>
-
-                    {/* Departure & Group size */}
-                    <div className="flex items-center">
-                        <div className="h-4 w-4 bg-gray-200 rounded-full mr-1 flex-shrink-0"></div>
-                        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
                     </div>
                 </div>
 

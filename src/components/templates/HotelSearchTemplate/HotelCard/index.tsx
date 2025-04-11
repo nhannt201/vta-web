@@ -121,17 +121,19 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
 
         {/* Price with responsive design for narrow widths */}
         <div className="mb-3">
-          <div className="flex flex-wrap items-baseline">
-            <span className="text-lg font-bold text-blue-600 mr-2">
-              {formatCurrency(discountedPrice)}
-            </span>
+          <div className="flex flex-col">
+            <div className="flex items-center">
+              <span className="text-lg font-bold text-blue-600">
+                {formatCurrency(discountedPrice)}
+              </span>
+              <span className="text-xs text-gray-500 ml-1">/ đêm</span>
+            </div>
 
             {roomDiscount > 0 && (
-              <span className="text-sm text-gray-500 line-through mr-1">
+              <span className="text-sm text-gray-500 line-through">
                 {formatCurrency(basePrice)}
               </span>
             )}
-            <span className="text-xs text-gray-500">/ đêm</span>
           </div>
         </div>
 

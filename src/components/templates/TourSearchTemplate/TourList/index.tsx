@@ -17,7 +17,7 @@ const TourCard = dynamic(() => import('../TourCard'), {
 
 const TourList: React.FC<TourListProps> = ({ tours, onQuickView }) => {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {tours.map(tour => (
                 <TourCard
                     key={tour.id}

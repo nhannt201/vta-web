@@ -34,36 +34,36 @@ const HotelCardSkeleton: React.FC = () => {
 
         {/* Star rating - top right */}
         <div className="absolute top-2 right-2 bg-gray-300 px-2 py-1 rounded-lg flex items-center w-14 h-6">
-          {/* Removed yellow bg-yellow-300 color to make it consistent */}
         </div>
 
         {/* Discount tag - shown based on state instead of inline Math.random() */}
         {showDiscount && (
-          <div className="absolute top-2 left-2 bg-gray-300 w-12 h-6 rounded"></div>
+          <div className="absolute top-2 left-2 bg-gray-300 w-12 h-6 rounded-lg"></div>
         )}
       </div>
 
       {/* Content section */}
       <div className="p-4 flex flex-col flex-grow">
         {/* Hotel title */}
-        <div className="h-6 bg-gray-200 rounded w-3/4 mb-3"></div>
+        <div className="h-6 bg-gray-200 rounded w-3/4 mb-2"></div>
+        <div className="h-6 bg-gray-200 rounded w-1/2 mb-2"></div>
 
-        {/* Guest capacity - the only info shown now */}
+        {/* Guest capacity - simplified without icon */}
         <div className="mb-4 flex-grow">
-          <div className="flex items-center">
-            <div className="h-4 w-4 bg-gray-300 rounded-full mr-1 flex-shrink-0"></div>
-            <div className="h-4 bg-gray-200 rounded w-28"></div>
-          </div>
+          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
         </div>
 
-        {/* Price - with responsive design */}
+        {/* Price - with two-row layout matching HotelCard */}
         <div className="mb-3">
-          <div className="flex flex-wrap items-center">
-            <div className="h-6 bg-gray-300 rounded w-20 mr-2"></div>
+          <div className="flex flex-col">
+            <div className="flex items-center">
+              <div className="h-6 bg-gray-300 rounded w-20 mr-1"></div>
+              <div className="h-3 bg-gray-200 rounded w-10"></div>
+            </div>
+
             {showOriginalPrice && (
-              <div className="h-4 bg-gray-200 rounded w-16 mr-1"></div>
+              <div className="h-4 bg-gray-200 rounded w-16 mt-1"></div>
             )}
-            <div className="h-3 bg-gray-200 rounded w-10"></div>
           </div>
         </div>
 
