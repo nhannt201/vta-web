@@ -339,7 +339,7 @@ function TourDetailTemplate({ content }: TourDetailTemplateProps) {
                                 <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Tổng quan</h2>
                                 {/* Use dangerouslySetInnerHTML for HTML content */}
                                 <div
-                                    className="prose prose-xs sm:prose-sm max-w-none text-gray-700"
+                                    className="prose prose-xs sm:prose-sm max-w-none text-gray-700 [&>p]:text-xs [&>p]:sm:text-sm [&>p]:mb-2 [&>p]:sm:mb-3 [&>p]:leading-relaxed"
                                     dangerouslySetInnerHTML={{ __html: content.overview }}
                                 />
                             </div>

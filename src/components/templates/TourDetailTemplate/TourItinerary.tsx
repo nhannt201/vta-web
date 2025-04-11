@@ -127,7 +127,7 @@ const TourItinerary: React.FC<TourItineraryProps> = ({ itinerary }) => {
                                 <div className="mt-3 sm:mt-4 pt-2 sm:pt-4 border-t border-gray-100">
                                     <h4 className="font-medium text-gray-800 mb-2 sm:mb-3 text-sm sm:text-base">Chi tiết lịch trình:</h4>
                                     <div
-                                        className="prose prose-xs sm:prose-sm max-w-none text-gray-700 text-xs sm:text-sm"
+                                        className="prose prose-xs sm:prose-sm max-w-none text-gray-700 text-xs sm:text-sm [&>p]:text-xs [&>p]:sm:text-sm [&>p]:mb-2 [&>p]:sm:mb-3 [&>p]:leading-relaxed"
                                         dangerouslySetInnerHTML={{ __html: day.detailedContent || '' }}
                                     />
                                 </div>
