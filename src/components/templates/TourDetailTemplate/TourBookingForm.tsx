@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { CalendarDaysIcon, TagIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import { formatToISODate, parseDate } from '@/utils/dateUtils';
-import { scrollToElement } from '@/utils/scrollUtils';
 import useModalStore from '@/store/useModalStore';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { format, addDays } from 'date-fns';
@@ -13,6 +12,7 @@ import { ChildPriceCategory, TourContent } from '@/types/content';
 import TourBookingModal from './TourBookingModal';
 import PickupLocationsSelect from '@/components/molecules/PickupLocationsSelect';
 
+
 interface TourBookingFormProps {
     price: number;
     childCategories: ChildPriceCategory[];
@@ -21,8 +21,6 @@ interface TourBookingFormProps {
         days: number;
         nights: number;
     };
-    departureDates: string[];
-    returnDates: string[];
     departureLocations: string[];
     pickupLocations: string[];
     groupSize: {
@@ -46,11 +44,8 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
     childCategories = [],
     discount = 0,
     duration,
-    departureDates,
-    returnDates,
     departureLocations,
     pickupLocations,
-    groupSize,
     tourInfo,
 }) => {
     const router = useRouter();
@@ -168,7 +163,7 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
 
         // Force date picker to rerender with new dates
         setDatePickerKey(prev => prev + 1);
-    }, [urlSearchParams, departureLocations]);
+    }, [urlSearchParams, departureLocations, passengers]);
 
     // Get formatted dates for calculations
     const formattedDates = {
@@ -286,11 +281,6 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
         ? totalPrice * (1 - discount / 100)
         : null;
 
-    // Add a smooth scroll handler
-    const handleScrollToBooking = (e: React.MouseEvent) => {
-        e.preventDefault();
-        scrollToElement('booking', -50);
-    };
 
     // Toggle dropdown for travelers
     const togglePassengersDropdown = () => {

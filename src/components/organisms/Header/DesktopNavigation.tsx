@@ -5,7 +5,7 @@ import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { motion, AnimatePresence } from 'framer-motion';
 import { mainNavItems, NavItem } from '@/config/site';
 import { findContentBySlug } from '@/data/mockData';
-import { ContentType } from '@/types/content';
+
 
 type RefCallback<T> = (instance: T | null) => void;
 

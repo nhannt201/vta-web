@@ -3,12 +3,6 @@ import { TourContent } from '@/types/content';
 import { TourFilterValues } from '@/components/templates/TourSearchTemplate/TourFilterPanel';
 import { DEFAULT_SEARCH_PARAMS } from './useTourSearchParams';
 
-interface PassengerCounts {
-    adults: number;
-    children: number;
-    infants: number;
-}
-
 /**
  * Custom hook for tour filtering logic
  */

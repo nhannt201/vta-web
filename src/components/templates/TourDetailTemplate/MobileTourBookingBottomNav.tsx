@@ -157,7 +157,7 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
 
         // Force DateRangePicker to rerender
         setDatePickerKey(prev => prev + 1);
-    }, []);
+    }, [passengers, props.departureLocations]);
 
     // Check which mode we're using based on passed props
     const isDirectBookingMode = props.tourId !== undefined && props.price !== undefined;

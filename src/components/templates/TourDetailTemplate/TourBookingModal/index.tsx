@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { TourContent, ChildPriceCategory } from '@/types/content';
+import { TourContent } from '@/types/content';
 import { calculateNights } from '@/utils/dateUtils';
 import { CenterModal, SlideUpModal } from '@/components/atoms/Modal';
 import DesktopContent from './DesktopContent';

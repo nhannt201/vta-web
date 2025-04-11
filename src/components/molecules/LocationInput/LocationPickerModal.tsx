@@ -267,7 +267,7 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                   className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 transition-colors"
                   onClick={handleUseCustomValue}
                 >
-                  Sử dụng "{searchTerm.trim()}"
+                  Sử dụng &quot;{searchTerm.trim()}&quot;
                 </button>
               )}
             </div>
@@ -284,7 +284,7 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
               onClick={handleUseCustomValue}
             >
               <MapPinIcon className="h-5 w-5 mr-2" />
-              Sử dụng "{searchTerm.trim()}"
+              Sử dụng &quot;{searchTerm.trim()}&quot;
             </button>
           </div>
         )}

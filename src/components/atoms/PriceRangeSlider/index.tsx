@@ -37,9 +37,6 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
   const minPositionRef = useRef<number>(0);
   const maxPositionRef = useRef<number>(100);
 
-  // Force render ref - used to trigger renders without state updates
-  const forceRenderRef = useRef<number>(0);
-  // Fix: Change from number to number | undefined type
   const requestRef = useRef<number | undefined>(undefined);
 
   // Create a debounced version of onChange that only fires when dragging stops
@@ -59,13 +56,26 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
     };
   }, [debouncedOnChange]);
 
-  // Sync with external value changes
-  useEffect(() => {
-    minValueRef.current = value[0];
-    maxValueRef.current = value[1];
-    setLocalValue(value);
-    updatePositionsFromValues();
-  }, [value]);
+  // Function to update DOM directly for smooth animations
+  const renderFrame = useCallback(() => {
+    if (!minThumbRef.current || !maxThumbRef.current) return;
+
+    // Apply positions directly to DOM for smoother animation
+    const minLeft = `${minPositionRef.current}%`;
+    const maxLeft = `${maxPositionRef.current}%`;
+    const rangeWidth = `${maxPositionRef.current - minPositionRef.current}%`;
+
+    // Update thumbs directly via style properties
+    minThumbRef.current.style.left = minLeft;
+    maxThumbRef.current.style.left = maxLeft;
+
+    // Update track fill directly
+    const trackFill = trackRef.current?.children[0] as HTMLElement;
+    if (trackFill) {
+      trackFill.style.left = minLeft;
+      trackFill.style.width = rangeWidth;
+    }
+  }, []);
 
   // Convert value to percent position
   const valueToPercent = useCallback(
@@ -89,28 +99,15 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
     minPositionRef.current = valueToPercent(minValueRef.current);
     maxPositionRef.current = valueToPercent(maxValueRef.current);
     renderFrame();
-  }, [valueToPercent]);
+  }, [valueToPercent, renderFrame]);
 
-  // Function to update DOM directly for smooth animations
-  const renderFrame = useCallback(() => {
-    if (!minThumbRef.current || !maxThumbRef.current) return;
-
-    // Apply positions directly to DOM for smoother animation
-    const minLeft = `${minPositionRef.current}%`;
-    const maxLeft = `${maxPositionRef.current}%`;
-    const rangeWidth = `${maxPositionRef.current - minPositionRef.current}%`;
-
-    // Update thumbs directly via style properties
-    minThumbRef.current.style.left = minLeft;
-    maxThumbRef.current.style.left = maxLeft;
-
-    // Update track fill directly
-    const trackFill = trackRef.current?.children[0] as HTMLElement;
-    if (trackFill) {
-      trackFill.style.left = minLeft;
-      trackFill.style.width = rangeWidth;
-    }
-  }, []);
+  // Sync with external value changes
+  useEffect(() => {
+    minValueRef.current = value[0];
+    maxValueRef.current = value[1];
+    setLocalValue(value);
+    updatePositionsFromValues();
+  }, [value, updatePositionsFromValues]);
 
   // Start dragging a thumb
   const startDrag = (type: 'min' | 'max') => (e: React.MouseEvent | React.TouchEvent) => {

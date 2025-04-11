@@ -8,7 +8,6 @@ import { StarIcon } from '@heroicons/react/24/solid';
 import { TourContent } from '@/types/content';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { useSearchParams } from 'next/navigation';
-import { format } from 'date-fns';
 
 interface TourCardProps {
     tour: TourContent;

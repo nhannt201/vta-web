@@ -125,11 +125,6 @@ function TourDetailTemplate({ content }: TourDetailTemplateProps) {
     // State for image gallery - collect all unique images
     const allImages = content.images;
 
-    // Calculate discounted price
-    const discountedPrice = content.discount
-        ? content.price * (1 - content.discount / 100)
-        : content.price;
-
     // Initialize booking parameters from URL query params
     useEffect(() => {
         setIsClient(true);

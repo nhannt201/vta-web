@@ -235,7 +235,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
               >
                 <MapPinIcon className="h-5 w-5 text-blue-500 mr-2" />
                 <div>
-                  <div className="text-sm text-blue-600 font-medium">Sử dụng "{value}"</div>
+                  <div className="text-sm text-blue-600 font-medium">Sử dụng &quot;{value}&quot;</div>
                   <div className="text-xs text-gray-500">Tìm kiếm với địa điểm tự nhập</div>
                 </div>
               </div>
