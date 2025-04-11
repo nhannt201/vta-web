@@ -11,6 +11,7 @@ import MobileTourBookingBottomNav from './MobileTourBookingBottomNav';
 import PassengersSelect from '@/components/molecules/PassengersSelect';
 import { ChildPriceCategory, TourContent } from '@/types/content';
 import TourBookingModal from './TourBookingModal';
+import PickupLocationsSelect from '@/components/molecules/PickupLocationsSelect';
 
 interface TourBookingFormProps {
     price: number;
@@ -81,13 +82,18 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
     // State for tracking date picker key to force remounts
     const [datePickerKey, setDatePickerKey] = useState(0);
 
-    // State for dropdown
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    // State for dropdowns
+    const [isPassengersDropdownOpen, setIsPassengersDropdownOpen] = useState(false);
+    const [isDepartureDropdownOpen, setIsDepartureDropdownOpen] = useState(false);
+    const [isPickupDropdownOpen, setIsPickupDropdownOpen] = useState(false);
 
-    // State for pickup location
-    const [selectedPickupLocation, setSelectedPickupLocation] = useState<string>('');
+    // State for locations - initialize from URL if available
+    const [selectedPickupLocation, setSelectedPickupLocation] = useState<string>(
+        urlSearchParams.get('pickupLocation') || ''
+    );
     const [selectedDepartureLocation, setSelectedDepartureLocation] = useState<string>(
-        departureLocations.length > 0 ? departureLocations[0] : ''
+        urlSearchParams.get('departureLocation') ||
+        (departureLocations.length > 0 ? departureLocations[0] : '')
     );
 
     // Booking modal state
@@ -104,20 +110,28 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
         const adultsFromUrl = urlSearchParams.get('adults');
         const childrenFromUrl = urlSearchParams.get('children');
         const infantsFromUrl = urlSearchParams.get('infants');
+        const pickupLocationFromUrl = urlSearchParams.get('pickupLocation');
+        const departureLocationFromUrl = urlSearchParams.get('departureLocation');
 
         // Update dates if needed
         if (departureDateFromUrl) {
-            setInternalDates(prev => ({
-                ...prev,
-                departureDate: parseDate(departureDateFromUrl),
-            }));
+            const parsedDate = parseDate(departureDateFromUrl);
+            if (parsedDate) {
+                setInternalDates(prev => ({
+                    ...prev,
+                    departureDate: parsedDate,
+                }));
+            }
         }
 
         if (returnDateFromUrl) {
-            setInternalDates(prev => ({
-                ...prev,
-                returnDate: parseDate(returnDateFromUrl),
-            }));
+            const parsedDate = parseDate(returnDateFromUrl);
+            if (parsedDate) {
+                setInternalDates(prev => ({
+                    ...prev,
+                    returnDate: parsedDate,
+                }));
+            }
         }
 
         // Update travelers if needed
@@ -143,9 +157,18 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
             setPassengers(newPassengers);
         }
 
+        // Update location selections if needed
+        if (pickupLocationFromUrl) {
+            setSelectedPickupLocation(pickupLocationFromUrl);
+        }
+
+        if (departureLocationFromUrl && departureLocations.includes(departureLocationFromUrl)) {
+            setSelectedDepartureLocation(departureLocationFromUrl);
+        }
+
         // Force date picker to rerender with new dates
         setDatePickerKey(prev => prev + 1);
-    }, [urlSearchParams]);
+    }, [urlSearchParams, departureLocations]);
 
     // Get formatted dates for calculations
     const formattedDates = {
@@ -156,15 +179,18 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
     // Total travelers count
     const totalTravelers = passengers.adults + passengers.children + passengers.infants;
 
-    // Function to update URL params
+    // Function to update URL params - common handler for both desktop and mobile
     const updateUrlParams = (params: Record<string, string | number>) => {
         // Get current URL to preserve all information (including hash)
         const url = new URL(window.location.href);
 
         // Update only the new parameters
         Object.entries(params).forEach(([key, value]) => {
-            if (value !== undefined && value !== null) {
+            if (value !== undefined && value !== null && value !== '') {
                 url.searchParams.set(key, value.toString());
+            } else if (value === '') {
+                // Remove empty params
+                url.searchParams.delete(key);
             }
         });
 
@@ -182,18 +208,15 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
             returnDate: returnDate || internalDates.returnDate,
         });
 
-        // Only update URL params (which causes re-renders) when both dates are selected
-        if (returnDate) {
-            // Format dates for URL
-            const formattedDepartureDate = formatToISODate(departureDate);
-            const formattedReturnDate = formatToISODate(returnDate);
+        // Update URL params
+        const formattedDepartureDate = formatToISODate(departureDate);
+        const formattedReturnDate = formatToISODate(returnDate || internalDates.returnDate);
 
-            // Update URL directly
-            updateUrlParams({
-                departureDate: formattedDepartureDate,
-                returnDate: formattedReturnDate,
-            });
-        }
+        // Update URL directly
+        updateUrlParams({
+            departureDate: formattedDepartureDate,
+            returnDate: formattedReturnDate,
+        });
     };
 
     // Handle passengers change
@@ -205,6 +228,26 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
             adults: newPassengers.adults,
             children: newPassengers.children,
             infants: newPassengers.infants
+        });
+    };
+
+    // Handle pickup location change
+    const handlePickupLocationChange = (location: string) => {
+        setSelectedPickupLocation(location);
+
+        // Update URL params to sync changes
+        updateUrlParams({
+            pickupLocation: location
+        });
+    };
+
+    // Handle departure location change
+    const handleDepartureLocationChange = (location: string) => {
+        setSelectedDepartureLocation(location);
+
+        // Update URL params to sync changes
+        updateUrlParams({
+            departureLocation: location
         });
     };
 
@@ -250,8 +293,36 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
     };
 
     // Toggle dropdown for travelers
-    const toggleDropdown = () => {
-        setIsDropdownOpen(!isDropdownOpen);
+    const togglePassengersDropdown = () => {
+        setIsPassengersDropdownOpen(!isPassengersDropdownOpen);
+
+        // Close other dropdowns when opening this one
+        if (!isPassengersDropdownOpen) {
+            setIsDepartureDropdownOpen(false);
+            setIsPickupDropdownOpen(false);
+        }
+    };
+
+    // Toggle dropdown for departure locations
+    const toggleDepartureDropdown = () => {
+        setIsDepartureDropdownOpen(!isDepartureDropdownOpen);
+
+        // Close other dropdowns when opening this one
+        if (!isDepartureDropdownOpen) {
+            setIsPassengersDropdownOpen(false);
+            setIsPickupDropdownOpen(false);
+        }
+    };
+
+    // Toggle dropdown for pickup locations
+    const togglePickupDropdown = () => {
+        setIsPickupDropdownOpen(!isPickupDropdownOpen);
+
+        // Close other dropdowns when opening this one
+        if (!isPickupDropdownOpen) {
+            setIsPassengersDropdownOpen(false);
+            setIsDepartureDropdownOpen(false);
+        }
     };
 
     // Handle validation and opening booking modal
@@ -262,18 +333,19 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
             return;
         }
 
+        // Make sure URL parameters are up to date
+        updateUrlParams({
+            departureDate: formatToISODate(internalDates.departureDate),
+            returnDate: formatToISODate(internalDates.returnDate),
+            adults: passengers.adults,
+            children: passengers.children,
+            infants: passengers.infants,
+            pickupLocation: selectedPickupLocation,
+            departureLocation: selectedDepartureLocation
+        });
+
         // Open booking modal
         setIsBookingModalOpen(true);
-    };
-
-    // Handle pickup location change
-    const handlePickupLocationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        setSelectedPickupLocation(e.target.value);
-    };
-
-    // Handle departure location change
-    const handleDepartureLocationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        setSelectedDepartureLocation(e.target.value);
     };
 
     // Handle validation error (for mobile nav)
@@ -325,60 +397,39 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
                             endPlaceholder="Ngày về"
                         />
 
-                        {/* Standard passenger selector */}
+                        {/* Standard passenger selector - Updated with proper toggle */}
                         <PassengersSelect
                             passengers={passengers}
                             onChange={handlePassengersChange}
                             label="Số khách"
-                            isOpen={isDropdownOpen}
-                            onToggle={toggleDropdown}
+                            isOpen={isPassengersDropdownOpen}
+                            onToggle={togglePassengersDropdown}
                         />
 
-                        {/* Location selector */}
+                        {/* Location selector - Updated with proper toggle */}
                         {departureLocations.length > 1 && (
-                            <div className="relative">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Điểm khởi hành
-                                </label>
-                                <select
-                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm appearance-none bg-white"
-                                    value={selectedDepartureLocation}
-                                    onChange={handleDepartureLocationChange}
-                                >
-                                    {departureLocations.map(location => (
-                                        <option key={location} value={location}>{location}</option>
-                                    ))}
-                                </select>
-                                <div className="absolute inset-y-0 right-0 bottom-0 flex items-center pr-3 pointer-events-none">
-                                    <svg className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                    </svg>
-                                </div>
-                            </div>
+                            <PickupLocationsSelect
+                                locations={departureLocations}
+                                selectedLocation={selectedDepartureLocation}
+                                onChange={handleDepartureLocationChange}
+                                label="Điểm khởi hành"
+                                placeholder="Chọn điểm khởi hành"
+                                isOpen={isDepartureDropdownOpen}
+                                onToggle={toggleDepartureDropdown}
+                            />
                         )}
 
-                        {/* Pickup location selector */}
+                        {/* Pickup location selector - Updated with proper toggle */}
                         {pickupLocations.length > 0 && (
-                            <div className="relative">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Điểm đón khách
-                                </label>
-                                <select
-                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm appearance-none bg-white"
-                                    value={selectedPickupLocation}
-                                    onChange={handlePickupLocationChange}
-                                >
-                                    <option value="">Chọn địa điểm đón</option>
-                                    {pickupLocations.map(location => (
-                                        <option key={location} value={location}>{location}</option>
-                                    ))}
-                                </select>
-                                <div className="absolute inset-y-0 right-0 bottom-0 flex items-center pr-3 pointer-events-none">
-                                    <svg className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                    </svg>
-                                </div>
-                            </div>
+                            <PickupLocationsSelect
+                                locations={pickupLocations}
+                                selectedLocation={selectedPickupLocation}
+                                onChange={handlePickupLocationChange}
+                                label="Điểm đón khách"
+                                placeholder="Chọn điểm đón"
+                                isOpen={isPickupDropdownOpen}
+                                onToggle={togglePickupDropdown}
+                            />
                         )}
                     </div>
 
@@ -486,9 +537,12 @@ const TourBookingForm: React.FC<TourBookingFormProps> = ({
                     price={price}
                     discount={discount}
                     pickupLocations={pickupLocations}
+                    departureLocations={departureLocations.length > 1 ? departureLocations : undefined}
                     selectedPickupLocation={selectedPickupLocation}
                     onOpenBookingModal={handleBookNow}
                     onValidationError={handleValidationError}
+                    duration={duration}
+                    updateUrlParams={updateUrlParams}
                 />
             </div>
 

@@ -206,7 +206,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
         <PassengersSelect
           passengers={passengers}
           onChange={setPassengers}
-          label="Hành khách"
+          label="Số khách"
           isMobileView={isMobileView}
           isOpen={openDropdown === 'flightPassengers'}
           onToggle={() => toggleDropdown('flightPassengers')}
