@@ -21,62 +21,84 @@ const HotelFilterPanelSkeleton: React.FC = () => {
             </div>
 
             {/* Filter sections */}
-            <div className="p-4 space-y-6">
-                {/* Accommodation Type Filter skeleton */}
-                <div className="space-y-3">
-                    <div className="h-5 w-32 bg-gray-300 rounded"></div>
-                    <div className="grid grid-cols-2 gap-2">
-                        {[...Array(4)].map((_, i) => (
-                            <div key={i} className="h-8 bg-gray-200 rounded-lg"></div>
-                        ))}
+            <div className="p-4 space-y-4">
+                {/* Accommodation Type Filter Section Skeleton */}
+                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                    <div className="p-3 bg-gray-50 flex justify-between items-center">
+                        <div className="h-5 w-32 bg-gray-300 rounded"></div>
+                        <div className="h-4 w-4 bg-gray-300 rounded"></div>
                     </div>
-                </div>
-
-                {/* Star Rating Filter skeleton */}
-                <div className="space-y-3">
-                    <div className="h-5 w-20 bg-gray-300 rounded"></div>
-                    <div className="flex space-x-2">
-                        {[...Array(5)].map((_, i) => (
-                            <div key={i} className="h-8 w-8 bg-gray-200 rounded flex items-center justify-center">
-                                <div className="h-4 w-4 bg-gray-300 rounded-full"></div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Price Range Filter skeleton */}
-                <div className="space-y-3">
-                    <div className="flex justify-between items-center">
-                        <div className="h-5 w-24 bg-gray-300 rounded"></div>
-                        <div className="h-5 w-12 bg-gray-200 rounded"></div>
-                    </div>
-                    <div className="px-2">
-                        <div className="h-4 w-full bg-gray-200 rounded-full"></div>
-                        <div className="flex justify-between mt-2">
-                            <div className="h-4 w-20 bg-gray-200 rounded"></div>
-                            <div className="h-4 w-20 bg-gray-200 rounded"></div>
+                    <div className="p-3">
+                        <div className="flex flex-wrap gap-2">
+                            {[...Array(6)].map((_, i) => (
+                                <div key={i} className="h-8 w-20 bg-gray-200 rounded-lg"></div>
+                            ))}
                         </div>
                     </div>
                 </div>
 
-                {/* Amenities Filter skeleton */}
-                <div className="space-y-3">
-                    <div className="h-5 w-20 bg-gray-300 rounded"></div>
-                    <div className="space-y-2 max-h-48 overflow-auto custom-scrollbar">
-                        {[...Array(6)].map((_, i) => (
-                            <div key={i} className="flex items-center gap-2">
-                                <div className="h-4 w-4 bg-gray-300 rounded"></div>
-                                <div className="h-4 w-36 bg-gray-200 rounded"></div>
+                {/* Star Rating Filter Section Skeleton */}
+                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                    <div className="p-3 bg-gray-50 flex justify-between items-center">
+                        <div className="h-5 w-20 bg-gray-300 rounded"></div>
+                        <div className="h-4 w-4 bg-gray-300 rounded"></div>
+                    </div>
+                    <div className="p-3">
+                        <div className="flex space-x-2">
+                            {[...Array(5)].map((_, i) => (
+                                <div key={i} className="h-8 w-8 bg-gray-200 rounded-md"></div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Price Range Filter Section Skeleton */}
+                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                    <div className="p-3 bg-gray-50 flex justify-between items-center">
+                        <div className="h-5 w-24 bg-gray-300 rounded"></div>
+                        <div className="h-4 w-4 bg-gray-300 rounded"></div>
+                    </div>
+                    <div className="p-3">
+                        <div className="flex justify-between items-center mb-3">
+                            <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                            <div className="h-4 w-12 bg-gray-200 rounded"></div>
+                        </div>
+                        <div className="px-2">
+                            <div className="h-4 w-full bg-gray-200 rounded-full"></div>
+                            <div className="flex justify-between mt-2">
+                                <div className="h-4 w-20 bg-gray-200 rounded"></div>
+                                <div className="h-4 w-20 bg-gray-200 rounded"></div>
                             </div>
-                        ))}
-                        <div className="mt-2 h-6 w-full flex justify-center">
-                            <div className="h-5 w-24 bg-gray-200 rounded"></div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Amenities Filter Section Skeleton */}
+                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                    <div className="p-3 bg-gray-50 flex justify-between items-center">
+                        <div className="h-5 w-20 bg-gray-300 rounded"></div>
+                        <div className="h-4 w-4 bg-gray-300 rounded"></div>
+                    </div>
+                    <div className="p-3">
+                        <div className="space-y-2">
+                            <div className="flex justify-between items-center mb-2">
+                                <div className="h-8 w-full bg-gray-200 rounded"></div>
+                            </div>
+                            <div className="space-y-2">
+                                {[...Array(4)].map((_, i) => (
+                                    <div key={i} className="flex items-center gap-2">
+                                        <div className="h-4 w-4 bg-gray-300 rounded"></div>
+                                        <div className="h-4 w-36 bg-gray-200 rounded"></div>
+                                    </div>
+                                ))}
+                                <div className="mt-2 h-5 w-24 bg-gray-200 rounded mx-auto"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Apply filter button - only shown in mobile version */}
-                <div className="h-10 w-full bg-gray-300 rounded-lg"></div>
+                <div className="h-10 w-full bg-gray-300 rounded-lg mt-4"></div>
             </div>
         </motion.div>
     );

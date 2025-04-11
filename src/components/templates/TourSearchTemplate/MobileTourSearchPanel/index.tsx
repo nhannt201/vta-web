@@ -98,8 +98,8 @@ const MobileTourSearchPanel: React.FC<MobileTourSearchPanelProps> = ({
                             onChange={handleDateChange}
                             minDate={new Date()}
                             maxDate={addMonths(new Date(), 12)}
-                            startPlaceholder="Ngày bắt đầu"
-                            endPlaceholder="Ngày kết thúc"
+                            startPlaceholder="Ngày đi"
+                            endPlaceholder="Ngày về"
                         />
                     </div>
 
@@ -108,7 +108,7 @@ const MobileTourSearchPanel: React.FC<MobileTourSearchPanelProps> = ({
                         <TravelersSelect
                             travelers={searchParams.travelers}
                             onChange={handleTravelersChange}
-                            label="Du khách"
+                            label="Số khách"
                             isMobileView={true}
                             isOpen={openDropdown === 'travelers'}
                             onToggle={() => toggleDropdown('travelers')}

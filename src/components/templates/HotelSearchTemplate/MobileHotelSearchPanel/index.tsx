@@ -70,7 +70,7 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
             id="mobile-location"
             value={searchTerm}
             onChange={value => setSearchTerm(value)}
-            placeholder="Thành phố, địa điểm hoặc tên khách sạn"
+            placeholder="Bạn muốn đi đến đâu?"
             labelText="Điểm đến, loại hình lưu trú"
           />
         </div>
@@ -99,7 +99,7 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
             maxRooms={5}
             maxGuests={10}
             minGuests={1}
-            labelText="Số phòng & Khách"
+            labelText="Số phòng & khách"
           />
         </div>
       </div>

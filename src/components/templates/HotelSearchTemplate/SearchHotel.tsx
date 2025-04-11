@@ -65,7 +65,18 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
       type: filters.type,
       ...searchParamsState
     });
+  };
 
+  // Popular hotel destinations in Vietnam
+  const popularDestinations = [
+    "Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Nha Trang",
+    "Đà Lạt", "Phú Quốc", "Hội An", "Huế",
+    "Vũng Tàu", "Sapa", "Hạ Long"
+  ];
+
+  // Handle popular destination click
+  const handleDestinationClick = (destination: string) => {
+    setSearchTerm(destination);
   };
 
   // Only horizontal layout
@@ -83,7 +94,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
             onChange={value => {
               setSearchTerm(value);
             }}
-            placeholder="Thành phố, địa điểm hoặc tên khách sạn"
+            placeholder="Bạn muốn đi đến đâu?"
             labelText="Điểm đến, loại hình lưu trú"
           />
         </div>
@@ -112,7 +123,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
             maxRooms={5}
             maxGuests={10}
             minGuests={1}
-            labelText="Số phòng & Khách"
+            labelText="Số phòng & khách"
           />
         </div>
 
@@ -127,6 +138,22 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
           </button>
         </div>
       </form>
+
+      {/* Popular destinations */}
+      <div className="mt-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-medium text-gray-700 whitespace-nowrap">Điểm đến phổ biến:</p>
+          {popularDestinations.map((destination) => (
+            <button
+              key={destination}
+              onClick={() => handleDestinationClick(destination)}
+              className="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm rounded-full transition-colors"
+            >
+              {destination}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,8 +1,10 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
-import PriceRangeSlider from '@/components/atoms/PriceRangeSlider';
+import React, { useEffect, useRef, useState } from 'react';
 import StarRangeFilter from '@/components/atoms/StarRangeFilter';
-import { formatCurrency } from '@/utils/formatCurrency';
+import FilterSection from '@/components/atoms/FilterSection';
+import TagFilterGroup from '@/components/atoms/TagFilterGroup';
+import PriceRangeFilter from '@/components/atoms/PriceRangeFilter';
+import DurationFilter from '@/components/atoms/DurationFilter';
 
 // Tour types and transportation types for filters
 export const tourTypes = [
@@ -26,6 +28,14 @@ export const transportationTypes = [
     'Đi bộ',
 ];
 
+// Duration options for tours
+export const durationOptions = [
+    { label: 'Tất cả', value: null },
+    { label: '1 ngày', value: 1 },
+    { label: '2-3', value: 2 },
+    { label: '4-7', value: 4 },
+    { label: '7+', value: 7 },
+];
 
 // Define the filter values interface specific to tours
 export interface TourFilterValues {
@@ -100,7 +110,6 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
         });
     };
 
-
     // Handle tour type filter
     const handleTourTypeFilter = (type: string) => {
         setFilters(prevFilters => {
@@ -154,8 +163,7 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
     };
 
     // Add reset price range functionality
-    const resetPriceRange = (e: React.MouseEvent) => {
-        e.stopPropagation();
+    const resetPriceRange = () => {
         setFilters(prevFilters => ({
             ...prevFilters,
             priceRange: [minPrice, maxPrice],
@@ -195,110 +203,75 @@ const TourFilterPanel: React.FC<TourFilterPanelProps> = ({
 
             {/* Filter content - always expanded on mobile, toggles on desktop */}
             <div
-                className={`overflow-hidden transition-all duration-300 ${isMobileView ? 'max-h-[2000px]' : // Always expanded in mobile view
-                    isOpen ? 'max-h-[2000px]' : 'max-h-0 lg:max-h-[2000px]' // Toggle behavior for desktop
+                className={`overflow-hidden transition-all duration-300 ${isMobileView
+                    ? 'max-h-[2000px]'
+                    : isOpen ? 'max-h-[2000px]' : 'max-h-0 lg:max-h-[2000px]'
                     }`}
             >
-                <div className="p-4 space-y-6 custom-scrollbar">
-                    {/* Tour type filter - First filter to choose the type of experience */}
-                    <div className="filter-section">
-                        <h3 className="text-sm font-medium mb-3 text-gray-700">Loại tour</h3>
-                        <div className="grid grid-cols-2 gap-2">
-                            {tourTypes.map(type => (
-                                <button
-                                    key={type}
-                                    onClick={() => handleTourTypeFilter(type)}
-                                    className={`flex items-center px-2.5 py-1.5 rounded-lg border text-xs ${filters.tourTypes.includes(type)
-                                        ? 'bg-blue-50 border-blue-500 text-blue-700'
-                                        : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-                                        }`}
-                                >
-                                    {type}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                <div className="p-4 space-y-4 custom-scrollbar">
+                    {/* Tour type filter - Using reusable components */}
+                    <FilterSection
+                        title="Loại tour"
+                        badgeCount={filters.tourTypes.length}
+                    >
+                        <TagFilterGroup
+                            options={tourTypes}
+                            selectedOptions={filters.tourTypes}
+                            onChange={handleTourTypeFilter}
+                        />
+                    </FilterSection>
 
-                    {/* Transportation type filter - Second to choose how to travel */}
-                    <div className="filter-section">
-                        <h3 className="text-sm font-medium mb-3 text-gray-700">Phương tiện di chuyển</h3>
-                        <div className="grid grid-cols-2 gap-2">
-                            {transportationTypes.map(type => (
-                                <button
-                                    key={type}
-                                    onClick={() => handleTransportationTypeFilter(type)}
-                                    className={`flex items-center px-2.5 py-1.5 rounded-lg border text-xs ${filters.transportationTypes.includes(type)
-                                        ? 'bg-blue-50 border-blue-500 text-blue-700'
-                                        : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-                                        }`}
-                                >
-                                    {type}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                    {/* Transportation type filter */}
+                    <FilterSection
+                        title="Phương tiện di chuyển"
+                        badgeCount={filters.transportationTypes.length}
+                    >
+                        <TagFilterGroup
+                            options={transportationTypes}
+                            selectedOptions={filters.transportationTypes}
+                            onChange={handleTransportationTypeFilter}
+                        />
+                    </FilterSection>
 
-                    {/* Duration filter - Third for time commitment */}
-                    <div className="filter-section">
-                        <h3 className="text-sm font-medium mb-3 text-gray-700">Thời gian tour</h3>
-                        <div className="inline-flex flex-wrap items-center gap-1.5 border border-gray-200 rounded-lg p-1 bg-gray-50">
-                            {[
-                                { label: 'Tất cả', value: null },
-                                { label: '1 ngày', value: 1 },
-                                { label: '2-3', value: 2 },
-                                { label: '4-7', value: 4 },
-                                { label: '7+', value: 7 },
-                            ].map(option => (
-                                <button
-                                    key={option.label}
-                                    onClick={() => handleDurationFilter(option.value)}
-                                    className={`px-2 py-1 text-xs font-medium rounded ${filters.duration === option.value
-                                        ? 'bg-blue-600 text-white shadow-sm'
-                                        : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
-                                        }`}
-                                >
-                                    {option.label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                    {/* Duration filter */}
+                    <FilterSection
+                        title="Thời gian tour"
+                        badgeCount={filters.duration !== null ? 1 : 0}
+                    >
+                        <DurationFilter
+                            options={durationOptions}
+                            value={filters.duration}
+                            onChange={handleDurationFilter}
+                        />
+                    </FilterSection>
 
-                    {/* Star rating filter - Fourth for quality assessment */}
-                    <div className="filter-section">
-                        <h3 className="text-sm font-medium mb-3 text-gray-700">Xếp hạng tour</h3>
+                    {/* Star rating filter */}
+                    <FilterSection
+                        title="Xếp hạng tour"
+                        badgeCount={filters.stars.length}
+                    >
                         <StarRangeFilter
                             selectedStars={filters.stars}
                             onChange={handleStarFilter}
                             maxStars={5}
                             minStars={1}
                         />
-                    </div>
+                    </FilterSection>
 
-                    {/* Price range filter - Last filter as it's often the final decision factor */}
-                    <div className="filter-section">
-                        <div className="flex justify-between items-center mb-3">
-                            <h3 className="text-sm font-medium text-gray-700">Khoảng giá</h3>
-                            <button
-                                onClick={resetPriceRange}
-                                className="text-sm text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
-                                title="Đặt lại khoảng giá"
-                            >
-                                Đặt lại
-                            </button>
-                        </div>
-                        <div className="px-2">
-                            <PriceRangeSlider
-                                min={minPrice}
-                                max={maxPrice}
-                                value={filters.priceRange}
-                                onChange={handlePriceRangeChange}
-                            />
-                            <div className="flex justify-between text-sm mt-1">
-                                <span>{formatCurrency(filters.priceRange[0])}</span>
-                                <span>{formatCurrency(filters.priceRange[1])}</span>
-                            </div>
-                        </div>
-                    </div>
+                    {/* Price range filter */}
+                    <FilterSection
+                        title="Khoảng giá"
+                        badgeCount={(filters.priceRange[0] !== minPrice ||
+                            filters.priceRange[1] !== maxPrice) ? 1 : 0}
+                    >
+                        <PriceRangeFilter
+                            value={filters.priceRange}
+                            onChange={handlePriceRangeChange}
+                            min={minPrice}
+                            max={maxPrice}
+                            onReset={resetPriceRange}
+                        />
+                    </FilterSection>
 
                     {/* Apply button if needed */}
                     {showApplyButton && onApply && (

@@ -33,6 +33,17 @@ const SearchTourSkeleton: React.FC = () => {
                     <div className="w-full md:w-[100px] h-[46px] bg-gray-300 rounded-lg"></div>
                 </div>
             </div>
+
+            {/* Popular destinations skeleton */}
+            <div className="mt-5">
+                <div className="flex flex-wrap items-center gap-2">
+                    <div className="h-5 w-40 bg-gray-200 rounded"></div>
+                    {/* Destination buttons skeletons */}
+                    {[...Array(8)].map((_, i) => (
+                        <div key={i} className="h-8 w-16 md:w-20 bg-gray-200 rounded-full"></div>
+                    ))}
+                </div>
+            </div>
         </motion.div>
     );
 };

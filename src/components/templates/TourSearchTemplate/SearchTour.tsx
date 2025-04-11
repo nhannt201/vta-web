@@ -104,6 +104,18 @@ const SearchTour: React.FC<SearchTourProps> = ({
         applySearch,
     ]);
 
+    // Popular destinations in Vietnam
+    const popularDestinations = [
+        "Hà Nội", "Hạ Long Bay", "Đà Nẵng", "Hội An",
+        "Huế", "Nha Trang", "Đà Lạt", "Phú Quốc",
+        "Sapa", "Mũi Né", "Hồ Chí Minh"
+    ];
+
+    // Handle popular destination click
+    const handleDestinationClick = (destination: string) => {
+        setLocalSearchTerm(destination);
+    };
+
     return (
         <div className="w-full">
             <form
@@ -130,8 +142,8 @@ const SearchTour: React.FC<SearchTourProps> = ({
                         onChange={handleDateChange}
                         minDate={new Date()}
                         maxDate={addMonths(new Date(), 12)}
-                        startPlaceholder="Ngày bắt đầu"
-                        endPlaceholder="Ngày kết thúc"
+                        startPlaceholder="Ngày đi"
+                        endPlaceholder="Ngày về"
                     />
                 </div>
 
@@ -140,10 +152,10 @@ const SearchTour: React.FC<SearchTourProps> = ({
                     <TravelersSelect
                         travelers={localSearchParams.travelers}
                         onChange={handleTravelersChange}
-                        label="Du khách"
+                        label="Số khách"
                         isOpen={openDropdown === 'travelers'}
                         onToggle={() => toggleDropdown('travelers')}
-                        maxTravelers={20}
+                        maxTravelers={50}
                     />
                 </div>
 
@@ -158,6 +170,22 @@ const SearchTour: React.FC<SearchTourProps> = ({
                     </button>
                 </div>
             </form>
+
+            {/* Popular destinations */}
+            <div className="mt-5">
+                <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-medium text-gray-700 whitespace-nowrap">Điểm đến phổ biến:</p>
+                    {popularDestinations.map((destination) => (
+                        <button
+                            key={destination}
+                            onClick={() => handleDestinationClick(destination)}
+                            className="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm rounded-full transition-colors"
+                        >
+                            {destination}
+                        </button>
+                    ))}
+                </div>
+            </div>
         </div>
     );
 };
