@@ -237,7 +237,7 @@ export const mainNavItems: NavItem[] = [
   },
   {
     title: 'Vé máy bay',
-    href: '/dat-ve-may-bay',
+    href: '/ve-may-bay',
     type: 'flight',
   },
   {

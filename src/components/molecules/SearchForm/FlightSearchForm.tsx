@@ -104,7 +104,6 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
 
     // Prepare flight search as URL search params
     const searchParams = new URLSearchParams();
-    searchParams.set('searchType', 'flight');
     searchParams.set('tripType', tripType);
     searchParams.set('origin', originCode);
     searchParams.set('destination', destinationCode);

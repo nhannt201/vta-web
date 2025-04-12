@@ -318,6 +318,7 @@ const FlightSearchTemplate = () => {
                                     filters={filters}
                                     setFilters={setFilters}
                                     allAirlines={allAirlines}
+                                    airlines={flightMockData.ListAirline || []} // Pass airlines data for full names
                                     minPrice={minPrice}
                                     maxPrice={maxPrice}
                                     activeFilterCount={activeFilterCount}
@@ -345,6 +346,9 @@ const FlightSearchTemplate = () => {
                                 <Suspense fallback={<FlightListSkeleton />}>
                                     <FlightList
                                         flights={filteredFlights}
+                                        airlines={flightMockData.ListAirline || []}
+                                        listAircraft={flightMockData.ListAircraft || []}
+                                        geoCodeList={flightMockData.ListGeoCode || []}
                                     />
                                 </Suspense>
                             ) : (

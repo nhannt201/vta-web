@@ -3,14 +3,15 @@ import React from 'react';
 import FilterSection from '@/components/atoms/FilterSection';
 import TagFilterGroupObject from '@/components/atoms/TagFilterGroup/TagFilterGroupObject';
 import PriceRangeSlider from '@/components/atoms/PriceRangeSlider';
-import { formatCurrency } from '@/utils/formatCurrency';
 import { AdjustmentsHorizontalIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { FlightFilterValues } from './index';
+import { Airline } from '@/types/flight';
 
 interface FlightFilterPanelProps {
     filters: FlightFilterValues;
     setFilters: React.Dispatch<React.SetStateAction<FlightFilterValues>>;
     allAirlines: string[];
+    airlines: Airline[]; // Add airlines prop to get full names
     minPrice: number;
     maxPrice: number;
     activeFilterCount: number;
@@ -21,6 +22,7 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
     filters,
     setFilters,
     allAirlines,
+    airlines = [],
     minPrice,
     maxPrice,
     activeFilterCount,
@@ -37,6 +39,12 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                 airlines: newAirlines
             };
         });
+    };
+
+    // Helper function to get airline full name
+    const getAirlineName = (airlineCode: string): string => {
+        const airline = airlines.find(a => a.Code === airlineCode);
+        return airline ? airline.Name : airlineCode;
     };
 
     // Price range filter change handler
@@ -125,7 +133,6 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                     max={maxPrice}
                     value={filters.priceRange}
                     onChange={handlePriceRangeChange}
-                // formatValue={(value) => formatCurrency(value)}
                 />
             </FilterSection>
 
@@ -142,12 +149,14 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                                 className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                             />
                             <label htmlFor={`airline-${airline}`} className="ml-2 block text-sm text-gray-700">
-                                {airline}
+                                {getAirlineName(airline)}
                             </label>
                         </div>
                     ))}
                 </div>
-            </FilterSection>            {/* Departure time filter */}
+            </FilterSection>
+
+            {/* Departure time filter */}
             <FilterSection title="Giờ khởi hành">
                 <TagFilterGroupObject
                     options={[
@@ -159,7 +168,9 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                     selectedValues={filters.departureTime}
                     onChange={handleDepartureTimeChange}
                 />
-            </FilterSection>            {/* Arrival time filter */}
+            </FilterSection>
+
+            {/* Arrival time filter */}
             <FilterSection title="Giờ đến">
                 <TagFilterGroupObject
                     options={[
