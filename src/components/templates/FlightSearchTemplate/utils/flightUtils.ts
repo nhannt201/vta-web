@@ -36,3 +36,32 @@ export const formatDuration = (durationFormat: string): string => {
 export const getAirlineLogo = (code: string, airlineImageMap: Record<string, string>): string | undefined => {
   return airlineImageMap[code] || undefined;
 };
+
+/**
+ * Get formatted cabin information
+ */
+export const getCabinInfo = (cabin: string, classCode: string): string => {
+  if (cabin && cabin.trim()) {
+    return cabin; // Return actual cabin name if available
+  }
+  
+  // Fall back to class code if no cabin name
+  const classMap: Record<string, string> = {
+    'E': 'Phổ thông (Economy)',
+    'B': 'Thương gia (Business)',
+    'F': 'Hạng nhất (First)',
+    'P': 'Phổ thông đặc biệt (Premium Economy)',
+    'R': 'Phổ thông linh hoạt (Economy Flex)'
+  };
+  
+  return classMap[classCode] || `Hạng ${classCode}`;
+};
+
+/**
+ * Helper function to extract baggage weight in a short format
+ */
+export const extractBaggageWeight = (baggageInfo: string): string => {
+  // Extract just the weight information (e.g., "7kg" from "Hành lý xách tay 7kg")
+  const weightMatch = baggageInfo.match(/(\d+)\s*kg/i);
+  return weightMatch ? weightMatch[0] : baggageInfo;
+};
