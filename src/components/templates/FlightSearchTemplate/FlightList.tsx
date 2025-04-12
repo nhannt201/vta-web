@@ -115,7 +115,6 @@ const FlightList: React.FC<FlightListProps> = ({
                                             {flight.ListSegment && flight.ListSegment.length > 1 && (
                                                 <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-blue-600 rounded-full"></div>
                                             )}
-                                            <ArrowLongRightIcon className="h-4 w-4 text-blue-600 absolute -right-1 -top-1.5" />
                                         </div>
                                         <div className="text-xs text-gray-600 mt-1 font-medium">
                                             {!flight.ListSegment || flight.ListSegment.length === 1
