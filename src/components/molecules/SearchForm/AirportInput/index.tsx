@@ -547,33 +547,35 @@ const AirportInput: React.FC<AirportInputProps> = ({
           title={`Chọn ${label.toLowerCase()}`}
           height="tall"
         >
-          <div className="p-4 flex flex-col h-full">
-            {/* Search input */}
-            <div className="mb-4 relative">
-              <input
-                type="text"
-                className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder={`Tìm ${placeholder.toLowerCase()}`}
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                autoFocus
-              />
-              {searchTerm && (
-                <button
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                  onClick={() => setSearchTerm('')}
-                >
-                  <XMarkIcon className="h-5 w-5 text-gray-400" />
-                </button>
-              )}
+          <div className="flex flex-col h-full">
+            {/* Fixed search input at the top */}
+            <div className="sticky top-0 z-10 p-4 pb-2 bg-white border-b border-gray-100">
+              <div className="relative">
+                <input
+                  type="text"
+                  className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder={`Tìm ${placeholder.toLowerCase()}`}
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                  autoFocus
+                />
+                {searchTerm && (
+                  <button
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2"
+                    onClick={() => setSearchTerm('')}
+                  >
+                    <XMarkIcon className="h-5 w-5 text-gray-400" />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Results list */}
-            <div className="flex-1 overflow-y-auto pb-4">
+            <div className="flex-1 overflow-y-auto px-4 pb-4">
               {groupedResults.length > 0 ? (
                 groupedResults.map((group, groupIndex) => (
                   <div key={groupIndex} className="mb-3">
-                    <div className="px-2 py-1 bg-gray-100 text-sm font-medium text-gray-700 sticky top-0">
+                    <div className="px-2 py-1 bg-gray-100 text-sm font-medium text-gray-700 sticky top-0 z-5">
                       {group.title}
                     </div>
                     {group.airports.map(airport => {
@@ -610,21 +612,6 @@ const AirportInput: React.FC<AirportInputProps> = ({
                   Không tìm thấy kết quả phù hợp.
                 </div>
               )}
-            </div>
-
-            {/* Use search input button */}
-            <div className="mt-4 p-4 border-t border-gray-200">
-              <button
-                type="button"
-                className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium"
-                onClick={() => {
-                  // Use the current search term as custom input
-                  onChange(searchTerm);
-                  setIsModalOpen(false);
-                }}
-              >
-                Sử dụng &quot;{searchTerm}&quot;
-              </button>
             </div>
           </div>
         </SlideUpModal>
