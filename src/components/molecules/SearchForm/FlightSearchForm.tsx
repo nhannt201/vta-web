@@ -9,10 +9,10 @@ import {
 import Button from '../../atoms/Button';
 import DateRangePicker from '../../molecules/DateRangePicker';
 import { useSearchForm } from './SearchFormContext';
-import { airports } from '@/config/site';
 import { formStyles } from '@/styles/formStyles';
 import AirportInput from './AirportInput';
 import PassengersSelect from '../PassengersSelect';
+import { geocodeData } from './AirportInput/data';
 
 interface FlightSearchFormProps {
   showTripType?: boolean;
@@ -92,24 +92,79 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
-    // Prepare flight search data
-    const searchData = {
-      searchType: 'flight',
-      tripType,
-      origin,
-      destination,
-      departDate: format(departDate, 'yyyy-MM-dd'),
-      returnDate:
-        tripType === 'roundtrip' ? format(returnDate, 'yyyy-MM-dd') : undefined,
-      passengers,
-    };
+    // Get the airport codes from the selected airports
+    const originCode = selectedOriginAirport?.code || '';
+    const destinationCode = selectedDestinationAirport?.code || '';
 
-    router.push(
-      `/flights/search-results?data=${encodeURIComponent(
-        JSON.stringify(searchData),
-      )}`,
-    );
+    // Validate that airports are selected
+    if (!originCode || !destinationCode) {
+      alert('Vui lòng chọn điểm đi và điểm đến');
+      return;
+    }
+
+    // Prepare flight search as URL search params
+    const searchParams = new URLSearchParams();
+    searchParams.set('searchType', 'flight');
+    searchParams.set('tripType', tripType);
+    searchParams.set('origin', originCode);
+    searchParams.set('destination', destinationCode);
+    searchParams.set('departDate', format(departDate, 'yyyy-MM-dd'));
+
+    if (tripType === 'roundtrip') {
+      searchParams.set('returnDate', format(returnDate, 'yyyy-MM-dd'));
+    }
+
+    searchParams.set('adults', passengers.adults.toString());
+    searchParams.set('children', passengers.children.toString());
+    searchParams.set('infants', passengers.infants.toString());
+
+    // Remove originDisplay and destinationDisplay from search params
+    // They are not needed as we have the codes
+
+    // Navigate to flight search results with query parameters
+    router.push(`/ve-may-bay?${searchParams.toString()}`);
   };
+
+  // Set default origin and destination based on geocodeData
+  useEffect(() => {
+    if (!origin && !selectedOriginAirport) {
+      // Find Hanoi (HAN) airport from geocodeData
+      const defaultOrigin = geocodeData[0].datas[0].dataGeoCode.find(
+        airport => airport.code === 'HAN'
+      );
+
+      if (defaultOrigin) {
+        // Use the exact city name and code from data
+        setOrigin(`${defaultOrigin.cityName} (${defaultOrigin.code})`);
+        setSelectedOriginAirport({
+          code: defaultOrigin.code,
+          name: defaultOrigin.cityName, // Just use the city name as provided in data
+          city: defaultOrigin.cityName,
+          country: defaultOrigin.countryName,
+          countryCode: defaultOrigin.countryCode // This field does exist in the data
+        });
+      }
+    }
+
+    if (!destination && !selectedDestinationAirport) {
+      // Find Ho Chi Minh (SGN) airport from geocodeData
+      const defaultDestination = geocodeData[0].datas[0].dataGeoCode.find(
+        airport => airport.code === 'SGN'
+      );
+
+      if (defaultDestination) {
+        // Use the exact city name and code from data
+        setDestination(`${defaultDestination.cityName} (${defaultDestination.code})`);
+        setSelectedDestinationAirport({
+          code: defaultDestination.code,
+          name: defaultDestination.cityName, // Just use the city name as provided in data
+          city: defaultDestination.cityName,
+          country: defaultDestination.countryName,
+          countryCode: defaultDestination.countryCode // This field does exist in the data
+        });
+      }
+    }
+  }, []);
 
   return (
     <form onSubmit={handleSearch} className="flex flex-col space-y-4">
@@ -152,7 +207,6 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           onSelect={airport => setSelectedOriginAirport(airport)}
           placeholder="Thành phố hoặc sân bay"
           label="Điểm đi"
-          airports={airports}
           selectedAirport={selectedOriginAirport}
           filterOutAirport={selectedDestinationAirport}
           isMobileView={isMobileView}
@@ -179,7 +233,6 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           onSelect={airport => setSelectedDestinationAirport(airport)}
           placeholder="Thành phố hoặc sân bay"
           label="Điểm đến"
-          airports={airports}
           selectedAirport={selectedDestinationAirport}
           filterOutAirport={selectedOriginAirport}
           isMobileView={isMobileView}

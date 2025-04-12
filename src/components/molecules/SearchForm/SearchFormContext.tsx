@@ -1,7 +1,15 @@
 'use client';
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { addDays } from 'date-fns';
-import { Airport } from '@/config/site';
+
+// Define our own Airport interface instead of importing from config
+export interface Airport {
+  code: string;
+  name: string;
+  city: string;
+  country: string;
+  countryCode?: string;
+}
 
 interface Passengers {
   adults: number;
@@ -51,7 +59,7 @@ interface SearchFormContextType {
   setOpenDropdown: (dropdown: string | null) => void;
   toggleDropdown: (dropdown: string) => void;
 
-  // Selected location objects
+  // Selected location objects - using our own Airport interface
   selectedOriginAirport: Airport | null;
   setSelectedOriginAirport: (airport: Airport | null) => void;
   selectedDestinationAirport: Airport | null;
@@ -77,8 +85,8 @@ export const SearchFormContextProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
   // Flight search states
   const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
-  const [origin, setOrigin] = useState<string>('TP. Hồ Chí Minh (SGN)');
-  const [destination, setDestination] = useState<string>('Hà Nội (HAN)');
+  const [origin, setOrigin] = useState<string>('');
+  const [destination, setDestination] = useState<string>('');
   const [departDate, setDepartDate] = useState<Date>(new Date());
   const [returnDate, setReturnDate] = useState<Date>(addDays(new Date(), 7));
   const [passengers, setPassengers] = useState<Passengers>({
@@ -109,7 +117,7 @@ export const SearchFormContextProvider: React.FC<{ children: ReactNode }> = ({
   // Dropdown management
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
-  // Store selected airports as objects for better validation
+  // Store selected airports as objects with our own Airport interface
   const [selectedOriginAirport, setSelectedOriginAirport] =
     useState<Airport | null>(null);
   const [selectedDestinationAirport, setSelectedDestinationAirport] =
