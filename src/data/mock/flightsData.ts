@@ -1,4 +1,6 @@
-const flights = {
+import { FlightSearchResponse } from "@/types/flight";
+
+const flightsData: FlightSearchResponse = {
     "FlightType": "domestic",
     "Currency": null,
     "Adt": 1,
@@ -2129,3 +2131,5 @@ const flights = {
     "StatusCode": 200,
     "StatusDes": ""
 }
+
+export default flightsData;
