@@ -9,6 +9,7 @@ import {
   LanguageIcon,
   TagIcon,
   XMarkIcon,
+  CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 import {
   LocationItem,
@@ -27,6 +28,7 @@ interface LocationPickerModalProps {
   onUseCustomValue?: (value: string) => void; // New prop for custom value
   initialValue?: string;
   allowCustomInput?: boolean; // New prop to allow custom input
+  currentSelection?: LocationItem | null; // Add this prop
 }
 
 const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
@@ -36,6 +38,7 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
   onUseCustomValue,
   initialValue = '',
   allowCustomInput = true,
+  currentSelection = null,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<string>('all');
@@ -78,6 +81,7 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
   const handleUseCustomValue = () => {
     if (onUseCustomValue && searchTerm.trim()) {
       onUseCustomValue(searchTerm.trim());
+      onClose();
     }
   };
 
@@ -148,9 +152,50 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
     </>
   );
 
+  // Add a function to render the currently selected item at the top
+  const renderCurrentSelection = () => {
+    if (!currentSelection) return null;
+
+    return (
+      <div className="bg-blue-50 border-b border-blue-100">
+        <div className="px-4 py-2 text-sm font-medium text-blue-700">
+          Lựa chọn hiện tại
+        </div>
+        <div
+          className="flex items-center p-4 hover:bg-blue-100 cursor-pointer"
+          onClick={() => handleSelectItem(currentSelection)}
+        >
+          <div className="mr-3 flex-shrink-0">
+            {getIconForItem(currentSelection)}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-gray-900 truncate flex items-center">
+              {currentSelection.name}
+              <CheckCircleIcon className="ml-2 h-4 w-4 text-blue-600" />
+            </p>
+            <p className="text-xs text-gray-500 truncate">
+              {getTypeLabel(currentSelection.type)}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Modify renderContent to include current selection
   const renderContent = () => {
+    // Add current selection at the top if we're in results tab or all tab
+    const shouldShowCurrentSelection =
+      currentSelection &&
+      (activeTab === 'results' || activeTab === 'all');
+
     if (activeTab === 'results' && searchResults.length > 0) {
-      return renderLocationList(searchResults, 'Kết quả tìm kiếm');
+      return (
+        <>
+          {shouldShowCurrentSelection && renderCurrentSelection()}
+          {renderLocationList(searchResults, 'Kết quả tìm kiếm')}
+        </>
+      );
     }
 
     switch (activeTab) {
@@ -168,6 +213,7 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
         // Show featured/popular items from each category
         return (
           <div className="divide-y divide-gray-200">
+            {shouldShowCurrentSelection && renderCurrentSelection()}
             {renderLocationList(
               categories.slice(0, 2),
               'Thể loại du lịch phổ biến',
@@ -211,6 +257,19 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
               </button>
             )}
           </div>
+
+          {/* Show current selection as a chip if exists and search is empty */}
+          {currentSelection && !searchTerm && (
+            <div className="mt-2 flex">
+              <button
+                className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-medium flex items-center mr-2"
+                onClick={() => setSearchTerm(currentSelection.name)}
+              >
+                {currentSelection.name}
+                <XMarkIcon className="ml-1 h-3 w-3" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Category tabs */}

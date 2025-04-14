@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   MapPinIcon,
   XMarkIcon,
@@ -32,6 +32,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
   const [searchResults, setSearchResults] = useState<LocationItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<LocationItem | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -53,6 +54,25 @@ const LocationInput: React.FC<LocationInputProps> = ({
       window.removeEventListener('resize', checkIfMobile);
     };
   }, []);
+
+  // Find matching location item for current value
+  useEffect(() => {
+    if (value) {
+      // Try to find an exact match for the current value in our location data
+      const exactMatch = getAllLocations().find(
+        item => item.name.toLowerCase() === value.toLowerCase()
+      );
+
+      if (exactMatch) {
+        setSelectedItem(exactMatch);
+      } else {
+        // If no exact match, create a custom location item
+        setSelectedItem(null);
+      }
+    } else {
+      setSelectedItem(null);
+    }
+  }, [value]);
 
   // Handle search when value changes
   useEffect(() => {
@@ -244,12 +264,13 @@ const LocationInput: React.FC<LocationInputProps> = ({
         </div>
       )}
 
-      {/* Mobile modal */}
+      {/* Mobile modal - Pass selectedItem as a prop */}
       <LocationPickerModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSelect={(item) => {
           onChange(item.name);
+          setSelectedItem(item);
           setIsModalOpen(false);
         }}
         onUseCustomValue={(customValue) => {
@@ -258,6 +279,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
         }}
         initialValue={value}
         allowCustomInput={allowCustomInput}
+        currentSelection={selectedItem}
       />
     </div>
   );
