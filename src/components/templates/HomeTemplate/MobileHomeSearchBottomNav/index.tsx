@@ -10,7 +10,6 @@ import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import FlightSearchForm from '@/components/molecules/SearchForm/FlightSearchForm';
 import HotelSearchForm from '@/components/molecules/SearchForm/HotelSearchForm';
 import TourSearchForm from '@/components/molecules/SearchForm/TourSearchForm';
-import { SearchFormContextProvider } from '@/components/molecules/SearchForm/SearchFormContext';
 import useModalStore from '@/store/useModalStore';
 
 const MobileHomeSearchBottomNav: React.FC = () => {
@@ -112,40 +111,38 @@ const MobileHomeSearchBottomNav: React.FC = () => {
       </div>
 
       {/* Search modals */}
-      <SearchFormContextProvider>
-        <SlideUpModal
-          isOpen={activeModal === 'flight'}
-          onClose={closeModal}
-          title="Tìm kiếm vé máy bay"
-          height="auto"
-        >
-          <div className="p-5 pt-2">
-            <FlightSearchForm showTripType />
-          </div>
-        </SlideUpModal>
+      <SlideUpModal
+        isOpen={activeModal === 'flight'}
+        onClose={closeModal}
+        title="Tìm kiếm vé máy bay"
+        height="auto"
+      >
+        <div className="p-5 pt-2">
+          <FlightSearchForm showTripType />
+        </div>
+      </SlideUpModal>
 
-        <SlideUpModal
-          isOpen={activeModal === 'hotel'}
-          onClose={closeModal}
-          title="Tìm khách sạn"
-          height="auto"
-        >
-          <div className="p-5 pt-2">
-            <HotelSearchForm />
-          </div>
-        </SlideUpModal>
+      <SlideUpModal
+        isOpen={activeModal === 'hotel'}
+        onClose={closeModal}
+        title="Tìm khách sạn"
+        height="auto"
+      >
+        <div className="p-5 pt-2">
+          <HotelSearchForm />
+        </div>
+      </SlideUpModal>
 
-        <SlideUpModal
-          isOpen={activeModal === 'tour'}
-          onClose={closeModal}
-          title="Tìm tour du lịch"
-          height="auto"
-        >
-          <div className="p-5 pt-2">
-            <TourSearchForm />
-          </div>
-        </SlideUpModal>
-      </SearchFormContextProvider>
+      <SlideUpModal
+        isOpen={activeModal === 'tour'}
+        onClose={closeModal}
+        title="Tìm tour du lịch"
+        height="auto"
+      >
+        <div className="p-5 pt-2">
+          <TourSearchForm />
+        </div>
+      </SlideUpModal>
     </>
   );
 };

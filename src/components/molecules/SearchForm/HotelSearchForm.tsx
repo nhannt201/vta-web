@@ -1,11 +1,10 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
-import { format } from 'date-fns';
+import { format, addDays } from 'date-fns';
 import { formStyles } from '@/styles/formStyles';
-import { useSearchForm } from './SearchFormContext';
 import LocationInput from '@/components/molecules/LocationInput';
 import Button from '@/components/atoms/Button';
 import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
@@ -13,19 +12,12 @@ import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
 const HotelSearchForm: React.FC = () => {
   const router = useRouter();
 
-  // Use the hook to get state and actions
-  const {
-    hotelLocation,
-    setHotelLocation,
-    checkInDate,
-    setCheckInDate,
-    checkOutDate,
-    setCheckOutDate,
-    rooms,
-    setRooms,
-    guests,
-    setGuests,
-  } = useSearchForm();
+  // Local state management instead of using SearchFormContext
+  const [hotelLocation, setHotelLocation] = useState<string>('');
+  const [checkInDate, setCheckInDate] = useState<Date>(new Date());
+  const [checkOutDate, setCheckOutDate] = useState<Date>(addDays(new Date(), 2));
+  const [rooms, setRooms] = useState<number>(1);
+  const [guests, setGuests] = useState<number>(2);
 
   // Handle date changes
   const handleHotelDateChange = (checkIn: Date, checkOut?: Date) => {

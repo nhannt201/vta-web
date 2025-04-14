@@ -98,12 +98,11 @@ const FlightList: React.FC<FlightListProps> = ({
                                 <div className="hidden md:flex items-center justify-between h-full">
                                     {/* Departure */}
                                     <div className="text-center">
+                                        <div className="font-medium text-sm mt-1">{getLocationName(flight.StartPoint, geoCodeList)}</div>
                                         <div className="text-2xl font-bold text-blue-700">
                                             {formatTime(flight.StartTime)}
                                         </div>
                                         <div className="text-xs text-gray-500">{flight.StartDate}</div>
-                                        <div className="font-medium text-sm mt-1">{getLocationName(flight.StartPoint, geoCodeList)}</div>
-                                        <div className="text-xs text-gray-600">{flight.StartPoint}</div>
                                     </div>
 
                                     {/* Flight path visualization */}
@@ -151,12 +150,11 @@ const FlightList: React.FC<FlightListProps> = ({
 
                                     {/* Arrival */}
                                     <div className="text-center">
+                                        <div className="font-medium text-sm mt-1">{getLocationName(flight.EndPoint, geoCodeList)}</div>
                                         <div className="text-2xl font-bold text-blue-700">
                                             {formatTime(flight.EndTime)}
                                         </div>
                                         <div className="text-xs text-gray-500">{flight.EndDate}</div>
-                                        <div className="font-medium text-sm mt-1">{getLocationName(flight.EndPoint, geoCodeList)}</div>
-                                        <div className="text-xs text-gray-600">{flight.EndPoint}</div>
                                     </div>
                                 </div>                                {/* Mobile view - optimized for small screens */}
                                 <div className="flex md:hidden flex-col h-full w-full">
@@ -166,14 +164,13 @@ const FlightList: React.FC<FlightListProps> = ({
                                     <div className="flex justify-between items-start mb-3">
                                         {/* Departure */}
                                         <div className="text-left w-[45%]">
-                                            <div className="text-xl font-bold text-gray-800">
-                                                {formatTime(flight.StartTime)}
-                                            </div>
                                             <div className="text-sm font-medium text-gray-700 break-words hyphens-auto">
                                                 {getLocationName(flight.StartPoint, geoCodeList)}
                                             </div>
+                                            <div className="text-xl font-bold text-gray-800">
+                                                {formatTime(flight.StartTime)}
+                                            </div>
                                             <div className="text-xs text-gray-500">{flight.StartDate}</div>
-                                            <div className="text-xs text-blue-600 mt-1">{flight.StartPoint}</div>
                                         </div>
 
                                         <div className="flex flex-col items-center justify-center">
@@ -182,14 +179,14 @@ const FlightList: React.FC<FlightListProps> = ({
 
                                         {/* Arrival */}
                                         <div className="text-right w-[45%]">
-                                            <div className="text-xl font-bold text-gray-800">
-                                                {formatTime(flight.EndTime)}
-                                            </div>
                                             <div className="text-sm font-medium text-gray-700 break-words hyphens-auto">
                                                 {getLocationName(flight.EndPoint, geoCodeList)}
                                             </div>
+                                            <div className="text-xl font-bold text-gray-800">
+                                                {formatTime(flight.EndTime)}
+                                            </div>
+
                                             <div className="text-xs text-gray-500">{flight.EndDate}</div>
-                                            <div className="text-xs text-blue-600 mt-1">{flight.EndPoint}</div>
                                         </div>
                                     </div>
 

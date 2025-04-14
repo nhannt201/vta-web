@@ -1,18 +1,32 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { format } from 'date-fns';
+import { format, addDays } from 'date-fns';
 import {
   MagnifyingGlassIcon,
   ArrowsRightLeftIcon,
 } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
 import DateRangePicker from '../../molecules/DateRangePicker';
-import { useSearchForm } from './SearchFormContext';
 import { formStyles } from '@/styles/formStyles';
 import AirportInput from './AirportInput';
 import PassengersSelect from '../PassengersSelect';
 import { geocodeData } from './AirportInput/data';
+
+// Define necessary interfaces
+interface Passengers {
+  adults: number;
+  children: number;
+  infants: number;
+}
+
+interface Airport {
+  code: string;
+  name: string;
+  city: string;
+  country: string;
+  countryCode?: string;
+}
 
 interface FlightSearchFormProps {
   showTripType?: boolean;
@@ -22,26 +36,30 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
   showTripType = false,
 }) => {
   const router = useRouter();
-  const {
-    tripType,
-    setTripType,
-    origin,
-    setOrigin,
-    destination,
-    setDestination,
-    departDate,
-    setDepartDate,
-    returnDate,
-    setReturnDate,
-    passengers,
-    setPassengers,
-    openDropdown,
-    toggleDropdown,
-    selectedOriginAirport,
-    setSelectedOriginAirport,
-    selectedDestinationAirport,
-    setSelectedDestinationAirport,
-  } = useSearchForm();
+
+  // Local state management instead of using SearchFormContext
+  const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
+  const [origin, setOrigin] = useState<string>('');
+  const [destination, setDestination] = useState<string>('');
+  const [departDate, setDepartDate] = useState<Date>(new Date());
+  const [returnDate, setReturnDate] = useState<Date>(addDays(new Date(), 7));
+  const [passengers, setPassengers] = useState<Passengers>({
+    adults: 1,
+    children: 0,
+    infants: 0,
+  });
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [selectedOriginAirport, setSelectedOriginAirport] = useState<Airport | null>(null);
+  const [selectedDestinationAirport, setSelectedDestinationAirport] = useState<Airport | null>(null);
+
+  // Helper function to toggle dropdown state
+  const toggleDropdown = (dropdown: string) => {
+    if (openDropdown === dropdown) {
+      setOpenDropdown(null);
+    } else {
+      setOpenDropdown(dropdown);
+    }
+  };
 
   // State for detecting mobile view
   const [isMobileView, setIsMobileView] = useState(false);

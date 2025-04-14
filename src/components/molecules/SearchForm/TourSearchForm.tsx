@@ -1,29 +1,43 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { format } from 'date-fns';
+import { format, addDays } from 'date-fns';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
 import DateRangePicker from '../../molecules/DateRangePicker';
-import { useSearchForm } from './SearchFormContext';
 import { formStyles } from '@/styles/formStyles';
 import LocationInput from '@/components/molecules/LocationInput';
 import PassengersSelect from '@/components/molecules/PassengersSelect';
 
+// Define passenger interface locally
+interface Passengers {
+  adults: number;
+  children: number;
+  infants: number;
+}
+
 const TourSearchForm: React.FC = () => {
   const router = useRouter();
-  const {
-    tourDestination,
-    setTourDestination,
-    tourStartDate,
-    setTourStartDate,
-    tourEndDate,
-    setTourEndDate,
-    tourPassengers,
-    setTourPassengers,
-    openDropdown,
-    toggleDropdown,
-  } = useSearchForm();
+
+  // Local state management instead of using SearchFormContext
+  const [tourDestination, setTourDestination] = useState<string>('');
+  const [tourStartDate, setTourStartDate] = useState<Date>(new Date());
+  const [tourEndDate, setTourEndDate] = useState<Date>(addDays(new Date(), 5));
+  const [tourPassengers, setTourPassengers] = useState<Passengers>({
+    adults: 1,
+    children: 0,
+    infants: 0,
+  });
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+
+  // Helper function to toggle dropdown state
+  const toggleDropdown = (dropdown: string) => {
+    if (openDropdown === dropdown) {
+      setOpenDropdown(null);
+    } else {
+      setOpenDropdown(dropdown);
+    }
+  };
 
   // State for detecting mobile view
   const [isMobileView, setIsMobileView] = useState(false);
@@ -53,6 +67,12 @@ const TourSearchForm: React.FC = () => {
   // Form submit handler - use URLSearchParams like HotelSearchForm
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
+
+    // Validate input if needed
+    if (!tourDestination.trim()) {
+      alert('Vui lòng nhập điểm đến');
+      return;
+    }
 
     // Calculate total travelers for URL
     const totalTravelers =
@@ -108,6 +128,7 @@ const TourSearchForm: React.FC = () => {
           isMobileView={isMobileView}
           isOpen={openDropdown === 'tourPassengers'}
           onToggle={() => toggleDropdown('tourPassengers')}
+          dropdownId="tourPassengers"
         />
       </div>
 

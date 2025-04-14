@@ -241,14 +241,14 @@ export const mainNavItems: NavItem[] = [
     type: 'flight',
   },
   {
-    title: 'Tour du lịch',
-    href: '/tour-du-lich',
-    type: 'tour',
-  },
-  {
     title: 'Khách sạn',
     href: '/khach-san',
     type: 'hotel',
+  },
+  {
+    title: 'Tour du lịch',
+    href: '/tour-du-lich',
+    type: 'tour',
   },
   {
     title: 'Khuyến mãi',

@@ -6,7 +6,6 @@ import {
   BuildingOfficeIcon,
   GlobeAsiaAustraliaIcon,
 } from '@heroicons/react/24/outline';
-import { SearchFormContextProvider } from './SearchFormContext';
 import FlyingMask from '../../molecules/FlyingMask';
 
 import FlightSearchForm from './FlightSearchForm';
@@ -151,87 +150,85 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
         </>
       )}
 
-      <SearchFormContextProvider>
-        <motion.div
-          className="bg-white rounded-xl shadow-xl p-3 sm:p-4 md:p-6 w-full max-w-5xl mx-auto relative z-[20]"
-          initial={{ y: 50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-          onClick={handleDropdownClick}
-        >
-          {/* Search Type Tabs */}
-          <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-4 sm:mb-5">
-            {/* Flight Tab */}
-            <button
-              className={getTabClass('flight')}
-              onClick={() => handleTabChange('flight')}
-            >
-              <div className="flex items-center justify-center">
-                <PaperAirplaneIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
-                Vé máy bay
-              </div>
-              {searchType !== 'flight' && (
-                <div
-                  className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
-                  w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
-                ></div>
-              )}
-            </button>
+      <motion.div
+        className="bg-white rounded-xl shadow-xl p-3 sm:p-4 md:p-6 w-full max-w-5xl mx-auto relative z-[20]"
+        initial={{ y: 50, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.2, duration: 0.5 }}
+        onClick={handleDropdownClick}
+      >
+        {/* Search Type Tabs */}
+        <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-4 sm:mb-5">
+          {/* Flight Tab */}
+          <button
+            className={getTabClass('flight')}
+            onClick={() => handleTabChange('flight')}
+          >
+            <div className="flex items-center justify-center">
+              <PaperAirplaneIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
+              Vé máy bay
+            </div>
+            {searchType !== 'flight' && (
+              <div
+                className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
+              ></div>
+            )}
+          </button>
 
-            {/* Hotel Tab */}
-            <button
-              className={getTabClass('hotel')}
-              onClick={() => handleTabChange('hotel')}
-            >
-              <div className="flex items-center justify-center">
-                <BuildingOfficeIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
-                Khách sạn
-              </div>
-              {searchType !== 'hotel' && (
-                <div
-                  className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
-                  w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
-                ></div>
-              )}
-            </button>
+          {/* Hotel Tab */}
+          <button
+            className={getTabClass('hotel')}
+            onClick={() => handleTabChange('hotel')}
+          >
+            <div className="flex items-center justify-center">
+              <BuildingOfficeIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
+              Khách sạn
+            </div>
+            {searchType !== 'hotel' && (
+              <div
+                className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
+              ></div>
+            )}
+          </button>
 
-            {/* Tour Tab */}
-            <button
-              className={getTabClass('tour')}
-              onClick={() => handleTabChange('tour')}
-            >
-              <div className="flex items-center justify-center">
-                <GlobeAsiaAustraliaIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
-                Tour du lịch
-              </div>
-              {searchType !== 'tour' && (
-                <div
-                  className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
-                  w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
-                ></div>
-              )}
-            </button>
-          </div>
+          {/* Tour Tab */}
+          <button
+            className={getTabClass('tour')}
+            onClick={() => handleTabChange('tour')}
+          >
+            <div className="flex items-center justify-center">
+              <GlobeAsiaAustraliaIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
+              Tour du lịch
+            </div>
+            {searchType !== 'tour' && (
+              <div
+                className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
+              ></div>
+            )}
+          </button>
+        </div>
 
-          {/* Tab Content with Simple Fade Animation */}
-          <div className="relative">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={searchType}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="w-full"
-              >
-                {searchType === 'flight' && flightForm}
-                {searchType === 'hotel' && hotelForm}
-                {searchType === 'tour' && tourForm}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </motion.div>
-      </SearchFormContextProvider>
+        {/* Tab Content with Simple Fade Animation */}
+        <div className="relative">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={searchType}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="w-full"
+            >
+              {searchType === 'flight' && flightForm}
+              {searchType === 'hotel' && hotelForm}
+              {searchType === 'tour' && tourForm}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </motion.div>
     </div>
   );
 };
