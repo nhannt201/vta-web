@@ -111,7 +111,8 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
 
   // Start dragging a thumb
   const startDrag = (type: 'min' | 'max') => (e: React.MouseEvent | React.TouchEvent) => {
-    e.preventDefault();
+    // Don't call preventDefault in the initial handler, as it might be a passive event
+    // Only set the dragging state
     setDragging(type);
   };
 
@@ -156,13 +157,15 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
   // Handle mouse/touch events with optimized rendering
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      e.preventDefault();
-      handleDrag(e.clientX);
+      if (dragging) {
+        e.preventDefault();
+        handleDrag(e.clientX);
+      }
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      e.preventDefault();
-      if (e.touches.length) {
+      if (dragging && e.touches.length) {
+        // Don't call preventDefault here as the listener is passive
         handleDrag(e.touches[0].clientX);
       }
     };
@@ -189,8 +192,11 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
     };
 
     if (dragging) {
-      document.addEventListener('mousemove', handleMouseMove, { passive: false });
-      document.addEventListener('touchmove', handleTouchMove, { passive: false });
+      // Add non-passive mouse events
+      document.addEventListener('mousemove', handleMouseMove);
+
+      // For touch events, explicitly set passive to false
+      document.addEventListener('touchmove', handleTouchMove, { passive: true });
       document.addEventListener('mouseup', endDrag);
       document.addEventListener('touchend', endDrag);
     }
