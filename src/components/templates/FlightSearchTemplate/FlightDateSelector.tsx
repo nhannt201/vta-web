@@ -140,54 +140,49 @@ const FlightDateSelector: React.FC<FlightDateSelectorProps> = ({
             // Otherwise, compare with selectedDate prop
             return format(date, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
         }
-    };
-
-    return (
-        <div className="bg-white rounded-lg shadow-md p-4 mb-4 border border-gray-200">
-            <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-medium text-gray-700">Giá vé theo ngày</h3>
-                <div className="text-xs text-gray-500">Chọn ngày để xem giá chi tiết</div>
+    }; return (
+        <div className="bg-white rounded-lg shadow-md p-2 sm:p-4 mb-4 border border-gray-200">
+            <div className="flex items-center justify-between mb-2 sm:mb-3">
+                <h3 className="text-xs sm:text-sm font-medium text-gray-700">Giá vé theo ngày</h3>
+                <div className="text-[10px] sm:text-xs text-gray-500 hidden sm:block">Chọn ngày để xem giá chi tiết</div>
             </div>
 
-            <div className="flex items-center">                <button
+            <div className="flex items-center"><button
                 onClick={showPreviousDays}
                 className="flex-shrink-0 p-1 rounded-full hover:bg-gray-100 mr-2 cursor-pointer"
                 disabled={currentStartIndex === 0}
                 aria-label="Previous days"
             >
                 <ChevronLeftIcon className={`h-5 w-5 ${currentStartIndex === 0 ? 'text-gray-300' : 'text-gray-600'}`} />
-            </button>
-
-                <div className="flex-1 overflow-hidden">
+            </button>                <div className="flex-1 overflow-hidden">
                     <div className="flex justify-between">
-                        {getCurrentlyVisibleDays().map((day, index) => (<button
-                            key={format(day.date, 'yyyy-MM-dd')}
-                            onClick={() => handleDateSelect(day.date)}
-                            className={`flex-1 min-w-0 mx-1 py-2 px-1 rounded-lg transition-colors cursor-pointer ${isSelectedDate(day.date)
-                                ? 'bg-blue-600 text-white'
-                                : 'bg-gray-50 hover:bg-gray-100 text-gray-800'
-                                }`}
-                        >
-                            <div className="text-xs font-medium truncate">
-                                {formatDateDisplay(day.date)}
-                            </div>
-                            <div className={`text-xs ${isSelectedDate(day.date) ? 'text-white' : 'text-blue-600'} font-semibold mt-1`}>
-                                {day.isLoading ? (
-                                    <div className="h-4 bg-gray-200 animate-pulse rounded"></div>
-                                ) : day.price > 0 ? (
-                                    day.priceFormatted
-                                ) : (
-                                    '---'
-                                )}
-                            </div>
-                        </button>
+                        {getCurrentlyVisibleDays().map((day, index) => (
+                            <button
+                                key={format(day.date, 'yyyy-MM-dd')}
+                                onClick={() => handleDateSelect(day.date)}
+                                className={`flex-1 min-w-0 mx-0.5 sm:mx-1 py-1 sm:py-2 px-0.5 sm:px-1 rounded-lg transition-colors cursor-pointer ${isSelectedDate(day.date)
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-gray-50 hover:bg-gray-100 text-gray-800'
+                                    }`}
+                            >
+                                <div className="text-xs font-medium truncate">
+                                    {isMobile ? format(day.date, 'dd/MM') : formatDateDisplay(day.date)}
+                                </div>
+                                <div className={`text-xs ${isSelectedDate(day.date) ? 'text-white' : 'text-blue-600'} font-semibold mt-1`}>
+                                    {day.isLoading ? (
+                                        <div className="h-4 bg-gray-200 animate-pulse rounded"></div>
+                                    ) : day.price > 0 ? (
+                                        day.priceFormatted
+                                    ) : (
+                                        '---'
+                                    )}
+                                </div>
+                            </button>
                         ))}
                     </div>
-                </div>
-
-                <button
+                </div>                <button
                     onClick={showNextDays}
-                    className="flex-shrink-0 p-1 rounded-full hover:bg-gray-100 ml-2"
+                    className="flex-shrink-0 p-1 rounded-full hover:bg-gray-100 ml-2 cursor-pointer"
                     disabled={currentStartIndex >= totalDaysToGenerate - (isMobile ? maxMobileVisibleDays : maxVisibleDays)}
                     aria-label="Next days"
                 >

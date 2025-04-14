@@ -1,10 +1,10 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { format, addDays, parseISO } from 'date-fns';
+import { format, addDays } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
-import { formatCurrency } from '@/utils/formatCurrency';
+import { formatCurrency, formatAbbreviatedCurrency } from '@/utils/formatCurrency';
 
 interface FlightPriceData {
     date: string | null; // in DDMMYYYY format, can be null
@@ -60,7 +60,9 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         return () => {
             window.removeEventListener('resize', checkMobile);
         };
-    }, []);    // Generate the array of dates and prices to display
+    }, []);
+
+    // Generate the array of dates and prices to display
     useEffect(() => {
         const days: Array<{
             date: Date;
@@ -96,7 +98,9 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 priceFormatted: priceData?.priceFormat || priceData?.price ? formatCurrency(priceData?.price) : "---",
                 isSelected
             });
-        } setVisibleDays(days);
+        }
+
+        setVisibleDays(days);
 
         // Set the start index to show the selected date in the middle if possible
         const selectedIndex = days.findIndex(day => day.isSelected);
@@ -164,10 +168,10 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
     };
 
     return (
-        <div className="bg-white rounded-lg shadow p-4 mb-4 border border-gray-200">
-            <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-medium text-gray-900">Giá vé theo ngày</h3>
-                <div className="text-xs text-gray-500">
+        <div className="bg-white rounded-lg shadow p-2 sm:p-4 mb-4 border border-gray-200">
+            <div className="flex items-center justify-between mb-2 sm:mb-3">
+                <h3 className="text-xs sm:text-sm font-medium text-gray-900">Giá vé theo ngày</h3>
+                <div className="text-[10px] sm:text-xs text-gray-500 hidden xs:block">
                     {origin && destination
                         ? `${origin} → ${destination}`
                         : 'Chọn ngày để xem chi tiết giá vé'}
@@ -179,26 +183,26 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 <button
                     onClick={handlePreviousDays}
                     disabled={startIndex === 0 || isLoading}
-                    className={`flex-shrink-0 p-1 rounded-full hover:bg-gray-100 mr-2 ${startIndex === 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                    className={`flex-shrink-0 p-1 rounded-full hover:bg-gray-100 mr-1 sm:mr-2 cursor-pointer ${startIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
                     aria-label="Ngày trước đó"
                 >
-                    <ChevronLeftIcon className="h-5 w-5 text-gray-600" />
+                    <ChevronLeftIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
                 </button>
 
                 {/* Date price cards */}
                 <div className="flex-1 overflow-hidden">
-                    <div className="flex justify-between space-x-1">
+                    <div className="flex justify-between space-x-0.5 sm:space-x-1">
                         {isLoading ? (
                             // Loading skeleton
                             Array.from({ length: getVisibleCount() }).map((_, index) => (
                                 <div
                                     key={`loading-${index}`}
-                                    className="flex-1 min-w-0 bg-gray-50 rounded-lg p-2 animate-pulse"
+                                    className="flex-1 min-w-0 bg-gray-50 rounded-lg p-1 sm:p-2 animate-pulse"
                                 >
-                                    <div className="h-5 bg-gray-200 rounded mb-1.5"></div>
-                                    <div className="h-4 bg-gray-200 rounded w-3/4 mx-auto"></div>
-                                    <div className="h-5 bg-gray-200 rounded w-1/2 mx-auto mt-1.5"></div>
+                                    <div className="h-3 sm:h-5 bg-gray-200 rounded mb-1 sm:mb-1.5"></div>
+                                    <div className="h-3 sm:h-4 bg-gray-200 rounded w-3/4 mx-auto"></div>
+                                    <div className="h-3 sm:h-5 bg-gray-200 rounded w-1/2 mx-auto mt-1 sm:mt-1.5"></div>
                                 </div>
                             ))
                         ) : (
@@ -207,19 +211,17 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                                 <button
                                     key={format(day.date, 'yyyy-MM-dd')}
                                     onClick={() => handleDateSelect(day.date)}
-                                    className={`flex-1 min-w-0 py-2 px-1 rounded-lg transition ${day.isSelected
+                                    className={`flex-1 min-w-0 py-1 sm:py-2 px-0.5 sm:px-1 rounded-lg transition cursor-pointer ${day.isSelected
                                         ? 'bg-blue-600 text-white shadow-sm'
                                         : 'bg-gray-50 hover:bg-gray-100 text-gray-800'
                                         }`}
-                                >
-                                    <div className="text-xs font-medium mb-1 truncate">
+                                >                                    <div className="text-[10px] sm:text-xs font-medium mb-0.5 sm:mb-1 truncate">
                                         {day.dayOfWeek}
                                     </div>
-                                    <div className="text-xs font-semibold">
-                                        {getDateLabel(day.date)}
-                                    </div>
-                                    <div className={`text-xs font-medium mt-1 ${day.isSelected ? 'text-white' : 'text-blue-600'}`}>
-                                        {day.price > 0 ? day.priceFormatted : '---'}
+                                    <div className="text-[11px] sm:text-xs font-semibold truncate">
+                                        {isMobile ? day.formattedDate : getDateLabel(day.date)}
+                                    </div>                                    <div className={`text-[10px] sm:text-xs font-medium mt-0.5 sm:mt-1 truncate ${day.isSelected ? 'text-white' : 'text-blue-600'}`}>
+                                        {day.price > 0 ? (isMobile ? formatAbbreviatedCurrency(day.price, true) : day.priceFormatted) : '---'}
                                     </div>
                                 </button>
                             ))
@@ -231,11 +233,11 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 <button
                     onClick={handleNextDays}
                     disabled={startIndex >= visibleDays.length - getVisibleCount() || isLoading}
-                    className={`flex-shrink-0 p-1 rounded-full hover:bg-gray-100 ml-2 ${startIndex >= visibleDays.length - getVisibleCount() ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                    className={`flex-shrink-0 p-1 rounded-full hover:bg-gray-100 ml-1 sm:ml-2 cursor-pointer ${startIndex >= visibleDays.length - getVisibleCount() ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
                     aria-label="Ngày tiếp theo"
                 >
-                    <ChevronRightIcon className="h-5 w-5 text-gray-600" />
+                    <ChevronRightIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
                 </button>
             </div>
         </div>
