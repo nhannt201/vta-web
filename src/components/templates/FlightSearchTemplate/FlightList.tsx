@@ -252,14 +252,14 @@ const FlightList: React.FC<FlightListProps> = ({
                                     <div className="flex flex-row xs:flex-row md:flex-col gap-2 w-full xs:w-auto md:w-full mt-2 xs:mt-0">
                                         <button
                                             onClick={() => handleQuickView(flight)}
-                                            className="bg-white text-blue-600 border border-blue-600 py-1.5 md:py-2 px-3 rounded-lg hover:bg-blue-50 text-xs md:text-sm font-medium flex-1 xs:flex-none"
+                                            className="cursor-pointer bg-white text-blue-600 border border-blue-600 py-1.5 md:py-2 px-3 rounded-lg hover:bg-blue-50 text-xs md:text-sm font-medium flex-1 xs:flex-none"
                                         >
                                             Xem chi tiết
                                         </button>
                                         <button
-                                            className="bg-blue-600 text-white py-1.5 md:py-2 px-4 rounded-lg hover:bg-blue-700 text-xs md:text-sm font-medium flex-1 xs:flex-none"
+                                            className="cursor-pointer bg-blue-600 text-white py-1.5 md:py-2 px-4 rounded-lg hover:bg-blue-700 text-xs md:text-sm font-medium flex-1 xs:flex-none"
                                         >
-                                            Chọn
+                                            Đặt vé
                                         </button>
                                     </div>
                                 </div>
