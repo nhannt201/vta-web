@@ -3,7 +3,6 @@ import React from 'react';
 import FilterSection from '@/components/atoms/FilterSection';
 import TagFilterGroupObject from '@/components/atoms/TagFilterGroup/TagFilterGroupObject';
 import PriceRangeSlider from '@/components/atoms/PriceRangeSlider';
-import { AdjustmentsHorizontalIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { FlightFilterValues } from './index';
 import { Airline } from '@/types/flight';
 import { formatCurrency } from '@/utils/formatCurrency';
@@ -11,12 +10,13 @@ import { formatCurrency } from '@/utils/formatCurrency';
 interface FlightFilterPanelProps {
     filters: FlightFilterValues;
     setFilters: React.Dispatch<React.SetStateAction<FlightFilterValues>>;
-    allAirlines: string[];
-    airlines: Airline[]; // Add airlines prop to get full names
+    allAirlines: string[];  // Airline codes used for filtering
+    airlines: Airline[];    // Full airline info for displaying names
     minPrice: number;
     maxPrice: number;
     activeFilterCount: number;
     resetFilters: () => void;
+    isMobileView?: boolean;
 }
 
 const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
@@ -27,7 +27,8 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
     minPrice,
     maxPrice,
     activeFilterCount,
-    resetFilters
+    resetFilters,
+    isMobileView = false
 }) => {
     // Airline filter change handler
     const handleAirlineChange = (airline: string) => {
@@ -102,23 +103,26 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
             duration
         }));
     }; return (
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">            {/* Filter header */}
-            <div className="border-b border-gray-200 p-4 flex justify-between items-center">
-                <div className="flex items-center">
-                    <h2 className="text-lg font-semibold text-gray-800">Bộ lọc tìm kiếm</h2>
-                    {activeFilterCount > 0 && (
-                        <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                            {activeFilterCount}
-                        </span>
-                    )}
+        <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+            {/* Filter header - hide on mobile view */}
+            {!isMobileView && (
+                <div className="border-b border-gray-200 p-4 flex justify-between items-center">
+                    <div className="flex items-center">
+                        <h2 className="text-lg font-semibold text-gray-800">Bộ lọc tìm kiếm</h2>
+                        {activeFilterCount > 0 && (
+                            <span className="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                {activeFilterCount}
+                            </span>
+                        )}
+                    </div>
+                    <button
+                        onClick={resetFilters}
+                        className="text-sm text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+                    >
+                        Đặt lại
+                    </button>
                 </div>
-                <button
-                    onClick={resetFilters}
-                    className="text-sm text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
-                >
-                    Đặt lại
-                </button>
-            </div>
+            )}
 
             <div className="p-4 space-y-4 custom-scrollbar">
                 {/* Price range filter */}

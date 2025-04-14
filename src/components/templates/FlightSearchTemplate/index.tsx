@@ -42,7 +42,9 @@ export interface FlightSearchParams {
 
 // Main component
 const FlightSearchTemplate = () => {
-    const { setButtonsPosition } = useModalStore();    // Get all flights data
+    const { setButtonsPosition } = useModalStore(); // Remove extra space after this line
+
+    // Get all flights data
     const flightsData = useMemo(() => {
         // Combine domestic and international flights
         const domesticFlights = flightMockData.DomesticDatas || [];
@@ -377,6 +379,7 @@ const FlightSearchTemplate = () => {
                         searchParams={searchParams}
                         setSearchParams={setSearchParams}
                         applySearch={applySearch}
+                        airlines={flightMockData.ListAirline || []} // Add airlines prop
                     />
                 </Suspense>
             )}

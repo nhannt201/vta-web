@@ -112,8 +112,7 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
         height="tall"
       >
         <MobileHotelSearchPanel
-          onClose={() => setIsSearchModalOpen(false)}
-        />
+          onClose={() => setIsSearchModalOpen(false)} minPrice={minPrice} maxPrice={maxPrice} />
       </SlideUpModal>
 
       {/* Filter Modal */}

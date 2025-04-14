@@ -1,6 +1,5 @@
 'use client';
-import React, { useState, useCallback, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { MagnifyingGlassIcon, ArrowsRightLeftIcon } from '@heroicons/react/24/outline';
 import Button from '@/components/atoms/Button';
@@ -9,29 +8,26 @@ import { formStyles } from '@/styles/formStyles';
 import AirportInput from '@/components/molecules/SearchForm/AirportInput';
 import PassengersSelect from '@/components/molecules/PassengersSelect';
 import { geocodeData } from '@/components/molecules/SearchForm/AirportInput/data';
+import { FlightSearchParams } from './index';
 
 interface SearchFlightProps {
-    minPrice: number;
-    maxPrice: number;
-    searchTerm: string;
-    setSearchTerm: (value: string) => void;
-    searchParams: any;
-    setSearchParams: (params: any) => void;
+    searchParams: FlightSearchParams;
+    setSearchParams: (params: FlightSearchParams) => void;
     applySearch: () => void;
+    isMobileView?: boolean;
+    // Add the missing props
+    minPrice?: number;
+    maxPrice?: number;
+    searchTerm?: string;
+    setSearchTerm?: (term: string) => void;
 }
 
 const SearchFlight: React.FC<SearchFlightProps> = ({
-    minPrice,
-    maxPrice,
-    searchTerm,
-    setSearchTerm,
     searchParams,
     setSearchParams,
-    applySearch
-}) => {
-    const router = useRouter();
-
-    // Form state
+    applySearch,
+    isMobileView = false
+}) => {    // Form state
     const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
     const [origin, setOrigin] = useState('');
     const [destination, setDestination] = useState('');
@@ -46,30 +42,11 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
         infants: 0
     });
 
-    // State for detecting mobile view
-    const [isMobileView, setIsMobileView] = useState(false);
-
     // Add state for origin/destination swap animation
-    const [isSwapping, setIsSwapping] = useState(false);
-
-    // Toggle dropdown function
+    const [isSwapping, setIsSwapping] = useState(false);    // Toggle dropdown function
     const toggleDropdown = (id: string) => {
         setOpenDropdown(openDropdown === id ? null : id);
     };
-
-    // Mobile detection
-    useEffect(() => {
-        const checkMobileView = () => {
-            setIsMobileView(window.innerWidth < 1024);
-        };
-
-        checkMobileView();
-        window.addEventListener('resize', checkMobileView);
-
-        return () => {
-            window.removeEventListener('resize', checkMobileView);
-        };
-    }, []);
 
     // Function to swap origin and destination
     const swapOriginDestination = () => {
@@ -110,12 +87,12 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
             return;
         }
 
-        // Update search params
+        // Update search params with Date objects instead of strings
         setSearchParams({
             origin: originCode,
             destination: destinationCode,
-            departureDate: format(departDate, 'yyyy-MM-dd'),
-            returnDate: tripType === 'roundtrip' ? format(returnDate, 'yyyy-MM-dd') : '',
+            departureDate: departDate, // Pass the Date object directly
+            returnDate: tripType === 'roundtrip' ? returnDate : undefined, // Pass the Date object or undefined
             passengers: passengers.adults + passengers.children + passengers.infants,
             tripType: tripType === 'roundtrip' ? 'roundTrip' : 'oneWay'
         });
@@ -163,11 +140,10 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
                 });
             }
         }
-    }, []);
-
-    return (
+    }, []); return (
         <div className="p-4">
-            <h2 className="text-xl font-semibold mb-4">Tìm kiếm chuyến bay</h2>
+            {/* Only show heading on desktop view, hide on mobile view */}
+            {!isMobileView && <h2 className="text-xl font-semibold mb-4">Tìm kiếm chuyến bay</h2>}
             <form onSubmit={handleSearch} className="flex flex-col space-y-4">
                 {/* Trip Type Selection */}
                 <div>
