@@ -9,6 +9,7 @@ import AirportInput from '@/components/molecules/SearchForm/AirportInput';
 import PassengersSelect from '@/components/molecules/PassengersSelect';
 import { geocodeData } from '@/components/molecules/SearchForm/AirportInput/data';
 import { FlightSearchParams } from './index';
+import { useRouter } from 'next/navigation';
 
 interface SearchFlightProps {
     searchParams: FlightSearchParams;
@@ -27,23 +28,30 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
     setSearchParams,
     applySearch,
     isMobileView = false
-}) => {    // Form state
-    const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
+}) => {
+    const router = useRouter();
+
+    // Form state
+    const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>(
+        searchParams.tripType === 'oneWay' ? 'oneway' : 'roundtrip'
+    );
     const [origin, setOrigin] = useState('');
     const [destination, setDestination] = useState('');
-    const [departDate, setDepartDate] = useState(new Date());
-    const [returnDate, setReturnDate] = useState(new Date());
+    const [departDate, setDepartDate] = useState(searchParams.departureDate || new Date());
+    const [returnDate, setReturnDate] = useState(searchParams.returnDate || new Date());
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const [selectedOriginAirport, setSelectedOriginAirport] = useState<any>(null);
     const [selectedDestinationAirport, setSelectedDestinationAirport] = useState<any>(null);
     const [passengers, setPassengers] = useState({
-        adults: 1,
+        adults: Math.max(searchParams.passengers || 1, 1),
         children: 0,
         infants: 0
     });
 
     // Add state for origin/destination swap animation
-    const [isSwapping, setIsSwapping] = useState(false);    // Toggle dropdown function
+    const [isSwapping, setIsSwapping] = useState(false);
+
+    // Toggle dropdown function
     const toggleDropdown = (id: string) => {
         setOpenDropdown(openDropdown === id ? null : id);
     };
@@ -87,63 +95,91 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
             return;
         }
 
-        // Update search params with Date objects instead of strings
+        // Prepare flight search as URL search params
+        const searchParams = new URLSearchParams();
+        searchParams.set('tripType', tripType === 'roundtrip' ? 'roundTrip' : 'oneWay');
+        searchParams.set('origin', originCode);
+        searchParams.set('destination', destinationCode);
+        searchParams.set('departDate', format(departDate, 'yyyy-MM-dd'));
+
+        if (tripType === 'roundtrip') {
+            searchParams.set('returnDate', format(returnDate, 'yyyy-MM-dd'));
+        }
+
+        searchParams.set('adults', passengers.adults.toString());
+        searchParams.set('children', passengers.children.toString());
+        searchParams.set('infants', passengers.infants.toString());
+
+        // Update local search params state
         setSearchParams({
             origin: originCode,
             destination: destinationCode,
-            departureDate: departDate, // Pass the Date object directly
-            returnDate: tripType === 'roundtrip' ? returnDate : undefined, // Pass the Date object or undefined
+            departureDate: departDate,
+            returnDate: tripType === 'roundtrip' ? returnDate : undefined,
             passengers: passengers.adults + passengers.children + passengers.infants,
             tripType: tripType === 'roundtrip' ? 'roundTrip' : 'oneWay'
         });
 
-        // Apply the search
+        // Navigate to flight search results with query parameters
+        // Use the current URL pattern to maintain consistency
+        router.push(`/ve-may-bay?${searchParams.toString()}`);
+
+        // Also apply search for current view
         applySearch();
     };
 
-    // Set default origin and destination based on geocodeData
+    // Set default origin and destination based on geocodeData or searchParams
     useEffect(() => {
-        if (!origin && !selectedOriginAirport) {
-            // Find Hanoi (HAN) airport from geocodeData
-            const defaultOrigin = geocodeData[0].datas[0].dataGeoCode.find(
-                airport => airport.code === 'HAN'
-            );
+        // Find airport data for origin
+        const originAirport = searchParams.origin
+            ? geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === searchParams.origin)
+            : geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === 'HAN');
 
-            if (defaultOrigin) {
-                // Use the exact city name and code from data
-                setOrigin(`${defaultOrigin.cityName} (${defaultOrigin.code})`);
-                setSelectedOriginAirport({
-                    code: defaultOrigin.code,
-                    name: defaultOrigin.cityName,
-                    city: defaultOrigin.cityName,
-                    country: defaultOrigin.countryName,
-                    countryCode: defaultOrigin.countryCode
-                });
-            }
+        // Find airport data for destination
+        const destAirport = searchParams.destination
+            ? geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === searchParams.destination)
+            : geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === 'SGN');
+
+        if (originAirport) {
+            setOrigin(`${originAirport.cityName} (${originAirport.code})`);
+            setSelectedOriginAirport({
+                code: originAirport.code,
+                name: originAirport.cityName,
+                city: originAirport.cityName,
+                country: originAirport.countryName,
+                countryCode: originAirport.countryCode
+            });
         }
 
-        if (!destination && !selectedDestinationAirport) {
-            // Find Ho Chi Minh (SGN) airport from geocodeData
-            const defaultDestination = geocodeData[0].datas[0].dataGeoCode.find(
-                airport => airport.code === 'SGN'
-            );
-
-            if (defaultDestination) {
-                // Use the exact city name and code from data
-                setDestination(`${defaultDestination.cityName} (${defaultDestination.code})`);
-                setSelectedDestinationAirport({
-                    code: defaultDestination.code,
-                    name: defaultDestination.cityName,
-                    city: defaultDestination.cityName,
-                    country: defaultDestination.countryName,
-                    countryCode: defaultDestination.countryCode
-                });
-            }
+        if (destAirport) {
+            setDestination(`${destAirport.cityName} (${destAirport.code})`);
+            setSelectedDestinationAirport({
+                code: destAirport.code,
+                name: destAirport.cityName,
+                city: destAirport.cityName,
+                country: destAirport.countryName,
+                countryCode: destAirport.countryCode
+            });
         }
-    }, []); return (
+    }, [searchParams.origin, searchParams.destination]);
+
+    // Sync trip type with searchParams
+    useEffect(() => {
+        setTripType(searchParams.tripType === 'oneWay' ? 'oneway' : 'roundtrip');
+    }, [searchParams.tripType]);
+
+    // Sync dates with searchParams
+    useEffect(() => {
+        if (searchParams.departureDate) {
+            setDepartDate(searchParams.departureDate);
+        }
+        if (searchParams.returnDate) {
+            setReturnDate(searchParams.returnDate);
+        }
+    }, [searchParams.departureDate, searchParams.returnDate]);
+
+    return (
         <div className="p-4">
-            {/* Only show heading on desktop view, hide on mobile view */}
-            {!isMobileView && <h2 className="text-xl font-semibold mb-4">Tìm kiếm chuyến bay</h2>}
             <form onSubmit={handleSearch} className="flex flex-col space-y-4">
                 {/* Trip Type Selection */}
                 <div>
