@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import LocationInput from '@/components/molecules/LocationInput';
@@ -18,7 +18,9 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
   minPrice,
   maxPrice,
 }) => {
-  const { updateSearchParamsUrl } = useHotelSearchParams();
+  const { parseSearchParams, updateSearchParamsUrl } = useHotelSearchParams();
+
+  // Get filtering functionality
   const {
     searchTerm,
     setSearchTerm,
@@ -28,42 +30,78 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
     applySearch
   } = useHotelFiltering(minPrice, maxPrice);
 
-  // Handle date changes - only update local state, not URL
+  // Use useRef to store the parsed params to avoid re-renders
+  const parsedParamsRef = useRef(parseSearchParams().parsedParams);
+
+  // Initialize local state from URL parameters
+  const [localSearchTerm, setLocalSearchTerm] = useState(parsedParamsRef.current.searchTerm);
+  const [localSearchParams, setLocalSearchParams] = useState({
+    checkInDate: parsedParamsRef.current.checkInDate,
+    checkOutDate: parsedParamsRef.current.checkOutDate,
+    roomCount: parsedParamsRef.current.roomCount,
+    guestCount: parsedParamsRef.current.guestCount,
+  });
+
+  // Sync local state with useHotelFiltering when component mounts
+  useEffect(() => {
+    setSearchTerm(localSearchTerm);
+    setSearchParamsState({
+      checkInDate: localSearchParams.checkInDate,
+      checkOutDate: localSearchParams.checkOutDate,
+      roomCount: localSearchParams.roomCount,
+      guestCount: localSearchParams.guestCount
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Handle date changes - update local state
   const handleDateChange = (startDate: Date, endDate?: Date) => {
-    setSearchParamsState(prev => ({
+    setLocalSearchParams(prev => ({
       ...prev,
       checkInDate: startDate,
       checkOutDate: endDate || prev.checkOutDate,
     }));
   };
 
-  // Handle room and guest changes - only update local state, not URL
+  // Handle room and guest changes - update local state
   const handleRoomChange = (value: number) => {
-    setSearchParamsState(prev => ({
+    setLocalSearchParams(prev => ({
       ...prev,
       roomCount: value
     }));
   };
 
   const handleGuestChange = (value: number) => {
-    setSearchParamsState(prev => ({
+    setLocalSearchParams(prev => ({
       ...prev,
       guestCount: value
     }));
   };
 
-  // Form submit handler - now updates URL query params when search button is clicked
+  // Form submit handler - updates URL and applies filtering
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
+
+    // Update the filtering hook's state
+    setSearchTerm(localSearchTerm);
+    setSearchParamsState({
+      checkInDate: localSearchParams.checkInDate,
+      checkOutDate: localSearchParams.checkOutDate,
+      roomCount: localSearchParams.roomCount,
+      guestCount: localSearchParams.guestCount
+    });
 
     // Apply search filters
     applySearch();
 
     // Update URL with new search parameters
     updateSearchParamsUrl({
-      q: searchTerm,
+      q: localSearchTerm,
       type: filters.type,
-      ...searchParamsState
+      checkInDate: localSearchParams.checkInDate,
+      checkOutDate: localSearchParams.checkOutDate,
+      roomCount: localSearchParams.roomCount,
+      guestCount: localSearchParams.guestCount
     });
   };
 
@@ -76,7 +114,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
 
   // Handle popular destination click
   const handleDestinationClick = (destination: string) => {
-    setSearchTerm(destination);
+    setLocalSearchTerm(destination);
   };
 
   // Only horizontal layout
@@ -90,10 +128,8 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
         <div className="md:w-1/3">
           <LocationInput
             id="location-search"
-            value={searchTerm}
-            onChange={value => {
-              setSearchTerm(value);
-            }}
+            value={localSearchTerm}
+            onChange={setLocalSearchTerm}
             placeholder="Bạn muốn đi đến đâu?"
             labelText="Điểm đến, loại hình lưu trú"
           />
@@ -103,8 +139,8 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
         <div className="md:w-1/3">
           <DateRangePicker
             mode="range"
-            startDate={searchParamsState.checkInDate}
-            endDate={searchParamsState.checkOutDate}
+            startDate={localSearchParams.checkInDate}
+            endDate={localSearchParams.checkOutDate}
             onChange={handleDateChange}
             minDate={new Date()}
             startPlaceholder="Nhận phòng"
@@ -116,8 +152,8 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
         <div className="md:w-1/4">
           <RoomsGuestPicker
             id="room-guest"
-            rooms={searchParamsState.roomCount}
-            guests={searchParamsState.guestCount}
+            rooms={localSearchParams.roomCount}
+            guests={localSearchParams.guestCount}
             onRoomsChange={handleRoomChange}
             onGuestsChange={handleGuestChange}
             maxRooms={5}
