@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, Suspense, useMemo, useCallback, lazy } from 'react';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
+import { parseISO, format } from 'date-fns';
 
 // Import mock data and types
 import flightMockData from '@/data/mock/flightsData';
@@ -19,6 +20,7 @@ import MobileFlightBottomNav from './MobileFlightBottomNav';
 const FlightFilterPanel = lazy(() => import('./FlightFilterPanel'));
 const SearchFlight = lazy(() => import('./SearchFlight'));
 const FlightList = lazy(() => import('./FlightList'));
+const FlightDatePriceHeader = lazy(() => import('./FlightDatePriceHeader'));
 
 // Define flight filter interface
 export interface FlightFilterValues {
@@ -40,9 +42,33 @@ export interface FlightSearchParams {
     tripType: 'oneWay' | 'roundTrip';
 }
 
+// Type definition for date price data
+export interface FlightDatePrice {
+    date: string | null; // in DDMMYYYY format, can be null for invalid dates
+    price: number;
+    priceFormat: string;
+}
+
+// Type definition for FlightSearchTemplate props
+export interface FlightSearchTemplateProps {
+    initialDatePrices?: FlightDatePrice[];
+    initialSearchParams?: {
+        origin: string;
+        destination: string;
+        departDate: Date;
+    };
+}
+
 // Main component
-const FlightSearchTemplate = () => {
-    const { setButtonsPosition } = useModalStore(); // Remove extra space after this line
+const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
+    initialDatePrices = [],
+    initialSearchParams = {
+        origin: 'HAN',
+        destination: 'SGN',
+        departDate: new Date()
+    }
+}) => {
+    const { setButtonsPosition } = useModalStore();
 
     // Get all flights data
     const flightsData = useMemo(() => {
@@ -80,15 +106,16 @@ const FlightSearchTemplate = () => {
         arrivalTime: [],
         duration: null,
         stops: []
-    });
-
-    const [searchParams, setSearchParams] = useState<FlightSearchParams>({
-        origin: '',
-        destination: '',
-        departureDate: new Date(),
+    }); const [searchParams, setSearchParams] = useState<FlightSearchParams>({
+        origin: initialSearchParams.origin || '',
+        destination: initialSearchParams.destination || '',
+        departureDate: initialSearchParams.departDate || new Date(),
         passengers: 1,
         tripType: 'oneWay'
     });
+
+    // State for date price data
+    const [datePrices, setDatePrices] = useState<FlightDatePrice[]>(initialDatePrices);
 
     // Mobile view detection
     const [isMobileView, setIsMobileView] = useState(false);
@@ -331,17 +358,29 @@ const FlightSearchTemplate = () => {
                     )}
 
                     {/* Flight list */}
-                    <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>
-                        <div className="bg-white pb-4">
-                            <div className="flex justify-between items-center">
-                                <ItemCountText
-                                    count={filteredFlights.length}
-                                    searchTerm={appliedSearchTerm}
-                                    activeFilterCount={activeFilterCount}
-                                    itemNoun="chuyến bay"
-                                />
-                            </div>
+                    <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>                        <div className="bg-white pb-4">
+                        <div className="flex justify-between items-center">
+                            <ItemCountText
+                                count={filteredFlights.length}
+                                searchTerm={appliedSearchTerm}
+                                activeFilterCount={activeFilterCount}
+                                itemNoun="chuyến bay"
+                            />
                         </div>
+                    </div>
+
+                        {/* Flight date price header */}
+                        {isClient && (
+                            <Suspense fallback={<div className="bg-white rounded-lg shadow p-4 mb-4 border border-gray-200 h-28 animate-pulse"></div>}>
+                                <FlightDatePriceHeader
+                                    selectedDate={searchParams.departureDate}
+                                    origin={searchParams.origin}
+                                    destination={searchParams.destination}
+                                    prices={datePrices}
+                                    isLoading={false}
+                                />
+                            </Suspense>
+                        )}
 
                         {isClient ? (
                             filteredFlights.length > 0 ? (
