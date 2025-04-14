@@ -110,7 +110,7 @@ const FlightList: React.FC<FlightListProps> = ({
                                         <div className="flex justify-center mb-2 items-center">
                                             <div className="bg-white px-3 py-1 rounded-full border border-blue-200 shadow-sm text-blue-700 text-xs flex items-center whitespace-nowrap min-w-0">
                                                 <ClockIcon className="h-3 w-3 mr-1 flex-shrink-0" />
-                                                <span className="font-medium truncate">{formatDuration(flight.DurationFormat)}</span>
+                                                <span className="font-medium truncate">{formatDuration(flight.DurationFormat, flight.ListSegment)}</span>
                                             </div>
                                         </div>
 

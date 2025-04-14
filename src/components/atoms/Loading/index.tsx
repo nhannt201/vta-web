@@ -19,19 +19,19 @@ const Loading: React.FC<LoadingProps> = ({
     // Size mappings for different elements
     const sizes = {
         sm: {
-            icon: 'h-10 w-10',
+            icon: 'h-10 w-14',
             spinner: 'h-8 w-8 border-t-1 border-b-1',
             text: 'text-sm',
             subtext: 'text-xs',
         },
         md: {
-            icon: 'h-16 w-16',
+            icon: 'h-16 w-20',
             spinner: 'h-10 w-10 border-t-2 border-b-2',
             text: 'text-base',
             subtext: 'text-sm',
         },
         lg: {
-            icon: 'h-20 w-20',
+            icon: 'h-20 w-24',
             spinner: 'h-12 w-12 border-t-2 border-b-2',
             text: 'text-lg',
             subtext: 'text-sm',
@@ -67,9 +67,6 @@ const Loading: React.FC<LoadingProps> = ({
                         priority
                     />
                 </div>
-
-                {/* Spinning loading indicator */}
-                <div className={`animate-spin rounded-full ${currentSize.spinner} border-blue-500 mx-auto mb-4`}></div>
 
                 {showText && (
                     <>

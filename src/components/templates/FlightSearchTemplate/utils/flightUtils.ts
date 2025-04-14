@@ -26,8 +26,19 @@ export const getLocationName = (airportCode: string, geoCodeList: GeoCode[] = []
 /**
  * Helper to format duration
  */
-export const formatDuration = (durationFormat: string): string => {
-  return durationFormat;
+export const formatDuration = (durationFormat: string, flightSegments?: any[]): string => {
+  // First check if the provided durationFormat is valid
+  if (durationFormat && durationFormat !== '0p') {
+    return durationFormat;
+  }
+  
+  // If flight segments are provided and have duration
+  if (flightSegments && flightSegments.length > 0 && flightSegments[0].Duration) {
+    return flightSegments[0].Duration;
+  }
+  
+  // Return empty string or a placeholder if no valid duration is found
+  return durationFormat || '';
 };
 
 /**

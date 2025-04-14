@@ -10,7 +10,7 @@ import useModalStore from '@/store/useModalStore';
 import { FlightFilterValues } from './index';
 import FlightFilterPanel from './FlightFilterPanel';
 import SearchFlight from './SearchFlight';
-import { Airline } from '@/types/flight';
+import { Airline, Aircraft, GeoCode } from '@/types/flight';
 
 interface MobileFlightBottomNavProps {
     filters: FlightFilterValues;
@@ -39,7 +39,9 @@ interface MobileFlightBottomNavProps {
         tripType: 'oneWay' | 'roundTrip';
     }>>;
     applySearch: () => void;
-    airlines?: Airline[]; // Add airlines prop
+    airlines?: Airline[]; // Airline information from API
+    listAircraft?: Aircraft[]; // Aircraft information from API
+    geoCodeList?: GeoCode[]; // GeoCode information from API
 }
 
 const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
@@ -50,8 +52,6 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
     maxPrice,
     activeFilterCount,
     resetFilters,
-    searchTerm,
-    setSearchTerm,
     searchParams,
     setSearchParams,
     applySearch,

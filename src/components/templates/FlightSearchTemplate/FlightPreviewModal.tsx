@@ -19,7 +19,8 @@ import {
     getAirlineName,
     getAirlineLogo,
     getCabinInfo,
-    extractBaggageWeight
+    extractBaggageWeight,
+    formatDuration
 } from './utils/flightUtils';
 
 interface FlightPreviewModalProps {
@@ -125,7 +126,8 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                             {/* Thời gian bay - hiển thị trên mobile và desktop */}
                             <div className="flex items-center mt-1">
                                 <ClockIcon className="h-3.5 w-3.5 mr-1 text-blue-600 flex-shrink-0" />
-                                <span className="text-sm text-gray-700">{flight.DurationFormat}</span>
+                                <span className="text-sm text-gray-700">{formatDuration(flight.DurationFormat, flight.ListSegment)}</span>
+
                             </div>
                         </div>
                     </div>
@@ -211,7 +213,7 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                             <div className="flex flex-col items-center mx-2">
                                 <div className="bg-white px-2 py-1 rounded-full border border-blue-200 shadow-sm text-blue-700 text-xs flex items-center mb-1">
                                     <ClockIcon className="h-3 w-3 mr-1" />
-                                    <span className="font-medium">{flight.DurationFormat}</span>
+                                    <span className="font-medium">{formatDuration(flight.DurationFormat, flight.ListSegment)}</span>
                                 </div>
 
                                 <div className="text-xs text-gray-600">
@@ -253,7 +255,7 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                 <div className="flex justify-center mb-2 gap-1 md:gap-2 items-center">
                                     <div className="bg-white px-3 py-1 rounded-full border border-blue-200 shadow-sm text-blue-700 text-xs flex items-center">
                                         <ClockIcon className="h-3 w-3 mr-1" />
-                                        <span className="font-medium">{flight.DurationFormat}</span>
+                                        <span className="font-medium">{formatDuration(flight.DurationFormat, flight.ListSegment)}</span>
                                     </div>
                                 </div>
 

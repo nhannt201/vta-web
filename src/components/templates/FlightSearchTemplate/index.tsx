@@ -1,10 +1,6 @@
 'use client';
 import React, { useState, useEffect, Suspense, useMemo, useCallback, lazy } from 'react';
 import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
-import { parseISO, format } from 'date-fns';
-
-// Import mock data and types
-import flightMockData from '@/data/mock/flightsData';
 import useModalStore from '@/store/useModalStore';
 
 // Import non-dynamic components
@@ -57,6 +53,7 @@ export interface FlightSearchTemplateProps {
         destination: string;
         departDate: Date;
     };
+    flightData?: any; // Flight data from API
 }
 
 // Main component
@@ -66,17 +63,23 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         origin: 'HAN',
         destination: 'SGN',
         departDate: new Date()
-    }
+    },
+    flightData = null
 }) => {
-    const { setButtonsPosition } = useModalStore();
+    const { setButtonsPosition } = useModalStore();    // Get all flights data
 
-    // Get all flights data
     const flightsData = useMemo(() => {
-        // Combine domestic and international flights
-        const domesticFlights = flightMockData.DomesticDatas || [];
-        const internationalFlights = flightMockData.InternationalDatas || [];
-        return [...domesticFlights, ...internationalFlights];
-    }, []);
+        // Use API data if available, otherwise show empty array
+        if (flightData && flightData.DomesticDatas) {
+            // Combine domestic and international flights from API
+            const domesticFlights = flightData.DomesticDatas || [];
+            const internationalFlights = flightData.InternationalDatas || [];
+            return [...domesticFlights, ...internationalFlights];
+        } else {
+            // Return empty array if no data
+            return [];
+        }
+    }, [flightData]);
 
     // Calculate price range for filters
     const minPrice = useMemo(() => {
@@ -341,19 +344,18 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                 <div className="lg:flex gap-6">
                     {/* Filter sidebar - hidden on mobile */}
                     {isClient && !isMobileView && (
-                        <div className="lg:w-1/4 mb-6 lg:mb-0">
-                            <Suspense fallback={<FlightFilterPanelSkeleton />}>
-                                <FlightFilterPanel
-                                    filters={filters}
-                                    setFilters={setFilters}
-                                    allAirlines={allAirlines}
-                                    airlines={flightMockData.ListAirline || []} // Pass airlines data for full names
-                                    minPrice={minPrice}
-                                    maxPrice={maxPrice}
-                                    activeFilterCount={activeFilterCount}
-                                    resetFilters={handleResetFilters}
-                                />
-                            </Suspense>
+                        <div className="lg:w-1/4 mb-6 lg:mb-0">                            <Suspense fallback={<FlightFilterPanelSkeleton />}>
+                            <FlightFilterPanel
+                                filters={filters}
+                                setFilters={setFilters}
+                                allAirlines={allAirlines}
+                                airlines={flightData?.ListAirline || []} // Use real airline data from API
+                                minPrice={minPrice}
+                                maxPrice={maxPrice}
+                                activeFilterCount={activeFilterCount}
+                                resetFilters={handleResetFilters}
+                            />
+                        </Suspense>
                         </div>
                     )}
 
@@ -380,16 +382,14 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                                     isLoading={false}
                                 />
                             </Suspense>
-                        )}
-
-                        {isClient ? (
+                        )}                        {isClient ? (
                             filteredFlights.length > 0 ? (
                                 <Suspense fallback={<FlightListSkeleton />}>
                                     <FlightList
                                         flights={filteredFlights}
-                                        airlines={flightMockData.ListAirline || []}
-                                        listAircraft={flightMockData.ListAircraft || []}
-                                        geoCodeList={flightMockData.ListGeoCode || []}
+                                        airlines={flightData?.ListAirline || []}
+                                        listAircraft={flightData?.ListAircraft || []}
+                                        geoCodeList={flightData?.ListGeoCode || []}
                                     />
                                 </Suspense>
                             ) : (
@@ -400,9 +400,7 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                         )}
                     </div>
                 </div>
-            </div>
-
-            {/* Mobile Bottom Navigation - only visible on mobile screens */}
+            </div>            {/* Mobile Bottom Navigation - only visible on mobile screens */}
             {isClient && isMobileView && (
                 <Suspense fallback={<div className="fixed bottom-0 left-0 right-0 h-14 bg-gray-100"></div>}>
                     <MobileFlightBottomNav
@@ -418,7 +416,9 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                         searchParams={searchParams}
                         setSearchParams={setSearchParams}
                         applySearch={applySearch}
-                        airlines={flightMockData.ListAirline || []} // Add airlines prop
+                        airlines={flightData?.ListAirline || []} // Use real airline data from API
+                        listAircraft={flightData?.ListAircraft || []} // Pass aircraft data
+                        geoCodeList={flightData?.ListGeoCode || []} // Pass geocode data
                     />
                 </Suspense>
             )}
