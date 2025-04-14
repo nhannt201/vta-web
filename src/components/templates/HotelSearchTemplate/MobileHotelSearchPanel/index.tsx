@@ -5,16 +5,23 @@ import LocationInput from '@/components/molecules/LocationInput';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
 import useHotelSearchParams from '../useHotelSearchParams';
+import useHotelFiltering from '../useHotelFiltering'; // Add this import
 
 interface MobileHotelSearchPanelProps {
   onClose?: () => void;
+  minPrice: number; // Add these props to get the filtering hook
+  maxPrice: number;
 }
 
 const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
   onClose,
+  minPrice,
+  maxPrice,
 }) => {
   // Use the custom hooks directly
   const { parseSearchParams, updateSearchParamsUrl } = useHotelSearchParams();
+  const { applySearch } = useHotelFiltering(minPrice, maxPrice); // Use the filtering hook
+
   const { parsedParams } = parseSearchParams();
 
   // Local state for form values
@@ -47,6 +54,14 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
   // Form submit handler - update URL query params when search button is clicked
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Apply search filters
+    applySearch(searchTerm, {
+      checkInDate: searchValues.checkInDate,
+      checkOutDate: searchValues.checkOutDate,
+      roomCount: searchValues.roomCount,
+      guestCount: searchValues.guestCount
+    });
 
     // Update URL with search parameters
     updateSearchParamsUrl({

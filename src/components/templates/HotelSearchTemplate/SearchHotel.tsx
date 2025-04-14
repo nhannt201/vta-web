@@ -4,7 +4,6 @@ import DateRangePicker from '@/components/molecules/DateRangePicker';
 import LocationInput from '@/components/molecules/LocationInput';
 import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
 
-
 // Import custom hooks
 import useHotelSearchParams from './useHotelSearchParams';
 import useHotelFiltering from './useHotelFiltering';
@@ -20,11 +19,9 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
 }) => {
   const { parseSearchParams, updateSearchParamsUrl } = useHotelSearchParams();
 
-  // Get filtering functionality
+  // Get filtering functionality - remove unused variables
   const {
-    searchTerm,
     setSearchTerm,
-    searchParamsState,
     setSearchParamsState,
     filters,
     applySearch
@@ -82,17 +79,13 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
-    // Update the filtering hook's state
-    setSearchTerm(localSearchTerm);
-    setSearchParamsState({
+    // Apply search filters directly with the local values
+    applySearch(localSearchTerm, {
       checkInDate: localSearchParams.checkInDate,
       checkOutDate: localSearchParams.checkOutDate,
       roomCount: localSearchParams.roomCount,
       guestCount: localSearchParams.guestCount
     });
-
-    // Apply search filters
-    applySearch();
 
     // Update URL with new search parameters
     updateSearchParamsUrl({

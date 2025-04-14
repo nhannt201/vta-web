@@ -16,11 +16,11 @@ const useHotelFiltering = (minPrice: number, maxPrice: number) => {
     type: '',
   });
 
-  // Search terms state
+  // Search terms state - we now only need applied search term since SearchHotel manages its own local state
   const [searchTerm, setSearchTerm] = useState('');
   const [appliedSearchTerm, setAppliedSearchTerm] = useState('');
 
-  // Search parameters state
+  // Search parameters state - we now only need applied params since SearchHotel manages its own local state
   const [searchParamsState, setSearchParamsState] = useState({
     checkInDate: DEFAULT_SEARCH_PARAMS.checkInDate,
     checkOutDate: DEFAULT_SEARCH_PARAMS.checkOutDate,
@@ -128,9 +128,13 @@ const useHotelFiltering = (minPrice: number, maxPrice: number) => {
   ]);
 
   // Apply search parameters (when search button is clicked)
-  const applySearch = useCallback(() => {
-    setAppliedSearchTerm(searchTerm);
-    setAppliedSearchParams(searchParamsState);
+  // Allow overriding parameters for more flexibility
+  const applySearch = useCallback((
+    overrideSearchTerm?: string,
+    overrideSearchParams?: typeof searchParamsState
+  ) => {
+    setAppliedSearchTerm(overrideSearchTerm !== undefined ? overrideSearchTerm : searchTerm);
+    setAppliedSearchParams(overrideSearchParams || searchParamsState);
   }, [searchTerm, searchParamsState]);
 
   return {
