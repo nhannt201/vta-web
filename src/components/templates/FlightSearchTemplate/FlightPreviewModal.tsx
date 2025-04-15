@@ -19,7 +19,6 @@ import {
     getAirlineName,
     getAirlineLogo,
     getCabinInfo,
-    extractBaggageWeight,
     formatDuration
 } from './utils/flightUtils';
 
@@ -86,12 +85,6 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
         };
     };
 
-    // Extract baggage information
-    const extractBaggageWeight = (baggageInfo: string): string => {
-        // Extract just the weight information (e.g., "7kg" from "Hành lý xách tay 7kg")
-        const weightMatch = baggageInfo.match(/(\d+)\s*kg/i);
-        return weightMatch ? weightMatch[0] : baggageInfo;
-    };
 
     // Render the flight details content
     const renderFlightContent = () => (

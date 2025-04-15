@@ -40,10 +40,6 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
     }>>([]);
     const [startIndex, setStartIndex] = useState(0);
 
-    // Keep track of previous values to detect changes
-    const [prevPricesLength, setPrevPricesLength] = useState(0);
-    const [prevIsReturn, setPrevIsReturn] = useState(isReturn);
-
     // Number of days to show in the slider
     const visibleDaysCount = {
         mobile: 3,

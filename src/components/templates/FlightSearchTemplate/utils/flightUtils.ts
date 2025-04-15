@@ -68,11 +68,3 @@ export const getCabinInfo = (cabin: string, classCode: string): string => {
   return classMap[classCode] || `Hạng ${classCode}`;
 };
 
-/**
- * Helper function to extract baggage weight in a short format
- */
-export const extractBaggageWeight = (baggageInfo: string): string => {
-  // Extract just the weight information (e.g., "7kg" from "Hành lý xách tay 7kg")
-  const weightMatch = baggageInfo.match(/(\d+)\s*kg/i);
-  return weightMatch ? weightMatch[0] : baggageInfo;
-};
