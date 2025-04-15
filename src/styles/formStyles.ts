@@ -11,6 +11,10 @@ export const formStyles = {
   input:
     'w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all',
 
+  // Select style - added for consistent styling
+  select:
+    'w-full pl-8 sm:pl-10 pr-8 sm:pr-10 py-2 sm:py-3 text-xs sm:text-sm border border-gray-300 rounded-lg focus:outline-none appearance-none bg-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all',
+
   // Icon container bên trái input
   iconContainer:
     'absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 bg-blue-100 rounded-full',

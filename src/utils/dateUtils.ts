@@ -240,3 +240,24 @@ export const formatToISODate = (date: Date): string => {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 };
+
+
+export const formatDateForApi = (date: Date): string => {
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const year = date.getFullYear().toString();
+  return `${day}${month}${year}`;
+};
+
+
+/**
+ * Parse date from DDMMYYYY format to Date object
+ */
+export const parseDateFromApi = (dateString: string): Date => {
+  if (!dateString) return new Date(); // Handle null or empty strings
+
+  const day = parseInt(dateString.substring(0, 2));
+  const month = parseInt(dateString.substring(2, 4)) - 1; // JS months are 0-based
+  const year = parseInt(dateString.substring(4, 8));
+  return new Date(year, month, day);
+};

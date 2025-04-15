@@ -138,8 +138,8 @@ export interface FlightSearchResponse {
   ListAirline: Airline[];
   ListAircraft: Aircraft[];
   ListGeoCode: GeoCode[];
-  DomesticDatas: FlightData[];
-  InternationalDatas: FlightData[];
+  DomesticDatas: FlightContent[];
+  InternationalDatas: FlightContent[];
   StatusCode: number;
   StatusDes: string;
 }

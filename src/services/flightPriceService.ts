@@ -1,5 +1,5 @@
-import { formatCurrency } from '@/utils/formatCurrency';
-import { format, addDays } from 'date-fns';
+import { formatDateForApi } from '@/utils/dateUtils';
+import {  addDays } from 'date-fns';
 
 /**
  * Flight price service for fetching prices by date
@@ -17,26 +17,6 @@ export interface FlightPriceResponse {
   StatusDes: string;
 }
 
-// Format date to DDMMYYYY format for API requests
-export const formatDateForApi = (date: Date): string => {
-  const day = date.getDate().toString().padStart(2, '0');
-  const month = (date.getMonth() + 1).toString().padStart(2, '0');
-  const year = date.getFullYear().toString();
-  return `${day}${month}${year}`;
-};
-
-/**
- * Parse date from DDMMYYYY format to Date object
- */
-export const parseDateFromApi = (dateString: string): Date => {
-  if (!dateString) return new Date(); // Handle null or empty strings
-
-  const day = parseInt(dateString.substring(0, 2));
-  const month = parseInt(dateString.substring(2, 4)) - 1; // JS months are 0-based
-  const year = parseInt(dateString.substring(4, 8));
-  return new Date(year, month, day);
-};
-
 /**
  * Fetch flight prices for a specific date
  * @param origin Origin airport code
@@ -51,20 +31,7 @@ export async function fetchFlightPrice(
 ): Promise<FlightPriceResponse> {
   try {
     const formattedDate = formatDateForApi(date);
-    
-    // Generate a random price for demo/mock purposes
-    const generateMockPrice = () => {
-      const basePrice = 1000000 + Math.floor(Math.random() * 2000000);
-      return {
-        Date: formattedDate,
-        Price: basePrice,
-        PriceFormat: formatCurrency(basePrice),
-        PriceFull: basePrice * 1.1,
-        PriceFullFormat: formatCurrency(basePrice * 1.1),
-        StatusCode: 200,
-        StatusDes: "Success (Mock Data)"
-      };
-    };
+
       try {
       const response = await fetch('https://plugin.datacom.vn/flightminprice', {
         method: 'POST',

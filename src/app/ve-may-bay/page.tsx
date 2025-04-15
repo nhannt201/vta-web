@@ -4,9 +4,9 @@ import FlightSearchTemplate from '@/components/templates/FlightSearchTemplate';
 import Loading from '@/app/loading';
 import { Metadata } from 'next';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
-import { parseISO, format } from 'date-fns';
+import { parseISO } from 'date-fns';
 import { fetchFlightPricesForRange } from '@/services/flightPriceService';
-import { searchFlights, formatDateForApi } from '@/services/flightSearchService';
+import { searchFlightsMultiAirline } from '@/services/flightSearchService';
 
 // export const metadata: Metadata = {
 //     title: 'Vé máy bay giá rẻ | Vietnam Tickets',
@@ -21,9 +21,9 @@ async function getFlightData(
     adults: number,
     children: number,
     infants: number,
-    airline: string) {
+) {
     try {
-        return searchFlights(
+        return searchFlightsMultiAirline(
             origin,
             destination,
             departDate,
@@ -31,7 +31,6 @@ async function getFlightData(
             adults,
             children,
             infants,
-            airline
         );
     } catch (error) {
         console.error('Error fetching flight data:', error);
@@ -94,9 +93,6 @@ export default async function FlightSearchPage({
     const children = typeof params.children === 'string' ? parseInt(params.children, 10) || 0 : 0;
     const infants = typeof params.infants === 'string' ? parseInt(params.infants, 10) || 0 : 0;
 
-    // Get airline from query params if available
-    const airline = typeof params.airline === 'string' ? params.airline : '';
-
     // Get return date if available (for round-trip flights)
     let returnDate: Date | undefined;
     const returnDateParam = params.returnDate;
@@ -121,14 +117,13 @@ export default async function FlightSearchPage({
         adults,
         children,
         infants,
-        airline
     );
 
     const datePricesData = await getFlightPricesData(
         origin,
         destination,
         departDate,
-        7 // Fetch prices for 7 days
+        4 // Fetch prices for 7 days
     );
 
 

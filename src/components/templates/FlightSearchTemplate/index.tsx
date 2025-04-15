@@ -1,6 +1,5 @@
 'use client';
 import React, { useState, useEffect, Suspense, useMemo, useCallback, lazy } from 'react';
-import { ArchiveBoxXMarkIcon } from '@heroicons/react/24/outline';
 import useModalStore from '@/store/useModalStore';
 
 // Import non-dynamic components
@@ -11,6 +10,7 @@ import SearchFlightSkeleton from './SearchFlightSkeleton';
 import FlightFilterPanelSkeleton from './FlightFilterPanelSkeleton';
 import FlightListSkeleton from './FlightListSkeleton';
 import MobileFlightBottomNav from './MobileFlightBottomNav';
+import EmptyFlightResults from './EmptyFlightResults';
 
 // Lazy load components
 const FlightFilterPanel = lazy(() => import('./FlightFilterPanel'));
@@ -299,28 +299,6 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         setAppliedSearchTerm(searchTerm);
     }, [searchTerm]);
 
-    // Empty flight results component
-    const EmptyFlightResults = () => (
-        <div className="bg-white rounded-xl p-8 text-center shadow-md">
-            <div className="max-w-md mx-auto">
-                <ArchiveBoxXMarkIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">
-                    Không tìm thấy chuyến bay phù hợp
-                </h3>
-                <p className="text-gray-500 mb-6">
-                    Không có chuyến bay nào phù hợp với tiêu chí tìm kiếm của
-                    bạn. Vui lòng thử lại với các tiêu chí khác.
-                </p>
-                <button
-                    onClick={handleResetFilters}
-                    className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                    Xóa bộ lọc
-                </button>
-            </div>
-        </div>
-    );
-
     return (
         <div className="min-h-screen">
             <div className="container mx-auto py-6 px-4">
@@ -393,7 +371,7 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                                     />
                                 </Suspense>
                             ) : (
-                                <EmptyFlightResults />
+                                <EmptyFlightResults onClick={handleResetFilters} />
                             )
                         ) : (
                             <FlightListSkeleton />
