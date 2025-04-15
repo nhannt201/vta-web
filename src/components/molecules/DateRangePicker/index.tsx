@@ -3,8 +3,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CalendarDaysIcon } from '@heroicons/react/24/outline';
 import { formStyles } from '@/styles/formStyles';
 import useModalStore from '@/store/useModalStore';
-import { DateRangePickerProps } from './types';
-import { formatDisplayDate } from './utils';
+import { DateRangePickerProps, ViewMode } from './types';
+import { formatDisplayDate, formatBirthday } from './utils';
 import DatePickerModal from './DatePickerModal';
 import { isSameDay, isBefore, addDays } from 'date-fns';
 
@@ -13,12 +13,14 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   startDate,
   endDate,
   onChange,
-  minDate = new Date(),
+  minDate,  // Remove default value to avoid issues with birthday mode
   maxDate,
   placeholder = 'Chọn ngày',
   startPlaceholder = 'Ngày đi',
   endPlaceholder = 'Ngày về',
   className = '',
+  showFloatingLabel = true,
+  yearRange,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
@@ -31,6 +33,8 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const [isMounted, setIsMounted] = useState(false);
   // Add state for mobile detection
   const [isMobile, setIsMobile] = useState(false);
+  // Add view mode state (days, months, years)
+  const [viewMode, setViewMode] = useState<ViewMode>('days');
 
   const ref = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -52,6 +56,13 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
       setIsMounted(false);
     };
   }, []);
+
+  // Reset view mode when modal is opened
+  useEffect(() => {
+    if (isOpen) {
+      setViewMode('days');
+    }
+  }, [isOpen]);
 
   // Improved close modal function with explicit modal state management
   const closeModal = useCallback(() => {
@@ -123,7 +134,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   }, [startDate, endDate, mode, onChange]);
 
   const handleDateClick = (date: Date) => {
-    if (mode === 'single') {
+    if (mode === 'single' || mode === 'birthday') {
       onChange(date);
       setIsOpen(false);
       return;
@@ -170,13 +181,16 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
       return formatDisplayDate(startDate);
     }
 
+    if (mode === 'birthday') {
+      return formatBirthday(startDate);
+    }
+
     if (!startDate) {
       return '';
     }
 
     if (startDate && !endDate) {
-      return `${formatDisplayDate(startDate)} - ${selectionState === 'end' ? 'Chọn ngày về' : ''
-        }`;
+      return `${formatDisplayDate(startDate)} - ${selectionState === 'end' ? 'Chọn ngày về' : ''}`;
     }
 
     return `${formatDisplayDate(startDate)} - ${formatDisplayDate(endDate)}`;
@@ -184,11 +198,11 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   // Add a function to render date badges within the input
   const renderDateLabels = () => {
-    if (!startDate) {
+    if (!showFloatingLabel || !startDate) {
       return null;
     }
 
-    if (mode === 'single') {
+    if (mode === 'single' || mode === 'birthday') {
       return (
         <div className="absolute left-10 sm:left-12 top-0 transform -translate-y-[50%] z-20 flex space-x-1 text-[8px] sm:text-[10px] pointer-events-none">
           <span
@@ -231,6 +245,11 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     closeModal();
   };
 
+  // Handle view mode change
+  const handleViewModeChange = (newMode: ViewMode) => {
+    setViewMode(newMode);
+  };
+
   return (
     <div ref={ref} className={`relative ${className}`}>
       {/* Custom input field with standardized styling */}
@@ -251,7 +270,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             type="text"
             className={formStyles.input}
             placeholder={
-              mode === 'single'
+              mode === 'single' || mode === 'birthday'
                 ? placeholder
                 : `${startPlaceholder} - ${endPlaceholder}`
             }
@@ -281,6 +300,9 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
           onMouseLeave={handleMouseLeave}
           onQuickSelect={handleQuickSelect}
           isMobile={isMobile}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+          yearRange={yearRange}
         />
       )}
 

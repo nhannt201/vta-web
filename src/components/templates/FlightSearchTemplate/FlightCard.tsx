@@ -16,6 +16,7 @@ import {
     getAirlineLogo
 } from './utils/flightUtils';
 import FlightBookingModal from './FlightBookingModal';
+import { useSearchParams } from 'next/navigation';
 
 interface FlightCardProps {
     flight: FlightContent;
@@ -30,12 +31,29 @@ const FlightCard: React.FC<FlightCardProps> = ({
     geoCodeList = [],
     onQuickView
 }) => {
+    const searchParams = useSearchParams();
+    const originFromUrl = searchParams.get('origin');
+    const returnDate = searchParams.get('returnDate');
+
+    // Kiểm tra returnDate có giá trị hợp lệ không (không rỗng)
+    const hasValidReturnDate = returnDate && returnDate.trim() !== '';
+    const isOutbound = flight.StartPoint === originFromUrl;
+    const showMark = hasValidReturnDate; // Chỉ hiển thị mark khi có returnDate hợp lệ
 
     const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
     return (
         <>
-            <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200 hover:shadow-lg transition-shadow duration-300">
-                <div className="flex flex-col md:flex-row items-stretch">
+            <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200 hover:shadow-lg transition-shadow duration-300 relative overflow-hidden">
+                {/* Flight Type Badge - Chỉ hiển thị khi có returnDate hợp lệ */}
+                {showMark && (
+                    <div className="absolute top-0 left-0">
+                        <div className={`px-3 py-1 text-white text-xs font-medium rounded-br-lg ${isOutbound ? 'bg-blue-600' : 'bg-orange-500'}`}>
+                            {isOutbound ? 'Chuyến đi' : 'Chuyến về'}
+                        </div>
+                    </div>
+                )}
+
+                <div className="flex flex-col md:flex-row items-stretch mt-8 md:mt-0">
                     {/* Airline info */}
                     <div className="flex flex-row md:flex-col items-center justify-center md:w-40 border-b md:border-b-0 md:border-r border-gray-200 pb-4 md:pb-0 md:pr-4">
                         <div className="relative h-16 w-16 flex items-center justify-center shrink-0 mr-3 md:mr-0 md:mb-3">
@@ -238,7 +256,6 @@ const FlightCard: React.FC<FlightCardProps> = ({
                 onClose={() => setIsBookingModalOpen(false)}
                 flight={flight}
             />
-
         </>
     );
 };

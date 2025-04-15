@@ -23,6 +23,9 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
   onMouseLeave,
   onQuickSelect,
   isMobile,
+  viewMode = 'days',
+  onViewModeChange,
+  yearRange,
 }) => {
   if (!isOpen) return null;
 
@@ -43,6 +46,9 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
     onMouseLeave,
     onQuickSelect,
     onClose: closeModal,
+    viewMode,
+    onViewModeChange: onViewModeChange || ((_: any) => { }),
+    yearRange,
   };
 
   return (

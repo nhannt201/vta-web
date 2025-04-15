@@ -346,7 +346,7 @@ const PassengerInformation: React.FC<PassengerInformationProps> = ({
                             max={getMaxDateOfBirth(passengers[activeTab].type)}
                             required={true}
                             error={errors[`dateOfBirth-${activeTab}`]}
-                            placeholder="Chọn ngày sinh"
+                            placeholder="Nhập ngày sinh"
                         />
                     </div>
 

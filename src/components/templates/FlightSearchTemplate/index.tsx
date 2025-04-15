@@ -360,7 +360,10 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                                     isLoading={false}
                                 />
                             </Suspense>
-                        )}                        {isClient ? (
+                        )}
+
+
+                        {isClient ? (
                             filteredFlights.length > 0 ? (
                                 <Suspense fallback={<FlightListSkeleton />}>
                                     <FlightList

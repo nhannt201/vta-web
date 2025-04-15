@@ -28,6 +28,15 @@ export const MONTHS = [
   'Tháng 12',
 ];
 
+// New utility function to generate years for dropdown
+export const generateYearOptions = (startYear = 1940, endYear = new Date().getFullYear() + 5) => {
+  const years = [];
+  for (let year = endYear; year >= startYear; year--) {
+    years.push(year);
+  }
+  return years;
+};
+
 export const getDaysArray = (year: number, month: number) => {
   const monthStart = startOfMonth(new Date(year, month));
   const monthEnd = endOfMonth(monthStart);
@@ -113,6 +122,10 @@ export const formatDisplayDate = (date: Date | undefined) => {
   return format(date, 'dd/MM/yyyy', { locale: vi });
 };
 
+export const formatDisplayMonth = (month: number) => {
+  return MONTHS[month];
+};
+
 export const goToPreviousMonth = (
   currentMonth: number,
   currentYear: number,
@@ -139,4 +152,10 @@ export const goToNextMonth = (
   } else {
     setCurrentMonth(currentMonth + 1);
   }
+};
+
+// Format date for birthday display
+export const formatBirthday = (date: Date | undefined) => {
+  if (!date) return '';
+  return format(date, 'dd/MM/yyyy', { locale: vi });
 };

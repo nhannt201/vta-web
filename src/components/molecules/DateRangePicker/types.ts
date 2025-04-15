@@ -1,5 +1,6 @@
-export type DateSelectionMode = 'single' | 'range';
+export type DateSelectionMode = 'single' | 'range' | 'birthday';
 export type SelectionState = 'start' | 'end' | null;
+export type ViewMode = 'days' | 'months' | 'years';
 
 export interface DateRangePickerProps {
   mode?: DateSelectionMode;
@@ -12,6 +13,11 @@ export interface DateRangePickerProps {
   startPlaceholder?: string;
   endPlaceholder?: string;
   className?: string;
+  showFloatingLabel?: boolean;
+  yearRange?: {
+    start: number;
+    end: number;
+  };
 }
 
 export interface CalendarProps {
@@ -46,6 +52,12 @@ export interface DatePickerModalProps {
   onMouseLeave: () => void;
   onQuickSelect?: (today: Date, tomorrow: Date) => void;
   isMobile: boolean;
+  viewMode?: ViewMode;
+  onViewModeChange?: (mode: ViewMode) => void;
+  yearRange?: {
+    start: number;
+    end: number;
+  };
 }
 
 export interface MobileCalendarProps {
@@ -64,6 +76,12 @@ export interface MobileCalendarProps {
   onMouseLeave: () => void;
   onQuickSelect?: (today: Date, tomorrow: Date) => void;
   onClose: () => void;
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
+  yearRange?: {
+    start: number;
+    end: number;
+  };
 }
 
 export interface DesktopCalendarProps {
@@ -82,4 +100,10 @@ export interface DesktopCalendarProps {
   onMouseLeave: () => void;
   onQuickSelect?: (today: Date, tomorrow: Date) => void;
   onClose: () => void;
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
+  yearRange?: {
+    start: number;
+    end: number;
+  };
 }
