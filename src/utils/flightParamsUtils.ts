@@ -24,7 +24,7 @@ export interface FlightSearchParams {
 
 // Interface for compact flight search parameters
 export interface CompactFlightParams {
-  q: string; // Format: "HAN.SGN,18042025.21042025,1.0.0" - changed to ddMMyyyy
+  q: string; // Format: "HAN.SGN,18042025.21042025,1.0.0" - always using ddMMyyyy format
 }
 
 /**
@@ -34,13 +34,101 @@ const isValidDDMMYYYYFormat = (dateStr: string): boolean => {
   if (!dateStr || dateStr.length !== 8) return false;
   
   // Kiểm tra xem tất cả các ký tự có phải là số không
-  return /^\d{8}$/.test(dateStr);
+  if (!/^\d{8}$/.test(dateStr)) return false;
+  
+  // Extract day, month, year from the string
+  const day = parseInt(dateStr.substring(0, 2));
+  const month = parseInt(dateStr.substring(2, 4));
+  
+  // Basic validation of day and month
+  return day >= 1 && day <= 31 && month >= 1 && month <= 12;
+};
+
+/**
+ * Nhận biết và chuyển đổi các định dạng ngày tháng khác nhau về ddMMyyyy
+ */
+const convertToDDMMYYYY = (dateStr: string): string => {
+  // Nếu đã là định dạng ddMMyyyy (8 ký tự số liên tiếp), kiểm tra tính hợp lệ
+  if (isValidDDMMYYYYFormat(dateStr)) {
+    return dateStr;
+  }
+  
+  // Nếu là định dạng yyyy-MM-dd, chuyển sang ddMMyyyy
+  const dateParts = dateStr.split('-');
+  if (dateParts.length === 3) {
+    // Check if format is yyyy-MM-dd
+    if (dateParts[0].length === 4) {
+      return `${dateParts[2].padStart(2, '0')}${dateParts[1].padStart(2, '0')}${dateParts[0]}`;
+    }
+    // Check if format is dd-MM-yyyy
+    if (dateParts[2].length === 4) {
+      return `${dateParts[0].padStart(2, '0')}${dateParts[1].padStart(2, '0')}${dateParts[2]}`;
+    }
+  }
+  
+  // Nếu là định dạng MM/dd/yyyy hoặc dd/MM/yyyy
+  const slashParts = dateStr.split('/');
+  if (slashParts.length === 3) {
+    // Assume MM/dd/yyyy format
+    if (slashParts[2].length === 4) {
+      return `${slashParts[1].padStart(2, '0')}${slashParts[0].padStart(2, '0')}${slashParts[2]}`;
+    }
+  }
+  
+  // Nếu là đối tượng Date, chuyển thành ddMMyyyy
+  if (!isNaN(new Date(dateStr).getTime())) {
+    try {
+      const date = new Date(dateStr);
+      return format(date, 'ddMMyyyy');
+    } catch (e) {
+      // Ignore if this fails
+    }
+  }
+  
+  // Trường hợp khác, loại bỏ dấu gạch ngang và khác số
+  const cleanedStr = dateStr.replace(/\D/g, '');
+  // If the cleaned string has 8 digits, assume it's a date in some format
+  if (cleanedStr.length === 8) {
+    return cleanedStr;
+  }
+  
+  // Default fallback: return today in ddMMyyyy format
+  return format(new Date(), 'ddMMyyyy');
+};
+
+/**
+ * Chuyển đổi từ định dạng ddMMyyyy sang yyyy-MM-dd
+ */
+const convertToYYYYMMDD = (dateStr: string): string => {
+  if (!dateStr) return format(new Date(), 'yyyy-MM-dd');
+  
+  // Nếu đã là định dạng yyyy-MM-dd, trả về nguyên
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return dateStr;
+  }
+  
+  // Chuyển đổi từ ddMMyyyy sang yyyy-MM-dd
+  if (isValidDDMMYYYYFormat(dateStr)) {
+    return `${dateStr.substring(4, 8)}-${dateStr.substring(2, 4)}-${dateStr.substring(0, 2)}`;
+  }
+  
+  // Cố gắng chuyển đổi các định dạng khác
+  try {
+    // Đầu tiên chuyển thành ddMMyyyy
+    const ddMMyyyy = convertToDDMMYYYY(dateStr);
+    // Sau đó chuyển thành yyyy-MM-dd
+    return `${ddMMyyyy.substring(4, 8)}-${ddMMyyyy.substring(2, 4)}-${ddMMyyyy.substring(0, 2)}`;
+  } catch (e) {
+    console.error('Error converting date format:', e);
+    // Nếu không thể chuyển đổi, trả về ngày hiện tại
+    return format(new Date(), 'yyyy-MM-dd');
+  }
 };
 
 /**
  * Parse compact flight query string into detailed flight parameters
  * Format: "origin.destination,departDate.returnDate,adults.children.infants"
- * Example: "HAN.SGN,18042025.21042025,1.0.0" - changed to ddMMyyyy
+ * Example: "HAN.SGN,18042025.21042025,1.0.0" - always using ddMMyyyy
  */
 export const parseCompactFlightParams = (compactQuery: string): FlightSearchParams => {
   try {
@@ -60,16 +148,12 @@ export const parseCompactFlightParams = (compactQuery: string): FlightSearchPara
     const departDateStr = dateParts[0];
     const returnDateStr = dateParts.length > 1 ? dateParts[1] : undefined;
     
-    if (!isValidDDMMYYYYFormat(departDateStr)) {
-      throw new Error('Invalid departure date format');
-    }
-
-    // Convert DDMMYYYY to YYYY-MM-DD
-    const departDate = `${departDateStr.substring(4, 8)}-${departDateStr.substring(2, 4)}-${departDateStr.substring(0, 2)}`;
+    // Convert from ddMMyyyy to yyyy-MM-dd for internal use
+    const departDate = convertToYYYYMMDD(departDateStr);
     let returnDate: string | undefined;
     
-    if (returnDateStr && isValidDDMMYYYYFormat(returnDateStr)) {
-      returnDate = `${returnDateStr.substring(4, 8)}-${returnDateStr.substring(2, 4)}-${returnDateStr.substring(0, 2)}`;
+    if (returnDateStr) {
+      returnDate = convertToYYYYMMDD(returnDateStr);
     }
 
     // Parse passenger counts
@@ -107,35 +191,16 @@ export const parseCompactFlightParams = (compactQuery: string): FlightSearchPara
 };
 
 /**
- * Chuyển đổi chuỗi ngày từ định dạng yyyy-MM-dd sang ddMMyyyy
- */
-const convertToDDMMYYYY = (dateStr: string): string => {
-  // Nếu đã là định dạng ddMMyyyy (8 ký tự số liên tiếp), giữ nguyên
-  if (isValidDDMMYYYYFormat(dateStr)) {
-    return dateStr;
-  }
-  
-  // Nếu là định dạng yyyy-MM-dd, chuyển sang ddMMyyyy
-  const dateParts = dateStr.split('-');
-  if (dateParts.length === 3) {
-    return `${dateParts[2]}${dateParts[1]}${dateParts[0]}`;
-  }
-  
-  // Trường hợp khác, loại bỏ dấu gạch ngang
-  return _replace(dateStr, /-/g, '');
-};
-
-/**
  * Convert detailed flight parameters to compact query string
  * Format: "origin.destination,departDate.returnDate,adults.children.infants"
- * Example: "HAN.SGN,18042025.21042025,1.0.0" - changed to ddMMyyyy
+ * Example: "HAN.SGN,18042025.21042025,1.0.0" - always using ddMMyyyy
  */
 export const createCompactFlightParams = (params: FlightSearchParams): string => {
   try {
     // Format locations
     const locations = `${params.origin}.${params.destination}`;
     
-    // Format dates (converting from YYYY-MM-DD to DDMMYYYY if needed)
+    // Format dates (converting to DDMMYYYY)
     let departDate = convertToDDMMYYYY(params.departDate);
     let dates = departDate;
     
@@ -152,9 +217,8 @@ export const createCompactFlightParams = (params: FlightSearchParams): string =>
   } catch (error) {
     console.error('Error creating compact flight params:', error);
     // Return a default value on error
-    const today = new Date();
-    const formattedDate = format(today, 'ddMMyyyy'); // Định dạng mới
-    return `HAN.SGN,${formattedDate},1.0.0`;
+    const today = format(new Date(), 'ddMMyyyy');
+    return `HAN.SGN,${today},1.0.0`;
   }
 };
 
