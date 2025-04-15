@@ -43,20 +43,57 @@ async function getFlightPricesData(
     origin: string,
     destination: string,
     departDate: Date,
-    days: number
+    returnDate?: Date
 ) {
-    // Fetch flight prices for the selected route (for date navigation)
-    const flightPrices = await fetchFlightPricesForRange(
+    // Tính toán các ngày lấy giá vé để giảm số lượng API calls
+    // Lấy 3 ngày trước và 3 ngày sau ngày khởi hành (tổng 7 ngày)
+    const daysForOneWay = 7;
+
+    // Khởi tạo ngày bắt đầu trước ngày khởi hành 3 ngày
+    const baseDepartDate = new Date(departDate);
+    baseDepartDate.setDate(baseDepartDate.getDate() - 3);
+
+    // Fetch flight prices for departure (for date navigation)
+    const departPrices = await fetchFlightPricesForRange(
         origin,
         destination,
-        departDate,
-        days // Use the days parameter for fetching prices
-    );    // Map API response to a more convenient format for the component
-    return flightPrices.map(price => ({
+        baseDepartDate,
+        daysForOneWay
+    );
+
+    // Nếu có ngày về (round trip), thì lấy thêm giá cho ngày về
+    let returnPrices: any[] = [];
+    if (returnDate) {
+        // Khởi tạo ngày bắt đầu trước ngày về 3 ngày
+        const baseReturnDate = new Date(returnDate);
+        baseReturnDate.setDate(baseReturnDate.getDate() - 3);
+
+        // Fetch prices cho ngày về
+        returnPrices = await fetchFlightPricesForRange(
+            destination, // Đảo ngược origin/destination cho chuyến về
+            origin,
+            baseReturnDate,
+            daysForOneWay
+        );
+    }
+
+    // Map API response to a more convenient format for the component
+    const departPricesFormatted = departPrices.map(price => ({
         date: price.Date,
         price: price.Price,
-        priceFormat: price.PriceFormat
+        priceFormat: price.PriceFormat,
+        isReturn: false // Đánh dấu là giá cho chuyến đi
     }));
+
+    const returnPricesFormatted = returnPrices.map(price => ({
+        date: price.Date,
+        price: price.Price,
+        priceFormat: price.PriceFormat,
+        isReturn: true // Đánh dấu là giá cho chuyến về
+    }));
+
+    // Gộp cả hai mảng giá vé
+    return [...departPricesFormatted, ...returnPricesFormatted];
 }
 
 export default async function FlightSearchPage({
@@ -117,23 +154,16 @@ export default async function FlightSearchPage({
         adults,
         children,
         infants,
-    );
-
-    const datePricesData = await getFlightPricesData(
-        origin,
-        destination,
-        departDate,
-        4 // Fetch prices for 7 days
-    );
-
-
-    // Initiate both requests in parallel
-    const [flights, datePrices] = await Promise.all([flightData, datePricesData])
-
+    );    // Initiate both requests in parallel
+    const [flights, datePrices] = await Promise.all([
+        flightData,
+        getFlightPricesData(origin, destination, departDate, returnDate)
+    ])
 
     return (
-        <LayoutWrapper>
-            <Suspense fallback={<Loading />}>
+        <Suspense fallback={<Loading />}>
+            <LayoutWrapper>
+
                 <FlightSearchTemplate
                     initialDatePrices={datePrices}
                     initialSearchParams={{
@@ -143,7 +173,8 @@ export default async function FlightSearchPage({
                     }}
                     flightData={flights}
                 />
-            </Suspense>
-        </LayoutWrapper>
+
+            </LayoutWrapper>
+        </Suspense>
     );
 }

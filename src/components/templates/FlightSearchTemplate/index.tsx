@@ -16,7 +16,6 @@ import EmptyFlightResults from './EmptyFlightResults';
 const FlightFilterPanel = lazy(() => import('./FlightFilterPanel'));
 const SearchFlight = lazy(() => import('./SearchFlight'));
 const FlightList = lazy(() => import('./FlightList'));
-const FlightDatePriceHeader = lazy(() => import('./FlightDatePriceHeader'));
 
 // Define flight filter interface
 export interface FlightFilterValues {
@@ -116,9 +115,6 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         passengers: 1,
         tripType: 'oneWay'
     });
-
-    // State for date price data
-    const [datePrices, setDatePrices] = useState<FlightDatePrice[]>(initialDatePrices);
 
     // Mobile view detection
     const [isMobileView, setIsMobileView] = useState(false);
@@ -322,46 +318,34 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                 <div className="lg:flex gap-6">
                     {/* Filter sidebar - hidden on mobile */}
                     {isClient && !isMobileView && (
-                        <div className="lg:w-1/4 mb-6 lg:mb-0">                            <Suspense fallback={<FlightFilterPanelSkeleton />}>
-                            <FlightFilterPanel
-                                filters={filters}
-                                setFilters={setFilters}
-                                allAirlines={allAirlines}
-                                airlines={flightData?.ListAirline || []} // Use real airline data from API
-                                minPrice={minPrice}
-                                maxPrice={maxPrice}
-                                activeFilterCount={activeFilterCount}
-                                resetFilters={handleResetFilters}
-                            />
-                        </Suspense>
+                        <div className="lg:w-1/4 mb-6 lg:mb-0">
+                            <Suspense fallback={<FlightFilterPanelSkeleton />}>
+                                <FlightFilterPanel
+                                    filters={filters}
+                                    setFilters={setFilters}
+                                    allAirlines={allAirlines}
+                                    airlines={flightData?.ListAirline || []} // Use real airline data from API
+                                    minPrice={minPrice}
+                                    maxPrice={maxPrice}
+                                    activeFilterCount={activeFilterCount}
+                                    resetFilters={handleResetFilters}
+                                />
+                            </Suspense>
                         </div>
                     )}
 
                     {/* Flight list */}
-                    <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>                        <div className="bg-white pb-4">
-                        <div className="flex justify-between items-center">
-                            <ItemCountText
-                                count={filteredFlights.length}
-                                searchTerm={appliedSearchTerm}
-                                activeFilterCount={activeFilterCount}
-                                itemNoun="chuyến bay"
-                            />
-                        </div>
-                    </div>
-
-                        {/* Flight date price header */}
-                        {isClient && (
-                            <Suspense fallback={<div className="bg-white rounded-lg shadow p-4 mb-4 border border-gray-200 h-28 animate-pulse"></div>}>
-                                <FlightDatePriceHeader
-                                    selectedDate={searchParams.departureDate}
-                                    origin={searchParams.origin}
-                                    destination={searchParams.destination}
-                                    prices={datePrices}
-                                    isLoading={false}
+                    <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>
+                        <div className="bg-white pb-4">
+                            <div className="flex justify-between items-center">
+                                <ItemCountText
+                                    count={filteredFlights.length}
+                                    searchTerm={appliedSearchTerm}
+                                    activeFilterCount={activeFilterCount}
+                                    itemNoun="chuyến bay"
                                 />
-                            </Suspense>
-                        )}
-
+                            </div>
+                        </div>
 
                         {isClient ? (
                             filteredFlights.length > 0 ? (
@@ -371,6 +355,7 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                                         airlines={flightData?.ListAirline || []}
                                         listAircraft={flightData?.ListAircraft || []}
                                         geoCodeList={flightData?.ListGeoCode || []}
+                                        datePrices={initialDatePrices}
                                     />
                                 </Suspense>
                             ) : (

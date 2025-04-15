@@ -33,7 +33,7 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
     const urlSearchParams = useSearchParams();
 
     // Parse URL params
-    const getInitialStateFromUrl = () => {
+    const getUrlParams = () => {
         const tripTypeFromUrl = urlSearchParams.get('tripType');
         const originFromUrl = urlSearchParams.get('origin');
         const destinationFromUrl = urlSearchParams.get('destination');
@@ -44,34 +44,32 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
         const infantsFromUrl = urlSearchParams.get('infants');
 
         return {
-            tripType: tripTypeFromUrl === 'oneWay' ? 'oneway' : 'roundtrip',
-            origin: originFromUrl || '',
-            destination: destinationFromUrl || '',
+            tripType: tripTypeFromUrl === 'oneWay' ? 'oneway' : tripTypeFromUrl === 'roundTrip' ? 'roundtrip' : null,
+            origin: originFromUrl || null,
+            destination: destinationFromUrl || null,
             departDate: departDateFromUrl ? parse(departDateFromUrl, 'yyyy-MM-dd', new Date()) : null,
             returnDate: returnDateFromUrl ? parse(returnDateFromUrl, 'yyyy-MM-dd', new Date()) : null,
-            adults: parseInt(adultsFromUrl || '1', 10),
-            children: parseInt(childrenFromUrl || '0', 10),
-            infants: parseInt(infantsFromUrl || '0', 10)
+            adults: adultsFromUrl ? parseInt(adultsFromUrl, 10) : null,
+            children: childrenFromUrl ? parseInt(childrenFromUrl, 10) : null,
+            infants: infantsFromUrl ? parseInt(infantsFromUrl, 10) : null
         };
     };
 
-    const urlParams = getInitialStateFromUrl();
-
     // Form state
     const [tripType, setTripType] = useState<string>(
-        urlParams.tripType || (searchParams.tripType === 'oneWay' ? 'oneway' : 'roundtrip')
+        searchParams.tripType === 'oneWay' ? 'oneway' : 'roundtrip'
     );
     const [origin, setOrigin] = useState('');
     const [destination, setDestination] = useState('');
-    const [departDate, setDepartDate] = useState(urlParams.departDate || searchParams.departureDate || new Date());
-    const [returnDate, setReturnDate] = useState(urlParams.returnDate || searchParams.returnDate || new Date());
+    const [departDate, setDepartDate] = useState(searchParams.departureDate || new Date());
+    const [returnDate, setReturnDate] = useState(searchParams.returnDate || new Date());
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const [selectedOriginAirport, setSelectedOriginAirport] = useState<any>(null);
     const [selectedDestinationAirport, setSelectedDestinationAirport] = useState<any>(null);
     const [passengers, setPassengers] = useState({
-        adults: urlParams.adults || Math.max(searchParams.passengers || 1, 1),
-        children: urlParams.children || 0,
-        infants: urlParams.infants || 0
+        adults: Math.max(searchParams.passengers || 1, 1),
+        children: 0,
+        infants: 0
     });
 
     // Add state for origin/destination swap animation
@@ -154,80 +152,136 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
         applySearch();
     };
 
-    // Set default origin and destination based on geocodeData, URL params, or searchParams
+    // Find airport from code
+    const findAirport = (code: string) => {
+        if (!code) return null;
+        return geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === code);
+    }
+
+    // Update values when URL parameters change
     useEffect(() => {
-        const urlOrigin = urlParams.origin;
-        const urlDestination = urlParams.destination;
+        const urlParams = getUrlParams();
+        let updatesNeeded = false;
 
-        // Find airport data for origin
-        const originAirport = urlOrigin
-            ? geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === urlOrigin)
-            : searchParams.origin
-                ? geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === searchParams.origin)
-                : geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === 'HAN');
-
-        // Find airport data for destination
-        const destAirport = urlDestination
-            ? geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === urlDestination)
-            : searchParams.destination
-                ? geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === searchParams.destination)
-                : geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === 'SGN');
-
-        if (originAirport) {
-            setOrigin(`${originAirport.cityName} (${originAirport.code})`);
-            setSelectedOriginAirport({
-                code: originAirport.code,
-                name: originAirport.cityName,
-                city: originAirport.cityName,
-                country: originAirport.countryName,
-                countryCode: originAirport.countryCode
-            });
+        // Update trip type if it changed
+        if (urlParams.tripType && urlParams.tripType !== tripType) {
+            setTripType(urlParams.tripType);
+            updatesNeeded = true;
         }
 
-        if (destAirport) {
-            setDestination(`${destAirport.cityName} (${destAirport.code})`);
-            setSelectedDestinationAirport({
-                code: destAirport.code,
-                name: destAirport.cityName,
-                city: destAirport.cityName,
-                country: destAirport.countryName,
-                countryCode: destAirport.countryCode
-            });
+        // Update departure date if it changed
+        if (urlParams.departDate &&
+            (!departDate || format(urlParams.departDate, 'yyyy-MM-dd') !== format(departDate, 'yyyy-MM-dd'))) {
+            setDepartDate(urlParams.departDate);
+            updatesNeeded = true;
         }
 
-        // Update parent component with URL params if they exist
-        if (urlOrigin || urlDestination || urlParams.departDate || urlParams.returnDate) {
+        // Update return date if it changed
+        if (urlParams.returnDate &&
+            (!returnDate || format(urlParams.returnDate, 'yyyy-MM-dd') !== format(returnDate, 'yyyy-MM-dd'))) {
+            setReturnDate(urlParams.returnDate);
+            updatesNeeded = true;
+        }
+
+        // Update passengers if they changed
+        if (urlParams.adults !== null || urlParams.children !== null || urlParams.infants !== null) {
+            const newPassengers = {
+                adults: urlParams.adults !== null ? urlParams.adults : passengers.adults,
+                children: urlParams.children !== null ? urlParams.children : passengers.children,
+                infants: urlParams.infants !== null ? urlParams.infants : passengers.infants
+            };
+
+            if (newPassengers.adults !== passengers.adults ||
+                newPassengers.children !== passengers.children ||
+                newPassengers.infants !== passengers.infants) {
+                setPassengers(newPassengers);
+                updatesNeeded = true;
+            }
+        }
+
+        // Handle origin airport update if changed
+        if (urlParams.origin && (!selectedOriginAirport || urlParams.origin !== selectedOriginAirport.code)) {
+            const originAirport = findAirport(urlParams.origin);
+            if (originAirport) {
+                setOrigin(`${originAirport.cityName} (${originAirport.code})`);
+                setSelectedOriginAirport({
+                    code: originAirport.code,
+                    name: originAirport.cityName,
+                    city: originAirport.cityName,
+                    country: originAirport.countryName,
+                    countryCode: originAirport.countryCode
+                });
+                updatesNeeded = true;
+            }
+        }
+
+        // Handle destination airport update if changed
+        if (urlParams.destination && (!selectedDestinationAirport || urlParams.destination !== selectedDestinationAirport.code)) {
+            const destAirport = findAirport(urlParams.destination);
+            if (destAirport) {
+                setDestination(`${destAirport.cityName} (${destAirport.code})`);
+                setSelectedDestinationAirport({
+                    code: destAirport.code,
+                    name: destAirport.cityName,
+                    city: destAirport.cityName,
+                    country: destAirport.countryName,
+                    countryCode: destAirport.countryCode
+                });
+                updatesNeeded = true;
+            }
+        }
+
+        // Only update parent component's search params if something changed
+        if (updatesNeeded) {
             setSearchParams({
-                origin: originAirport?.code || searchParams.origin || '',
-                destination: destAirport?.code || searchParams.destination || '',
-                departureDate: urlParams.departDate || searchParams.departureDate || new Date(),
-                returnDate: tripType === 'roundtrip'
-                    ? (urlParams.returnDate || searchParams.returnDate || new Date())
-                    : undefined,
+                origin: selectedOriginAirport?.code || '',
+                destination: selectedDestinationAirport?.code || '',
+                departureDate: departDate,
+                returnDate: tripType === 'roundtrip' ? returnDate : undefined,
                 passengers: passengers.adults + passengers.children + passengers.infants,
                 tripType: tripType === 'roundtrip' ? 'roundTrip' : 'oneWay'
             });
         }
-    }, []);
+    }, [urlSearchParams]); // Add urlSearchParams as dependency to react to URL changes
 
-    // Sync trip type with searchParams
+    // Initial setup for default values or first load
     useEffect(() => {
-        // Only update if URL params don't exist to avoid overriding user input
-        if (!urlParams.tripType) {
-            setTripType(searchParams.tripType === 'oneWay' ? 'oneway' : 'roundtrip');
-        }
-    }, [searchParams.tripType]);
+        const urlParams = getUrlParams();
 
-    // Sync dates with searchParams
-    useEffect(() => {
-        // Only update if URL params don't exist to avoid overriding user input
-        if (!urlParams.departDate && searchParams.departureDate) {
-            setDepartDate(searchParams.departureDate);
+        // Set default origin if not already set
+        if (!selectedOriginAirport) {
+            const originCode = urlParams.origin || searchParams.origin || 'HAN';
+            const originAirport = findAirport(originCode);
+
+            if (originAirport) {
+                setOrigin(`${originAirport.cityName} (${originAirport.code})`);
+                setSelectedOriginAirport({
+                    code: originAirport.code,
+                    name: originAirport.cityName,
+                    city: originAirport.cityName,
+                    country: originAirport.countryName,
+                    countryCode: originAirport.countryCode
+                });
+            }
         }
-        if (!urlParams.returnDate && searchParams.returnDate) {
-            setReturnDate(searchParams.returnDate);
+
+        // Set default destination if not already set
+        if (!selectedDestinationAirport) {
+            const destCode = urlParams.destination || searchParams.destination || 'SGN';
+            const destAirport = findAirport(destCode);
+
+            if (destAirport) {
+                setDestination(`${destAirport.cityName} (${destAirport.code})`);
+                setSelectedDestinationAirport({
+                    code: destAirport.code,
+                    name: destAirport.cityName,
+                    city: destAirport.cityName,
+                    country: destAirport.countryName,
+                    countryCode: destAirport.countryCode
+                });
+            }
         }
-    }, [searchParams.departureDate, searchParams.returnDate]);
+    }, []); // Run only on mount
 
     return (
         <div className="p-4">

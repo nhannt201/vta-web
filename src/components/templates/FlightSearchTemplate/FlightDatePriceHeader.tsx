@@ -17,7 +17,7 @@ interface FlightDatePriceHeaderProps {
     origin: string;
     destination: string;
     prices: FlightPriceData[];
-    isLoading?: boolean;
+    isReturn?: boolean; // Đánh dấu có phải đang hiển thị cho chuyến về không
 }
 
 const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
@@ -25,7 +25,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
     origin,
     destination,
     prices,
-    isLoading = false
+    isReturn = false
 }) => {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -36,8 +36,13 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         price: number;
         priceFormatted: string;
         isSelected: boolean;
+        hasData: boolean;
     }>>([]);
     const [startIndex, setStartIndex] = useState(0);
+
+    // Keep track of previous values to detect changes
+    const [prevPricesLength, setPrevPricesLength] = useState(0);
+    const [prevIsReturn, setPrevIsReturn] = useState(isReturn);
 
     // Number of days to show in the slider
     const visibleDaysCount = {
@@ -71,23 +76,77 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
             price: number;
             priceFormatted: string;
             isSelected: boolean;
+            hasData: boolean;
         }> = [];
 
-        // Generate 14 days (2 weeks) from 3 days before selected date
-        const initialDate = new Date(selectedDate);
-        initialDate.setDate(initialDate.getDate() - 3);
+        // Xác định ngày bắt đầu và kết thúc dựa trên dữ liệu giá có sẵn
+        let initialDate: Date;
+        let daysToGenerate: number;
 
-        // Get departDate from URL parameters
-        const departDateParam = searchParams.get('departDate');
+        if (prices.length > 0) {
+            // Tìm ngày đầu tiên và cuối cùng từ dữ liệu prices
+            const validDates = prices
+                .filter(p => p.date) // Lọc các giá trị ngày hợp lệ
+                .map(p => {
+                    // Parse ngày từ chuỗi ddMMyyyy
+                    const dateStr = p.date || '';
+                    if (dateStr.length === 8) {
+                        const day = parseInt(dateStr.substring(0, 2), 10);
+                        const month = parseInt(dateStr.substring(2, 4), 10) - 1; // Tháng từ 0-11
+                        const year = parseInt(dateStr.substring(4, 8), 10);
+                        return new Date(year, month, day);
+                    }
+                    return null;
+                })
+                .filter(date => date !== null) as Date[];
 
-        for (let i = 0; i < 14; i++) {
+            // Nếu có ngày hợp lệ trong prices
+            if (validDates.length > 0) {
+                // Sắp xếp các ngày theo thứ tự tăng dần
+                validDates.sort((a, b) => a.getTime() - b.getTime());
+
+                // Lấy ngày đầu tiên và cuối cùng
+                const firstDate = validDates[0];
+                const lastDate = validDates[validDates.length - 1];
+
+                // Tính số ngày giữa ngày đầu và cuối
+                const daysDiff = Math.floor((lastDate.getTime() - firstDate.getTime()) / (24 * 60 * 60 * 1000)) + 1;
+
+                initialDate = firstDate;
+                daysToGenerate = daysDiff;
+            } else {
+                // Mặc định nếu không có ngày hợp lệ
+                initialDate = new Date(selectedDate);
+                initialDate.setDate(initialDate.getDate() - 3);
+                daysToGenerate = 7; // Hiển thị ít ngày hơn nếu không có dữ liệu
+            }
+        } else {
+            // Mặc định nếu không có dữ liệu prices
+            initialDate = new Date(selectedDate);
+            initialDate.setDate(initialDate.getDate() - 3);
+            daysToGenerate = 7; // Hiển thị ít ngày hơn nếu không có dữ liệu
+        }
+
+        // Xác định tham số ngày phù hợp dựa trên loại chuyến bay (đi hoặc về)
+        let dateParam: string | null;
+        if (isReturn) {
+            // Nếu là chuyến về, lấy returnDate
+            dateParam = searchParams.get('returnDate');
+        } else {
+            // Nếu là chuyến đi, lấy departDate
+            dateParam = searchParams.get('departDate');
+        }
+
+        // Tạo mảng ngày với giá
+        for (let i = 0; i < daysToGenerate; i++) {
             const currentDate = addDays(initialDate, i);
             const dateStr = format(currentDate, 'ddMMyyyy');
             const priceData = prices.find(p => p.date === dateStr);
+            const hasData = !!priceData;
 
-            // Check if this date matches the departDate param from URL, or fall back to selectedDate
-            const isSelected = departDateParam
-                ? format(currentDate, 'yyyy-MM-dd') === departDateParam
+            // Check if this date matches the appropriate date param from URL, or fall back to selectedDate
+            const isSelected = dateParam
+                ? format(currentDate, 'yyyy-MM-dd') === dateParam
                 : format(currentDate, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
 
             days.push({
@@ -96,37 +155,68 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 dayOfWeek: format(currentDate, 'EEEEEE', { locale: vi }).toUpperCase(),
                 price: priceData?.price || 0,
                 priceFormatted: priceData?.priceFormat || priceData?.price ? formatCurrency(priceData?.price) : "---",
-                isSelected
+                isSelected,
+                hasData
             });
         }
 
         setVisibleDays(days);
+    }, [selectedDate, prices, isReturn, searchParams]);
+
+    // Separate effect to update the startIndex when visibleDays changes
+    useEffect(() => {
+        if (visibleDays.length === 0) return;
 
         // Set the start index to show the selected date in the middle if possible
-        const selectedIndex = days.findIndex(day => day.isSelected);
+        const selectedIndex = visibleDays.findIndex(day => day.isSelected);
         if (selectedIndex >= 0) {
             const middleIndex = isMobile ? 1 : 3; // Center index for mobile or desktop
-            const newStartIndex = Math.max(0, Math.min(selectedIndex - middleIndex, days.length - getVisibleCount()));
+            const newStartIndex = Math.max(0, Math.min(selectedIndex - middleIndex, visibleDays.length - getVisibleCount()));
             setStartIndex(newStartIndex);
         }
-    }, [selectedDate, prices, isMobile, searchParams]);
+    }, [visibleDays, isMobile]);
 
     // Get number of visible days based on screen size
     const getVisibleCount = () => {
         return isMobile ? visibleDaysCount.mobile : visibleDaysCount.desktop;
     };
 
+    // Kiểm tra xem có thể điều hướng về ngày trước không (chỉ trong phạm vi có dữ liệu)
+    const canNavigatePrevious = () => {
+        // Nếu không có ngày nào hoặc đã ở đầu danh sách thì không thể điều hướng về trước
+        if (startIndex <= 0 || visibleDays.length === 0) {
+            return false;
+        }
+
+        // Chỉ cho phép điều hướng nếu còn ngày có dữ liệu ở phía trước
+        const previousIndex = startIndex - 1;
+        return previousIndex >= 0 && visibleDays.some((day, index) => index < startIndex && day.hasData);
+    };
+
+    // Kiểm tra xem có thể điều hướng đến ngày tiếp theo không (chỉ trong phạm vi có dữ liệu)
+    const canNavigateNext = () => {
+        // Nếu không có ngày nào hoặc đã ở cuối danh sách thì không thể điều hướng tiếp
+        const maxIndex = visibleDays.length - getVisibleCount();
+        if (startIndex >= maxIndex || visibleDays.length === 0) {
+            return false;
+        }
+
+        // Chỉ cho phép điều hướng nếu còn ngày có dữ liệu ở phía sau
+        const nextVisibleIndex = startIndex + getVisibleCount();
+        return nextVisibleIndex < visibleDays.length &&
+            visibleDays.some((day, index) => index >= nextVisibleIndex && day.hasData);
+    };
+
     // Handle previous days button click
     const handlePreviousDays = () => {
-        if (startIndex > 0) {
+        if (canNavigatePrevious()) {
             setStartIndex(startIndex - 1);
         }
     };
 
     // Handle next days button click
     const handleNextDays = () => {
-        const maxIndex = visibleDays.length - getVisibleCount();
-        if (startIndex < maxIndex) {
+        if (canNavigateNext()) {
             setStartIndex(startIndex + 1);
         }
     };
@@ -135,8 +225,14 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
     const handleDateSelect = (date: Date) => {
         // Create a new URL search params object to preserve existing parameters
         const newParams = new URLSearchParams(searchParams.toString());
-        // Update the departDate parameter
-        newParams.set('departDate', format(date, 'yyyy-MM-dd'));
+
+        if (isReturn) {
+            // Nếu đang ở tab chuyến về, cập nhật returnDate
+            newParams.set('returnDate', format(date, 'yyyy-MM-dd'));
+        } else {
+            // Nếu đang ở tab chuyến đi, cập nhật departDate
+            newParams.set('departDate', format(date, 'yyyy-MM-dd'));
+        }
 
         // Navigate to the new URL with updated parameters
         router.push(`/ve-may-bay?${newParams.toString()}`);
@@ -167,8 +263,9 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         }
     };
 
+
     return (
-        <div className="bg-white rounded-lg shadow p-2 sm:p-4 mb-4 border border-gray-200">
+        <div className="bg-white rounded-lg shadow p-2 sm:p-4 mb-4 border border-gray-200" style={{ height: '130px' }}>
             <div className="flex items-center justify-between mb-2 sm:mb-3">
                 <h3 className="text-xs sm:text-sm font-medium text-gray-900">Giá vé theo ngày</h3>
                 <div className="text-[10px] sm:text-xs text-gray-500 hidden xs:block">
@@ -178,13 +275,12 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 </div>
             </div>
 
-            <div className="flex items-center">
+            <div className="flex items-center h-16">
                 {/* Previous days button */}
                 <button
                     onClick={handlePreviousDays}
-                    disabled={startIndex === 0 || isLoading}
-                    className={`flex-shrink-0 p-1 rounded-full hover:bg-gray-100 mr-1 sm:mr-2 cursor-pointer ${startIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''
-                        }`}
+                    disabled={!canNavigatePrevious()}
+                    className={`flex-shrink-0 p-1 rounded-full hover:bg-gray-100 mr-1 sm:mr-2 cursor-pointer ${!canNavigatePrevious() ? 'opacity-50 cursor-not-allowed' : ''}`}
                     aria-label="Ngày trước đó"
                 >
                     <ChevronLeftIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
@@ -193,48 +289,34 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 {/* Date price cards */}
                 <div className="flex-1 overflow-hidden">
                     <div className="flex justify-between space-x-0.5 sm:space-x-1">
-                        {isLoading ? (
-                            // Loading skeleton
-                            Array.from({ length: getVisibleCount() }).map((_, index) => (
-                                <div
-                                    key={`loading-${index}`}
-                                    className="flex-1 min-w-0 bg-gray-50 rounded-lg p-1 sm:p-2 animate-pulse"
-                                >
-                                    <div className="h-3 sm:h-5 bg-gray-200 rounded mb-1 sm:mb-1.5"></div>
-                                    <div className="h-3 sm:h-4 bg-gray-200 rounded w-3/4 mx-auto"></div>
-                                    <div className="h-3 sm:h-5 bg-gray-200 rounded w-1/2 mx-auto mt-1 sm:mt-1.5"></div>
+                        {getCurrentlyVisibleDays().map((day) => (
+                            <button
+                                key={format(day.date, 'yyyy-MM-dd')}
+                                onClick={() => handleDateSelect(day.date)}
+                                className={`flex-1 min-w-0 py-1 sm:py-2 px-0.5 sm:px-1 rounded-lg transition cursor-pointer ${day.isSelected
+                                    ? 'bg-blue-600 text-white shadow-sm'
+                                    : 'bg-gray-50 hover:bg-gray-100 text-gray-800'
+                                    }`}
+                            >
+                                <div className="text-[10px] sm:text-xs font-medium mb-0.5 sm:mb-1 truncate">
+                                    {day.dayOfWeek}
                                 </div>
-                            ))
-                        ) : (
-                            // Actual date price cards
-                            getCurrentlyVisibleDays().map((day) => (
-                                <button
-                                    key={format(day.date, 'yyyy-MM-dd')}
-                                    onClick={() => handleDateSelect(day.date)}
-                                    className={`flex-1 min-w-0 py-1 sm:py-2 px-0.5 sm:px-1 rounded-lg transition cursor-pointer ${day.isSelected
-                                        ? 'bg-blue-600 text-white shadow-sm'
-                                        : 'bg-gray-50 hover:bg-gray-100 text-gray-800'
-                                        }`}
-                                >                                    <div className="text-[10px] sm:text-xs font-medium mb-0.5 sm:mb-1 truncate">
-                                        {day.dayOfWeek}
-                                    </div>
-                                    <div className="text-[11px] sm:text-xs font-semibold truncate">
-                                        {isMobile ? day.formattedDate : getDateLabel(day.date)}
-                                    </div>                                    <div className={`text-[10px] sm:text-xs font-medium mt-0.5 sm:mt-1 truncate ${day.isSelected ? 'text-white' : 'text-blue-600'}`}>
-                                        {day.price > 0 ? (isMobile ? formatAbbreviatedCurrency(day.price, true) : day.priceFormatted) : '---'}
-                                    </div>
-                                </button>
-                            ))
-                        )}
+                                <div className="text-[11px] sm:text-xs font-semibold truncate">
+                                    {isMobile ? day.formattedDate : getDateLabel(day.date)}
+                                </div>
+                                <div className={`text-[10px] sm:text-xs font-medium mt-0.5 sm:mt-1 truncate ${day.isSelected ? 'text-white' : 'text-blue-600'}`}>
+                                    {day.price > 0 ? (isMobile ? formatAbbreviatedCurrency(day.price, true) : day.priceFormatted) : '---'}
+                                </div>
+                            </button>
+                        ))}
                     </div>
                 </div>
 
                 {/* Next days button */}
                 <button
                     onClick={handleNextDays}
-                    disabled={startIndex >= visibleDays.length - getVisibleCount() || isLoading}
-                    className={`flex-shrink-0 p-1 rounded-full hover:bg-gray-100 ml-1 sm:ml-2 cursor-pointer ${startIndex >= visibleDays.length - getVisibleCount() ? 'opacity-50 cursor-not-allowed' : ''
-                        }`}
+                    disabled={!canNavigateNext()}
+                    className={`flex-shrink-0 p-1 rounded-full hover:bg-gray-100 ml-1 sm:ml-2 cursor-pointer ${!canNavigateNext() ? 'opacity-50 cursor-not-allowed' : ''}`}
                     aria-label="Ngày tiếp theo"
                 >
                     <ChevronRightIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
