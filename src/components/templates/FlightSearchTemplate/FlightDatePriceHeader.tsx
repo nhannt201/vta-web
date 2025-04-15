@@ -1,10 +1,11 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { format, addDays } from 'date-fns';
+import { format, addDays, parse } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { formatCurrency, formatAbbreviatedCurrency } from '@/utils/formatCurrency';
+import { parseFlightSearchParams, createCompactFlightQuery } from '@/utils/flightParamsUtils';
 
 interface FlightPriceData {
     date: string | null; // in DDMMYYYY format, can be null
@@ -13,7 +14,7 @@ interface FlightPriceData {
 }
 
 interface FlightDatePriceHeaderProps {
-    selectedDate: Date;
+    selectedDate: string;
     origin: string;
     destination: string;
     prices: FlightPriceData[];
@@ -112,25 +113,86 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 daysToGenerate = daysDiff;
             } else {
                 // Mặc định nếu không có ngày hợp lệ
-                initialDate = new Date(selectedDate);
+                // Chuyển đổi selectedDate từ string sang Date object nếu cần
+                let selectedDateObj: Date;
+                try {
+                    // Kiểm tra nếu selectedDate là yyyy-MM-dd
+                    if (selectedDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                        selectedDateObj = parse(selectedDate, 'yyyy-MM-dd', new Date());
+                    } else {
+                        // Giả định là ddMMyyyy nếu không phải yyyy-MM-dd
+                        selectedDateObj = parse(selectedDate, 'ddMMyyyy', new Date());
+                    }
+                } catch (error) {
+                    // Nếu parse lỗi, sử dụng ngày hiện tại
+                    selectedDateObj = new Date();
+                }
+
+                initialDate = new Date(selectedDateObj);
                 initialDate.setDate(initialDate.getDate() - 3);
                 daysToGenerate = 7; // Hiển thị ít ngày hơn nếu không có dữ liệu
             }
         } else {
             // Mặc định nếu không có dữ liệu prices
-            initialDate = new Date(selectedDate);
+            // Chuyển đổi selectedDate từ string sang Date object nếu cần
+            let selectedDateObj: Date;
+            try {
+                // Kiểm tra nếu selectedDate là yyyy-MM-dd
+                if (selectedDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                    selectedDateObj = parse(selectedDate, 'yyyy-MM-dd', new Date());
+                } else {
+                    // Giả định là ddMMyyyy nếu không phải yyyy-MM-dd
+                    selectedDateObj = parse(selectedDate, 'ddMMyyyy', new Date());
+                }
+            } catch (error) {
+                // Nếu parse lỗi, sử dụng ngày hiện tại
+                selectedDateObj = new Date();
+            }
+
+            initialDate = new Date(selectedDateObj);
             initialDate.setDate(initialDate.getDate() - 3);
             daysToGenerate = 7; // Hiển thị ít ngày hơn nếu không có dữ liệu
         }
 
-        // Xác định tham số ngày phù hợp dựa trên loại chuyến bay (đi hoặc về)
+        // Parse parameters with support for both formats
+        const flightParams = parseFlightSearchParams(searchParams);
+
         let dateParam: string | null;
         if (isReturn) {
             // Nếu là chuyến về, lấy returnDate
-            dateParam = searchParams.get('returnDate');
+            dateParam = flightParams.returnDate || null;
         } else {
             // Nếu là chuyến đi, lấy departDate
-            dateParam = searchParams.get('departDate');
+            dateParam = flightParams.departDate || null;
+        }
+
+        // Chuyển đổi dateParam thành định dạng ddMMyyyy nếu cần
+        let dateParamInDDMMYYYY: string | null = null;
+        if (dateParam) {
+            if (dateParam.includes('-')) { // Nếu định dạng là yyyy-MM-dd
+                try {
+                    const dateObj = parse(dateParam, 'yyyy-MM-dd', new Date());
+                    dateParamInDDMMYYYY = format(dateObj, 'ddMMyyyy');
+                } catch (error) {
+                    dateParamInDDMMYYYY = null;
+                }
+            } else { // Đã là định dạng ddMMyyyy
+                dateParamInDDMMYYYY = dateParam;
+            }
+        }
+
+        // Chuyển đổi selectedDate thành định dạng ddMMyyyy
+        let selectedDateInDDMMYYYY: string;
+        try {
+            if (selectedDate.includes('-')) { // Nếu định dạng là yyyy-MM-dd
+                const dateObj = parse(selectedDate, 'yyyy-MM-dd', new Date());
+                selectedDateInDDMMYYYY = format(dateObj, 'ddMMyyyy');
+            } else { // Đã là định dạng ddMMyyyy
+                selectedDateInDDMMYYYY = selectedDate;
+            }
+        } catch (error) {
+            // Nếu có lỗi, sử dụng ngày hiện tại
+            selectedDateInDDMMYYYY = format(new Date(), 'ddMMyyyy');
         }
 
         // Tạo mảng ngày với giá
@@ -140,10 +202,10 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
             const priceData = prices.find(p => p.date === dateStr);
             const hasData = !!priceData;
 
-            // Check if this date matches the appropriate date param from URL, or fall back to selectedDate
-            const isSelected = dateParam
-                ? format(currentDate, 'yyyy-MM-dd') === dateParam
-                : format(currentDate, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
+            // Kiểm tra xem ngày hiện tại có khớp với ngày được chọn hay không
+            const isSelected = dateParamInDDMMYYYY
+                ? dateStr === dateParamInDDMMYYYY
+                : dateStr === selectedDateInDDMMYYYY;
 
             days.push({
                 date: currentDate,
@@ -219,19 +281,23 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
 
     // Handle date selection
     const handleDateSelect = (date: Date) => {
-        // Create a new URL search params object to preserve existing parameters
-        const newParams = new URLSearchParams(searchParams.toString());
+        // Parse existing parameters (support both compact and detailed formats)
+        const flightParams = parseFlightSearchParams(searchParams);
 
+        // Update the appropriate date
         if (isReturn) {
-            // Nếu đang ở tab chuyến về, cập nhật returnDate
-            newParams.set('returnDate', format(date, 'yyyy-MM-dd'));
+            // If it's return flight, update returnDate
+            flightParams.returnDate = format(date, 'ddMMyyyy');
         } else {
-            // Nếu đang ở tab chuyến đi, cập nhật departDate
-            newParams.set('departDate', format(date, 'yyyy-MM-dd'));
+            // If it's departing flight, update departDate
+            flightParams.departDate = format(date, 'ddMMyyyy');
         }
 
-        // Navigate to the new URL with updated parameters
-        router.push(`/ve-may-bay?${newParams.toString()}`);
+        // Generate a compact URL query
+        const queryString = createCompactFlightQuery(flightParams);
+
+        // Navigate to the new URL with updated parameters using compact format
+        router.push(`/ve-may-bay?${queryString}`);
     };
 
     // Get visible days based on start index
@@ -243,22 +309,15 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
     const getDateLabel = (date: Date) => {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-
         const dateToCheck = new Date(date);
         dateToCheck.setHours(0, 0, 0, 0);
 
         if (dateToCheck.getTime() === today.getTime()) {
             return 'Hôm nay';
-        } else if (dateToCheck.getTime() === tomorrow.getTime()) {
-            return 'Ngày mai';
         } else {
             return format(date, 'dd/MM');
         }
     };
-
 
     return (
         <div className="bg-white rounded-lg shadow p-2 sm:p-4 mb-4 border border-gray-200" style={{ height: '130px' }}>
@@ -287,7 +346,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                     <div className="flex justify-between space-x-0.5 sm:space-x-1">
                         {getCurrentlyVisibleDays().map((day) => (
                             <button
-                                key={format(day.date, 'yyyy-MM-dd')}
+                                key={format(day.date, 'ddMMyyyy')}
                                 onClick={() => handleDateSelect(day.date)}
                                 className={`flex-1 min-w-0 py-1 sm:py-2 px-0.5 sm:px-1 rounded-lg transition cursor-pointer ${day.isSelected
                                     ? 'bg-blue-600 text-white shadow-sm'

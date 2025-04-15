@@ -10,16 +10,13 @@ import PassengersSelect from '@/components/molecules/PassengersSelect';
 import { geocodeData } from '@/components/molecules/SearchForm/AirportInput/data';
 import { FlightSearchParams } from './index';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { createCompactFlightQuery, parseFlightSearchParams, FlightSearchParams as CompactFlightParams } from '@/utils/flightParamsUtils';
 
 interface SearchFlightProps {
     searchParams: FlightSearchParams;
     setSearchParams: (params: FlightSearchParams) => void;
     applySearch: () => void;
     isMobileView?: boolean;
-    // Add the missing props
-    minPrice?: number;
-    maxPrice?: number;
-    searchTerm?: string;
     setSearchTerm?: (term: string) => void;
 }
 
@@ -30,34 +27,26 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
     isMobileView = false
 }) => {
     const router = useRouter();
-    const urlSearchParams = useSearchParams();
-
-    // Parse URL params
+    const urlSearchParams = useSearchParams();    // Parse URL params
     const getUrlParams = () => {
-        const tripTypeFromUrl = urlSearchParams.get('tripType');
-        const originFromUrl = urlSearchParams.get('origin');
-        const destinationFromUrl = urlSearchParams.get('destination');
-        const departDateFromUrl = urlSearchParams.get('departDate');
-        const returnDateFromUrl = urlSearchParams.get('returnDate');
-        const adultsFromUrl = urlSearchParams.get('adults');
-        const childrenFromUrl = urlSearchParams.get('children');
-        const infantsFromUrl = urlSearchParams.get('infants');
+        // Parse parameters from URL into a detailed structure (supporting both formats)
+        const params = parseFlightSearchParams(urlSearchParams);
 
         return {
-            tripType: tripTypeFromUrl === 'oneWay' ? 'oneway' : tripTypeFromUrl === 'roundTrip' ? 'roundtrip' : null,
-            origin: originFromUrl || null,
-            destination: destinationFromUrl || null,
-            departDate: departDateFromUrl ? parse(departDateFromUrl, 'yyyy-MM-dd', new Date()) : null,
-            returnDate: returnDateFromUrl ? parse(returnDateFromUrl, 'yyyy-MM-dd', new Date()) : null,
-            adults: adultsFromUrl ? parseInt(adultsFromUrl, 10) : null,
-            children: childrenFromUrl ? parseInt(childrenFromUrl, 10) : null,
-            infants: infantsFromUrl ? parseInt(infantsFromUrl, 10) : null
+            tripType: params.returnDate ? 'roundTrip' : 'oneWay',
+            origin: params.origin || null,
+            destination: params.destination || null,
+            departDate: params.departDate ? parse(params.departDate, 'yyyy-MM-dd', new Date()) : null,
+            returnDate: params.returnDate ? parse(params.returnDate, 'yyyy-MM-dd', new Date()) : null,
+            adults: params.adults || null,
+            children: params.children || null,
+            infants: params.infants || null
         };
     };
 
     // Form state
     const [tripType, setTripType] = useState<string>(
-        searchParams.tripType === 'oneWay' ? 'oneway' : 'roundtrip'
+        searchParams.returnDate ? 'roundTrip' : 'oneWay'
     );
     const [origin, setOrigin] = useState('');
     const [destination, setDestination] = useState('');
@@ -97,11 +86,32 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
         }, 300);
     };
 
-    // Handle date changes
+    // Handle date changes with validation
     const handleDateChange = (start: Date, end?: Date) => {
-        setDepartDate(start);
-        if (end) {
-            setReturnDate(end);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        // Ensure start date is not in the past
+        const validStart = start < today ? today : start;
+        setDepartDate(validStart);
+
+        if (tripType === 'roundTrip') {
+            // For round trips, ensure end date is always after start date
+            if (end) {
+                // If end date is provided but not valid (same day or earlier), set it to start date + 1 day
+                if (!end || end <= validStart) {
+                    const nextDay = new Date(validStart);
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    setReturnDate(nextDay);
+                } else {
+                    setReturnDate(end);
+                }
+            } else {
+                // If no end date provided, set it to start date + 1 day
+                const nextDay = new Date(validStart);
+                nextDay.setDate(nextDay.getDate() + 1);
+                setReturnDate(nextDay);
+            }
         }
     };
 
@@ -119,34 +129,34 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
             return;
         }
 
-        // Prepare flight search as URL search params
-        const searchParams = new URLSearchParams();
-        searchParams.set('tripType', tripType === 'roundtrip' ? 'roundTrip' : 'oneWay');
-        searchParams.set('origin', originCode);
-        searchParams.set('destination', destinationCode);
-        searchParams.set('departDate', format(departDate, 'yyyy-MM-dd'));
+        // Create flight search parameters object - sử dụng định dạng yyyy-MM-dd
+        // flightParamsUtils sẽ tự động chuyển đổi sang ddMMyyyy khi tạo compact query
+        const flightParams: CompactFlightParams = {
+            origin: originCode,
+            destination: destinationCode,
+            departDate: format(departDate, 'yyyy-MM-dd'),
+            returnDate: tripType === 'roundTrip' ? format(returnDate, 'yyyy-MM-dd') : undefined,
+            adults: passengers.adults,
+            children: passengers.children,
+            infants: passengers.infants,
+            tripType: tripType === 'roundTrip' ? 'roundTrip' : 'oneWay'
+        };
 
-        if (tripType === 'roundtrip') {
-            searchParams.set('returnDate', format(returnDate, 'yyyy-MM-dd'));
-        }
-
-        searchParams.set('adults', passengers.adults.toString());
-        searchParams.set('children', passengers.children.toString());
-        searchParams.set('infants', passengers.infants.toString());
+        // Create compact query string - định dạng sẽ được chuyển thành ddMMyyyy tự động
+        const queryString = createCompactFlightQuery(flightParams);
 
         // Update local search params state
         setSearchParams({
             origin: originCode,
             destination: destinationCode,
             departureDate: departDate,
-            returnDate: tripType === 'roundtrip' ? returnDate : undefined,
+            returnDate: tripType === 'roundTrip' ? returnDate : undefined,
             passengers: passengers.adults + passengers.children + passengers.infants,
-            tripType: tripType === 'roundtrip' ? 'roundTrip' : 'oneWay'
+            tripType: tripType === 'roundTrip' ? 'roundTrip' : 'oneWay'
         });
 
-        // Navigate to flight search results with query parameters
-        // Use the current URL pattern to maintain consistency
-        router.push(`/ve-may-bay?${searchParams.toString()}`);
+        // Navigate to flight search results with compact query parameters
+        router.push(`/ve-may-bay?${queryString}`);
 
         // Also apply search for current view
         applySearch();
@@ -237,9 +247,9 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
                 origin: selectedOriginAirport?.code || '',
                 destination: selectedDestinationAirport?.code || '',
                 departureDate: departDate,
-                returnDate: tripType === 'roundtrip' ? returnDate : undefined,
+                returnDate: tripType === 'roundTrip' ? returnDate : undefined,
                 passengers: passengers.adults + passengers.children + passengers.infants,
-                tripType: tripType === 'roundtrip' ? 'roundTrip' : 'oneWay'
+                tripType: tripType === 'roundTrip' ? 'roundTrip' : 'oneWay'
             });
         }
     }, [urlSearchParams]); // Add urlSearchParams as dependency to react to URL changes
@@ -293,9 +303,9 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
                             <input
                                 type="radio"
                                 name="tripType"
-                                value="roundtrip"
-                                checked={tripType === 'roundtrip'}
-                                onChange={() => setTripType('roundtrip')}
+                                value="roundTrip"
+                                checked={tripType === 'roundTrip'}
+                                onChange={() => setTripType('roundTrip')}
                                 className="form-radio h-3 w-3 sm:h-4 sm:w-4 text-blue-600"
                             />
                             <span className="ml-1 sm:ml-2 text-xs sm:text-sm">Khứ hồi</span>
@@ -304,9 +314,9 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
                             <input
                                 type="radio"
                                 name="tripType"
-                                value="oneway"
-                                checked={tripType === 'oneway'}
-                                onChange={() => setTripType('oneway')}
+                                value="oneWay"
+                                checked={tripType === 'oneWay'}
+                                onChange={() => setTripType('oneWay')}
                                 className="form-radio h-3 w-3 sm:h-4 sm:w-4 text-blue-600"
                             />
                             <span className="ml-1 sm:ml-2 text-xs sm:text-sm">Một chiều</span>
@@ -360,9 +370,9 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
                     {/* Date Range Picker */}
                     <div className="relative">
                         <DateRangePicker
-                            mode={tripType === 'oneway' ? 'single' : 'range'}
+                            mode={tripType === 'oneWay' ? 'single' : 'range'}
                             startDate={departDate}
-                            endDate={tripType === 'roundtrip' ? returnDate : undefined}
+                            endDate={tripType === 'roundTrip' ? returnDate : undefined}
                             onChange={handleDateChange}
                             minDate={new Date()}
                             startPlaceholder="Ngày đi"

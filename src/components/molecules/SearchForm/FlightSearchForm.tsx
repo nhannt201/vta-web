@@ -12,6 +12,7 @@ import { formStyles } from '@/styles/formStyles';
 import AirportInput from './AirportInput';
 import PassengersSelect from '../PassengersSelect';
 import { geocodeData } from './AirportInput/data';
+import { createCompactFlightQuery, FlightSearchParams } from '@/utils/flightParamsUtils';
 
 // Define necessary interfaces
 interface Passengers {
@@ -104,9 +105,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
     if (end) {
       setReturnDate(end);
     }
-  };
-
-  // Form submit handler
+  };  // Form submit handler
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
@@ -120,26 +119,23 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
       return;
     }
 
-    // Prepare flight search as URL search params
-    const searchParams = new URLSearchParams();
-    searchParams.set('tripType', tripType);
-    searchParams.set('origin', originCode);
-    searchParams.set('destination', destinationCode);
-    searchParams.set('departDate', format(departDate, 'yyyy-MM-dd'));
+    // Create flight search parameters object
+    const flightParams: FlightSearchParams = {
+      origin: originCode,
+      destination: destinationCode,
+      departDate: format(departDate, 'ddMMyyyy'),
+      returnDate: tripType === 'roundtrip' ? format(returnDate, 'ddMMyyyy') : undefined,
+      adults: passengers.adults,
+      children: passengers.children,
+      infants: passengers.infants,
+      tripType: tripType === 'roundtrip' ? 'roundTrip' : 'oneWay'
+    };
 
-    if (tripType === 'roundtrip') {
-      searchParams.set('returnDate', format(returnDate, 'yyyy-MM-dd'));
-    }
+    // Create compact query string
+    const queryString = createCompactFlightQuery(flightParams);
 
-    searchParams.set('adults', passengers.adults.toString());
-    searchParams.set('children', passengers.children.toString());
-    searchParams.set('infants', passengers.infants.toString());
-
-    // Remove originDisplay and destinationDisplay from search params
-    // They are not needed as we have the codes
-
-    // Navigate to flight search results with query parameters
-    router.push(`/ve-may-bay?${searchParams.toString()}`);
+    // Navigate to flight search results with compact query parameters
+    router.push(`/ve-may-bay?${queryString}`);
   };
 
   // Set default origin and destination based on geocodeData

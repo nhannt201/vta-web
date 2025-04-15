@@ -17,6 +17,7 @@ import {
 } from './utils/flightUtils';
 import FlightBookingModal from './FlightBookingModal';
 import { useSearchParams } from 'next/navigation';
+import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 
 interface FlightCardProps {
     flight: FlightContent;
@@ -31,9 +32,10 @@ const FlightCard: React.FC<FlightCardProps> = ({
     geoCodeList = [],
     onQuickView
 }) => {
-    const searchParams = useSearchParams();
-    const originFromUrl = searchParams.get('origin');
-    const returnDate = searchParams.get('returnDate');
+    const urlSearchParams = useSearchParams();
+
+    const { origin: originFromUrl, returnDate: returnDate } = parseFlightSearchParams(urlSearchParams);
+
 
     // Kiểm tra returnDate có giá trị hợp lệ không (không rỗng)
     const hasValidReturnDate = returnDate && returnDate.trim() !== '';

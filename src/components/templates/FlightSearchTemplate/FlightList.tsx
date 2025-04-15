@@ -6,6 +6,8 @@ import FlightPreviewModal from './FlightPreviewModal';
 import FlightCard from './FlightCard';
 import FlightDatePriceHeader from './FlightDatePriceHeader';
 import { useSearchParams } from 'next/navigation';
+import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
+import { format } from 'date-fns';
 
 interface FlightListProps {
     flights: FlightContent[];
@@ -26,12 +28,13 @@ const FlightList: React.FC<FlightListProps> = ({
     listAircraft = [],
     geoCodeList = [],
     datePrices = [],
-}) => {
-    // Get URL search params for filtering
-    const searchParams = useSearchParams();
-    const originFromUrl = searchParams.get('origin');
-    const returnDate = searchParams.get('returnDate');
-    const departDate = searchParams.get('departDate');
+}) => {    // Get URL search params for filtering
+    const searchParamsObj = useSearchParams();
+    const flightParams = parseFlightSearchParams(searchParamsObj);
+
+    const originFromUrl = flightParams.origin;
+    const returnDate = flightParams.returnDate;
+    const departDate = flightParams.departDate;
 
     // Has valid return date
     const hasReturnDate = returnDate && returnDate.trim() !== '';
@@ -63,17 +66,17 @@ const FlightList: React.FC<FlightListProps> = ({
         ? (activeTab === 0 ? outboundFlights : returnFlights)
         : flights;    // Get current date from tab
     const currentDate = activeTab === 0 || !hasReturnDate
-        ? departDate ? new Date(departDate) : new Date()
-        : returnDate ? new Date(returnDate) : new Date();
+        ? departDate ? format(new Date(departDate), 'ddMMyyyy') : format(new Date(), 'ddMMyyyy')
+        : returnDate ? format(new Date(returnDate), 'ddMMyyyy') : format(new Date(), 'ddMMyyyy');
 
     // Get origin and destination based on tab
     const origin = activeTab === 0 || !hasReturnDate
-        ? searchParams.get('origin') || ''
-        : searchParams.get('destination') || '';
+        ? flightParams.origin || ''
+        : flightParams.destination || '';
 
     const destination = activeTab === 0 || !hasReturnDate
-        ? searchParams.get('destination') || ''
-        : searchParams.get('origin') || '';
+        ? flightParams.destination || ''
+        : flightParams.origin || '';
 
     // Lọc giá vé theo loại chuyến bay (đi hoặc về)
     const filteredDatePrices = hasReturnDate

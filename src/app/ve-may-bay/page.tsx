@@ -2,11 +2,11 @@
 import React, { Suspense } from 'react';
 import FlightSearchTemplate from '@/components/templates/FlightSearchTemplate';
 import Loading from '@/app/loading';
-import { Metadata } from 'next';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { parseISO } from 'date-fns';
-import { fetchFlightPricesForRange } from '@/services/flightPriceService';
+import { fetchFlightPricesForRange, FlightPriceResponse } from '@/services/flightPriceService';
 import { searchFlightsMultiAirline } from '@/services/flightSearchService';
+import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 
 // export const metadata: Metadata = {
 //     title: 'Vé máy bay giá rẻ | Vietnam Tickets',
@@ -45,35 +45,56 @@ async function getFlightPricesData(
     departDate: Date,
     returnDate?: Date
 ) {
-    // Tính toán các ngày lấy giá vé để giảm số lượng API calls
-    // Lấy 3 ngày trước và 3 ngày sau ngày khởi hành (tổng 7 ngày)
-    const daysForOneWay = 7;
+    // Tổng số ngày cần lấy dữ liệu
+    const totalDaysNeeded = 7;
 
-    // Khởi tạo ngày bắt đầu trước ngày khởi hành 3 ngày
-    const baseDepartDate = new Date(departDate);
-    baseDepartDate.setDate(baseDepartDate.getDate() - 3);
+    // Lấy ngày hiện tại
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Đặt giờ về 00:00:00 để so sánh chính xác ngày
+
+    // Tính ngày bắt đầu cho chuyến đi
+    let baseDepartDate = new Date(departDate);
+    baseDepartDate.setDate(baseDepartDate.getDate() - 3); // Thử lấy từ 3 ngày trước
+
+    // Kiểm tra nếu ngày bắt đầu nằm trong quá khứ, điều chỉnh thành ngày hiện tại
+    if (baseDepartDate < today) {
+        baseDepartDate = new Date(today);
+    }
+
+    // Tính số ngày cần bổ sung thêm ở tương lai
+    const daysLost = Math.max(0, Math.floor((today.getTime() - baseDepartDate.getTime()) / (24 * 60 * 60 * 1000)));
+    const daysToFetch = totalDaysNeeded + daysLost;
 
     // Fetch flight prices for departure (for date navigation)
     const departPrices = await fetchFlightPricesForRange(
         origin,
         destination,
         baseDepartDate,
-        daysForOneWay
+        daysToFetch
     );
 
     // Nếu có ngày về (round trip), thì lấy thêm giá cho ngày về
-    let returnPrices: any[] = [];
+    let returnPrices: FlightPriceResponse[] = [];
     if (returnDate) {
-        // Khởi tạo ngày bắt đầu trước ngày về 3 ngày
-        const baseReturnDate = new Date(returnDate);
-        baseReturnDate.setDate(baseReturnDate.getDate() - 3);
+        // Tính ngày bắt đầu cho chuyến về
+        let baseReturnDate = new Date(returnDate);
+        baseReturnDate.setDate(baseReturnDate.getDate() - 3); // Thử lấy từ 3 ngày trước
+
+        // Kiểm tra nếu ngày bắt đầu chuyến về nằm trong quá khứ, điều chỉnh thành ngày hiện tại
+        if (baseReturnDate < today) {
+            baseReturnDate = new Date(today);
+        }
+
+        // Tính số ngày cần bổ sung thêm ở tương lai cho chuyến về
+        const returnDaysLost = Math.max(0, Math.floor((today.getTime() - baseReturnDate.getTime()) / (24 * 60 * 60 * 1000)));
+        const returnDaysToFetch = totalDaysNeeded + returnDaysLost;
 
         // Fetch prices cho ngày về
         returnPrices = await fetchFlightPricesForRange(
             destination, // Đảo ngược origin/destination cho chuyến về
             origin,
             baseReturnDate,
-            daysForOneWay
+            returnDaysToFetch
         );
     }
 
@@ -96,46 +117,55 @@ async function getFlightPricesData(
     return [...departPricesFormatted, ...returnPricesFormatted];
 }
 
+
 export default async function FlightSearchPage({
     searchParams
 }: {
     searchParams?: { [key: string]: string | string[] | undefined }
-}) {    // Need to handle searchParams safely since it's a dynamic API
+}) {
+    // Need to handle searchParams safely since it's a dynamic API
     // Use default values for parameters if not available
     const params = await searchParams || {};
 
-    // Extract search parameters
-    const origin = typeof params.origin === 'string' ? params.origin : 'HAN';
-    const destination = typeof params.destination === 'string' ? params.destination : 'SGN';
+    // Create searchParams-like object for parsing
+    const searchParamsObj = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+        if (typeof value === 'string') {
+            searchParamsObj.set(key, value);
+        } else if (Array.isArray(value)) {
+            searchParamsObj.set(key, value[0] || '');
+        }
+    });
 
-    // Parse departure date or use default (today)
+    // Parse parameters, supporting both compact and detailed formats
+    const flightParams = parseFlightSearchParams(searchParamsObj);
+
+    // Extract search parameters from parsed data
+    const origin = flightParams.origin || 'HAN';
+    const destination = flightParams.destination || 'SGN';
+
+    // Parse dates
     let departDate: Date;
-    const departDateParam = params.departDate;
-    if (typeof departDateParam === 'string' && departDateParam) {
-        try {
-            departDate = parseISO(departDateParam);
-            // Validate if the date is valid
-            if (isNaN(departDate.getTime())) {
-                departDate = new Date();
-            }
-        } catch {
+    try {
+        departDate = flightParams.departDate ? parseISO(flightParams.departDate) : new Date();
+        // Validate if the date is valid
+        if (isNaN(departDate.getTime())) {
             departDate = new Date();
         }
-    } else {
+    } catch {
         departDate = new Date();
     }
 
-    // Get passenger counts from query params or use defaults
-    const adults = typeof params.adults === 'string' ? parseInt(params.adults, 10) || 1 : 1;
-    const children = typeof params.children === 'string' ? parseInt(params.children, 10) || 0 : 0;
-    const infants = typeof params.infants === 'string' ? parseInt(params.infants, 10) || 0 : 0;
+    // Get passenger counts
+    const adults = flightParams.adults || 1;
+    const children = flightParams.children || 0;
+    const infants = flightParams.infants || 0;
 
-    // Get return date if available (for round-trip flights)
+    // Get return date if available
     let returnDate: Date | undefined;
-    const returnDateParam = params.returnDate;
-    if (typeof returnDateParam === 'string' && returnDateParam) {
+    if (flightParams.returnDate) {
         try {
-            returnDate = parseISO(returnDateParam);
+            returnDate = parseISO(flightParams.returnDate);
             // Validate if the date is valid
             if (isNaN(returnDate.getTime())) {
                 returnDate = undefined;
@@ -159,6 +189,7 @@ export default async function FlightSearchPage({
         flightData,
         getFlightPricesData(origin, destination, departDate, returnDate)
     ])
+
 
     return (
         <Suspense fallback={<Loading />}>
