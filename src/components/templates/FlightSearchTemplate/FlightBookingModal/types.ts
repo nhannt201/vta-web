@@ -62,7 +62,7 @@ export interface BookingSubmission {
             Index: number;
             FirstName: string;
             LastName: string;
-            Gender: string; // "true" or "false" as string
+            Gender: string | boolean; // "true" or "false" as string
             Type: string;
             Birthday: string;
             ListBaggage: BaggageOption[];

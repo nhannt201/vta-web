@@ -1,0 +1,317 @@
+'use client';
+import React, { useEffect, useState } from 'react';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { getBookingConfirmation } from '@/services/bookingService';
+import {
+    CheckCircleIcon,
+    ClipboardIcon,
+    CalendarDaysIcon,
+    CurrencyDollarIcon,
+    UserIcon,
+    InformationCircleIcon,
+    PhoneIcon,
+    EnvelopeIcon,
+    CreditCardIcon,
+    ClockIcon,
+    PaperAirplaneIcon
+} from '@heroicons/react/24/outline';
+import Button from '@/components/atoms/Button';
+
+interface BookingConfirmationData {
+    bookingCode: string;
+    airlineCode: string;
+    messageAgent: string;
+    flights: Array<{
+        airline: string;
+        startPoint: string;
+        endPoint: string;
+        code: string;
+        segments: Array<{
+            flightNumber: string;
+            startDate: string;
+            startTime: string;
+            endDate: string;
+            endTime: string;
+            duration: string;
+            handBaggage: string;
+        }>;
+    }>;
+    contactInfo: {
+        name: string;
+        phone: string;
+        email: string;
+        paymentMethod: string;
+    };
+    passengers: number;
+    totalPassengers: string;
+    totalBaggage: string;
+    totalMoney: string;
+    expirationDate: string;
+    currency: string;
+}
+
+const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ bookingCode }) => {
+    const { submissionSuccess } = useFlightBookingStore();
+    const [isLoading, setIsLoading] = useState(false);
+    const [bookingData, setBookingData] = useState<BookingConfirmationData | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [copied, setCopied] = useState(false);
+
+    useEffect(() => {
+        const fetchBookingConfirmation = async () => {
+            if (!bookingCode) {
+                setError('Không tìm thấy mã đặt chỗ');
+                return;
+            }
+
+            setIsLoading(true);
+            try {
+                const response = await getBookingConfirmation(bookingCode);
+                const data = response.Data;
+
+                // Transform API data into more usable format
+                const transformedData: BookingConfirmationData = {
+                    bookingCode: data.Code,
+                    airlineCode: data.Flights[0]?.Code || '',
+                    messageAgent: data.MessageAgent,
+                    flights: data.Flights.map(flight => ({
+                        airline: flight.Airline,
+                        startPoint: flight.StartPoint,
+                        endPoint: flight.EndPoint,
+                        code: flight.Code,
+                        segments: flight.ListSegment.map(seg => ({
+                            flightNumber: seg.FlightNumber,
+                            startDate: seg.StartDate,
+                            startTime: seg.StartTime,
+                            endDate: seg.EndDate,
+                            endTime: seg.EndTime,
+                            duration: seg.Duration,
+                            handBaggage: seg.HandBaggage
+                        }))
+                    })),
+                    contactInfo: {
+                        name: data.Contact.Name,
+                        phone: `${data.Contact.Area}${data.Contact.Phone}`,
+                        email: data.Contact.Email,
+                        paymentMethod: data.Contact.PaymentMethod
+                    },
+                    passengers: data.Passengers.length,
+                    totalPassengers: data.TotalPassengers,
+                    totalBaggage: data.TotalBaggage,
+                    totalMoney: data.TotalMoney,
+                    expirationDate: data.ExpirationDate,
+                    currency: data.Currency
+                };
+
+                setBookingData(transformedData);
+            } catch (err) {
+                console.error('Failed to fetch booking confirmation:', err);
+                setError('Không thể lấy thông tin chi tiết đặt chỗ. Vui lòng kiểm tra email của bạn.');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        if (submissionSuccess && bookingCode) {
+            fetchBookingConfirmation();
+        }
+    }, [submissionSuccess, bookingCode]);
+
+    // Copy airline code to clipboard
+    const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text)
+            .then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            })
+            .catch(err => console.error('Failed to copy text: ', err));
+    };
+
+    if (isLoading) {
+        return (
+            <div className="flex flex-col items-center justify-center p-8">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mb-4"></div>
+                <p className="text-gray-600">Đang tải thông tin đặt chỗ...</p>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="bg-white rounded-lg shadow-sm p-6 text-center">
+                <InformationCircleIcon className="h-12 w-12 text-orange-500 mx-auto mb-4" />
+                <h3 className="text-xl font-medium text-gray-900 mb-2">Không thể tải thông tin</h3>
+                <p className="text-gray-600 mb-4">{error}</p>
+                <p className="text-gray-600">Vui lòng kiểm tra email để xem chi tiết đặt chỗ của bạn.</p>
+            </div>
+        );
+    }
+
+    if (!bookingData) {
+        return null;
+    }
+
+    return (
+        <div className="space-y-6 py-2">
+            {/* Success header */}
+            <div className="bg-green-50 rounded-lg shadow-sm p-6 text-center">
+                <CheckCircleIcon className="h-12 w-12 text-green-500 mx-auto mb-3" />
+                <h3 className="text-xl font-medium text-gray-900 mb-2">Đặt vé thành công!</h3>
+                <p className="text-gray-600">Cảm ơn bạn đã đặt vé. Chi tiết đặt chỗ đã được gửi đến email của bạn.</p>
+            </div>
+
+            {/* Booking code */}
+            <div className="bg-white rounded-lg shadow-sm p-4">
+                <div className="flex justify-between items-center">
+                    <div>
+                        <p className="text-sm text-gray-500">Mã đặt chỗ Vietnam Tickets</p>
+                        <p className="text-xl font-semibold text-gray-900">{bookingData.bookingCode}</p>
+                    </div>
+
+                    <div className="flex flex-col items-end">
+                        <p className="text-sm text-gray-500">Mã đặt chỗ hãng bay</p>
+                        <div className="flex items-center space-x-2">
+                            <p className="text-xl font-semibold text-blue-600">{bookingData.airlineCode}</p>
+                            <button
+                                onClick={() => copyToClipboard(bookingData.airlineCode)}
+                                className="text-blue-600 hover:text-blue-800 transition-colors"
+                                title="Copy to clipboard"
+                            >
+                                <ClipboardIcon className="h-5 w-5" />
+                                {copied && <span className="absolute text-xs bg-gray-800 text-white py-1 px-2 rounded -mt-10 ml-2">Đã sao chép!</span>}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Flight details */}
+            {bookingData.flights.map((flight, index) => (
+                <div key={index} className="bg-white rounded-lg shadow-sm divide-y divide-gray-200">
+                    {/* Flight header */}
+                    <div className="p-4">
+                        <div className="flex items-center justify-between mb-2">
+                            <h3 className="text-lg font-medium">
+                                <PaperAirplaneIcon className="h-5 w-5 inline-block mr-2 rotate-45" />
+                                {index === 0 ? 'Chuyến đi' : 'Chuyến về'}: {flight.startPoint} - {flight.endPoint}
+                            </h3>
+                            <p className="text-sm text-gray-500">Mã đặt chỗ: <span className="font-medium">{flight.code}</span></p>
+                        </div>
+                    </div>
+
+                    {/* Segment details */}
+                    {flight.segments.map((segment, segIdx) => (
+                        <div key={segIdx} className="p-4">
+                            <div className="flex justify-between mb-2">
+                                <div className="flex items-center">
+                                    <CalendarDaysIcon className="h-5 w-5 text-gray-500 mr-1" />
+                                    <span className="font-medium">{segment.startDate}</span>
+                                </div>
+                                <div className="text-sm text-gray-500">Chuyến bay: <span className="font-medium">{segment.flightNumber}</span></div>
+                            </div>
+
+                            <div className="flex justify-between mt-3">
+                                <div>
+                                    <p className="font-bold text-lg">{segment.startTime}</p>
+                                    <p className="text-sm text-gray-600">{flight.startPoint}</p>
+                                </div>
+
+                                <div className="text-center">
+                                    <p className="text-xs text-gray-500 mb-1">{segment.duration}</p>
+                                    <div className="w-20 h-0.5 bg-gray-300 relative">
+                                        <div className="absolute -top-1.5 right-0 w-2.5 h-2.5 rounded-full bg-gray-500"></div>
+                                    </div>
+                                </div>
+
+                                <div className="text-right">
+                                    <p className="font-bold text-lg">{segment.endTime}</p>
+                                    <p className="text-sm text-gray-600">{flight.endPoint}</p>
+                                </div>
+                            </div>
+
+                            <div className="mt-3 text-sm text-gray-600">
+                                <p>Hành lý xách tay: {segment.handBaggage}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ))}
+
+            {/* Contact information */}
+            <div className="bg-white rounded-lg shadow-sm p-4">
+                <h3 className="text-lg font-medium mb-3 flex items-center">
+                    <UserIcon className="h-5 w-5 mr-2" />
+                    Thông tin liên hệ
+                </h3>
+
+                <div className="space-y-2 text-sm">
+                    <p className="flex items-center">
+                        <UserIcon className="h-4 w-4 text-gray-500 mr-2" />
+                        <span className="font-medium">{bookingData.contactInfo.name}</span>
+                    </p>
+                    <p className="flex items-center">
+                        <PhoneIcon className="h-4 w-4 text-gray-500 mr-2" />
+                        <span>{bookingData.contactInfo.phone}</span>
+                    </p>
+                    <p className="flex items-center">
+                        <EnvelopeIcon className="h-4 w-4 text-gray-500 mr-2" />
+                        <span>{bookingData.contactInfo.email}</span>
+                    </p>
+                </div>
+            </div>
+
+            {/* Payment information */}
+            <div className="bg-white rounded-lg shadow-sm p-4">
+                <h3 className="text-lg font-medium mb-3 flex items-center">
+                    <CurrencyDollarIcon className="h-5 w-5 mr-2" />
+                    Thông tin thanh toán
+                </h3>
+
+                <div className="space-y-3">
+                    <div className="flex justify-between">
+                        <span className="text-gray-600">Giá vé ({bookingData.passengers} hành khách)</span>
+                        <span className="font-medium">{bookingData.totalPassengers} {bookingData.currency}</span>
+                    </div>
+
+                    {bookingData.totalBaggage !== "0" && (
+                        <div className="flex justify-between">
+                            <span className="text-gray-600">Phụ thu hành lý</span>
+                            <span className="font-medium">{bookingData.totalBaggage} {bookingData.currency}</span>
+                        </div>
+                    )}
+
+                    <div className="flex justify-between border-t border-gray-200 pt-3 mt-3">
+                        <span className="text-gray-800 font-semibold">Tổng tiền</span>
+                        <span className="font-bold text-blue-600">{bookingData.totalMoney} {bookingData.currency}</span>
+                    </div>
+
+                    <div className="flex justify-between pt-2">
+                        <span className="flex items-center text-gray-600">
+                            <CreditCardIcon className="h-4 w-4 mr-2" />
+                            Phương thức thanh toán
+                        </span>
+                        <span className="font-medium">{bookingData.contactInfo.paymentMethod}</span>
+                    </div>
+
+                    <div className="flex items-center text-sm bg-yellow-50 p-3 rounded-lg mt-3">
+                        <ClockIcon className="h-5 w-5 text-yellow-500 mr-2 flex-shrink-0" />
+                        <span>Vui lòng hoàn tất thanh toán trước: <span className="font-semibold">{bookingData.expirationDate}</span></span>
+                    </div>
+                </div>
+            </div>
+
+            {/* Save ticket button */}
+            <div className="flex justify-center mt-6">
+                <Button
+                    variant="primary"
+                    className="px-6"
+                    onClick={() => window.print()}
+                >
+                    Lưu thông tin vé
+                </Button>
+            </div>
+        </div>
+    );
+};
+
+export default BookingConfirmation;

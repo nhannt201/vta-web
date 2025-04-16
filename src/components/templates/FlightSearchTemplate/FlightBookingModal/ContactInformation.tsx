@@ -2,8 +2,14 @@
 import React, { useState } from 'react';
 import { ContactInfo } from './types';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
-import Button from '@/components/atoms/Button';
-import { EnvelopeIcon, PhoneIcon, UserIcon } from '@heroicons/react/24/outline';
+import {
+    TextField,
+    SelectField,
+    RadioField,
+    TextareaField,
+    commonIcons
+} from '@/components/molecules/FormFields';
+import { UserIcon } from '@heroicons/react/24/outline';
 
 const ContactInformation: React.FC = () => {
     // Get state and actions from the store
@@ -45,6 +51,12 @@ const ContactInformation: React.FC = () => {
             isValid = false;
         } else if (!/^\S+@\S+\.\S+$/.test(contactInfo.Email)) {
             newErrors.email = 'Email không hợp lệ';
+            isValid = false;
+        }
+
+        // Address validation
+        if (!contactInfo.Address) {
+            newErrors.address = 'Vui lòng nhập địa chỉ';
             isValid = false;
         }
 
@@ -96,136 +108,110 @@ const ContactInformation: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Gender */}
                         <div className="col-span-1">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Giới tính
-                            </label>
-                            <div className="flex items-center space-x-4">
-                                <label className="flex items-center">
-                                    <input
-                                        type="radio"
-                                        checked={contactInfo.Gender === true}
-                                        onChange={() => handleChange('Gender', true)}
-                                        className="mr-2"
-                                    />
-                                    <span>Nam</span>
-                                </label>
-                                <label className="flex items-center">
-                                    <input
-                                        type="radio"
-                                        checked={contactInfo.Gender === false}
-                                        onChange={() => handleChange('Gender', false)}
-                                        className="mr-2"
-                                    />
-                                    <span>Nữ</span>
-                                </label>
-                            </div>
+                            <RadioField
+                                label="Giới tính"
+                                name="gender"
+                                value={contactInfo.Gender === true ? 'male' : 'female'}
+                                options={[
+                                    { value: 'male', label: 'Nam' },
+                                    { value: 'female', label: 'Nữ' }
+                                ]}
+                                onChange={(e) => handleChange('Gender', e.target.value === 'male')}
+                            />
                         </div>
 
                         {/* Last Name */}
-                        <div className="col-span-1">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Họ <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                value={contactInfo.LastName}
-                                onChange={(e) => handleChange('LastName', e.target.value)}
-                                onBlur={() => handleBlur('lastName')}
-                                className={`w-full px-3 py-2 border rounded-md ${touched.lastName && errors.lastName ? 'border-red-500' : 'border-gray-300'
-                                    }`}
-                                placeholder="Nguyễn"
-                            />
-                            {touched.lastName && errors.lastName && (
-                                <p className="mt-1 text-sm text-red-500">{errors.lastName}</p>
-                            )}
-                        </div>
+                        <TextField
+                            label="Họ"
+                            name="lastName"
+                            value={contactInfo.LastName}
+                            onChange={(e) => {
+                                handleChange('LastName', e.target.value);
+                                handleBlur('lastName');
+                            }}
+                            placeholder="Nguyễn"
+                            required
+                            error={touched.lastName ? errors.lastName : ''}
+                            icon={commonIcons.user}
+                            className="col-span-1"
+                        />
 
                         {/* First Name */}
-                        <div className="col-span-1">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Tên <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                value={contactInfo.FirstName}
-                                onChange={(e) => handleChange('FirstName', e.target.value)}
-                                onBlur={() => handleBlur('firstName')}
-                                className={`w-full px-3 py-2 border rounded-md ${touched.firstName && errors.firstName ? 'border-red-500' : 'border-gray-300'
-                                    }`}
-                                placeholder="Văn A"
-                            />
-                            {touched.firstName && errors.firstName && (
-                                <p className="mt-1 text-sm text-red-500">{errors.firstName}</p>
-                            )}
-                        </div>
+                        <TextField
+                            label="Tên"
+                            name="firstName"
+                            value={contactInfo.FirstName}
+                            onChange={(e) => {
+                                handleChange('FirstName', e.target.value);
+                                handleBlur('firstName');
+                            }}
+                            placeholder="Văn A"
+                            required
+                            error={touched.firstName ? errors.firstName : ''}
+                            icon={commonIcons.user}
+                            className="col-span-1"
+                        />
 
                         {/* Phone */}
-                        <div className="col-span-1">
-                            <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
-                                <PhoneIcon className="w-4 h-4 mr-1" />
-                                Điện thoại <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="tel"
-                                value={contactInfo.Phone}
-                                onChange={(e) => handleChange('Phone', e.target.value)}
-                                onBlur={() => handleBlur('phone')}
-                                className={`w-full px-3 py-2 border rounded-md ${touched.phone && errors.phone ? 'border-red-500' : 'border-gray-300'
-                                    }`}
-                                placeholder="0123456789"
-                            />
-                            {touched.phone && errors.phone && (
-                                <p className="mt-1 text-sm text-red-500">{errors.phone}</p>
-                            )}
-                        </div>
+                        <TextField
+                            label="Điện thoại"
+                            name="phone"
+                            value={contactInfo.Phone}
+                            onChange={(e) => {
+                                handleChange('Phone', e.target.value);
+                                handleBlur('phone');
+                            }}
+                            placeholder="0123456789"
+                            required
+                            error={touched.phone ? errors.phone : ''}
+                            icon={commonIcons.phone}
+                            type="tel"
+                            className="col-span-1"
+                        />
 
                         {/* Email */}
-                        <div className="col-span-1">
-                            <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
-                                <EnvelopeIcon className="w-4 h-4 mr-1" />
-                                Email <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="email"
-                                value={contactInfo.Email}
-                                onChange={(e) => handleChange('Email', e.target.value)}
-                                onBlur={() => handleBlur('email')}
-                                className={`w-full px-3 py-2 border rounded-md ${touched.email && errors.email ? 'border-red-500' : 'border-gray-300'
-                                    }`}
-                                placeholder="email@example.com"
-                            />
-                            {touched.email && errors.email && (
-                                <p className="mt-1 text-sm text-red-500">{errors.email}</p>
-                            )}
-                        </div>
+                        <TextField
+                            label="Email"
+                            name="email"
+                            value={contactInfo.Email}
+                            onChange={(e) => {
+                                handleChange('Email', e.target.value);
+                                handleBlur('email');
+                            }}
+                            placeholder="email@example.com"
+                            required
+                            error={touched.email ? errors.email : ''}
+                            icon={commonIcons.email}
+                            type="email"
+                            className="col-span-1"
+                        />
 
                         {/* Address */}
-                        <div className="col-span-1 md:col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Địa chỉ
-                            </label>
-                            <input
-                                type="text"
-                                value={contactInfo.Address}
-                                onChange={(e) => handleChange('Address', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                                placeholder="123 Đường ABC, Quận XYZ, TP. Hồ Chí Minh"
-                            />
-                        </div>
+                        <TextField
+                            label="Địa chỉ"
+                            name="address"
+                            value={contactInfo.Address}
+                            onChange={(e) => {
+                                handleChange('Address', e.target.value);
+                                handleBlur('address');
+                            }}
+                            placeholder="123 Đường ABC, Quận XYZ, TP. Hồ Chí Minh"
+                            required
+                            error={touched.address ? errors.address : ''}
+                            icon={commonIcons.location}
+                            className="col-span-1 md:col-span-2"
+                        />
 
                         {/* Notes */}
-                        <div className="col-span-1 md:col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Ghi chú
-                            </label>
-                            <textarea
-                                value={contactInfo.Description}
-                                onChange={(e) => handleChange('Description', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                                rows={4}
-                                placeholder="Nhập ghi chú cho đơn hàng (nếu có)"
-                            ></textarea>
-                        </div>
+                        <TextareaField
+                            label="Ghi chú"
+                            name="description"
+                            value={contactInfo.Description}
+                            onChange={(e) => handleChange('Description', e.target.value)}
+                            placeholder="Nhập ghi chú cho đơn hàng (nếu có)"
+                            className="col-span-1 md:col-span-2"
+                            rows={4}
+                        />
                     </div>
                 </div>
 

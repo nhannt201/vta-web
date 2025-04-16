@@ -11,10 +11,10 @@ import {
     UserIcon,
     ShieldCheckIcon,
     BuildingLibraryIcon,
-    CheckCircleIcon,
     EnvelopeIcon,
     PhoneIcon,
 } from '@heroicons/react/24/outline';
+import BookingConfirmation from './BookingConfirmation';
 
 const BookingSummary: React.FC = () => {
     // Get state from the store
@@ -25,7 +25,6 @@ const BookingSummary: React.FC = () => {
         passengers,
         contactInfo,
         paymentMethod,
-        isSubmitting,
         submissionSuccess,
         flightType
     } = useFlightBookingStore();
@@ -83,18 +82,6 @@ const BookingSummary: React.FC = () => {
 
     return (
         <div className="space-y-6">
-            {/* Success message */}
-            {submissionSuccess && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6 flex items-center">
-                    <CheckCircleIcon className="h-8 w-8 text-green-500 mr-3" />
-                    <div>
-                        <h3 className="font-bold text-green-800">Đặt vé thành công!</h3>
-                        <p className="text-green-700">
-                            Thông tin đặt vé đã được gửi đến email của bạn. Vui lòng kiểm tra email và hoàn tất thanh toán.
-                        </p>
-                    </div>
-                </div>
-            )}
 
             {/* Flights information */}
             <section>

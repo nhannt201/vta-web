@@ -89,22 +89,22 @@ const PaymentMethod: React.FC = () => {
                     <div className="space-y-3 text-sm">
                         <div className="grid grid-cols-4 gap-2">
                             <div className="text-gray-600">Ngân hàng:</div>
-                            <div className="col-span-3 font-medium">Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)</div>
+                            <div className="col-span-3 font-medium">Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank) - Chi Nhánh Sài Gòn</div>
                         </div>
 
                         <div className="grid grid-cols-4 gap-2">
                             <div className="text-gray-600">Số tài khoản:</div>
-                            <div className="col-span-3 font-medium">0123456789</div>
+                            <div className="col-span-3 font-medium">0331000517003</div>
                         </div>
 
                         <div className="grid grid-cols-4 gap-2">
                             <div className="text-gray-600">Chủ tài khoản:</div>
-                            <div className="col-span-3 font-medium">CÔNG TY CỔ PHẦN DU LỊCH VIỆT NAM</div>
+                            <div className="col-span-3 font-medium">CÔNG TY CỔ PHẦN VIỆT NAM TICKETS</div>
                         </div>
 
                         <div className="grid grid-cols-4 gap-2">
                             <div className="text-gray-600">Nội dung CK:</div>
-                            <div className="col-span-3 font-medium">FLIGHTCODE-CUSTOMERNAME</div>
+                            <div className="col-span-3 font-medium">FLIGHTCODE-SĐT</div>
                         </div>
                     </div>
 
@@ -126,7 +126,7 @@ const PaymentMethod: React.FC = () => {
                     <div className="space-y-3 text-sm">
                         <div className="grid grid-cols-4 gap-2">
                             <div className="text-gray-600">Địa chỉ:</div>
-                            <div className="col-span-3 font-medium">123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</div>
+                            <div className="col-span-3 font-medium">69 Võ Thị Sáu, P.6, Q.3 Hồ Chí Minh</div>
                         </div>
 
                         <div className="grid grid-cols-4 gap-2">
@@ -136,7 +136,7 @@ const PaymentMethod: React.FC = () => {
 
                         <div className="grid grid-cols-4 gap-2">
                             <div className="text-gray-600">Hotline:</div>
-                            <div className="col-span-3 font-medium">1900 1234</div>
+                            <div className="col-span-3 font-medium">1900 3173</div>
                         </div>
                     </div>
 

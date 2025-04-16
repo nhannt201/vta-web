@@ -13,6 +13,7 @@ import { BookingSubmission } from './types';
 import { submitBooking } from '@/services/bookingService';
 import Button from '@/components/atoms/Button';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import BookingConfirmation from './BookingConfirmation';
 
 
 interface FlightBookingModalProps {
@@ -28,6 +29,8 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     flight,
     returnFlight
 }) => {
+
+    const [bookingCode, setBookingCode] = React.useState<string | null>(null);
     // Get state and actions from the store
     const {
         currentStep,
@@ -82,6 +85,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             const response = await submitBooking(bookingData);
             console.log('Booking response:', response);
 
+            setBookingCode(response.Code);
             // Show success message
             completeSubmission();
 
@@ -94,17 +98,6 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
     // Prepare booking data for submission
     const prepareBookingSubmission = (): BookingSubmission => {
-        // Format passenger data for submission
-        const listPassenger = passengers.map(passenger => ({
-            Index: passenger.Index,
-            FirstName: passenger.FirstName,
-            LastName: passenger.LastName,
-            Gender: passenger.Gender ? "true" : "false", // Convert boolean to string for API
-            Type: passenger.Type,
-            Birthday: passenger.Birthday,
-            ListBaggage: passenger.ListBaggage || []
-        }));
-
         const bookingSubmission: BookingSubmission = {
             IsBilling: false,
             Booking: {
@@ -124,7 +117,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                         ]
                     }
                 ],
-                ListPassenger: listPassenger,
+                ListPassenger: passengers,
                 Contact: contactInfo,
                 Remark: contactInfo.Description || '',
                 PaymentMethod: paymentMethod === 'bank_transfer' ? "Chuyển khoản ngân hàng" : "Thanh toán tại văn phòng",
@@ -187,7 +180,6 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
                         <PassengerInformation
                             flightData={flight}
-                            baggageOptions={baggageOptions}
                         />
                     </>
                 );
@@ -196,9 +188,8 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             case 3: // Payment method
                 return <PaymentMethod />;
             case 4: // Booking summary
-                return (
-                    <BookingSummary />
-                );
+                return submissionSuccess ? <BookingConfirmation bookingCode={bookingCode} /> : <BookingSummary />
+
             default:
                 return null;
         }
