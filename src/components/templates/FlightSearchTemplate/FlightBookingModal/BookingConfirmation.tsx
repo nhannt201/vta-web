@@ -18,8 +18,8 @@ import {
 import Button from '@/components/atoms/Button';
 
 interface BookingConfirmationData {
+    referenceCode: string;
     bookingCode: string;
-    airlineCode: string;
     messageAgent: string;
     flights: Array<{
         airline: string;
@@ -60,7 +60,7 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
     useEffect(() => {
         const fetchBookingConfirmation = async () => {
             if (!bookingCode) {
-                setError('Không tìm thấy mã đặt chỗ');
+                setError('Không tìm thấy mã giữ chỗ');
                 return;
             }
 
@@ -71,8 +71,8 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
 
                 // Transform API data into more usable format
                 const transformedData: BookingConfirmationData = {
-                    bookingCode: data.Code,
-                    airlineCode: data.Flights[0]?.Code || '',
+                    referenceCode: data.Code,
+                    bookingCode: data.Flights[0]?.Code || '(Chưa có mã chuyến bay)',
                     messageAgent: data.MessageAgent,
                     flights: data.Flights.map(flight => ({
                         airline: flight.Airline,
@@ -164,23 +164,23 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
             <div className="bg-white rounded-lg shadow-sm p-4">
                 <div className="flex justify-between items-center">
                     <div>
-                        <p className="text-sm text-gray-500">Mã đặt chỗ Vietnam Tickets</p>
-                        <p className="text-xl font-semibold text-gray-900">{bookingData.bookingCode}</p>
-                    </div>
-
-                    <div className="flex flex-col items-end">
-                        <p className="text-sm text-gray-500">Mã đặt chỗ hãng bay</p>
-                        <div className="flex items-center space-x-2">
-                            <p className="text-xl font-semibold text-blue-600">{bookingData.airlineCode}</p>
+                        <p className="text-sm text-gray-500">Mã giữ chỗ hãng bay</p>
+                        <div className="flex items-center">
+                            <p className="text-xl font-semibold text-blue-600">{bookingData.bookingCode}</p>
                             <button
-                                onClick={() => copyToClipboard(bookingData.airlineCode)}
-                                className="text-blue-600 hover:text-blue-800 transition-colors"
+                                onClick={() => copyToClipboard(bookingData.bookingCode)}
+                                className="text-blue-600 hover:text-blue-800 transition-colors ml-2"
                                 title="Copy to clipboard"
                             >
                                 <ClipboardIcon className="h-5 w-5" />
                                 {copied && <span className="absolute text-xs bg-gray-800 text-white py-1 px-2 rounded -mt-10 ml-2">Đã sao chép!</span>}
                             </button>
                         </div>
+                    </div>
+
+                    <div className="flex flex-col items-end">
+                        <p className="text-sm text-gray-500">Mã tham chiếu Vietnam Tickets</p>
+                        <p className="text-gray-900">{bookingData.referenceCode}</p>
                     </div>
                 </div>
             </div>
@@ -195,7 +195,9 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
                                 <PaperAirplaneIcon className="h-5 w-5 inline-block mr-2 rotate-45" />
                                 {index === 0 ? 'Chuyến đi' : 'Chuyến về'}: {flight.startPoint} - {flight.endPoint}
                             </h3>
-                            <p className="text-sm text-gray-500">Mã đặt chỗ: <span className="font-medium">{flight.code}</span></p>
+                            {flight.code && (
+                                <p className="text-sm text-gray-500">Mã chuyến bay: <span className="font-medium">{flight.code}</span></p>
+                            )}
                         </div>
                     </div>
 

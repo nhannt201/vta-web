@@ -38,7 +38,6 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         passengers,
         contactInfo,
         paymentMethod,
-        baggageOptions,
         isSubmitting,
         submissionSuccess,
         flightType,
@@ -98,6 +97,17 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
     // Prepare booking data for submission
     const prepareBookingSubmission = (): BookingSubmission => {
+        // Transform passengers data based on flight type
+        const transformedPassengers = passengers.map(passenger => {
+            if (flightType === 'domestic') {
+                // For domestic flights, remove passport-related fields
+                const { PassportNumber, Nationality, IssueCountry, PassportExpiry, ...domesticPassenger } = passenger;
+                return domesticPassenger;
+            }
+            // For international flights, keep all fields
+            return passenger;
+        });
+
         const bookingSubmission: BookingSubmission = {
             IsBilling: false,
             Booking: {
@@ -117,7 +127,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                         ]
                     }
                 ],
-                ListPassenger: passengers,
+                ListPassenger: transformedPassengers,
                 Contact: contactInfo,
                 Remark: contactInfo.Description || '',
                 PaymentMethod: paymentMethod === 'bank_transfer' ? "Chuyển khoản ngân hàng" : "Thanh toán tại văn phòng",
