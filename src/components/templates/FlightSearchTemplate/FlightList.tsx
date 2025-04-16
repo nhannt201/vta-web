@@ -4,10 +4,13 @@ import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import { FlightContent, Airline, Aircraft, GeoCode } from '@/types/flight';
 import FlightPreviewModal from './FlightPreviewModal';
 import FlightCard from './FlightCard';
+import FlightBookingModal from './FlightBookingModal';
 import FlightDatePriceHeader from './FlightDatePriceHeader';
 import { useSearchParams } from 'next/navigation';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 import { format } from 'date-fns';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { useShallow } from 'zustand/shallow';
 
 interface FlightListProps {
     flights: FlightContent[];
@@ -38,11 +41,23 @@ const FlightList: React.FC<FlightListProps> = ({
 
     // Filter flights for outbound and return
     const outboundFlights = flights.filter(flight => flight.StartPoint === originFromUrl);
-    const returnFlights = flights.filter(flight => flight.EndPoint === originFromUrl);
-
-    // State for the preview modal
+    const returnFlights = flights.filter(flight => flight.EndPoint === originFromUrl);    // State for the preview modal
     const [selectedFlight, setSelectedFlight] = useState<FlightContent | null>(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);    // State for booking modal
+    const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+
+    // Get flight selection state from the store
+    const {
+        departFlight,
+        returnFlight,
+        setDepartFlight,
+        setReturnFlight
+    } = useFlightBookingStore(useShallow(state => ({
+        departFlight: state.departFlight,
+        returnFlight: state.returnFlight,
+        setDepartFlight: state.setDepartFlight,
+        setReturnFlight: state.setReturnFlight,
+    })));
 
     // Open the flight preview modal
     const handleQuickView = (flight: FlightContent) => {
@@ -53,6 +68,49 @@ const FlightList: React.FC<FlightListProps> = ({
     // Close the flight preview modal
     const handleCloseModal = () => {
         setIsModalOpen(false);
+    };    // Get initialization functions from the store
+    const {
+        initializePassengers,
+        loadBaggageOptions
+    } = useFlightBookingStore(useShallow(state => ({
+        initializePassengers: state.initializePassengers,
+        loadBaggageOptions: state.loadBaggageOptions
+    })));
+
+    // Handle flight selection for booking
+    const handleFlightSelect = (flight: FlightContent) => {
+        if (hasReturnDate) {
+            if (activeTab === 0) {
+                // Selected outbound flight
+                setDepartFlight(flight);
+                // Automatically switch to the return tab
+                setActiveTab(1);
+            } else {
+                // Selected return flight
+                setReturnFlight(flight);
+
+                // Initialize passengers and load baggage options before opening the modal
+                setTimeout(() => {
+                    initializePassengers();
+                    loadBaggageOptions();
+
+                    // Open the booking modal with both flights
+                    setIsBookingModalOpen(true);
+                }, 0);
+            }
+        } else {
+            // For one-way trips
+            setDepartFlight(flight);
+
+            // Initialize passengers and load baggage options before opening the modal
+            setTimeout(() => {
+                initializePassengers();
+                loadBaggageOptions();
+
+                // Open booking modal with the selected flight
+                setIsBookingModalOpen(true);
+            }, 0);
+        }
     };
 
     // Get current flights based on tab
@@ -134,15 +192,14 @@ const FlightList: React.FC<FlightListProps> = ({
                                     <p className="text-gray-600">Vui lòng thử lại với các tiêu chí tìm kiếm khác</p>
                                 </div>
                             ) : (
-                                <div className="space-y-4">
-                                    {outboundFlights.map((flight) => (
-                                        <FlightCard
-                                            key={flight.Id}
-                                            flight={flight}
-
-                                            onQuickView={handleQuickView}
-                                        />
-                                    ))}
+                                <div className="space-y-4">                                    {outboundFlights.map((flight) => (
+                                    <FlightCard
+                                        key={flight.Id}
+                                        flight={flight}
+                                        onSelect={handleFlightSelect}
+                                        onQuickView={handleQuickView}
+                                    />
+                                ))}
                                 </div>
                             )}
                         </div>
@@ -158,15 +215,14 @@ const FlightList: React.FC<FlightListProps> = ({
                                     <p className="text-gray-600">Vui lòng thử lại với các tiêu chí tìm kiếm khác</p>
                                 </div>
                             ) : (
-                                <div className="space-y-4">
-                                    {returnFlights.map((flight) => (
-                                        <FlightCard
-                                            key={flight.Id}
-                                            flight={flight}
-
-                                            onQuickView={handleQuickView}
-                                        />
-                                    ))}
+                                <div className="space-y-4">                                    {returnFlights.map((flight) => (
+                                    <FlightCard
+                                        key={flight.Id}
+                                        flight={flight}
+                                        onSelect={handleFlightSelect}
+                                        onQuickView={handleQuickView}
+                                    />
+                                ))}
                                 </div>
                             )}
                         </div>
@@ -192,8 +248,22 @@ const FlightList: React.FC<FlightListProps> = ({
                             />
                         ))}
                     </div>
-                )
-            )}
+                ))}            {/* Flight Booking Modal - This handles both one-way and round-trip bookings */}
+            <FlightBookingModal
+                isOpen={isBookingModalOpen}
+                onClose={() => {
+                    setIsBookingModalOpen(false);
+                    // Reset all selections when modal is closed
+                    setDepartFlight(null);
+                    setReturnFlight(null);
+                    // Reset active tab to outbound when booking is canceled
+                    if (hasReturnDate) {
+                        setActiveTab(0);
+                    }
+                }}
+                flight={departFlight}
+                returnFlight={returnFlight}
+            />
         </div>
     );
 };

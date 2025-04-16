@@ -24,32 +24,48 @@ import { useShallow } from 'zustand/shallow';
 interface FlightCardProps {
     flight: FlightContent;
     onQuickView: (flight: FlightContent) => void;
+    onSelect?: (flight: FlightContent) => void; // Add handler for flight selection
+    isSelected?: boolean; // Flag to indicate if this flight is currently selected
 }
 
 const FlightCard: React.FC<FlightCardProps> = ({
     flight,
     onQuickView,
+    onSelect,
 }) => {
     const urlSearchParams = useSearchParams();
 
     const { origin: originFromUrl, returnDate: returnDate } = parseFlightSearchParams(urlSearchParams);
 
-    const { geoCodeList, airlines } = useFlightBookingStore(useShallow(state => ({
+    const {
+        geoCodeList,
+        airlines,
+        departFlight,
+        returnFlight,
+        setDepartFlight,
+        setReturnFlight
+    } = useFlightBookingStore(useShallow(state => ({
         geoCodeList: state.geoCodeList,
-        airlines: state.listAirline
+        airlines: state.listAirline,
+        departFlight: state.departFlight,
+        returnFlight: state.returnFlight,
+        setDepartFlight: state.setDepartFlight,
+        setReturnFlight: state.setReturnFlight
     })));
-
-
 
     // Kiểm tra returnDate có giá trị hợp lệ không (không rỗng)
     const hasValidReturnDate = returnDate && returnDate.trim() !== '';
     const isOutbound = flight.StartPoint === originFromUrl;
     const showMark = hasValidReturnDate; // Chỉ hiển thị mark khi có returnDate hợp lệ
 
-    const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
-    return (
+    // Check if this flight is selected as depart or return flight
+    const isSelected = isOutbound
+        ? departFlight?.Id === flight.Id
+        : returnFlight?.Id === flight.Id;
+
+    const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false); return (
         <>
-            <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200 hover:shadow-lg transition-shadow duration-300 relative overflow-hidden">
+            <div className={`bg-white rounded-xl p-5 shadow-md border ${isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200'} hover:shadow-lg transition-shadow duration-300 relative overflow-hidden`}>
                 {/* Flight Type Badge - Chỉ hiển thị khi có returnDate hợp lệ */}
                 {showMark && (
                     <div className="absolute top-0 left-0">
@@ -243,25 +259,61 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                     className="cursor-pointer bg-white text-blue-600 border border-blue-600 py-1.5 md:py-2 px-3 rounded-lg hover:bg-blue-50 text-xs md:text-sm font-medium flex-1 xs:flex-none"
                                 >
                                     Xem chi tiết
-                                </button>
-                                <button
-                                    onClick={() => setIsBookingModalOpen(true)}
-                                    className="cursor-pointer bg-blue-600 text-white py-1.5 md:py-2 px-4 rounded-lg hover:bg-blue-700 text-xs md:text-sm font-medium flex-1 xs:flex-none"
+                                </button>                                <button
+                                    onClick={() => {
+                                        if (isOutbound) {
+                                            // Toggle selection for outbound flight
+                                            if (isSelected) {
+                                                setDepartFlight(null);
+                                            } else {
+                                                setDepartFlight(flight);
+                                                // For one-way tickets, open modal immediately
+                                                if (!hasValidReturnDate) {
+                                                    setIsBookingModalOpen(true);
+                                                }
+                                                // If this is a round-trip and we have both flights, open the modal
+                                                else if (returnFlight) {
+                                                    setIsBookingModalOpen(true);
+                                                }
+                                            }
+                                        } else {
+                                            // Toggle selection for return flight
+                                            if (isSelected) {
+                                                setReturnFlight(null);
+                                            } else {
+                                                setReturnFlight(flight);
+                                                // If we have a depart flight, open the booking modal
+                                                if (departFlight) {
+                                                    setIsBookingModalOpen(true);
+                                                }
+                                            }
+                                        }
+
+                                        // If props.onSelect is provided, also call it
+                                        if (onSelect) {
+                                            onSelect(flight);
+                                        }
+                                    }}
+                                    className={`cursor-pointer py-1.5 md:py-2 px-4 rounded-lg text-xs md:text-sm font-medium flex-1 xs:flex-none transition-colors duration-200
+                                        ${isSelected
+                                            ? 'bg-green-600 hover:bg-green-700 text-white'
+                                            : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
                                 >
-                                    Chọn
+                                    {isSelected ? 'Đã chọn' : 'Chọn'}
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            {/* Flight Booking Modal */}
-            <FlightBookingModal
-                isOpen={isBookingModalOpen}
-                onClose={() => setIsBookingModalOpen(false)}
-                flight={flight}
-            />
+            </div>            {/* Flight Booking Modal - Only for one-way flights */}
+            {!hasValidReturnDate && (
+                <FlightBookingModal
+                    isOpen={isBookingModalOpen}
+                    onClose={() => {
+                        setIsBookingModalOpen(false);
+                    }}
+                />
+            )}
         </>
     );
 };

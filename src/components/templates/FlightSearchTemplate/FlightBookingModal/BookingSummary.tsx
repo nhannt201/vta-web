@@ -2,35 +2,39 @@
 import React from 'react';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
-import FlightPreview from './FlightPreview';
+import UnifiedFlightPreview from './UnifiedFlightPreview';
 
 import {
-    ClockIcon,
-    CalendarIcon,
-    BriefcaseIcon,
     UserIcon,
     ShieldCheckIcon,
     BuildingLibraryIcon,
     EnvelopeIcon,
-    PhoneIcon,
+    PaperAirplaneIcon,
 } from '@heroicons/react/24/outline';
-import BookingConfirmation from './BookingConfirmation';
+import { useShallow } from 'zustand/shallow';
 
 const BookingSummary: React.FC = () => {
     // Get state from the store
     const {
-        flight,
+        departFlight,
         returnFlight,
-        isReturnFlight,
+        isReturnTrip,
         passengers,
         contactInfo,
         paymentMethod,
-        submissionSuccess,
         flightType
-    } = useFlightBookingStore();
+    } = useFlightBookingStore(useShallow(state => ({
+        departFlight: state.departFlight,
+        returnFlight: state.returnFlight,
+        isReturnTrip: state.isReturnTrip,
+        passengers: state.passengers,
+        contactInfo: state.contactInfo,
+        paymentMethod: state.paymentMethod,
+        flightType: state.flightType
+    })));
 
     // Safety check
-    if (!flight) {
+    if (!departFlight) {
         return <div className="text-center p-4">Không tìm thấy thông tin chuyến bay</div>;
     }
 
@@ -62,9 +66,9 @@ const BookingSummary: React.FC = () => {
 
     // Calculate total price (flight + return flight if any + baggage)
     const calculateTotalPrice = (): number => {
-        let total = flight.TotalPrice;
+        let total = departFlight.TotalPrice;
 
-        if (isReturnFlight && returnFlight) {
+        if (isReturnTrip && returnFlight) {
             total += returnFlight.TotalPrice;
         }
 
@@ -83,28 +87,34 @@ const BookingSummary: React.FC = () => {
     return (
         <div className="space-y-6">
 
-            {/* Flights information */}
-            <section>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">
+            {/* Flight Information */}
+            <section className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                    <PaperAirplaneIcon className="h-5 w-5 mr-2 transform rotate-45" />
                     Thông tin chuyến bay
                 </h3>
 
-                {/* Departure flight */}
-                <div className="mb-4">
-                    <FlightPreview
-
-                        showBaggageInfo={true}
-                    />
-                </div>
-
-                {/* Return flight if available */}
-                {isReturnFlight && returnFlight && (
+                <div className="space-y-6">
+                    {/* Outbound Flight */}
                     <div>
-                        <FlightPreview
-                            showBaggageInfo={true}
+                        <UnifiedFlightPreview
+                            flight={departFlight}
+                            showBaggageInfo={false}
+                            flightType="outbound"
                         />
                     </div>
-                )}
+
+                    {/* Return Flight (if applicable) */}
+                    {isReturnTrip && returnFlight && (
+                        <div>
+                            <UnifiedFlightPreview
+                                flight={returnFlight}
+                                showBaggageInfo={false}
+                                flightType="return"
+                            />
+                        </div>
+                    )}
+                </div>
             </section>
 
             {/* Passengers information */}
@@ -121,62 +131,24 @@ const BookingSummary: React.FC = () => {
                             <h4 className="font-medium text-gray-700 mb-2">
                                 Người lớn ({getPassengerCountByType('ADT')})
                             </h4>
-                            <div className="divide-y divide-gray-200">
+                            <div className="space-y-3">
                                 {passengers
                                     .filter(p => p.Type === 'ADT')
                                     .map((passenger, index) => (
-                                        <div
-                                            key={`adult-${passenger.Index}`}
-                                            className={`py-3 ${index === 0 ? 'pt-0' : ''}`}
-                                        >
-                                            <div className="grid grid-cols-3 sm:grid-cols-4 gap-y-2">
-                                                <div className="text-gray-600 text-sm">Họ tên:</div>
-                                                <div className="col-span-2 sm:col-span-3 font-medium">
-                                                    {passenger.Gender ? 'Ông' : 'Bà'} {passenger.LastName} {passenger.FirstName}
-                                                </div>
-
-                                                <div className="text-gray-600 text-sm">Ngày sinh:</div>
-                                                <div className="col-span-2 sm:col-span-3">
-                                                    {formatBirthday(passenger.Birthday)}
-                                                </div>
-
-                                                {/* Display for international flights */}
-                                                {flightType === 'international' && (
-                                                    <>
-                                                        <div className="text-gray-600 text-sm">Hộ chiếu:</div>
-                                                        <div className="col-span-2 sm:col-span-3">
-                                                            {passenger.PassportNumber || 'N/A'}
-                                                        </div>
-                                                    </>
-                                                )}
-
-                                                {/* Baggage details */}
-                                                <div className="text-gray-600 text-sm">Hành lý:</div>
-                                                <div className="col-span-2 sm:col-span-3">
-                                                    {passenger.ListBaggage && passenger.ListBaggage.length > 0 ? (
-                                                        <div className="space-y-1">
-                                                            {passenger.ListBaggage.map((baggage, idx) => (
-                                                                <div key={`baggage-${idx}`} className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded">
-                                                                    <div className="flex items-center">
-                                                                        <span className={`${baggage.Leg === 0 ? 'text-blue-600' : 'text-indigo-600'} mr-2`}>
-                                                                            {baggage.Leg === 0 ? '• Chuyến đi: ' : '• Chuyến về: '}
-                                                                        </span>
-                                                                        <span className="font-medium">{baggage.Name}</span>
-                                                                    </div>
-                                                                    <span className="text-blue-600 font-medium">
-                                                                        {formatCurrency(baggage.Price)} {baggage.Currency}
-                                                                    </span>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    ) : (
-                                                        <span className="bg-gray-50 px-3 py-2 rounded inline-block">Không mua thêm</span>
-                                                    )}
-                                                </div>
-                                            </div>
+                                        <div key={index} className="border-b pb-2">
+                                            <p className="text-sm text-gray-700">
+                                                {passenger.Index}. {passenger.FirstName} {passenger.LastName}
+                                            </p>
+                                            <p className="text-sm text-gray-500">
+                                                Ngày sinh: {formatBirthday(passenger.Birthday)}
+                                            </p>
+                                            {flightType === 'international' && (
+                                                <p className="text-sm text-gray-500">
+                                                    Hộ chiếu: {passenger.PassportNumber || 'N/A'}
+                                                </p>
+                                            )}
                                         </div>
-                                    ))
-                                }
+                                    ))}
                             </div>
                         </div>
                     )}
@@ -187,32 +159,19 @@ const BookingSummary: React.FC = () => {
                             <h4 className="font-medium text-gray-700 mb-2">
                                 Trẻ em ({getPassengerCountByType('CHD')})
                             </h4>
-                            <div className="divide-y divide-gray-200">
-                                {/* Similar structure as Adults */}
+                            <div className="space-y-3">
                                 {passengers
                                     .filter(p => p.Type === 'CHD')
                                     .map((passenger, index) => (
-                                        <div
-                                            key={`child-${passenger.Index}`}
-                                            className={`py-3 ${index === 0 ? 'pt-0' : ''}`}
-                                        >
-                                            {/* Similar grid structure */}
-                                            <div className="grid grid-cols-3 sm:grid-cols-4 gap-y-2">
-                                                <div className="text-gray-600 text-sm">Họ tên:</div>
-                                                <div className="col-span-2 sm:col-span-3 font-medium">
-                                                    {passenger.Gender ? 'Bé trai' : 'Bé gái'} {passenger.LastName} {passenger.FirstName}
-                                                </div>
-
-                                                <div className="text-gray-600 text-sm">Ngày sinh:</div>
-                                                <div className="col-span-2 sm:col-span-3">
-                                                    {formatBirthday(passenger.Birthday)}
-                                                </div>
-
-                                                {/* Rest of fields similar to adults */}
-                                            </div>
+                                        <div key={index} className="border-b pb-2">
+                                            <p className="text-sm text-gray-700">
+                                                {passenger.FirstName} {passenger.LastName}
+                                            </p>
+                                            <p className="text-sm text-gray-500">
+                                                Ngày sinh: {formatBirthday(passenger.Birthday)}
+                                            </p>
                                         </div>
-                                    ))
-                                }
+                                    ))}
                             </div>
                         </div>
                     )}
@@ -223,32 +182,19 @@ const BookingSummary: React.FC = () => {
                             <h4 className="font-medium text-gray-700 mb-2">
                                 Em bé ({getPassengerCountByType('INF')})
                             </h4>
-                            <div className="divide-y divide-gray-200">
-                                {/* Similar structure as Adults */}
+                            <div className="space-y-3">
                                 {passengers
                                     .filter(p => p.Type === 'INF')
                                     .map((passenger, index) => (
-                                        <div
-                                            key={`infant-${passenger.Index}`}
-                                            className={`py-3 ${index === 0 ? 'pt-0' : ''}`}
-                                        >
-                                            {/* Similar grid structure */}
-                                            <div className="grid grid-cols-3 sm:grid-cols-4 gap-y-2">
-                                                <div className="text-gray-600 text-sm">Họ tên:</div>
-                                                <div className="col-span-2 sm:col-span-3 font-medium">
-                                                    {passenger.Gender ? 'Bé trai' : 'Bé gái'} {passenger.LastName} {passenger.FirstName}
-                                                </div>
-
-                                                <div className="text-gray-600 text-sm">Ngày sinh:</div>
-                                                <div className="col-span-2 sm:col-span-3">
-                                                    {formatBirthday(passenger.Birthday)}
-                                                </div>
-
-                                                {/* Rest of fields similar to adults */}
-                                            </div>
+                                        <div key={index} className="border-b pb-2">
+                                            <p className="text-sm text-gray-700">
+                                                {passenger.FirstName} {passenger.LastName}
+                                            </p>
+                                            <p className="text-sm text-gray-500">
+                                                Ngày sinh: {formatBirthday(passenger.Birthday)}
+                                            </p>
                                         </div>
-                                    ))
-                                }
+                                    ))}
                             </div>
                         </div>
                     )}
@@ -258,55 +204,27 @@ const BookingSummary: React.FC = () => {
             {/* Contact information */}
             <section className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
                 <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                    <UserIcon className="h-5 w-5 mr-2" />
+                    <EnvelopeIcon className="h-5 w-5 mr-2" />
                     Thông tin liên hệ
                 </h3>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-6">
-                    <div className="flex items-start">
-                        <UserIcon className="h-5 w-5 text-gray-500 mr-2" />
-                        <div>
-                            <div className="text-sm text-gray-600">Họ tên:</div>
-                            <div className="font-medium">
-                                {contactInfo.Gender ? 'Ông' : 'Bà'} {contactInfo.LastName} {contactInfo.FirstName}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="flex items-start">
-                        <PhoneIcon className="h-5 w-5 text-gray-500 mr-2" />
-                        <div>
-                            <div className="text-sm text-gray-600">Điện thoại:</div>
-                            <div className="font-medium">{contactInfo.Phone}</div>
-                        </div>
-                    </div>
-
-                    <div className="flex items-start">
-                        <EnvelopeIcon className="h-5 w-5 text-gray-500 mr-2" />
-                        <div>
-                            <div className="text-sm text-gray-600">Email:</div>
-                            <div className="font-medium">{contactInfo.Email}</div>
-                        </div>
-                    </div>
-
-                    {contactInfo.Address && (
-                        <div className="flex items-start sm:col-span-2">
-                            <CalendarIcon className="h-5 w-5 text-gray-500 mr-2" />
-                            <div>
-                                <div className="text-sm text-gray-600">Địa chỉ:</div>
-                                <div className="font-medium">{contactInfo.Address}</div>
-                            </div>
-                        </div>
-                    )}
-
+                <div className="space-y-2">
+                    <p className="text-gray-700">
+                        <span className="font-medium">Tên: </span>
+                        {contactInfo.FirstName} {contactInfo.LastName}
+                    </p>
+                    <p className="text-gray-700">
+                        <span className="font-medium">Email: </span>
+                        {contactInfo.Email}
+                    </p>
+                    <p className="text-gray-700">
+                        <span className="font-medium">Điện thoại: </span>
+                        {contactInfo.Phone}
+                    </p>
                     {contactInfo.Description && (
-                        <div className="flex items-start sm:col-span-2">
-                            <ClockIcon className="h-5 w-5 text-gray-500 mr-2" />
-                            <div>
-                                <div className="text-sm text-gray-600">Ghi chú:</div>
-                                <div>{contactInfo.Description}</div>
-                            </div>
-                        </div>
+                        <p className="text-gray-700">
+                            <span className="font-medium">Ghi chú: </span>
+                            {contactInfo.Description}
+                        </p>
                     )}
                 </div>
             </section>
@@ -314,119 +232,67 @@ const BookingSummary: React.FC = () => {
             {/* Payment information */}
             <section className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
                 <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                    {paymentMethod === 'bank_transfer'
-                        ? <BuildingLibraryIcon className="h-5 w-5 mr-2" />
-                        : <ShieldCheckIcon className="h-5 w-5 mr-2" />
-                    }
-                    Phương thức thanh toán
+                    <BuildingLibraryIcon className="h-5 w-5 mr-2" />
+                    Thanh toán
                 </h3>
-
-                <div className="flex items-center mb-4">
-                    <div className={`flex-shrink-0 p-2 rounded-full mr-3 ${paymentMethod === 'bank_transfer'
-                        ? 'bg-blue-100 text-blue-600'
-                        : 'bg-green-100 text-green-600'
-                        }`}>
-                        {paymentMethod === 'bank_transfer'
-                            ? <BuildingLibraryIcon className="h-5 w-5" />
-                            : <ShieldCheckIcon className="h-5 w-5" />
-                        }
-                    </div>
-                    <div>
-                        <div className="font-medium">{getPaymentMethodText()}</div>
-                        <div className="text-sm text-gray-600">
-                            {paymentMethod === 'bank_transfer'
-                                ? 'Chuyển khoản đến tài khoản ngân hàng của VietnamTickets'
-                                : 'Thanh toán trực tiếp tại văn phòng Vietnam Tickets'
-                            }
-                        </div>
-                    </div>
-                </div>
-
+                <p className="text-gray-700 mb-2">
+                    <span className="font-medium">Phương thức thanh toán: </span>
+                    {getPaymentMethodText()}
+                </p>
                 {paymentMethod === 'bank_transfer' && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-md p-3 text-sm text-blue-800">
-                        <p className="font-medium mb-1">Thông tin tài khoản:</p>
-                        <p>Ngân hàng: <strong>Vietcombank</strong></p>
-                        <p>Số tài khoản: <strong>0123456789</strong></p>
-                        <p>Chủ tài khoản: <strong>CÔNG TY CỔ PHẦN DU LỊCH VIETNAM TICKETS</strong></p>
+                    <div className="bg-blue-50 border border-blue-100 rounded p-4">
+                        <p className="text-sm text-blue-800 font-medium mb-2">
+                            Thông tin chuyển khoản
+                        </p>
+                        <ul className="text-sm text-blue-700 space-y-1">
+                            <li>Ngân hàng: Vietcombank</li>
+                            <li>Số tài khoản: 1022328868</li>
+                            <li>Chủ tài khoản: CÔNG TY TNHH DU LỊCH VIETNAM TICKETS</li>
+                            <li>Nội dung: [Tên khách hàng] - [Số điện thoại]</li>
+                        </ul>
                     </div>
                 )}
             </section>
 
-            {/* Price details */}
+            {/* Price summary */}
             <section className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
-                <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                    <BriefcaseIcon className="h-5 w-5 mr-2" />
-                    Chi tiết giá
+                <h3 className="text-lg font-medium text-gray-900 mb-4">
+                    Thông tin giá
                 </h3>
-
-                <div className="space-y-3">
-                    {/* Departing flight */}
-                    <div className="flex justify-between items-center">
-                        <div>
-                            <div className="font-medium">Chuyến đi: {flight.StartPoint} - {flight.EndPoint}</div>
-                            <div className="text-sm text-gray-600">
-                                {getPassengerCountByType('ADT')} người lớn
-                                {getPassengerCountByType('CHD') > 0 && `, ${getPassengerCountByType('CHD')} trẻ em`}
-                                {getPassengerCountByType('INF') > 0 && `, ${getPassengerCountByType('INF')} em bé`}
-                            </div>
-                        </div>
-                        <div className="font-medium text-blue-600">
-                            {formatCurrency(flight.TotalPrice)}
-                        </div>
+                <div className="space-y-2 border-b pb-4 mb-4">
+                    <div className="flex justify-between">
+                        <span className="text-gray-600">Giá vé chuyến đi</span>
+                        <span>{formatCurrency(departFlight.TotalPrice)}</span>
                     </div>
-
-                    {/* Return flight if available */}
-                    {isReturnFlight && returnFlight && (
-                        <div className="flex justify-between items-center">
-                            <div>
-                                <div className="font-medium">Chuyến về: {returnFlight.StartPoint} - {returnFlight.EndPoint}</div>
-                                <div className="text-sm text-gray-600">
-                                    {getPassengerCountByType('ADT')} người lớn
-                                    {getPassengerCountByType('CHD') > 0 && `, ${getPassengerCountByType('CHD')} trẻ em`}
-                                    {getPassengerCountByType('INF') > 0 && `, ${getPassengerCountByType('INF')} em bé`}
-                                </div>
-                            </div>
-                            <div className="font-medium text-blue-600">
-                                {formatCurrency(returnFlight.TotalPrice)}
-                            </div>
+                    {isReturnTrip && returnFlight && (
+                        <div className="flex justify-between">
+                            <span className="text-gray-600">Giá vé chuyến về</span>
+                            <span>{formatCurrency(returnFlight.TotalPrice)}</span>
                         </div>
                     )}
-
-                    {/* Baggage */}
-                    {calculateBaggageTotal() > 0 && (
-                        <div className="flex justify-between items-center">
-                            <div>
-                                <div className="font-medium">Hành lý bổ sung</div>
-                            </div>
-                            <div className="font-medium text-blue-600">
-                                {formatCurrency(calculateBaggageTotal())}
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="border-t border-gray-200 pt-3 mt-3">
-                        <div className="flex justify-between items-center">
-                            <div className="font-bold text-lg">Tổng cộng</div>
-                            <div className="font-bold text-xl text-blue-700">
-                                {formatCurrency(calculateTotalPrice())}
-                            </div>
-                        </div>
+                    <div className="flex justify-between">
+                        <span className="text-gray-600">Hành lý bổ sung</span>
+                        <span>{formatCurrency(calculateBaggageTotal())}</span>
                     </div>
+                </div>
+                <div className="flex justify-between font-medium text-lg">
+                    <span>Tổng cộng</span>
+                    <span className="text-blue-600">{formatCurrency(calculateTotalPrice())}</span>
                 </div>
             </section>
 
-            {/* Booking terms */}
-            <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
-                <h4 className="font-medium text-yellow-800 mb-2">Điều khoản đặt vé:</h4>
-                <ul className="list-disc list-inside text-sm text-yellow-700 space-y-1">
-                    <li>Vé máy bay sau khi đặt không được hoàn tiền.</li>
-                    <li>Bạn có thể thay đổi ngày giờ bay với một khoản phí.</li>
-                    <li>Giá vé có thể thay đổi nếu thời gian thanh toán kéo dài.</li>
-                    <li>Vui lòng thanh toán trong vòng 24 giờ để đảm bảo đơn đặt vé được xác nhận.</li>
+            {/* Cancellation policy */}
+            <section className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                    <ShieldCheckIcon className="h-5 w-5 mr-2" />
+                    Chính sách hoàn hủy
+                </h3>
+                <ul className="text-sm text-gray-700 space-y-2">
+                    <li>• Hủy trước 24h: Hoàn 70% giá vé</li>
+                    <li>• Hủy trong vòng 24h: Không hoàn tiền</li>
+                    <li>• Thay đổi ngày bay: Phụ thu 300.000₫ + chênh lệch giá vé (nếu có)</li>
                 </ul>
-            </div>
-
-
+            </section>
         </div>
     );
 };

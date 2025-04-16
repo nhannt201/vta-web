@@ -69,10 +69,15 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
                 const response = await getBookingConfirmation(bookingCode);
                 const data = response.Data;
 
-                // Transform API data into more usable format
+                // Transform API data into more usable format                // Generate a combined booking code if there are multiple flights
+                const allBookingCodes = data.Flights.map(flight => flight.Code).filter(Boolean);
+                const bookingCodeDisplay = allBookingCodes.length > 0
+                    ? allBookingCodes.join(', ')
+                    : '(Chưa có mã chuyến bay)';
+
                 const transformedData: BookingConfirmationData = {
                     referenceCode: data.Code,
-                    bookingCode: data.Flights[0]?.Code || '(Chưa có mã chuyến bay)',
+                    bookingCode: bookingCodeDisplay,
                     messageAgent: data.MessageAgent,
                     flights: data.Flights.map(flight => ({
                         airline: flight.Airline,
@@ -187,17 +192,18 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
 
             {/* Flight details */}
             {bookingData.flights.map((flight, index) => (
-                <div key={index} className="bg-white rounded-lg shadow-sm divide-y divide-gray-200">
-                    {/* Flight header */}
+                <div key={index} className="bg-white rounded-lg shadow-sm divide-y divide-gray-200">                    {/* Flight header */}
                     <div className="p-4">
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="text-lg font-medium">
                                 <PaperAirplaneIcon className="h-5 w-5 inline-block mr-2 rotate-45" />
-                                {index === 0 ? 'Chuyến đi' : 'Chuyến về'}: {flight.startPoint} - {flight.endPoint}
+                                <span className={`${index === 0 ? 'text-blue-600' : 'text-orange-500'} font-semibold`}>
+                                    {index === 0 ? 'Chuyến đi' : 'Chuyến về'}
+                                </span>: {flight.startPoint} - {flight.endPoint}
                             </h3>
-                            {flight.code && (
-                                <p className="text-sm text-gray-500">Mã chuyến bay: <span className="font-medium">{flight.code}</span></p>
-                            )}
+                            <div className="text-sm font-medium">
+                                {flight.airline}
+                            </div>
                         </div>
                     </div>
 

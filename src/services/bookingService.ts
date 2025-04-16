@@ -65,7 +65,14 @@ export interface BookingConfirmationResponse {
       FirstName: string;
       LastName: string;
       Birthday: string;
+      PassportNumber?: string | null;
+      PassportExpirationDate?: string | null;
+      Nationality?: string | null;
+      Fare?: number;
+      ServiceFee?: number;
       TotalFee: number;
+      FareFormat?: string;
+      ServiceFeeFormat?: string;
       TotalFeeFormat: string;
     }>;
     Baggages: Array<{
@@ -79,18 +86,42 @@ export interface BookingConfirmationResponse {
     }>;
     TotalPassengers: string;
     TotalBaggage: string;
+    CouponAmount?: string;
     TotalMoney: string;
     Currency: string;
     ExpirationDate: string;
+    PaymentFee?: string | null;
     PaymentMethod: string;
+    PaymentCode?: string;
+    PaymentGatewayCode?: string;
+    PaymentStatus?: number;
+    Payment?: any;
     ListAirline: Array<{
       Code: string;
       Name: string;
       Logo: string;
+      Description?: string | null;
+      AirlineType?: string;
+    }>;
+    ListAircraft?: Array<{
+      IATA: string;
+      Manufacturer: string;
+      Model: string;
+    }>;
+    ListGeoCode?: Array<{
+      AirportCode: string;
+      AirportName: string;
+      CityCode: string;
+      CityName: string;
+      CountryCode: string;
+      CountryName: string;
     }>;
     Status: boolean;
     ErrorCode: string;
     ErrorValue: string;
+    ErrorField?: string;
+    Message?: string | null;
+    Language?: string;
   };
   StatusCode: number;
   StatusDes: string;
@@ -112,6 +143,23 @@ export async function submitBooking(bookingData: BookingSubmission): Promise<Boo
         }
         return passenger;
       });
+    }
+
+    // Đảm bảo rằng ListFareData và ListFlight đúng định dạng cho cả chuyến đi và chuyến về
+    if (bookingData.Booking.ListFareData && Array.isArray(bookingData.Booking.ListFareData)) {
+      // Kiểm tra nếu là vé khứ hồi (2 chuyến bay)
+      const isRoundTrip = bookingData.Booking.ListFareData.length === 2;
+      
+      if (isRoundTrip) {
+        // Đảm bảo Leg được đánh số đúng: 0 cho chuyến đi, 1 cho chuyến về
+        bookingData.Booking.ListFareData.forEach((fareData, index) => {
+          if (fareData.ListFlight && Array.isArray(fareData.ListFlight)) {
+            fareData.ListFlight.forEach(flight => {
+              flight.Leg = index; // 0 cho chuyến đi, 1 cho chuyến về
+            });
+          }
+        });
+      }
     }
 
     const response = await fetch('https://plugin.datacom.vn/flightbooking', {
@@ -181,6 +229,15 @@ export async function getBookingConfirmation(bookingCode: string): Promise<Booki
     console.error('Error getting booking confirmation:', error);
     throw error;
   }
+}
+
+/**
+ * Determines if booking confirmation data contains round trip flights
+ * @param data The booking confirmation response data
+ * @returns true if it contains round trip flights, false otherwise
+ */
+export function isRoundTripBooking(data: BookingConfirmationResponse): boolean {
+  return data.Data.Flights && Array.isArray(data.Data.Flights) && data.Data.Flights.length > 1;
 }
 
 /**

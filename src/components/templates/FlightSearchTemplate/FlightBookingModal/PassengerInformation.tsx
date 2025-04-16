@@ -12,14 +12,13 @@ interface PassengerInformationProps {
     flightData?: FlightContent;
 }
 
-const PassengerInformation: React.FC<PassengerInformationProps> = () => {
-    // Get state and actions from the store
+const PassengerInformation: React.FC<PassengerInformationProps> = ({ flightData }) => {    // Get state and actions from the store
     const {
         passengers,
         baggageOptions,
         isLoadingBaggage,
-        isReturnFlight,
-        flight,
+        isReturnTrip,
+        departFlight,
         returnFlight,
         flightType,
         updatePassenger,
@@ -310,20 +309,18 @@ const PassengerInformation: React.FC<PassengerInformationProps> = () => {
                                     <div className="mt-6">
                                         <h5 className="font-medium text-gray-700 mb-2">
                                             Hành lý
-                                        </h5>
-
-                                        {/* Outbound flight baggage */}
+                                        </h5>                                        {/* Outbound flight baggage */}
                                         <BaggageSelector
                                             passenger={passenger}
                                             leg={0}
-                                            route={`${flight?.StartPoint} - ${flight?.EndPoint}`}
+                                            route={`${departFlight?.StartPoint} - ${departFlight?.EndPoint}`}
                                             baggageOptions={baggageOptions}
                                             isLoading={isLoadingBaggage}
                                             onSelect={handleBaggageSelect}
                                         />
 
                                         {/* Return flight baggage */}
-                                        {isReturnFlight && returnFlight && (
+                                        {isReturnTrip && returnFlight && (
                                             <BaggageSelector
                                                 passenger={passenger}
                                                 leg={1}
