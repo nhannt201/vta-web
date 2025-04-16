@@ -261,8 +261,7 @@ const FlightList: React.FC<FlightListProps> = ({
                         setActiveTab(0);
                     }
                 }}
-                flight={departFlight}
-                returnFlight={returnFlight}
+
             />
         </div>
     );

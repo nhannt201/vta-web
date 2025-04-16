@@ -460,19 +460,6 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                 </div>
             </div>
 
-            {/* Fixed footer */}
-            <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 mt-auto shadow-md">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <div className="text-xs text-gray-600">Tổng chi phí</div>
-                        <div className="text-lg font-bold text-blue-600">{formatCurrency(flight.TotalPrice)}</div>
-                    </div>
-                    <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm flex items-center">
-                        <span>Đặt vé</span>
-                        <ArrowTopRightOnSquareIcon className="h-4 w-4 ml-1" />
-                    </button>
-                </div>
-            </div>
         </div>
     );    // Render either SlideUpModal for mobile or CenterModal for desktop
     return isMobileView ? (

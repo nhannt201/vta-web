@@ -18,7 +18,6 @@ const BookingSummary: React.FC = () => {
     const {
         departFlight,
         returnFlight,
-        isReturnTrip,
         passengers,
         contactInfo,
         paymentMethod,
@@ -26,7 +25,6 @@ const BookingSummary: React.FC = () => {
     } = useFlightBookingStore(useShallow(state => ({
         departFlight: state.departFlight,
         returnFlight: state.returnFlight,
-        isReturnTrip: state.isReturnTrip,
         passengers: state.passengers,
         contactInfo: state.contactInfo,
         paymentMethod: state.paymentMethod,
@@ -68,7 +66,7 @@ const BookingSummary: React.FC = () => {
     const calculateTotalPrice = (): number => {
         let total = departFlight.TotalPrice;
 
-        if (isReturnTrip && returnFlight) {
+        if (returnFlight) {
             total += returnFlight.TotalPrice;
         }
 
@@ -105,7 +103,7 @@ const BookingSummary: React.FC = () => {
                     </div>
 
                     {/* Return Flight (if applicable) */}
-                    {isReturnTrip && returnFlight && (
+                    {returnFlight && (
                         <div>
                             <UnifiedFlightPreview
                                 flight={returnFlight}
@@ -137,7 +135,7 @@ const BookingSummary: React.FC = () => {
                                     .map((passenger, index) => (
                                         <div key={index} className="border-b pb-2">
                                             <p className="text-sm text-gray-700">
-                                                {passenger.Index}. {passenger.FirstName} {passenger.LastName}
+                                                {passenger.FirstName} {passenger.LastName}
                                             </p>
                                             <p className="text-sm text-gray-500">
                                                 Ngày sinh: {formatBirthday(passenger.Birthday)}
@@ -264,7 +262,7 @@ const BookingSummary: React.FC = () => {
                         <span className="text-gray-600">Giá vé chuyến đi</span>
                         <span>{formatCurrency(departFlight.TotalPrice)}</span>
                     </div>
-                    {isReturnTrip && returnFlight && (
+                    {returnFlight && (
                         <div className="flex justify-between">
                             <span className="text-gray-600">Giá vé chuyến về</span>
                             <span>{formatCurrency(returnFlight.TotalPrice)}</span>

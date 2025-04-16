@@ -28,6 +28,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     onClose
 }) => {
     const [bookingCode, setBookingCode] = React.useState<string | null>(null);
+    const [submissionError, setSubmissionError] = React.useState<string | null>(null);
 
     // Get state and actions from the store  
     const {
@@ -96,51 +97,26 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     }, [isOpen, departFlight, initializePassengers, loadBaggageOptions]);
 
     // Return early if no flight data is available
-    if (!departFlight || !isOpen) return null;    // Handle form submission
-    const handleSubmit = async () => {
-        startSubmission();
+    if (!departFlight || !isOpen) return null;
 
-        try {
-            const bookingData = prepareBookingSubmission();
-            console.log('Submitting booking:', bookingData);
 
-            // Submit booking to API
-            const response = await submitBooking(bookingData);
-            console.log('Booking response:', response);
-
-            // Set booking code for display on confirmation page
-            setBookingCode(response.Code);
-
-            // Show success message and move to step 6
-            completeSubmission();
-            goToStep(6);
-
-            // If for some reason the step change doesn't happen, force it after a small delay
-            setTimeout(() => {
-                if (currentStep !== 6) {
-                    goToStep(6);
-                    console.log('Forced navigation to step 6');
-                }
-            }, 500);
-
-        } catch (error) {
-            console.error('Error submitting booking:', error);
-            alert('Có lỗi xảy ra khi đặt vé. Vui lòng thử lại sau.');
-            failSubmission();
-        }
-    };
-
-    // Prepare booking data for submission
+    // Prepare booking data for submission with improved validation and formatting
     const prepareBookingSubmission = (): BookingSubmission => {
         // Transform passengers data based on flight type
         const transformedPassengers = passengers.map(passenger => {
+            // Convert gender to string format as required by API
+            const genderStr = passenger.Gender === true ? "true" : "false";
+
+            // Clone passenger to avoid modifying the original
+            const passengerCopy = { ...passenger, Gender: genderStr };
+
             if (flightType === 'domestic') {
                 // For domestic flights, remove passport-related fields
-                const { PassportNumber, Nationality, IssueCountry, PassportExpiry, ...domesticPassenger } = passenger;
+                const { PassportNumber, Nationality, IssueCountry, PassportExpiry, ...domesticPassenger } = passengerCopy;
                 return domesticPassenger;
             }
             // For international flights, keep all fields
-            return passenger;
+            return passengerCopy;
         });
 
         const bookingSubmission: BookingSubmission = {
@@ -153,7 +129,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 ListFareData: [
                     {
                         Session: departFlight.Session,
-                        FareDataId: departFlight.FareDataId,
+                        FareDataId: departFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
                         ListFlight: [
                             {
                                 FlightValue: departFlight.FlightValue,
@@ -176,7 +152,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         if (returnFlight) {
             bookingSubmission.Booking.ListFareData.push({
                 Session: returnFlight.Session,
-                FareDataId: returnFlight.FareDataId,
+                FareDataId: returnFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
                 ListFlight: [
                     {
                         FlightValue: returnFlight.FlightValue,
@@ -185,27 +161,73 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 ]
             });
 
-            // Make sure passengers have baggage options for both legs if this is a round-trip
-            bookingSubmission.Booking.ListPassenger = bookingSubmission.Booking.ListPassenger.map(passenger => {
+            // Ensure all passengers have baggage options for both legs if this is a round-trip
+            bookingSubmission.Booking.ListPassenger.forEach((passenger, idx) => {
                 const baggageForLeg0 = passenger.ListBaggage.find(b => b.Leg === 0);
                 const baggageForLeg1 = passenger.ListBaggage.find(b => b.Leg === 1);
 
                 // If passenger has baggage for one leg but not the other, add default baggage options
-                if (baggageForLeg0 && !baggageForLeg1) {
-                    // Clone leg 0 baggage for leg 1 but update parameters
-                    const leg1Baggage = { ...baggageForLeg0, Leg: 1 };
+                if (baggageForLeg0 && !baggageForLeg1 && returnFlight) {
+                    // Create a new baggage option for leg 1 based on leg 0, but update route
+                    const leg1Baggage = {
+                        ...baggageForLeg0,
+                        Leg: 1,
+                        Route: returnFlight.StartPoint + returnFlight.EndPoint
+                    };
                     passenger.ListBaggage.push(leg1Baggage);
-                } else if (!baggageForLeg0 && baggageForLeg1) {
-                    // Clone leg 1 baggage for leg 0 but update parameters
-                    const leg0Baggage = { ...baggageForLeg1, Leg: 0 };
+                } else if (!baggageForLeg0 && baggageForLeg1 && departFlight) {
+                    // Create a new baggage option for leg 0 based on leg 1, but update route
+                    const leg0Baggage = {
+                        ...baggageForLeg1,
+                        Leg: 0,
+                        Route: departFlight.StartPoint + departFlight.EndPoint
+                    };
                     passenger.ListBaggage.push(leg0Baggage);
                 }
-
-                return passenger;
             });
         }
 
         return bookingSubmission;
+    };
+
+
+    const handleSubmit = async () => {
+        setSubmissionError(null);
+        startSubmission();
+
+        try {
+            const bookingData = prepareBookingSubmission();
+            console.log('Submitting booking:', JSON.stringify(bookingData, null, 2));
+
+            // Submit booking to API
+            const response = await submitBooking(bookingData);
+            console.log('Booking response:', response);
+
+            // Set booking code for display on confirmation page
+            setBookingCode(response.Code || 'UNKNOWN');
+            completeSubmission();
+
+        } catch (error: any) {
+            console.error('Error submitting booking:', error);
+
+            // Handle error and set error message
+            setSubmissionError(
+                error?.message ||
+                'Có lỗi xảy ra khi đặt vé. Vui lòng thử lại sau.'
+            );
+
+            // Still set a booking code if possible from error response
+            if (error?.response?.data?.Code) {
+                setBookingCode(error.response.data.Code);
+            } else {
+                setBookingCode('ERROR');
+            }
+
+            failSubmission();
+        } finally {
+            // Always move to step 6 (success or error)
+            goToStep(6);
+        }
     };
 
     // Get step title based on current step
@@ -216,7 +238,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             case 3: return 'Thông tin liên hệ';
             case 4: return 'Phương thức thanh toán';
             case 5: return 'Xác nhận đặt vé';
-            case 6: return 'Đặt vé thành công';
+            case 6: return submissionSuccess ? 'Đặt vé thành công' : 'Đặt vé không thành công';
             default: return '';
         }
     };
@@ -277,8 +299,14 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             case 5: // Booking summary
                 return <BookingSummary />;
 
-            case 6: // Booking success
-                return <BookingConfirmation bookingCode={bookingCode} />;
+            case 6: // Booking success or error
+                return (
+                    <BookingConfirmation
+                        bookingCode={bookingCode}
+                        isError={!submissionSuccess}
+                        errorMessage={submissionError}
+                    />
+                );
 
             default:
                 return null;
@@ -401,18 +429,18 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     </div>
                 );
 
-            case 6: // Booking success
+            case 6: // Booking success or error
                 return (
                     <div className="flex justify-end">
                         <Button
                             variant="primary"
-                            className="bg-green-600 hover:bg-green-700"
+                            className={submissionSuccess ? "bg-green-600 hover:bg-green-700" : "bg-blue-600 hover:bg-blue-700"}
                             onClick={() => {
                                 closeModal();
                                 onClose();
                             }}
                         >
-                            Hoàn thành
+                            {submissionSuccess ? 'Hoàn thành' : 'Đóng'}
                         </Button>
                     </div>
                 );
@@ -451,14 +479,13 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     return isMobileView ? (
         <SlideUpModal
             isOpen={isOpen}
-            onClose={(!isSubmitting && !submissionSuccess) ? () => {
+            onClose={(() => {
                 closeModal();
                 onClose();
-            } : () => { }}
+            })}
             title={getStepTitle()}
             height="tall"
-            showCloseButton={!isSubmitting && !submissionSuccess}
-            showDragHandle={true}
+            showCloseButton
             contentClassName="pb-safe"
         >
             {modalContentWithNavigation}
@@ -466,13 +493,13 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     ) : (
         <CenterModal
             isOpen={isOpen}
-            onClose={(!isSubmitting && !submissionSuccess) ? () => {
+            onClose={(() => {
                 closeModal();
                 onClose();
-            } : () => { }}
+            })}
             title={getStepTitle()}
             width="large"
-            showCloseButton={!isSubmitting && !submissionSuccess}
+            showCloseButton
         >
             {modalContentWithNavigation}
         </CenterModal>

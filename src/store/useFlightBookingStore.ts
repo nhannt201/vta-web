@@ -17,10 +17,9 @@ interface FlightBookingState {
   returnFlight: FlightContent | null;
 
   isReturnFlight: boolean;     
-
   
   // Passengers state
-  passengers: BookingPassenger[];
+  passengers: BookingPassenger[]; 
   
   // Contact info state
   contactInfo: ContactInfo;
@@ -30,6 +29,7 @@ interface FlightBookingState {
   
   // Baggage state
   baggageOptions: BaggageOption[];
+  returnBaggageOptions: BaggageOption[];
   isLoadingBaggage: boolean;
   
   // Submission state
@@ -92,6 +92,7 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
   contactInfo: { ...initialContactInfo },
   paymentMethod: 'bank_transfer',
   baggageOptions: [],
+  returnBaggageOptions: [],
   isLoadingBaggage: false,
   isSubmitting: false,
   submissionSuccess: false,
@@ -153,8 +154,8 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
   },
   
   goToStep: (step) => {
-    const { currentStep } = get();
-    if (step >= 1 && step <= currentStep) {
+    // Fix: Allow always navigating to step 6 (the final step) for completion/error screens
+    if ((step >= 1 && step <= TOTAL_STEPS) && (step <= get().currentStep || step === 6)) {
       set({ currentStep: step });
     }
   },
@@ -303,21 +304,34 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
       submissionSuccess: false,
       departFlight: null,
       returnFlight: null,
-      isReturnFlight: false // For backward compatibility
+      isReturnFlight: false, // For backward compatibility
+      baggageOptions: [],
+      returnBaggageOptions: []
     });
   },
   
   loadBaggageOptions: async () => {
-    const { departFlight } = get();
+    const { departFlight, returnFlight } = get();
     if (!departFlight) return;
     
     try {
       set({ isLoadingBaggage: true });
-      const options = await fetchBaggageOptions(departFlight);
-      set({ baggageOptions: options });
+      
+      // Fetch baggage options for departure flight
+      const departOptions = await fetchBaggageOptions(departFlight);
+      set({ baggageOptions: departOptions });
+      
+      // If there's a return flight, fetch its baggage options too
+      if (returnFlight) {
+        const returnOptions = await fetchBaggageOptions(returnFlight);
+        set({ returnBaggageOptions: returnOptions });
+      }
     } catch (error) {
       console.error('Failed to load baggage options:', error);
-      set({ baggageOptions: [] });
+      set({ 
+        baggageOptions: [],
+        returnBaggageOptions: []
+      });
     } finally {
       set({ isLoadingBaggage: false });
     }

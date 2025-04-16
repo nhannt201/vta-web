@@ -16,8 +16,8 @@ const PassengerInformation: React.FC<PassengerInformationProps> = ({ flightData 
     const {
         passengers,
         baggageOptions,
+        returnBaggageOptions,
         isLoadingBaggage,
-        isReturnTrip,
         departFlight,
         returnFlight,
         flightType,
@@ -320,12 +320,12 @@ const PassengerInformation: React.FC<PassengerInformationProps> = ({ flightData 
                                         />
 
                                         {/* Return flight baggage */}
-                                        {isReturnTrip && returnFlight && (
+                                        {returnFlight && (
                                             <BaggageSelector
                                                 passenger={passenger}
                                                 leg={1}
                                                 route={`${returnFlight.StartPoint} - ${returnFlight.EndPoint}`}
-                                                baggageOptions={baggageOptions}
+                                                baggageOptions={returnBaggageOptions}
                                                 isLoading={isLoadingBaggage}
                                                 onSelect={handleBaggageSelect}
                                             />

@@ -13,7 +13,8 @@ import {
     EnvelopeIcon,
     CreditCardIcon,
     ClockIcon,
-    PaperAirplaneIcon
+    PaperAirplaneIcon,
+    ExclamationCircleIcon
 } from '@heroicons/react/24/outline';
 import Button from '@/components/atoms/Button';
 
@@ -50,11 +51,20 @@ interface BookingConfirmationData {
     currency: string;
 }
 
-const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ bookingCode }) => {
-    const { submissionSuccess } = useFlightBookingStore();
+interface BookingConfirmationProps {
+    bookingCode: string | null;
+    isError?: boolean;
+    errorMessage?: string | null;
+}
+
+const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
+    bookingCode,
+    isError = false,
+    errorMessage = null
+}) => {
     const [isLoading, setIsLoading] = useState(false);
     const [bookingData, setBookingData] = useState<BookingConfirmationData | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(errorMessage);
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
@@ -69,21 +79,16 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
                 const response = await getBookingConfirmation(bookingCode);
                 const data = response.Data;
 
-                // Transform API data into more usable format                // Generate a combined booking code if there are multiple flights
-                const allBookingCodes = data.Flights.map(flight => flight.Code).filter(Boolean);
-                const bookingCodeDisplay = allBookingCodes.length > 0
-                    ? allBookingCodes.join(', ')
-                    : '(Chưa có mã chuyến bay)';
-
+                // Transform API data into more usable format
                 const transformedData: BookingConfirmationData = {
                     referenceCode: data.Code,
-                    bookingCode: bookingCodeDisplay,
+                    bookingCode: bookingCode,
                     messageAgent: data.MessageAgent,
                     flights: data.Flights.map(flight => ({
                         airline: flight.Airline,
                         startPoint: flight.StartPoint,
                         endPoint: flight.EndPoint,
-                        code: flight.Code,
+                        code: flight.Code || '', // Store the flight code, even if empty
                         segments: flight.ListSegment.map(seg => ({
                             flightNumber: seg.FlightNumber,
                             startDate: seg.StartDate,
@@ -117,10 +122,11 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
             }
         };
 
-        if (submissionSuccess && bookingCode) {
+        // Only fetch if not in error state and we have a booking code
+        if (!isError && bookingCode) {
             fetchBookingConfirmation();
         }
-    }, [submissionSuccess, bookingCode]);
+    }, [isError, bookingCode, errorMessage]);
 
     // Copy airline code to clipboard
     const copyToClipboard = (text: string) => {
@@ -141,13 +147,29 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
         );
     }
 
-    if (error) {
+    // Display error state
+    if (isError || error) {
         return (
             <div className="bg-white rounded-lg shadow-sm p-6 text-center">
-                <InformationCircleIcon className="h-12 w-12 text-orange-500 mx-auto mb-4" />
-                <h3 className="text-xl font-medium text-gray-900 mb-2">Không thể tải thông tin</h3>
-                <p className="text-gray-600 mb-4">{error}</p>
-                <p className="text-gray-600">Vui lòng kiểm tra email để xem chi tiết đặt chỗ của bạn.</p>
+                <ExclamationCircleIcon className="h-12 w-12 text-red-500 mx-auto mb-4" />
+                <h3 className="text-xl font-medium text-gray-900 mb-2">Đặt vé không thành công</h3>
+                <p className="text-gray-600 mb-4">{errorMessage || error || 'Có lỗi xảy ra khi đặt vé. Vui lòng thử lại sau.'}</p>
+
+                {bookingCode && bookingCode !== 'ERROR' && (
+                    <div className="bg-orange-50 rounded-lg p-4 mb-4 text-left">
+                        <h4 className="font-medium text-orange-800 mb-2">Mã tham chiếu</h4>
+                        <p className="text-orange-900 font-bold text-lg">#{bookingCode}</p>
+                        <p className="text-sm text-orange-700 mt-2">
+                            Vui lòng cung cấp mã này khi liên hệ với nhân viên hỗ trợ
+                        </p>
+                    </div>
+                )}
+
+                <div className="border-t border-gray-200 pt-4 mt-4">
+                    <p className="text-gray-500 text-sm">
+                        Nếu bạn đã thanh toán và gặp lỗi này, vui lòng liên hệ với nhân viên tư vấn của chúng tôi để được hỗ trợ.
+                    </p>
+                </div>
             </div>
         );
     }
@@ -162,18 +184,18 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
             <div className="bg-green-50 rounded-lg shadow-sm p-6 text-center">
                 <CheckCircleIcon className="h-12 w-12 text-green-500 mx-auto mb-3" />
                 <h3 className="text-xl font-medium text-gray-900 mb-2">Đặt vé thành công!</h3>
-                <p className="text-gray-600">Cảm ơn bạn đã đặt vé. Chi tiết đặt chỗ đã được gửi đến email của bạn.</p>
+                <p className="text-gray-600">Cảm ơn bạn đã đặt vé. Booker sẽ sớm liên hệ bạn để xác nhận thông tin.</p>
             </div>
 
             {/* Booking code */}
             <div className="bg-white rounded-lg shadow-sm p-4">
                 <div className="flex justify-between items-center">
                     <div>
-                        <p className="text-sm text-gray-500">Mã giữ chỗ hãng bay</p>
+                        <p className="text-sm text-gray-500">Mã tham chiếu trên Vietnam Tickets</p>
                         <div className="flex items-center">
-                            <p className="text-xl font-semibold text-blue-600">{bookingData.bookingCode}</p>
+                            <p className="text-xl font-semibold text-blue-600">{bookingData.referenceCode}</p>
                             <button
-                                onClick={() => copyToClipboard(bookingData.bookingCode)}
+                                onClick={() => copyToClipboard(bookingData.referenceCode)}
                                 className="text-blue-600 hover:text-blue-800 transition-colors ml-2"
                                 title="Copy to clipboard"
                             >
@@ -182,17 +204,13 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
                             </button>
                         </div>
                     </div>
-
-                    <div className="flex flex-col items-end">
-                        <p className="text-sm text-gray-500">Mã tham chiếu Vietnam Tickets</p>
-                        <p className="text-gray-900">{bookingData.referenceCode}</p>
-                    </div>
                 </div>
             </div>
 
             {/* Flight details */}
             {bookingData.flights.map((flight, index) => (
-                <div key={index} className="bg-white rounded-lg shadow-sm divide-y divide-gray-200">                    {/* Flight header */}
+                <div key={index} className="bg-white rounded-lg shadow-sm divide-y divide-gray-200">
+                    {/* Flight header */}
                     <div className="p-4">
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="text-lg font-medium">
@@ -205,6 +223,25 @@ const BookingConfirmation: React.FC<{ bookingCode: string | null }> = ({ booking
                                 {flight.airline}
                             </div>
                         </div>
+
+                        {/* Display flight code if available */}
+                        {flight.code ? (
+                            <div className="flex items-center mt-1 text-sm text-gray-600">
+                                <span className="mr-1">Mã đặt chỗ:</span>
+                                <span className="font-semibold">{flight.code}</span>
+                                <button
+                                    onClick={() => copyToClipboard(flight.code)}
+                                    className="text-blue-600 hover:text-blue-800 transition-colors ml-2"
+                                    title="Copy to clipboard"
+                                >
+                                    <ClipboardIcon className="h-4 w-4" />
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="text-sm text-gray-500 italic mt-1">
+                                (Chưa có mã chuyến bay)
+                            </div>
+                        )}
                     </div>
 
                     {/* Segment details */}
