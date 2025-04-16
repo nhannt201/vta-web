@@ -2,52 +2,57 @@
 
 // Type for baggage options
 export interface BaggageOption {
-    airline: string;
-    leg: number;
-    route: string;
-    code: string;
-    currency: string;
-    name: string;
-    price: number;
-    value: string;
+    Airline: string;
+    Leg: number;
+    Route: string;
+    Code: string;
+    Currency: string;
+    Name: string;
+    Price: number;
+    Value: string;
 }
 
 // Type for contact information
 export interface ContactInfo {
-    gender: boolean; // true for male, false for female
-    firstName: string;
-    lastName: string;
-    phone: string;
-    email: string;
-    address: string;
-    description: string;
+    Gender: boolean; // true for male, false for female
+    FirstName: string;
+    LastName: string;
+    Phone: string;
+    Email: string;
+    Address: string;
+    Description: string;
 }
 
 // Type for passenger information in booking
 export interface BookingPassenger {
-    index: number;
-    firstName: string;
-    lastName: string;
-    gender: boolean; // true for male, false for female
-    type: 'ADT' | 'CHD' | 'INF'; // Adult, Child, Infant
-    birthday: string; // Format: DDMMYYYY
-    baggageOptions: Record<number, BaggageOption | null>; // Key is leg index
+    Index: number;
+    FirstName: string;
+    LastName: string;
+    Gender: boolean; // true for male, false for female (will be converted to "true"/"false" string for API)
+    Type: 'ADT' | 'CHD' | 'INF'; // Adult, Child, Infant
+    Birthday: string; // Format: DDMMYYYY
+    PassportNumber?: string;
+    Nationality?: string;
+    IssueCountry?: string;
+    PassportExpiry?: string;
+    ListBaggage: BaggageOption[];
 }
 
 // Define payment method type
 export type PaymentMethodType = 'bank_transfer' | 'office_payment';
 
-// Add payment info to booking submission
+// Update the interface to match the API example
 export interface BookingSubmission {
     IsBilling: boolean;
     Booking: {
         ProductKey: string;
         LanguageCode: string;
-        FlightType: string;
+        FlightType: string; // "domestic" or "international"
         ListFlight: any[];
         ListFareData: {
             Session: string;
             FareDataId: number;
+            AutoIssue?: boolean; // Added based on the curl example
             ListFlight: {
                 FlightValue: string;
                 Leg: number;
@@ -57,18 +62,16 @@ export interface BookingSubmission {
             Index: number;
             FirstName: string;
             LastName: string;
-            Gender: string;
+            Gender: string; // "true" or "false" as string
             Type: string;
             Birthday: string;
             ListBaggage: BaggageOption[];
         }[];
-        Contact: ContactInfo & {
-            LastName: string;
-        };
+        Contact: ContactInfo;
         Remark: string;
         PaymentMethod: string;
         PaymentCode: string;
-        PaymentGatewayCode: string;
+        PaymentGatewayCode?: string; // Make optional since it might not be needed in all cases
     };
     Invoice: Record<string, unknown>;
 }

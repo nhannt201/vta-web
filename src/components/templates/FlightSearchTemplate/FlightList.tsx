@@ -11,9 +11,6 @@ import { format } from 'date-fns';
 
 interface FlightListProps {
     flights: FlightContent[];
-    airlines?: Airline[];
-    listAircraft?: Aircraft[];
-    geoCodeList?: GeoCode[];
     datePrices?: Array<{
         date: string | null; // in DDMMYYYY format
         price: number;
@@ -24,9 +21,6 @@ interface FlightListProps {
 
 const FlightList: React.FC<FlightListProps> = ({
     flights,
-    airlines = [],
-    listAircraft = [],
-    geoCodeList = [],
     datePrices = [],
 }) => {    // Get URL search params for filtering
     const searchParamsObj = useSearchParams();
@@ -90,10 +84,10 @@ const FlightList: React.FC<FlightListProps> = ({
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 flight={selectedFlight}
-                airlines={airlines}
-                listAircraft={listAircraft}
-                geoCodeList={geoCodeList}
-            />            {/* Flight date price header */}
+
+            />
+
+            {/* Flight date price header */}
             <Suspense fallback={<div className="bg-white rounded-lg shadow p-4 mb-4 border border-gray-200 h-28 animate-pulse"></div>}>
                 <FlightDatePriceHeader
                     selectedDate={currentDate}
@@ -145,8 +139,7 @@ const FlightList: React.FC<FlightListProps> = ({
                                         <FlightCard
                                             key={flight.Id}
                                             flight={flight}
-                                            airlines={airlines}
-                                            geoCodeList={geoCodeList}
+
                                             onQuickView={handleQuickView}
                                         />
                                     ))}
@@ -170,8 +163,7 @@ const FlightList: React.FC<FlightListProps> = ({
                                         <FlightCard
                                             key={flight.Id}
                                             flight={flight}
-                                            airlines={airlines}
-                                            geoCodeList={geoCodeList}
+
                                             onQuickView={handleQuickView}
                                         />
                                     ))}
@@ -195,8 +187,7 @@ const FlightList: React.FC<FlightListProps> = ({
                             <FlightCard
                                 key={flight.Id}
                                 flight={flight}
-                                airlines={airlines}
-                                geoCodeList={geoCodeList}
+
                                 onQuickView={handleQuickView}
                             />
                         ))}

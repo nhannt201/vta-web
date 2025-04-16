@@ -81,16 +81,7 @@ export async function fetchBaggageOptions(flight: FlightContent): Promise<Baggag
     }
 
     // Convert API response to BaggageOption format
-    return data.ListBaggage.map(baggage => ({
-      airline: baggage.Airline,
-      leg: baggage.Leg,
-      route: baggage.Route,
-      code: baggage.Code,
-      currency: baggage.Currency,
-      name: baggage.Name,
-      price: baggage.Price,
-      value: baggage.Value
-    }));
+    return data.ListBaggage
 
   } catch (error) {
     console.error('Error fetching baggage options:', error);

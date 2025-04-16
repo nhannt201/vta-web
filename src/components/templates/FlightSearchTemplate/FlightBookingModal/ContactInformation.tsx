@@ -1,87 +1,50 @@
+'use client';
 import React, { useState } from 'react';
-import { formStyles } from '@/styles/formStyles';
-import { TextField, SelectField, TextareaField, commonIcons } from '@/components/molecules/FormFields';
+import { ContactInfo } from './types';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import Button from '@/components/atoms/Button';
+import { EnvelopeIcon, PhoneIcon, UserIcon } from '@heroicons/react/24/outline';
 
-interface ContactInfo {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string;
-    address?: string;
-    city?: string;
-    country?: string;
-    specialRequests?: string;
-}
+const ContactInformation: React.FC = () => {
+    // Get state and actions from the store
+    const { contactInfo, updateContactInfo, nextStep } = useFlightBookingStore();
 
-interface ContactInformationProps {
-    initialData: Partial<ContactInfo>;
-    onComplete: (data: ContactInfo) => void;
-    onBack?: () => void;
-}
-
-const ContactInformation: React.FC<ContactInformationProps> = ({
-    initialData = {},
-    onComplete,
-    onBack,
-}) => {
-    const [contactInfo, setContactInfo] = useState<ContactInfo>({
-        firstName: initialData.firstName || '',
-        lastName: initialData.lastName || '',
-        email: initialData.email || '',
-        phone: initialData.phone || '',
-        address: initialData.address || '',
-        city: initialData.city || '',
-        country: initialData.country || 'VN',
-        specialRequests: initialData.specialRequests || ''
-    });
-
+    // Local state for form validation
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        const { name, value } = e.target;
-        setContactInfo((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-
-        // Clear error when field is edited
-        if (errors[name]) {
-            setErrors((prev) => {
-                const updated = { ...prev };
-                delete updated[name];
-                return updated;
-            });
-        }
-    };
-
-    const validateForm = () => {
+    // Handle form validation
+    const validateForm = (): boolean => {
         const newErrors: Record<string, string> = {};
         let isValid = true;
 
-        if (!contactInfo.firstName) {
+        // First name validation
+        if (!contactInfo.FirstName) {
             newErrors.firstName = 'Vui lòng nhập tên';
             isValid = false;
         }
 
-        if (!contactInfo.lastName) {
+        // Last name validation
+        if (!contactInfo.LastName) {
             newErrors.lastName = 'Vui lòng nhập họ';
             isValid = false;
         }
 
-        if (!contactInfo.email) {
-            newErrors.email = 'Vui lòng nhập email';
+        // Phone validation
+        if (!contactInfo.Phone) {
+            newErrors.phone = 'Vui lòng nhập số điện thoại';
             isValid = false;
-        } else if (!/^\S+@\S+\.\S+$/.test(contactInfo.email)) {
-            newErrors.email = 'Email không hợp lệ';
+        } else if (!/^(0|\+84)\d{9,10}$/.test(contactInfo.Phone.replace(/\s/g, ''))) {
+            newErrors.phone = 'Số điện thoại không hợp lệ';
             isValid = false;
         }
 
-        if (!contactInfo.phone) {
-            newErrors.phone = 'Vui lòng nhập số điện thoại';
+        // Email validation
+        if (!contactInfo.Email) {
+            newErrors.email = 'Vui lòng nhập email';
             isValid = false;
-        } else if (!/^[0-9]{10,11}$/.test(contactInfo.phone.replace(/\s/g, ''))) {
-            newErrors.phone = 'Số điện thoại phải có 10-11 số';
+        } else if (!/^\S+@\S+\.\S+$/.test(contactInfo.Email)) {
+            newErrors.email = 'Email không hợp lệ';
             isValid = false;
         }
 
@@ -89,150 +52,194 @@ const ContactInformation: React.FC<ContactInformationProps> = ({
         return isValid;
     };
 
-    const handleSubmit = () => {
+    // Handle form submit
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+
+        // Mark all fields as touched
+        setTouched({
+            firstName: true,
+            lastName: true,
+            phone: true,
+            email: true,
+            address: true,
+            description: true
+        });
+
         if (validateForm()) {
-            onComplete(contactInfo);
+            nextStep();
         }
     };
 
-    const countryOptions = [
-        { value: 'VN', label: 'Việt Nam' },
-        { value: 'US', label: 'Hoa Kỳ' },
-        { value: 'JP', label: 'Nhật Bản' },
-        { value: 'KR', label: 'Hàn Quốc' },
-        { value: 'CN', label: 'Trung Quốc' },
-    ];
+    // Handle field change
+    const handleChange = (field: keyof ContactInfo, value: string | boolean) => {
+        updateContactInfo({
+            ...contactInfo,
+            [field]: value
+        });
+    };
+
+    // Handle field blur for validation
+    const handleBlur = (fieldName: string) => {
+        setTouched({ ...touched, [fieldName]: true });
+    };
 
     return (
-        <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-gray-800">Thông tin liên hệ</h2>
-            <p className="text-sm text-gray-600">
-                Thông tin này sẽ được sử dụng để liên hệ và gửi thông tin về chuyến bay của bạn.
-            </p>
+        <form onSubmit={handleSubmit} data-contact-info-form>
+            <div className="space-y-6">
+                <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+                    <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                        <UserIcon className="w-5 h-5 mr-2" />
+                        Thông tin liên hệ
+                    </h3>
 
-            <div className="bg-white rounded-lg shadow p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    {/* First Name */}
-                    <TextField
-                        label="Tên"
-                        name="firstName"
-                        value={contactInfo.firstName}
-                        onChange={handleChange}
-                        placeholder="Nhập tên"
-                        required={true}
-                        error={errors.firstName}
-                        icon={commonIcons.user}
-                    />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Gender */}
+                        <div className="col-span-1">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Giới tính
+                            </label>
+                            <div className="flex items-center space-x-4">
+                                <label className="flex items-center">
+                                    <input
+                                        type="radio"
+                                        checked={contactInfo.Gender === true}
+                                        onChange={() => handleChange('Gender', true)}
+                                        className="mr-2"
+                                    />
+                                    <span>Nam</span>
+                                </label>
+                                <label className="flex items-center">
+                                    <input
+                                        type="radio"
+                                        checked={contactInfo.Gender === false}
+                                        onChange={() => handleChange('Gender', false)}
+                                        className="mr-2"
+                                    />
+                                    <span>Nữ</span>
+                                </label>
+                            </div>
+                        </div>
 
-                    {/* Last Name */}
-                    <TextField
-                        label="Họ"
-                        name="lastName"
-                        value={contactInfo.lastName}
-                        onChange={handleChange}
-                        placeholder="Nhập họ"
-                        required={true}
-                        error={errors.lastName}
-                        icon={commonIcons.user}
-                    />
+                        {/* Last Name */}
+                        <div className="col-span-1">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Họ <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                value={contactInfo.LastName}
+                                onChange={(e) => handleChange('LastName', e.target.value)}
+                                onBlur={() => handleBlur('lastName')}
+                                className={`w-full px-3 py-2 border rounded-md ${touched.lastName && errors.lastName ? 'border-red-500' : 'border-gray-300'
+                                    }`}
+                                placeholder="Nguyễn"
+                            />
+                            {touched.lastName && errors.lastName && (
+                                <p className="mt-1 text-sm text-red-500">{errors.lastName}</p>
+                            )}
+                        </div>
 
-                    {/* Email */}
-                    <TextField
-                        label="Email"
-                        name="email"
-                        type="email"
-                        value={contactInfo.email}
-                        onChange={handleChange}
-                        placeholder="example@email.com"
-                        required={true}
-                        error={errors.email}
-                        icon={commonIcons.email}
-                    />
+                        {/* First Name */}
+                        <div className="col-span-1">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Tên <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                value={contactInfo.FirstName}
+                                onChange={(e) => handleChange('FirstName', e.target.value)}
+                                onBlur={() => handleBlur('firstName')}
+                                className={`w-full px-3 py-2 border rounded-md ${touched.firstName && errors.firstName ? 'border-red-500' : 'border-gray-300'
+                                    }`}
+                                placeholder="Văn A"
+                            />
+                            {touched.firstName && errors.firstName && (
+                                <p className="mt-1 text-sm text-red-500">{errors.firstName}</p>
+                            )}
+                        </div>
 
-                    {/* Phone */}
-                    <TextField
-                        label="Số điện thoại"
-                        name="phone"
-                        type="tel"
-                        value={contactInfo.phone}
-                        onChange={handleChange}
-                        placeholder="0901234567"
-                        required={true}
-                        error={errors.phone}
-                        icon={commonIcons.phone}
-                    />
+                        {/* Phone */}
+                        <div className="col-span-1">
+                            <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
+                                <PhoneIcon className="w-4 h-4 mr-1" />
+                                Điện thoại <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="tel"
+                                value={contactInfo.Phone}
+                                onChange={(e) => handleChange('Phone', e.target.value)}
+                                onBlur={() => handleBlur('phone')}
+                                className={`w-full px-3 py-2 border rounded-md ${touched.phone && errors.phone ? 'border-red-500' : 'border-gray-300'
+                                    }`}
+                                placeholder="0123456789"
+                            />
+                            {touched.phone && errors.phone && (
+                                <p className="mt-1 text-sm text-red-500">{errors.phone}</p>
+                            )}
+                        </div>
 
-                    {/* Address - Optional */}
-                    <TextField
-                        label="Địa chỉ"
-                        name="address"
-                        value={contactInfo.address || ''}
-                        onChange={handleChange}
-                        placeholder="Nhập địa chỉ (tùy chọn)"
-                        icon={commonIcons.location}
-                        className="md:col-span-2"
-                    />
+                        {/* Email */}
+                        <div className="col-span-1">
+                            <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
+                                <EnvelopeIcon className="w-4 h-4 mr-1" />
+                                Email <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="email"
+                                value={contactInfo.Email}
+                                onChange={(e) => handleChange('Email', e.target.value)}
+                                onBlur={() => handleBlur('email')}
+                                className={`w-full px-3 py-2 border rounded-md ${touched.email && errors.email ? 'border-red-500' : 'border-gray-300'
+                                    }`}
+                                placeholder="email@example.com"
+                            />
+                            {touched.email && errors.email && (
+                                <p className="mt-1 text-sm text-red-500">{errors.email}</p>
+                            )}
+                        </div>
 
-                    {/* City */}
-                    <TextField
-                        label="Thành phố"
-                        name="city"
-                        value={contactInfo.city || ''}
-                        onChange={handleChange}
-                        placeholder="Nhập thành phố (tùy chọn)"
-                        icon={commonIcons.building}
-                    />
+                        {/* Address */}
+                        <div className="col-span-1 md:col-span-2">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Địa chỉ
+                            </label>
+                            <input
+                                type="text"
+                                value={contactInfo.Address}
+                                onChange={(e) => handleChange('Address', e.target.value)}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                placeholder="123 Đường ABC, Quận XYZ, TP. Hồ Chí Minh"
+                            />
+                        </div>
 
-                    {/* Country */}
-                    <SelectField
-                        label="Quốc gia"
-                        name="country"
-                        value={contactInfo.country || 'VN'}
-                        onChange={handleChange}
-                        options={countryOptions}
-                        icon={commonIcons.globe}
-                    />
-
-                    {/* Special Requests - Optional */}
-                    <TextareaField
-                        label="Yêu cầu đặc biệt"
-                        name="specialRequests"
-                        value={contactInfo.specialRequests || ''}
-                        onChange={handleChange}
-                        placeholder="Nhập yêu cầu đặc biệt (nếu có)"
-                        className="md:col-span-2"
-                    />
+                        {/* Notes */}
+                        <div className="col-span-1 md:col-span-2">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Ghi chú
+                            </label>
+                            <textarea
+                                value={contactInfo.Description}
+                                onChange={(e) => handleChange('Description', e.target.value)}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                rows={4}
+                                placeholder="Nhập ghi chú cho đơn hàng (nếu có)"
+                            ></textarea>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="bg-blue-50 p-4 rounded-lg">
-                    <h3 className="text-sm font-medium text-blue-800 mb-2">Lưu ý</h3>
+                {/* Privacy note */}
+                <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <h4 className="font-medium text-blue-800 mb-2">Lưu ý:</h4>
                     <p className="text-sm text-blue-700">
-                        Thông tin liên hệ sẽ được sử dụng để gửi vé điện tử và thông báo về các thay đổi của chuyến bay.
-                        Hãy đảm bảo rằng thông tin bạn cung cấp là chính xác.
+                        Thông tin của bạn sẽ được bảo mật và chỉ được sử dụng cho mục đích đặt vé.
+                        Vui lòng cung cấp thông tin chính xác để đảm bảo quá trình đặt vé diễn ra suôn sẻ.
                     </p>
                 </div>
-            </div>
 
-            {/* Navigation buttons - positioned within the component */}
-            <div className="mt-6 flex justify-between">
-                {onBack && (
-                    <Button
-                        type="button"
-                        onClick={onBack}
-                        className="px-6 py-2 bg-gray-200 text-gray-800 hover:bg-gray-300"
-                    >
-                        Quay lại
-                    </Button>
-                )}
-                <Button
-                    type="button"
-                    onClick={handleSubmit}
-                    className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white ml-auto"
-                >
-                    Tiếp tục
-                </Button>
             </div>
-        </div>
+        </form>
     );
 };
 

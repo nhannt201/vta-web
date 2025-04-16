@@ -13,14 +13,12 @@ const BookingProgress: React.FC<BookingProgressProps> = ({
     totalSteps,
     onStepClick,
     canNavigateToStep = (step) => step < currentStep // By default, only allow navigating to completed steps
-}) => {
-    // Update steps to match the actual booking flow
+}) => {    // Update steps to match the actual booking flow
     const steps = [
-        { number: 1, name: 'Chọn hành lý' },
-        { number: 2, name: 'Thông tin hành khách' },
-        { number: 3, name: 'Thông tin liên hệ' },
-        { number: 4, name: 'Phương thức thanh toán' },
-        { number: 5, name: 'Xác nhận đặt vé' }
+        { number: 1, name: 'Thông tin hành khách' },
+        { number: 2, name: 'Thông tin liên hệ' },
+        { number: 3, name: 'Phương thức thanh toán' },
+        { number: 4, name: 'Xác nhận đặt vé' }
     ];
 
     const handleStepClick = (step: number) => {

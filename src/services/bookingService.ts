@@ -15,6 +15,17 @@ interface BookingResponse {
  */
 export async function submitBooking(bookingData: BookingSubmission): Promise<BookingResponse> {
   try {
+    // Đảm bảo rằng mỗi hành khách đều có danh sách hành lý (ngay cả khi trống)
+    if (bookingData.Booking.ListPassenger) {
+      bookingData.Booking.ListPassenger = bookingData.Booking.ListPassenger.map(passenger => {
+        // Nếu hành khách chưa có ListBaggage hoặc ListBaggage không phải là mảng
+        if (!passenger.ListBaggage || !Array.isArray(passenger.ListBaggage)) {
+          passenger.ListBaggage = [];
+        }
+        return passenger;
+      });
+    }
+
     const response = await fetch('https://plugin.datacom.vn/flightbooking', {
       method: 'POST',
       headers: {

@@ -21,45 +21,31 @@ import {
     getCabinInfo,
     formatDuration
 } from './utils/flightUtils';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { useShallow } from 'zustand/shallow';
 
 interface FlightPreviewModalProps {
     isOpen: boolean;
     onClose: () => void;
     flight: FlightContent | null;
-    airlines: Airline[];
-    listAircraft?: Aircraft[];
-    geoCodeList: GeoCode[];
 }
 
 const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
     isOpen,
     onClose,
     flight,
-    airlines = [],
-    listAircraft = [],
-    geoCodeList = []
 }) => {
-    const [isMobileView, setIsMobileView] = useState(false);
 
-    // Check for mobile view on mount and window resize
-    useEffect(() => {
-        const checkMobileView = () => {
-            setIsMobileView(window.innerWidth <= 1024);
-        };
 
-        // Initial check
-        checkMobileView();
+    const { isMobileView, geoCodeList, listAircraft, airlines } = useFlightBookingStore(useShallow(state => ({
+        isMobileView: state.isMobileView,
+        geoCodeList: state.geoCodeList,
+        listAircraft: state.listAircraft,
+        airlines: state.listAirline
+    })));
 
-        // Add resize listener
-        window.addEventListener('resize', checkMobileView);
+    if (!flight) return null;
 
-        // Cleanup
-        return () => {
-            window.removeEventListener('resize', checkMobileView);
-        };
-    }, []);
-
-    if (!flight) return null;    // Helper function to get airport details
     const getAirportDetails = (airportCode: string) => {
         const location = geoCodeList.find(g => g.AirportCode === airportCode);
         return location ? {

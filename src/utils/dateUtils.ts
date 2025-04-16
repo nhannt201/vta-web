@@ -261,3 +261,24 @@ export const parseDateFromApi = (dateString: string): Date => {
   const year = parseInt(dateString.substring(4, 8));
   return new Date(year, month, day);
 };
+
+
+
+    // Convert DDMMYYYY format to ISO format (yyyy-MM-dd)
+    export const convertToISODate = (dateStr: string): string => {
+        if (!dateStr || dateStr.length !== 8) return '';
+
+        const day = dateStr.substring(0, 2);
+        const month = dateStr.substring(2, 4);
+        const year = dateStr.substring(4, 8);
+
+        return `${year}-${month}-${day}`;
+    };
+
+    // Convert ISO format (yyyy-MM-dd) to DDMMYYYY format
+    export const convertToDDMMYYYY = (isoDate: string): string => {
+        if (!isoDate || !isoDate.includes('-')) return '';
+
+        const [year, month, day] = isoDate.split('-');
+        return `${day}${month}${year}`;
+    };

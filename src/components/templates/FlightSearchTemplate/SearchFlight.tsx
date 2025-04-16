@@ -15,15 +15,12 @@ import { createCompactFlightQuery, parseFlightSearchParams, FlightSearchParams a
 interface SearchFlightProps {
     searchParams: FlightSearchParams;
     setSearchParams: (params: FlightSearchParams) => void;
-    applySearch: () => void;
     isMobileView?: boolean;
-    setSearchTerm?: (term: string) => void;
 }
 
 const SearchFlight: React.FC<SearchFlightProps> = ({
     searchParams,
     setSearchParams,
-    applySearch,
     isMobileView = false
 }) => {
     const router = useRouter();
@@ -157,9 +154,6 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
 
         // Navigate to flight search results with compact query parameters
         router.push(`/ve-may-bay?${queryString}`);
-
-        // Also apply search for current view
-        applySearch();
     };
 
     // Find airport from code

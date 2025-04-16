@@ -20,8 +20,6 @@ interface MobileFlightBottomNavProps {
     maxPrice: number;
     activeFilterCount: number;
     resetFilters: () => void;
-    searchTerm: string;
-    setSearchTerm: (term: string) => void;
     searchParams: {
         origin: string;
         destination: string;
@@ -38,7 +36,6 @@ interface MobileFlightBottomNavProps {
         passengers: number;
         tripType: 'oneWay' | 'roundTrip';
     }>>;
-    applySearch: () => void;
     airlines?: Airline[]; // Airline information from API
     listAircraft?: Aircraft[]; // Aircraft information from API
     geoCodeList?: GeoCode[]; // GeoCode information from API
@@ -54,7 +51,6 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
     resetFilters,
     searchParams,
     setSearchParams,
-    applySearch,
     airlines = [], // Add default empty array
 }) => {
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
@@ -132,10 +128,6 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
                 <SearchFlight
                     searchParams={searchParams}
                     setSearchParams={setSearchParams}
-                    applySearch={() => {
-                        applySearch();
-                        setIsSearchModalOpen(false);
-                    }}
                     isMobileView={true}
                 />
             </SlideUpModal>            {/* Filter Modal */}

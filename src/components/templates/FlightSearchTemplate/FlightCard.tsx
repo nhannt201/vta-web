@@ -18,23 +18,27 @@ import {
 import FlightBookingModal from './FlightBookingModal';
 import { useSearchParams } from 'next/navigation';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { useShallow } from 'zustand/shallow';
 
 interface FlightCardProps {
     flight: FlightContent;
-    airlines?: Airline[];
-    geoCodeList?: GeoCode[];
     onQuickView: (flight: FlightContent) => void;
 }
 
 const FlightCard: React.FC<FlightCardProps> = ({
     flight,
-    airlines = [],
-    geoCodeList = [],
-    onQuickView
+    onQuickView,
 }) => {
     const urlSearchParams = useSearchParams();
 
     const { origin: originFromUrl, returnDate: returnDate } = parseFlightSearchParams(urlSearchParams);
+
+    const { geoCodeList, airlines } = useFlightBookingStore(useShallow(state => ({
+        geoCodeList: state.geoCodeList,
+        airlines: state.listAirline
+    })));
+
 
 
     // Kiểm tra returnDate có giá trị hợp lệ không (không rỗng)

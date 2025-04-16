@@ -54,6 +54,7 @@ export interface FlightContent {
   Promo: boolean;
   ListSegment: FlightSegment[];
   
+
   // For use in the app, computed properties
   price?: number;
   origin?: string;
@@ -120,7 +121,7 @@ export interface FlightSearchRequest {
 }
 
 export interface FlightSearchResponse {
-  FlightType: string;
+  FlightType: 'international' | 'domestic';
   Currency: string | null;
   Adt: number;
   Chd: number;
