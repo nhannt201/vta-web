@@ -42,6 +42,7 @@ async function initializeApi(listGeoCode: string[] = ["SGN", "HAN"]): Promise<{ 
 
 /**
  * Search for flights based on search criteria
+ * This function handles both domestic and international flights
  * 
  * @param origin Origin airport code
  * @param destination Destination airport code
@@ -51,7 +52,7 @@ async function initializeApi(listGeoCode: string[] = ["SGN", "HAN"]): Promise<{ 
  * @param children Number of children
  * @param infants Number of infants
  * @param airline Specific airline code to filter by
- * @returns Flight search response
+ * @returns Flight search response with both domestic and international flight data
  */
 export async function searchFlights(
   origin: string,

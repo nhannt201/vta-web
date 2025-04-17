@@ -6,13 +6,13 @@ import minBy from 'lodash/minBy';
 import maxBy from 'lodash/maxBy';
 import isEmpty from 'lodash/isEmpty';
 import forEach from 'lodash/forEach';
-import { FlightSearchResponse } from '@/types/flight';
+import { FlightSearchResponse, DomesticFlightContent, InternationalFlightContent, FlightContent } from '@/types/flight';
 import groupBy from 'lodash/groupBy';
 
 
 
 export const DEFAULT_RESPONSE = {
-  FlightType: "",
+  FlightType: "domestic" as "international" | "domestic", // Explicitly type as the union type required
   Currency: null,
   Adt: 1,
   Chd: 0,
@@ -165,11 +165,11 @@ export function mergeFlightResponses(
       ...(response.StopNums || [])
     ]);
   });
-  
   // Sắp xếp chuyến bay nội địa: chuyến đi trước, chuyến về sau
   if (!isEmpty(mergedResponse.DomesticDatas)) {
     // Phân loại chuyến bay theo chiều đi và chiều về
-    const flightsByDirection = groupBy(mergedResponse.DomesticDatas, (flight) => {
+    const flightsByDirection = groupBy(mergedResponse.DomesticDatas, (flight: DomesticFlightContent) => {
+      // Domestic flights have StartPoint and EndPoint directly
       // Nếu là chuyến đi (origin -> destination)
       if (flight.StartPoint === origin && flight.EndPoint === destination) {
         return 'outbound';
@@ -211,14 +211,17 @@ export function mergeFlightResponses(
       mergedResponse.MaxPriceFormat = maxFlight.TotalPriceFormat;
     }
   }
-  
-  // Sắp xếp chuyến bay quốc tế: chuyến đi trước, chuyến về sau
+    // Sắp xếp chuyến bay quốc tế: chuyến đi trước, chuyến về sau
   if (!isEmpty(mergedResponse.InternationalDatas)) {
-    // Tương tự như với chuyến bay nội địa
-    const flightsByDirection = groupBy(mergedResponse.InternationalDatas, (flight) => {
-      if (flight.StartPoint === origin && flight.EndPoint === destination) {
+    // For international flights, use the first flight in ListFlight to determine origin/destination
+    const flightsByDirection = groupBy(mergedResponse.InternationalDatas, (flight: InternationalFlightContent) => {
+      // Extract StartPoint and EndPoint from the first flight in ListFlight
+      const startPoint = flight.ListFlight?.[0]?.StartPoint;
+      const endPoint = flight.ListFlight?.[0]?.EndPoint;
+      
+      if (startPoint === origin && endPoint === destination) {
         return 'outbound';
-      } else if (flight.StartPoint === destination && flight.EndPoint === origin) {
+      } else if (startPoint === destination && endPoint === origin) {
         return 'inbound';
       } else {
         return 'other';
@@ -235,25 +238,45 @@ export function mergeFlightResponses(
       ...otherFlights
     ];
   }
-  
-  // Cập nhật thông tin thời gian bay từ tất cả các chuyến bay
+    // Cập nhật thông tin thời gian bay từ tất cả các chuyến bay
   const allFlights = [
     ...(mergedResponse.DomesticDatas || []),
     ...(mergedResponse.InternationalDatas || [])
   ];
   
   if (!isEmpty(allFlights)) {
-    const minDurationFlight = minBy(allFlights, 'Duration');
-    const maxDurationFlight = maxBy(allFlights, 'Duration');
+    // Use a custom function to get duration values because the property names differ between flight types
+    const getDuration = (flight: FlightContent): number => {
+      return 'Duration' in flight ? flight.Duration : ('TotalDuration' in flight ? flight.TotalDuration : 0);
+    };
+    
+    // Find min/max flights by duration using the custom function
+    const minDurationFlight = allFlights.reduce((prev, curr) => 
+      getDuration(prev) < getDuration(curr) ? prev : curr, allFlights[0]);
+      
+    const maxDurationFlight = allFlights.reduce((prev, curr) => 
+      getDuration(prev) > getDuration(curr) ? prev : curr, allFlights[0]);
     
     if (minDurationFlight) {
-      mergedResponse.MinDuration = minDurationFlight.Duration;
-      mergedResponse.MinDurationFormat = minDurationFlight.DurationFormat;
+      // Set MinDuration based on flight type
+      if ('Duration' in minDurationFlight) {
+        mergedResponse.MinDuration = minDurationFlight.Duration;
+        mergedResponse.MinDurationFormat = minDurationFlight.DurationFormat;
+      } else if ('TotalDuration' in minDurationFlight) {
+        mergedResponse.MinDuration = minDurationFlight.TotalDuration;
+        mergedResponse.MinDurationFormat = minDurationFlight.TotalDurationFormat;
+      }
     }
     
     if (maxDurationFlight) {
-      mergedResponse.MaxDuration = maxDurationFlight.Duration;
-      mergedResponse.MaxDurationFormat = maxDurationFlight.DurationFormat;
+      // Set MaxDuration based on flight type
+      if ('Duration' in maxDurationFlight) {
+        mergedResponse.MaxDuration = maxDurationFlight.Duration;
+        mergedResponse.MaxDurationFormat = maxDurationFlight.DurationFormat;
+      } else if ('TotalDuration' in maxDurationFlight) {
+        mergedResponse.MaxDuration = maxDurationFlight.TotalDuration;
+        mergedResponse.MaxDurationFormat = maxDurationFlight.TotalDurationFormat;
+      }
     }
   }
   

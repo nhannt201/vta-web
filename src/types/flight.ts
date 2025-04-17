@@ -1,21 +1,6 @@
-// Types for flight data based on the flights.ts mock file
 
-export interface FlightContent {
-  Id: string;
-  FareDataId: number;
-  FlightId: number;
-  Airline: string;
-  AirlineType: string | null;
-  AirlineOperating: string;
-  FlightNumber: string;
-  FlightValue: string;
-  StartPoint: string;
-  EndPoint: string;
-  StartDate: string;
-  EndDate: string;
-  StartTime: string;
-  EndTime: string;
-  FareBasis: string;
+// Base flight content with common properties
+export interface BaseFlightContent {
   Adt: number;
   Chd: number;
   Inf: number;
@@ -45,32 +30,50 @@ export interface FlightContent {
   TotalFareInfFormat: string;
   TotalPrice: number;
   TotalPriceFormat: string;
+  Currency: string;
+  Session: string;
+}
+
+// Domestic flight content
+export interface DomesticFlightContent extends BaseFlightContent {
+  Id: string;
+  FareDataId: number;
+  FlightId: number;
+  Airline: string;
+  AirlineType: string | null;
+  AirlineOperating: string;
+  FlightNumber: string;
+  FlightValue: string;
+  StartPoint: string;
+  EndPoint: string;
+  StartDate: string;
+  EndDate: string;
+  StartTime: string;
+  EndTime: string;
+  FareBasis: string;
   Duration: number;
   DurationFormat: string;
-  TotalDuration?: number; // Added field
-  TotalDurationFormat?: string; // Added field
-  PlatingCarrier?: string; // Added field
-  MinStartTime?: string; // Added field
-  MinEndTime?: string; // Added field
   Leg: number;
-  Currency: string;
   IsSelect: boolean;
-  Session: string;
   Promo: boolean;
   ListSegment: FlightSegment[];
-  ListFlight?: Flight[]; // Added field for nested flight data
-
-
-  // For use in the app, computed properties
-  price?: number;
-  origin?: string;
-  destination?: string;
-  departureTime?: Date;
-  arrivalTime?: Date;
-  durationMinutes?: number;
-  stops?: number;
-  airline?: string;
 }
+
+// International flight content
+export interface InternationalFlightContent extends BaseFlightContent {
+  Id: number;
+  FareDataId: number;
+  TotalDuration: number;
+  TotalDurationFormat: string;
+  PlatingCarrier: string;
+  MinStartTime: string;
+  MinEndTime: string;
+  IsSelect?: boolean;
+  ListFlight: Flight[];
+}
+
+// Type alias for both flight content types
+export type FlightContent = DomesticFlightContent | InternationalFlightContent;
 
 export interface Flight {
   Index: number;
@@ -168,8 +171,8 @@ export interface FlightSearchResponse {
   ListAirline: Airline[];
   ListAircraft: Aircraft[];
   ListGeoCode: GeoCode[];
-  DomesticDatas: FlightContent[];
-  InternationalDatas: FlightContent[];
+  DomesticDatas: DomesticFlightContent[];
+  InternationalDatas: InternationalFlightContent[];
   StatusCode: number;
   StatusDes: string;
 }

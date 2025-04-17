@@ -120,7 +120,7 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
     useEffect(() => {
         if (flightsData.length === 0) return;
 
-        const prices = flightsData.map(f => f.price ?? f.TotalPrice ?? 0);
+        const prices = flightsData.map(f => f.TotalPrice ?? 0);
         const min = Math.min(...prices);
         const max = Math.max(...prices);
 

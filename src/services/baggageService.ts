@@ -1,4 +1,4 @@
-import { FlightContent } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 import { BaggageOption } from '@/components/templates/FlightSearchTemplate/FlightBookingModal/types';
 
 interface FlightBaggageRequest {
@@ -41,7 +41,22 @@ interface BaggageResponse {
  */
 export async function fetchBaggageOptions(flight: FlightContent): Promise<BaggageOption[]> {
   try {
-    const flightType = flight.ListFlight && flight.ListFlight.length > 0 ? 'international' : 'domestic';
+    // Check if flight is international based on the structure
+    const isInternational = 'ListFlight' in flight && Array.isArray(flight.ListFlight) && flight.ListFlight.length > 0;
+    const flightType = isInternational ? 'international' : 'domestic';
+    
+    // Create request data with proper FareDataId based on flight type    // Get the appropriate FlightValue based on flight type
+    let flightValue: string;
+    
+    if (isInternational) {
+      // For international flights, extract FlightValue from the first flight in ListFlight
+      const internationalFlight = flight as InternationalFlightContent;
+      flightValue = internationalFlight.ListFlight[0]?.FlightValue || '';
+    } else {
+      // For domestic flights, FlightValue is directly available
+      const domesticFlight = flight as DomesticFlightContent;
+      flightValue = domesticFlight.FlightValue;
+    }
     
     const requestData: FlightBaggageRequest = {
       ProductKey: "nuyewgk1l2gybkl",
@@ -49,10 +64,11 @@ export async function fetchBaggageOptions(flight: FlightContent): Promise<Baggag
       ListFareData: [
         {
           Session: flight.Session,
-          FareDataId: 0,
+          // Use the correct FareDataId from flight object if available
+          FareDataId: 'FareDataId' in flight ? flight.FareDataId || 0 : 0,
           ListFlight: [
             {
-              FlightValue: flight.FlightValue
+              FlightValue: flightValue
             }
           ]
         }

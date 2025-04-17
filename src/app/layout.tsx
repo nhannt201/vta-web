@@ -5,6 +5,7 @@ import Footer from '@/components/organisms/Footer';
 import '@/styles/globals.css';
 import { Suspense, lazy } from 'react';
 import Header from '@/components/organisms/Header';
+import { QueryProvider } from '@/components/providers/QueryProvider';
 
 const LazyFixedActionButtons = lazy(() => import('@/components/atoms/FixedActionButtons'));
 
@@ -57,12 +58,14 @@ export default function RootLayout({
     return (
         <html lang="vi">
             <body className="antialiased suppressHydrationWarning">
-                <Header />
-                <main className={inter.className}>
-                    {children}
-                </main>
-                <Suspense><Footer /></Suspense>
-                <Suspense><LazyFixedActionButtons /></Suspense>
+                <QueryProvider>
+                    <Header />
+                    <main className={inter.className}>
+                        {children}
+                    </main>
+                    <Suspense><Footer /></Suspense>
+                    <Suspense><LazyFixedActionButtons /></Suspense>
+                </QueryProvider>
             </body>
         </html>
     );
