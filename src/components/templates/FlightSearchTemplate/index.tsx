@@ -125,7 +125,6 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         return flightData?.InternationalDatas || [];
     }, [flightData]);
 
-    console.log('Domestic flightData:', flightData);
     // Lấy dữ liệu chuyến bay dựa trên loại
     const currentFlights = useMemo(() => {
         if (flightType === 'international') {

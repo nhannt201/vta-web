@@ -23,6 +23,8 @@ export const DATACOM_CONFIG =  {
 /**
  * Các kiểu dữ liệu sử dụng trong ứng dụng
  */
+import { FlightDayOption } from '@/types/flightDay';
+
 export interface FlightSearchRequest {
   ListGeoCode: string[];
   Adt: number;
@@ -36,4 +38,8 @@ export interface FlightInfo {
   EndPoint: string;
   DepartDate: string;
   Airline: string;
+  Leg?: number;  // Optional parameter for international flights (0: departure, 1: return)
+  LabelDay?: string;  // Format: "27-04-2025"
+  LabelDate?: string; // Format: "Chủ nhật, 27-04-2025"
+  ListDays?: FlightDayOption[];  // Array of day options for international searches
 }
