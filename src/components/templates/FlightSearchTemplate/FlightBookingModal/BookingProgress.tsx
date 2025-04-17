@@ -1,19 +1,23 @@
 import React from 'react';
 import { CheckIcon } from '@heroicons/react/24/solid';
+import { XMarkIcon } from '@heroicons/react/24/solid';
 
 interface BookingProgressProps {
     currentStep: number;
     totalSteps: number;
     onStepClick?: (step: number) => void;
     canNavigateToStep?: (step: number) => boolean;
+    isError?: boolean;
 }
 
 const BookingProgress: React.FC<BookingProgressProps> = ({
     currentStep,
     totalSteps,
     onStepClick,
-    canNavigateToStep = (step) => step < currentStep // By default, only allow navigating to completed steps
-}) => {    // Update steps to match the actual booking flow
+    canNavigateToStep = (step) => step < currentStep, // By default, only allow navigating to completed steps
+    isError = false
+}) => {
+    // Update steps to match the actual booking flow
     const steps = [
         { number: 1, name: 'Thông tin chuyến bay' },
         { number: 2, name: 'Thông tin hành khách' },
@@ -37,6 +41,7 @@ const BookingProgress: React.FC<BookingProgressProps> = ({
                     const isCurrentStep = step.number === currentStep;
                     const isCompletedStep = step.number < currentStep;
                     const isFinalStep = step.number === totalSteps;
+                    const isFinalStepWithError = isFinalStep && isError && isCurrentStep;
 
                     return (
                         <React.Fragment key={step.number}>
@@ -49,13 +54,19 @@ const BookingProgress: React.FC<BookingProgressProps> = ({
                                     className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200
                                 ${isCompletedStep
                                             ? 'bg-green-500 text-white'
-                                            : isCurrentStep && isFinalStep
-                                                ? 'bg-green-500 text-white'
-                                                : isCurrentStep
-                                                    ? 'bg-blue-600 text-white'
-                                                    : 'bg-gray-200 text-gray-500'}`}
+                                            : isFinalStepWithError
+                                                ? 'bg-red-500 text-white'
+                                                : isCurrentStep && isFinalStep
+                                                    ? 'bg-green-500 text-white'
+                                                    : isCurrentStep
+                                                        ? 'bg-blue-600 text-white'
+                                                        : 'bg-gray-200 text-gray-500'}`}
                                 >
-                                    {isCompletedStep || (isCurrentStep && isFinalStep) ? (
+                                    {isCompletedStep ? (
+                                        <CheckIcon className="w-5 h-5" />
+                                    ) : isFinalStepWithError ? (
+                                        <XMarkIcon className="w-5 h-5" />
+                                    ) : (isCurrentStep && isFinalStep) ? (
                                         <CheckIcon className="w-5 h-5" />
                                     ) : (
                                         <span className="text-sm font-medium">{step.number}</span>
@@ -64,9 +75,11 @@ const BookingProgress: React.FC<BookingProgressProps> = ({
                                 <span className={`text-xs mt-1 text-center hidden sm:block 
                                     ${isCurrentStep && !isFinalStep
                                         ? 'font-medium text-blue-500'
-                                        : (isCompletedStep || (isCurrentStep && isFinalStep)) && isNavigable
-                                            ? 'font-medium text-green-500'
-                                            : 'text-gray-500'
+                                        : isFinalStepWithError
+                                            ? 'font-medium text-red-500'
+                                            : (isCompletedStep || (isCurrentStep && isFinalStep)) && isNavigable
+                                                ? 'font-medium text-green-500'
+                                                : 'text-gray-500'
                                     }`}>
                                     {step.name}
                                 </span>

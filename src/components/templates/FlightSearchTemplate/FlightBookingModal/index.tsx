@@ -14,6 +14,7 @@ import Button from '@/components/atoms/Button';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
 import BookingConfirmation from './BookingConfirmation';
+import { FlightContent, InternationalFlightContent, DomesticFlightContent } from '@/types/flight';
 
 interface FlightBookingModalProps {
     isOpen: boolean;
@@ -192,19 +193,22 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             });
 
             // Lấy thông tin StartPoint/EndPoint dựa vào kiểu chuyến bay
-            const getFlightPoints = (flight: any) => {
+            const getFlightPoints = (flight: FlightContent) => {
                 if (isInternationalFlight(flight)) {
-                    if (flight.ListFlight && flight.ListFlight.length > 0) {
+                    const flightInternational = flight as InternationalFlightContent
+                    if (flightInternational.ListFlight && flightInternational.ListFlight.length > 0) {
                         return {
-                            startPoint: flight.ListFlight[0].StartPoint || '',
-                            endPoint: flight.ListFlight[0].EndPoint || ''
+                            startPoint: flightInternational.ListFlight[0].StartPoint || '',
+                            endPoint: flightInternational.ListFlight[0].EndPoint || ''
                         };
                     }
                     return { startPoint: '', endPoint: '' };
                 } else {
+                    const flightDomestic = flight as DomesticFlightContent
+
                     return {
-                        startPoint: flight.StartPoint || '',
-                        endPoint: flight.EndPoint || ''
+                        startPoint: flightDomestic.StartPoint || '',
+                        endPoint: flightDomestic.EndPoint || ''
                     };
                 }
             };
@@ -512,6 +516,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     totalSteps={TOTAL_STEPS}
                     onStepClick={goToStep}
                     canNavigateToStep={(step: number) => step <= currentStep}
+                    isError={!submissionSuccess}
                 />
             </div>
 
