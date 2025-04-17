@@ -35,14 +35,17 @@ interface BaggageResponse {
 
 /**
  * Fetches baggage options for a specific flight
+ * This is a service function called by the server action
  * @param flight The flight content object containing flight details
  * @returns List of baggage options for the flight
  */
 export async function fetchBaggageOptions(flight: FlightContent): Promise<BaggageOption[]> {
   try {
+    const flightType = flight.ListFlight && flight.ListFlight.length > 0 ? 'international' : 'domestic';
+    
     const requestData: FlightBaggageRequest = {
       ProductKey: "nuyewgk1l2gybkl",
-      FlightType: "domestic", // This could be determined from flight data in a real app
+      FlightType: flightType,
       ListFareData: [
         {
           Session: flight.Session,
@@ -64,7 +67,9 @@ export async function fetchBaggageOptions(flight: FlightContent): Promise<Baggag
         'Origin': 'https://vietnam-tickets.web4s.com.vn',
         'Referer': 'https://vietnam-tickets.web4s.com.vn/'
       },
-      body: JSON.stringify(requestData)
+      body: JSON.stringify(requestData),
+      // Next.js fetch configuration
+      cache: 'no-store'
     });
 
     if (!response.ok) {
@@ -74,15 +79,14 @@ export async function fetchBaggageOptions(flight: FlightContent): Promise<Baggag
     const data: BaggageResponse = await response.json();
 
     // Handle case where ListBaggage is null (no baggage options available)
-    // This can happen with status code 201 or when the API doesn't have baggage data
     if (!data.ListBaggage) {
       console.log(`No baggage options available. Status: ${data.StatusCode}, Message: ${data.StatusDes}`);
       return [];
     }
 
-    // Convert API response to BaggageOption format
-    return data.ListBaggage
-
+    // Return the baggage options
+    return data.ListBaggage;
+    
   } catch (error) {
     console.error('Error fetching baggage options:', error);
     return [];

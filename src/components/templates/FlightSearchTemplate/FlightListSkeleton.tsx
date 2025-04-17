@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { motion } from 'framer-motion';
+import { ArrowPathIcon } from '@heroicons/react/24/outline';
 
 const FlightListSkeleton: React.FC = () => {
     return (
@@ -10,6 +11,11 @@ const FlightListSkeleton: React.FC = () => {
             transition={{ duration: 0.3 }}
             className="animate-pulse"
         >
+            {/* Loading indicator */}
+            <div className="flex items-center justify-center mb-4 bg-blue-50 p-4 rounded-lg">
+                <ArrowPathIcon className="h-5 w-5 text-blue-600 animate-spin mr-2" />
+                <p className="text-blue-700 font-medium">Đang tìm kiếm chuyến bay phù hợp...</p>
+            </div>
             {/* Generate multiple flight card skeletons */}
             {[...Array(5)].map((_, index) => (
                 <div

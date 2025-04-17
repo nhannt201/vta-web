@@ -238,8 +238,9 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
                                 </button>
                             </div>
                         ) : (
-                            <div className="text-sm text-gray-500 italic mt-1">
-                                (Chưa có mã chuyến bay)
+                            <div className="flex items-center mt-1 text-sm text-gray-600">
+                                <span className="mr-1">Mã đặt chỗ:</span>
+                                <span className="font-semibold">Chưa có </span>
                             </div>
                         )}
                     </div>

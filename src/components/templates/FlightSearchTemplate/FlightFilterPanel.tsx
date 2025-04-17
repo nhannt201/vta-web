@@ -1,108 +1,108 @@
 'use client';
-import React from 'react';
+import React, { useMemo } from 'react';
 import FilterSection from '@/components/atoms/FilterSection';
 import TagFilterGroupObject from '@/components/atoms/TagFilterGroup/TagFilterGroupObject';
 import PriceRangeSlider from '@/components/atoms/PriceRangeSlider';
-import { FlightFilterValues } from './index';
 import { Airline } from '@/types/flight';
 import { formatCurrency } from '@/utils/formatCurrency';
+import { useFlightFilterStore } from '@/store/useFlightFilterStore';
+import { useShallow } from 'zustand/shallow';
+import { getAirlineName } from './utils/flightUtils';
 
 interface FlightFilterPanelProps {
-    filters: FlightFilterValues;
-    setFilters: React.Dispatch<React.SetStateAction<FlightFilterValues>>;
     allAirlines: string[];  // Airline codes used for filtering
     airlines: Airline[];    // Full airline info for displaying names
-    minPrice: number;
-    maxPrice: number;
-    activeFilterCount: number;
-    resetFilters: () => void;
     isMobileView?: boolean;
 }
 
 const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
-    filters,
-    setFilters,
     allAirlines,
     airlines = [],
-    minPrice,
-    maxPrice,
-    activeFilterCount,
-    resetFilters,
     isMobileView = false
 }) => {
+    // Get filter state and actions from the store
+    const {
+        filters,
+        minPrice,
+        maxPrice,
+        activeFilterCount,
+        updateAirlineFilters,
+        updatePriceRange,
+        updateDepartureTimeFilters,
+        updateArrivalTimeFilters,
+        updateDurationFilter,
+        updateStopsFilter,
+        resetFilters
+    } = useFlightFilterStore(useShallow(state => ({
+        filters: state.filters,
+        minPrice: state.minPrice,
+        maxPrice: state.maxPrice,
+        activeFilterCount: state.activeFilterCount,
+        updateAirlineFilters: state.updateAirlineFilters,
+        updatePriceRange: state.updatePriceRange,
+        updateDepartureTimeFilters: state.updateDepartureTimeFilters,
+        updateArrivalTimeFilters: state.updateArrivalTimeFilters,
+        updateDurationFilter: state.updateDurationFilter,
+        updateStopsFilter: state.updateStopsFilter,
+        resetFilters: state.resetFilters
+    })));
+
     // Airline filter change handler
     const handleAirlineChange = (airline: string) => {
-        setFilters(prev => {
-            const newAirlines = prev.airlines.includes(airline)
-                ? prev.airlines.filter(a => a !== airline)
-                : [...prev.airlines, airline];
+        const newAirlines = filters.airlines.includes(airline)
+            ? filters.airlines.filter(a => a !== airline)
+            : [...filters.airlines, airline];
+        updateAirlineFilters(newAirlines);
+    };    // Use adjusted min/max price values to handle edge cases
+    const { adjustedMinPrice, adjustedMaxPrice } = useMemo(() => {
+        // If minPrice equals maxPrice, set minPrice to 0 to allow for a range
+        if (minPrice === maxPrice) {
             return {
-                ...prev,
-                airlines: newAirlines
+                adjustedMinPrice: 0,
+                adjustedMaxPrice: maxPrice
             };
-        });
-    };
-
-    // Helper function to get airline full name
-    const getAirlineName = (airlineCode: string): string => {
-        const airline = airlines.find(a => a.Code === airlineCode);
-        return airline ? airline.Name : airlineCode;
-    };
+        }
+        return {
+            adjustedMinPrice: minPrice,
+            adjustedMaxPrice: maxPrice
+        };
+    }, [minPrice, maxPrice]);
 
     // Price range filter change handler
     const handlePriceRangeChange = (range: [number, number]) => {
-        setFilters(prev => ({
-            ...prev,
-            priceRange: range
-        }));
+        updatePriceRange(range);
     };
 
     // Departure time filter handler
     const handleDepartureTimeChange = (time: string) => {
-        setFilters(prev => {
-            const departureTime = prev.departureTime.includes(time)
-                ? prev.departureTime.filter(t => t !== time)
-                : [...prev.departureTime, time];
-            return {
-                ...prev,
-                departureTime
-            };
-        });
+        const departureTime = filters.departureTime.includes(time)
+            ? filters.departureTime.filter(t => t !== time)
+            : [...filters.departureTime, time];
+        updateDepartureTimeFilters(departureTime);
     };
 
     // Arrival time filter handler
     const handleArrivalTimeChange = (time: string) => {
-        setFilters(prev => {
-            const arrivalTime = prev.arrivalTime.includes(time)
-                ? prev.arrivalTime.filter(t => t !== time)
-                : [...prev.arrivalTime, time];
-            return {
-                ...prev,
-                arrivalTime
-            };
-        });
+        const arrivalTime = filters.arrivalTime.includes(time)
+            ? filters.arrivalTime.filter(t => t !== time)
+            : [...filters.arrivalTime, time];
+        updateArrivalTimeFilters(arrivalTime);
     };
 
     // Stop filter handler
     const handleStopChange = (stop: number) => {
-        setFilters(prev => {
-            const stops = prev.stops.includes(stop)
-                ? prev.stops.filter(s => s !== stop)
-                : [...prev.stops, stop];
-            return {
-                ...prev,
-                stops
-            };
-        });
+        const stops = filters.stops.includes(stop)
+            ? filters.stops.filter(s => s !== stop)
+            : [...filters.stops, stop];
+        updateStopsFilter(stops);
     };
 
     // Duration filter handler
     const handleDurationChange = (duration: number | null) => {
-        setFilters(prev => ({
-            ...prev,
-            duration
-        }));
-    }; return (
+        updateDurationFilter(duration);
+    };
+
+    return (
         <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
             {/* Filter header - hide on mobile view */}
             {!isMobileView && (
@@ -135,22 +135,21 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                         <div className="flex justify-between items-center mb-2">
                             <div className="text-sm font-medium text-gray-700">{formatCurrency(filters.priceRange[0])}</div>
                             <div className="text-sm font-medium text-gray-700">{formatCurrency(filters.priceRange[1])}</div>
-                        </div>
-                        <PriceRangeSlider
-                            min={minPrice}
-                            max={maxPrice}
+                        </div>                        <PriceRangeSlider
+                            min={adjustedMinPrice}
+                            max={adjustedMaxPrice}
                             value={filters.priceRange}
                             onChange={handlePriceRangeChange}
                         />
                         <div className="flex justify-between mt-3">
-                            <div className="text-xs text-gray-500">{formatCurrency(minPrice)}</div>
+                            <div className="text-xs text-gray-500">{formatCurrency(adjustedMinPrice)}</div>
                             <button
-                                onClick={() => handlePriceRangeChange([minPrice, maxPrice])}
+                                onClick={() => handlePriceRangeChange([adjustedMinPrice, adjustedMaxPrice])}
                                 className="text-xs text-blue-600 hover:text-blue-800"
                             >
                                 Đặt lại
                             </button>
-                            <div className="text-xs text-gray-500">{formatCurrency(maxPrice)}</div>
+                            <div className="text-xs text-gray-500">{formatCurrency(adjustedMaxPrice)}</div>
                         </div>
                     </div>                </FilterSection>
 
@@ -170,7 +169,7 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                                     className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                                 />
                                 <label htmlFor={`airline-${airline}`} className="ml-2 block text-sm text-gray-700">
-                                    {getAirlineName(airline)}
+                                    {getAirlineName(airline, airlines)}
                                 </label>
                             </div>
                         ))}
@@ -218,9 +217,8 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                 <FilterSection
                     title="Điểm dừng"
                     badgeCount={filters.stops.length}
-                >
-                    <div className="space-y-2 px-2 py-2">
-                        {[0, 1, 2].map(stopCount => (
+                >                    <div className="space-y-2 px-2 py-2">
+                        {[0, 1, 2, 3].map(stopCount => (
                             <div key={stopCount} className="flex items-center py-1">
                                 <input
                                     type="checkbox"
@@ -232,7 +230,8 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                                 <label htmlFor={`stop-${stopCount}`} className="ml-2 block text-sm text-gray-700">
                                     {stopCount === 0 ? 'Bay thẳng' :
                                         stopCount === 1 ? '1 điểm dừng' :
-                                            `${stopCount}+ điểm dừng`}
+                                            stopCount === 2 ? '2 điểm dừng' :
+                                                `${stopCount}+ điểm dừng`}
                                 </label>
                             </div>
                         ))}

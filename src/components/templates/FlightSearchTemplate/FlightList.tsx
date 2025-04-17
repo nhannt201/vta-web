@@ -20,11 +20,13 @@ interface FlightListProps {
         priceFormat: string;
         isReturn?: boolean; // Đánh dấu là giá cho chuyến đi hay chuyến về
     }>;
+    onRefresh?: () => void; // Added to allow refresh functionality
 }
 
 const FlightList: React.FC<FlightListProps> = ({
     flights,
     datePrices = [],
+    onRefresh
 }) => {    // Get URL search params for filtering
     const searchParamsObj = useSearchParams();
     const flightParams = parseFlightSearchParams(searchParamsObj);

@@ -47,13 +47,19 @@ export interface FlightContent {
   TotalPriceFormat: string;
   Duration: number;
   DurationFormat: string;
+  TotalDuration?: number; // Added field
+  TotalDurationFormat?: string; // Added field
+  PlatingCarrier?: string; // Added field
+  MinStartTime?: string; // Added field
+  MinEndTime?: string; // Added field
   Leg: number;
   Currency: string;
   IsSelect: boolean;
   Session: string;
   Promo: boolean;
   ListSegment: FlightSegment[];
-  
+  ListFlight?: Flight[]; // Added field for nested flight data
+
 
   // For use in the app, computed properties
   price?: number;
@@ -64,6 +70,29 @@ export interface FlightContent {
   durationMinutes?: number;
   stops?: number;
   airline?: string;
+}
+
+export interface Flight {
+  Index: number;
+  FlightId: number;
+  Airline: string;
+  AirlineOperating: string;
+  FlightNumber: string;
+  FlightValue: string;
+  StartPoint: string;
+  EndPoint: string;
+  StartDate: string;
+  StartTime: string;
+  EndDate: string;
+  EndTime: string;
+  Code: string | null;
+  StopNum: number;
+  Duration: number;
+  DurationFormat: string | null;
+  Leg: number;
+  IsSelect: boolean;
+  ListSegment: FlightSegment[];
+  ListTicket: any | null;
 }
 
 export interface FlightSegment {

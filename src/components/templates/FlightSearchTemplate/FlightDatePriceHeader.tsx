@@ -19,6 +19,7 @@ interface FlightDatePriceHeaderProps {
     destination: string;
     prices: FlightPriceData[];
     isReturn?: boolean; // Đánh dấu có phải đang hiển thị cho chuyến về không
+    onDateSelected?: (date: Date, isReturn: boolean) => void; // Callback when a date is selected
 }
 
 const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
@@ -26,7 +27,8 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
     origin,
     destination,
     prices,
-    isReturn = false
+    isReturn = false,
+    onDateSelected
 }) => {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -277,10 +279,13 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         if (canNavigateNext()) {
             setStartIndex(startIndex + 1);
         }
-    };
-
-    // Handle date selection
+    };    // Handle date selection
     const handleDateSelect = (date: Date) => {
+        // Notify parent component that loading should start (if available)
+        if (typeof onDateSelected === 'function') {
+            onDateSelected(date, isReturn);
+        }
+
         // Parse existing parameters (support both compact and detailed formats)
         const flightParams = parseFlightSearchParams(searchParams);
 

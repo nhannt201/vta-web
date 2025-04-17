@@ -8,7 +8,10 @@ import {
     CalendarDaysIcon,
     ArrowTopRightOnSquareIcon,
     BriefcaseIcon,
-    TicketIcon
+    TicketIcon,
+    GlobeAsiaAustraliaIcon,
+    ArrowPathRoundedSquareIcon,
+    ArrowLongRightIcon
 } from '@heroicons/react/24/outline';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { FlightContent, Airline, GeoCode, Aircraft } from '@/types/flight';
@@ -35,16 +38,49 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
     onClose,
     flight,
 }) => {
-
-
-    const { isMobileView, geoCodeList, listAircraft, airlines } = useFlightBookingStore(useShallow(state => ({
+    const { isMobileView, geoCodeList, listAircraft, airlines, flightType } = useFlightBookingStore(useShallow(state => ({
         isMobileView: state.isMobileView,
         geoCodeList: state.geoCodeList,
         listAircraft: state.listAircraft,
-        airlines: state.listAirline
+        airlines: state.listAirline,
+        flightType: state.flightType,
     })));
 
+    const isInternational = flightType === 'international';
+
     if (!flight) return null;
+
+    // Helper function to extract and format the connecting flights
+    const getConnectingFlights = () => {
+        if (!flight.ListSegment || flight.ListSegment.length <= 1) return null;
+
+        // If we have multiple segments, get the layover times
+        const connections = [];
+        for (let i = 0; i < flight.ListSegment.length - 1; i++) {
+            const currentSegment = flight.ListSegment[i];
+            const nextSegment = flight.ListSegment[i + 1];
+
+            // Convert times to Date objects
+            const currentEnd = new Date(`${currentSegment.EndDate.split('-').reverse().join('-')}T${currentSegment.EndTime}:00`);
+            const nextStart = new Date(`${nextSegment.StartDate.split('-').reverse().join('-')}T${nextSegment.StartTime}:00`);
+
+            // Calculate time difference in minutes
+            const layoverMinutes = (nextStart.getTime() - currentEnd.getTime()) / (1000 * 60);
+            const layoverHours = Math.floor(layoverMinutes / 60);
+            const remainingMinutes = Math.floor(layoverMinutes % 60);
+
+            connections.push({
+                airport: currentSegment.EndPoint,
+                duration: layoverHours > 0
+                    ? `${layoverHours}h ${remainingMinutes > 0 ? remainingMinutes + 'm' : ''}`
+                    : `${remainingMinutes}m`,
+                city: getAirportDetails(currentSegment.EndPoint).cityName
+            });
+        }
+        return connections;
+    };
+
+    const connectingFlights = getConnectingFlights();
 
     const getAirportDetails = (airportCode: string) => {
         const location = geoCodeList.find(g => g.AirportCode === airportCode);
@@ -77,10 +113,10 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
         <div className="flex flex-col">
             {/* Content area - Compact layout */}
             <div className="p-3 md:p-4">
-                {/* Flight summary - Tận dụng toàn bộ không gian header */}
+                {/* Flight summary - With international indicators */}
                 <div className="flex flex-col md:flex-row items-start mb-4 pb-4 border-b border-gray-200">
                     <div className="flex items-start mb-2 md:mb-0 md:mr-4">
-                        {/* Logo hãng bay bên trái */}
+                        {/* Airline logo */}
                         {getAirlineLogo(flight.Airline, airlineImageMap) ? (
                             <div className="mr-3 p-2 bg-gray-50 rounded-lg flex items-center justify-center">
                                 <img
@@ -95,23 +131,47 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                             </div>
                         )}
 
-                        {/* Tên hãng bay và số hiệu */}
+                        {/* Airline details */}
                         <div>
                             <div className="flex items-center flex-wrap gap-1">
                                 <h3 className="font-bold text-base md:text-lg">{getAirlineName(flight.Airline, airlines)}</h3>
-                                <span className="text-xs bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded-md">{flight.FlightNumber}</span>
+
+                                {isInternational && flight.FlightNumber ? (
+                                    <span className="text-xs bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded-md">
+                                        {flight.FlightNumber.split(',').join(', ')}
+                                    </span>
+                                ) : (
+                                    <span className="text-xs bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded-md">
+                                        {flight.FlightNumber}
+                                    </span>
+                                )}
+
+                                {isInternational && (
+                                    <span className="text-xs bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded-md flex items-center">
+                                        <GlobeAsiaAustraliaIcon className="h-3 w-3 mr-1" />
+                                        Quốc tế
+                                    </span>
+                                )}
                             </div>
 
-                            {/* Thời gian bay - hiển thị trên mobile và desktop */}
+                            {/* Flight duration */}
                             <div className="flex items-center mt-1">
                                 <ClockIcon className="h-3.5 w-3.5 mr-1 text-blue-600 flex-shrink-0" />
-                                <span className="text-sm text-gray-700">{formatDuration(flight.DurationFormat, flight.ListSegment)}</span>
+                                <span className="text-sm text-gray-700">
+                                    {formatDuration(flight.TotalDurationFormat || flight.DurationFormat, flight.ListSegment)}
+                                </span>
 
+                                {flight.ListSegment && flight.ListSegment.length > 1 && (
+                                    <span className="ml-2 text-xs text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded flex items-center">
+                                        <ArrowPathRoundedSquareIcon className="h-3 w-3 mr-1" />
+                                        {flight.ListSegment.length - 1} điểm dừng
+                                    </span>
+                                )}
                             </div>
                         </div>
                     </div>
 
-                    {/* Thông tin chi tiết - luôn hiển thị 2 cột trên cả desktop và mobile */}
+                    {/* Additional flight details section */}
                     <div className="w-full md:flex-1 mt-2 md:mt-0">
                         <div className="grid grid-cols-2 gap-x-3 gap-y-1">
                             {/* Cabin info */}
@@ -158,23 +218,11 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                     </span>
                                 </div>
                             )}
-
-                            {/* Thông tin điểm dừng */}
-                            {flight.ListSegment && (
-                                <div className="flex items-start col-span-1">
-                                    <CalendarDaysIcon className="h-3.5 w-3.5 mr-1 text-amber-600 flex-shrink-0 mt-0.5" />
-                                    <span className="text-sm text-gray-700 break-words">
-                                        {flight.ListSegment.length === 1
-                                            ? 'Bay thẳng'
-                                            : `${flight.ListSegment.length - 1} điểm dừng`}
-                                    </span>
-                                </div>
-                            )}
                         </div>
                     </div>
                 </div>
 
-                {/* Flight journey diagram - Cải thiện cho mobile */}
+                {/* Flight journey diagram with international enhancements */}
                 <div className="mb-4 bg-blue-50 p-3 rounded-lg">
                     {/* Phần hiển thị điểm đi và điểm đến */}
                     <div className="flex flex-col sm:flex-row items-stretch">
@@ -185,14 +233,21 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                 <div className="text-xl font-bold text-blue-700">{flight.StartTime}</div>
                                 <div className="text-xs text-gray-500">{flight.StartDate}</div>
                                 <div className="font-medium text-sm mt-1">{getAirportDetails(flight.StartPoint).cityName}</div>
-                                <div className="text-xs text-gray-600">{flight.StartPoint}</div>
+                                <div className="text-xs text-gray-600">
+                                    {flight.StartPoint}
+                                    {isInternational && (
+                                        <span className="ml-1">({getAirportDetails(flight.StartPoint).countryName})</span>
+                                    )}
+                                </div>
                             </div>
 
                             {/* Duration - compact for mobile */}
                             <div className="flex flex-col items-center mx-2">
                                 <div className="bg-white px-2 py-1 rounded-full border border-blue-200 shadow-sm text-blue-700 text-xs flex items-center mb-1">
                                     <ClockIcon className="h-3 w-3 mr-1" />
-                                    <span className="font-medium">{formatDuration(flight.DurationFormat, flight.ListSegment)}</span>
+                                    <span className="font-medium">
+                                        {formatDuration(flight.TotalDurationFormat || flight.DurationFormat, flight.ListSegment)}
+                                    </span>
                                 </div>
 
                                 <div className="text-xs text-gray-600">
@@ -207,11 +262,16 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                 <div className="text-xl font-bold text-blue-700">{flight.EndTime}</div>
                                 <div className="text-xs text-gray-500">{flight.EndDate}</div>
                                 <div className="font-medium text-sm mt-1">{getAirportDetails(flight.EndPoint).cityName}</div>
-                                <div className="text-xs text-gray-600">{flight.EndPoint}</div>
+                                <div className="text-xs text-gray-600">
+                                    {flight.EndPoint}
+                                    {isInternational && (
+                                        <span className="ml-1">({getAirportDetails(flight.EndPoint).countryName})</span>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
-                        {/* Desktop layout */}
+                        {/* Desktop layout with international enhancements */}
                         <div className="hidden sm:flex sm:flex-row sm:items-center sm:justify-between sm:w-full">
                             {/* Origin */}
                             <div className="text-center w-auto">
@@ -222,7 +282,14 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                     return (
                                         <>
                                             <div className="font-medium text-sm">{origin.cityName}</div>
-                                            <div className="text-xs text-gray-600">{origin.airportName}</div>
+                                            <div className="text-xs text-gray-600">
+                                                {origin.airportName}
+                                                {isInternational && (
+                                                    <div className="text-xs text-gray-500 mt-1">
+                                                        {flight.StartPoint} · {origin.countryName}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </>
                                     );
                                 })()}
@@ -234,7 +301,9 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                 <div className="flex justify-center mb-2 gap-1 md:gap-2 items-center">
                                     <div className="bg-white px-3 py-1 rounded-full border border-blue-200 shadow-sm text-blue-700 text-xs flex items-center">
                                         <ClockIcon className="h-3 w-3 mr-1" />
-                                        <span className="font-medium">{formatDuration(flight.DurationFormat, flight.ListSegment)}</span>
+                                        <span className="font-medium">
+                                            {formatDuration(flight.TotalDurationFormat || flight.DurationFormat, flight.ListSegment)}
+                                        </span>
                                     </div>
                                 </div>
 
@@ -254,13 +323,32 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                         <div className="w-2 h-2 bg-blue-600 rounded-full z-10"></div>
                                     </div>
 
-                                    {/* Stop indicators if needed */}
-                                    {flight.ListSegment && flight.ListSegment.length > 1 && (
-                                        <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                                            <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
-                                        </div>
-                                    )}
+                                    {/* Stop indicators with better positioning */}
+                                    {connectingFlights && connectingFlights.map((connection, index) => {
+                                        // Calculate position based on segment count
+                                        const position = ((index + 1) / (flight.ListSegment.length)) * 100;
+                                        return (
+                                            <div
+                                                key={index}
+                                                className="absolute flex flex-col items-center"
+                                                style={{ left: `${position}%` }}
+                                            >
+                                                <div className="w-2 h-2 bg-blue-600 rounded-full z-10"></div>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
+
+                                {/* Connecting flight information */}
+                                {isInternational && connectingFlights && (
+                                    <div className="flex justify-center mt-2 gap-1 flex-wrap">
+                                        {connectingFlights.map((connection, index) => (
+                                            <div key={index} className="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">
+                                                {connection.city} · {connection.duration}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
 
                             {/* Destination */}
@@ -272,7 +360,14 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                     return (
                                         <>
                                             <div className="font-medium text-sm">{destination.cityName}</div>
-                                            <div className="text-xs text-gray-600">{destination.airportName}</div>
+                                            <div className="text-xs text-gray-600">
+                                                {destination.airportName}
+                                                {isInternational && (
+                                                    <div className="text-xs text-gray-500 mt-1">
+                                                        {flight.EndPoint} · {destination.countryName}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </>
                                     );
                                 })()}
@@ -297,36 +392,39 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                 <div className="w-2 h-2 bg-blue-600 rounded-full z-10"></div>
                             </div>
 
-                            {/* Stop indicators if needed */}
-                            {flight.ListSegment && flight.ListSegment.length > 1 && flight.ListSegment.map((_, index) => (
-                                index > 0 && index < flight.ListSegment.length && (
+                            {/* Stop indicators */}
+                            {connectingFlights && connectingFlights.map((connection, index) => {
+                                // Calculate position based on segment count
+                                const position = ((index + 1) / (flight.ListSegment.length)) * 100;
+                                return (
                                     <div
                                         key={index}
-                                        className="absolute top-1/2 transform -translate-y-1/2"
-                                        style={{ left: `${(index / flight.ListSegment.length) * 100}%` }}
+                                        className="absolute flex flex-col items-center"
+                                        style={{ left: `${position}%` }}
                                     >
-                                        <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                                        <div className="w-2 h-2 bg-blue-600 rounded-full z-10"></div>
                                     </div>
-                                )
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
 
-                    {/* Thông tin về chuyến bay - Mobile only */}
-                    {flight.ListSegment && flight.ListSegment.length > 1 && (
-                        <div className="flex items-center justify-center mt-2 pt-2 border-t border-blue-200 text-xs text-gray-600">
-                            <div className="flex items-center">
-                                <CalendarDaysIcon className="h-3 w-3 mr-1 text-blue-600" />
-                                <span>
-                                    {flight.ListSegment.length - 1} điểm dừng
-                                </span>
-                            </div>
+                    {/* Layover information for mobile */}
+                    {isInternational && connectingFlights && connectingFlights.length > 0 && (
+                        <div className="sm:hidden flex flex-wrap justify-center gap-1 mt-2">
+                            {connectingFlights.map((connection, index) => (
+                                <div key={index} className="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full flex items-center">
+                                    <span>{connection.airport}</span>
+                                    <span className="mx-1">·</span>
+                                    <span>{connection.duration}</span>
+                                </div>
+                            ))}
                         </div>
                     )}
                 </div>
 
-                {/* Flight segments - simplified for mobile */}
-                {flight.ListSegment.length > 1 && (
+                {/* Flight segments - enhanced for international flights */}
+                {flight.ListSegment.length > 0 && (
                     <div className="mb-4">
                         <h3 className="font-medium text-sm mb-2 text-gray-800 flex items-center">
                             <CalendarDaysIcon className="h-4 w-4 mr-2 text-blue-600" />
@@ -360,12 +458,12 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                             </div>
                                             <div className="text-xs text-gray-600 flex items-center">
                                                 <ClockIcon className="h-3 w-3 mr-1 text-blue-600" />
-                                                {segment.Duration}
+                                                {segment.Duration || ""}
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Segment body - simplified */}
+                                    {/* Segment body - enhanced */}
                                     <div className="p-2">
                                         <div className="grid grid-cols-2 md:grid-cols-12 gap-2">
                                             <div className="md:col-span-5">
@@ -377,11 +475,20 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                                     const origin = getAirportDetails(segment.StartPoint);
                                                     return (
                                                         <div className="text-xs text-gray-600 mt-0.5">
-                                                            {origin.cityName}
+                                                            {origin.cityName} ({segment.StartPoint})
+                                                            {isInternational && origin.countryName && (
+                                                                <div className="text-xs text-gray-500">{origin.countryName}</div>
+                                                            )}
                                                         </div>
                                                     );
                                                 })()}
                                             </div>
+
+                                            {/* Flight direction arrow for desktop */}
+                                            <div className="hidden md:flex md:col-span-2 items-center justify-center">
+                                                <ArrowLongRightIcon className="h-4 w-4 text-blue-500" />
+                                            </div>
+
                                             <div className="md:col-span-5">
                                                 <div className="text-xs font-medium text-gray-500">Đến</div>
                                                 <div className="font-medium text-xs text-gray-900 mt-1">
@@ -391,7 +498,10 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                                     const destination = getAirportDetails(segment.EndPoint);
                                                     return (
                                                         <div className="text-xs text-gray-600 mt-0.5">
-                                                            {destination.cityName}
+                                                            {destination.cityName} ({segment.EndPoint})
+                                                            {isInternational && destination.countryName && (
+                                                                <div className="text-xs text-gray-500">{destination.countryName}</div>
+                                                            )}
                                                         </div>
                                                     );
                                                 })()}
@@ -412,15 +522,40 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                                     {segment.HandBaggage}
                                                 </div>
                                             )}
+                                            {segment.AllowanceBaggage && (
+                                                <div className="text-xs text-gray-600 flex items-center">
+                                                    <BriefcaseIcon className="h-3 w-3 mr-1 text-blue-600" />
+                                                    {segment.AllowanceBaggage}
+                                                </div>
+                                            )}
+                                            {segment.Plane && (
+                                                <div className="text-xs text-gray-600 flex items-center">
+                                                    <PaperAirplaneIcon className="h-3 w-3 mr-1 text-gray-600" />
+                                                    {getAircraftDetails(segment.Plane).model}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
+                                </div>
+                            ))}
+
+                            {/* Connection information between segments */}
+                            {connectingFlights && connectingFlights.map((connection, index) => (
+                                <div
+                                    key={`connection-${index}`}
+                                    className="flex items-center justify-center py-1 px-3 bg-amber-50 rounded-lg text-xs text-amber-700"
+                                >
+                                    <ArrowPathRoundedSquareIcon className="h-3 w-3 mr-1" />
+                                    <span>
+                                        Quá cảnh tại {getAirportDetails(connection.airport).cityName} ({connection.airport}) · {connection.duration}
+                                    </span>
                                 </div>
                             ))}
                         </div>
                     </div>
                 )}
 
-                {/* Fare details - simplified */}
+                {/* Fare details - same as before */}
                 <div className="mb-4">
                     <h3 className="font-medium text-sm mb-2 text-gray-800 flex items-center">
                         <CurrencyDollarIcon className="h-4 w-4 mr-2 text-blue-600" />
@@ -459,9 +594,10 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                     </div>
                 </div>
             </div>
-
         </div>
-    );    // Render either SlideUpModal for mobile or CenterModal for desktop
+    );
+
+    // Render either SlideUpModal for mobile or CenterModal for desktop
     return isMobileView ? (
         <SlideUpModal
             isOpen={isOpen}

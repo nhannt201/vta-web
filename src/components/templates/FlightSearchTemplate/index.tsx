@@ -1,24 +1,39 @@
 'use client';
 import React, { useState, useEffect, Suspense, useMemo, useCallback, lazy } from 'react';
 import useModalStore from '@/store/useModalStore';
+import { useFlightFilterStore } from '@/store/useFlightFilterStore';
+import { useShallow } from 'zustand/shallow';
+import { applyFilters } from '@/utils/flightFilterUtils';
 
 // Import non-dynamic components
 import ItemCountText from '@/components/atoms/ItemCountText';
 
 // Import skeleton components for fallback
-import SearchFlightSkeleton from './SearchFlightSkeleton';
 import FlightFilterPanelSkeleton from './FlightFilterPanelSkeleton';
 import FlightListSkeleton from './FlightListSkeleton';
 import MobileFlightBottomNav from './MobileFlightBottomNav';
 import EmptyFlightResults from './EmptyFlightResults';
 import { FlightSearchResponse } from '@/types/flight';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
-import { useShallow } from 'zustand/shallow';
+import { getFlightData, getFlightPricesData } from '@/actions/flightActions';
 
-// Lazy load components
-const FlightFilterPanel = lazy(() => import('./FlightFilterPanel'));
-const SearchFlight = lazy(() => import('./SearchFlight'));
-const FlightList = lazy(() => import('./FlightList'));
+// Import components directly instead of using lazy loading to avoid promise issues
+import FlightFilterPanel from './FlightFilterPanel';
+import SearchFlight from './SearchFlight';
+import FlightList from './FlightList';
+
+
+// Type definition for flight search params
+export interface FlightSearchParams {
+    origin: string;
+    destination: string;
+    departureDate: Date;
+    returnDate?: Date;
+    adults: number;
+    children: number;
+    infants: number;
+    tripType: 'oneWay' | 'roundTrip';
+}
 
 // Define flight filter interface
 export interface FlightFilterValues {
@@ -30,46 +45,46 @@ export interface FlightFilterValues {
     stops: number[]; // 0, 1, 2+
 }
 
-// Type definition for flight search params
-export interface FlightSearchParams {
-    origin: string;
-    destination: string;
-    departureDate: Date;
-    returnDate?: Date;
-    passengers: number;
-    tripType: 'oneWay' | 'roundTrip';
-}
-
-// Type definition for date price data
-export interface FlightDatePrice {
-    date: string | null; // in DDMMYYYY format, can be null for invalid dates
-    price: number;
-    priceFormat: string;
-}
-
 // Type definition for FlightSearchTemplate props
 export interface FlightSearchTemplateProps {
-    initialDatePrices?: FlightDatePrice[];
     initialSearchParams?: {
         origin: string;
         destination: string;
         departDate: Date;
+        returnDate?: Date | undefined;
+        adults: number;
+        children: number;
+        infants: number;
+        tripType?: 'oneWay' | 'roundTrip';
     };
-    flightData?: FlightSearchResponse; // Flight data from API
 }
 
 // Main component
 const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
-    initialDatePrices = [],
     initialSearchParams = {
         origin: 'HAN',
         destination: 'SGN',
-        departDate: new Date()
-    },
-    flightData = null
-}) => {
-    const { setButtonsPosition } = useModalStore();    // Get all flights data
+        departDate: new Date(),
+        adults: 1,
+        children: 0,
+        infants: 0,
 
+    }
+}) => {
+    const setButtonsPosition = useModalStore(state => (state.setButtonsPosition));
+
+    // State for fetched data
+    const [flightData, setFlightData] = useState<FlightSearchResponse | null>(null);
+    const [datePrices, setDatePrices] = useState<Array<{
+        date: string | null; // in DDMMYYYY format
+        price: number;
+        priceFormat: string;
+        isReturn?: boolean; // Đánh dấu là giá cho chuyến đi hay chuyến về
+    }>>([]);
+    const [isLoadingFlights, setIsLoadingFlights] = useState(true);
+    const [isLoadingPrices, setIsLoadingPrices] = useState(true);
+
+    // Get all flights data
     const flightsData = useMemo(() => {
         // Use API data if available, otherwise show empty array
         if (flightData && flightData.DomesticDatas) {
@@ -83,41 +98,53 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         }
     }, [flightData]);
 
-    // Calculate price range for filters
-    const minPrice = useMemo(() => {
+    // Get filter state from the filter store
+    const {
+        filters,
+        activeFilterCount,
+        appliedSearchTerm,
+        resetFilters,
+        setFilters,
+    } = useFlightFilterStore(useShallow(state => ({
+        filters: state.filters,
+        maxPrice: state.maxPrice,
+        activeFilterCount: state.activeFilterCount,
+        appliedSearchTerm: state.appliedSearchTerm,
+        resetFilters: state.resetFilters,
+        setFilters: state.setFilters,
+    })));
+
+    // Fix for Maximum update depth exceeded error
+    // Calculate price range for filters - without creating infinite loops
+    useEffect(() => {
+        if (flightsData.length === 0) return;
+
         const prices = flightsData.map(f => f.price ?? f.TotalPrice ?? 0);
-        return prices.length > 0 ? Math.min(...prices) : 0;
-    }, [flightsData]);
+        const min = Math.min(...prices);
+        const max = Math.max(...prices);
 
-    const maxPrice = useMemo(() => {
-        const prices = flightsData.map(f => f.price ?? f.TotalPrice ?? 0);
-        return prices.length > 0 ? Math.max(...prices) : 5000000;
-    }, [flightsData]);    // Get all unique airlines
-    const allAirlines = useMemo(() => {
-        const airlines = flightsData
-            .map(flight => flight.airline || flight.Airline)
-            .filter((airline): airline is string => !!airline);
-        return Array.from(new Set(airlines)).sort();
-    }, [flightsData]);
+        // Store the current price range values to check if we need to update
+        const currentMin = filters.priceRange[0];
+        const currentMax = filters.priceRange[1];
 
-
-    const [filters, setFilters] = useState<FlightFilterValues>({
-        airlines: [],
-        priceRange: [minPrice, maxPrice],
-        departureTime: [],
-        arrivalTime: [],
-        duration: null,
-        stops: []
-    });
+        // Only update if min or max have actually changed
+        if (min !== currentMin || max !== currentMax) {
+            setFilters({
+                ...filters,
+                priceRange: [min, max]
+            });
+        }
+    }, [flightsData]); // Remove filters and setFilters from dependencies
 
     const [searchParams, setSearchParams] = useState<FlightSearchParams>({
         origin: initialSearchParams.origin || '',
         destination: initialSearchParams.destination || '',
         departureDate: initialSearchParams.departDate || new Date(),
-        passengers: 1,
+        adults: initialSearchParams.adults || 1,
+        children: initialSearchParams.children || 0,
+        infants: initialSearchParams.infants || 0,
         tripType: 'oneWay'
     });
-
 
     const {
         setFlightType,
@@ -125,6 +152,7 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         setListAircraft,
         setGeoCodeList,
         setIsMobileView,
+        setStopNums,
         isMobileView
     } = useFlightBookingStore(useShallow(state => ({
         setFlightType: state.setFlightType,
@@ -132,146 +160,65 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         setListAircraft: state.setListAircraft,
         setGeoCodeList: state.setGeoCodeList,
         setIsMobileView: state.setMobileView,
+        setStopNums: state.setStopNums,
         isMobileView: state.isMobileView
     })));
 
-    useEffect(() => {
-        if (flightData) {
-            setFlightType(flightData.FlightType); ``
-            setListAircraft(flightData.ListAircraft); // Pass aircraft data
-            setListAirline(flightData.ListAirline); // Pass airline data
-            setGeoCodeList(flightData.ListGeoCode || []);
-        }
-        setIsMobileView(isMobileView);
-    }, [flightData, setFlightType, setListAirline, setListAircraft, setGeoCodeList, setIsMobileView, isMobileView]);
+    // Fetch flight data and update state
+    const fetchFlightData = useCallback(async () => {
+        try {
+            setIsLoadingFlights(true);
+            const result = await getFlightData(
+                searchParams.origin,
+                searchParams.destination,
+                searchParams.departureDate,
+                searchParams.returnDate,
+                searchParams.adults,
+                searchParams.children, // updated to use searchParams.children
+                searchParams.infants   // updated to use searchParams.infants
+            );
 
+            setFlightData(result);
+
+            if (result) {
+                setFlightType(result.FlightType);
+                setListAircraft(result.ListAircraft || []);
+                setListAirline(result.ListAirline || []);
+                setGeoCodeList(result.ListGeoCode || []);
+                setStopNums(result.StopNums || []);
+            }
+        } catch (error) {
+            console.error('Error fetching flight data:', error);
+        } finally {
+            setIsLoadingFlights(false);
+        }
+    }, [searchParams, setFlightType, setListAircraft, setListAirline, setGeoCodeList, setStopNums]);
+
+    // Fetch date prices data
+    const fetchDatePricesData = useCallback(async () => {
+        try {
+            setIsLoadingPrices(true);
+            const result = await getFlightPricesData(
+                searchParams.origin,
+                searchParams.destination,
+                searchParams.departureDate,
+                searchParams.returnDate
+            );
+            setDatePrices(result);
+        } catch (error) {
+            console.error('Error fetching date prices:', error);
+        } finally {
+            setIsLoadingPrices(false);
+        }
+    }, [searchParams]);
 
     // Performance optimization: prevent layout shifts with initial status
     const [isClient, setIsClient] = useState(false);
 
-    // Calculate active filter count
-    const activeFilterCount = useMemo(() => {
-        let count = 0;
-        if (filters.airlines.length > 0) count++;
-        if (filters.priceRange[0] > minPrice || filters.priceRange[1] < maxPrice) count++;
-        if (filters.departureTime.length > 0) count++;
-        if (filters.arrivalTime.length > 0) count++;
-        if (filters.duration !== null) count++;
-        if (filters.stops.length > 0) count++;
-        return count;
-    }, [filters, minPrice, maxPrice]);    // Filter flights based on current filters and search parameters
+    // Filter flights based on current filters and search parameters
     const filteredFlights = useMemo(() => {
-        return flightsData.filter(flight => {
-            // Airline filter
-            if (filters.airlines.length > 0) {
-                const flightAirline = flight.airline || flight.Airline || '';
-                if (!filters.airlines.includes(flightAirline)) {
-                    return false;
-                }
-            }
-
-            // Price range filter
-            const flightPrice = flight.price ?? flight.TotalPrice ?? 0;
-            if (flightPrice < filters.priceRange[0] || flightPrice > filters.priceRange[1]) {
-                return false;
-            }
-
-            // Departure time filter
-            if (filters.departureTime.length > 0) {
-                // Nếu không có departureTime, chuyển đổi StartTime và StartDate thành Date
-                let departureDate: Date;
-                if (flight.departureTime) {
-                    departureDate = new Date(flight.departureTime);
-                } else if (flight.StartTime && flight.StartDate) {
-                    // Chuyển đổi từ format '19:35' và '13-04-2025' sang Date
-                    const [hours, minutes] = flight.StartTime.split(':').map(Number);
-                    const [day, month, year] = flight.StartDate.split('-').map(Number);
-                    departureDate = new Date(year, month - 1, day, hours, minutes);
-                } else {
-                    // Nếu không có đủ thông tin, mặc định cho qua filter này
-                    return true;
-                }
-
-                const departureHour = departureDate.getHours();
-                const timeRangeMatch = filters.departureTime.some(timeRange => {
-                    if (timeRange === 'morning') return departureHour >= 5 && departureHour < 12;
-                    if (timeRange === 'afternoon') return departureHour >= 12 && departureHour < 18;
-                    if (timeRange === 'evening') return departureHour >= 18 && departureHour < 22;
-                    if (timeRange === 'night') return departureHour >= 22 || departureHour < 5;
-                    return false;
-                });
-                if (!timeRangeMatch) return false;
-            }
-
-            // Arrival time filter
-            if (filters.arrivalTime.length > 0) {
-                // Tương tự như trên, xử lý cho arrivalTime
-                let arrivalDate: Date;
-                if (flight.arrivalTime) {
-                    arrivalDate = new Date(flight.arrivalTime);
-                } else if (flight.EndTime && flight.EndDate) {
-                    const [hours, minutes] = flight.EndTime.split(':').map(Number);
-                    const [day, month, year] = flight.EndDate.split('-').map(Number);
-                    arrivalDate = new Date(year, month - 1, day, hours, minutes);
-                } else {
-                    // Nếu không có đủ thông tin, mặc định cho qua filter này
-                    return true;
-                }
-
-                const arrivalHour = arrivalDate.getHours();
-                const timeRangeMatch = filters.arrivalTime.some(timeRange => {
-                    if (timeRange === 'morning') return arrivalHour >= 5 && arrivalHour < 12;
-                    if (timeRange === 'afternoon') return arrivalHour >= 12 && arrivalHour < 18;
-                    if (timeRange === 'evening') return arrivalHour >= 18 && arrivalHour < 22;
-                    if (timeRange === 'night') return arrivalHour >= 22 || arrivalHour < 5;
-                    return false;
-                });
-                if (!timeRangeMatch) return false;
-            }
-
-            // Duration filter (in minutes)
-            if (filters.duration !== null) {
-                const durationMinutes = flight.durationMinutes ??
-                    // Nếu có Duration (đơn vị thường là phút)
-                    flight.Duration ??
-                    // Hoặc có thể ước tính từ DurationFormat ví dụ "02h 05p"
-                    (flight.DurationFormat ?
-                        parseDurationFormat(flight.DurationFormat) :
-                        120); // Giá trị mặc định nếu không thể xác định
-
-                if (durationMinutes > filters.duration) return false;
-            }
-
-            // Stops filter
-            if (filters.stops.length > 0) {
-                // Xác định số điểm dừng từ dữ liệu chuyến bay
-                const stops = flight.stops ??
-                    // Nếu có ListSegment, số điểm dừng = số segment - 1 (nếu direct thì = 0)
-                    (flight.ListSegment && flight.ListSegment.length > 0 ?
-                        flight.ListSegment.length - 1 :
-                        0);
-
-                if (!filters.stops.includes(stops)) return false;
-            }
-
-            return true;
-        });
+        return applyFilters(flightsData, filters);
     }, [flightsData, filters]);
-
-    // Helper function để parse DurationFormat (e.g., "02h 05p" thành số phút)
-    const parseDurationFormat = (durationStr: string): number => {
-        try {
-            const matches = durationStr.match(/(\d+)h\s*(\d+)p/);
-            if (matches && matches.length >= 3) {
-                const hours = parseInt(matches[1], 10);
-                const minutes = parseInt(matches[2], 10);
-                return hours * 60 + minutes;
-            }
-            return 120; // Default value
-        } catch (error) {
-            return 120; // Default value on error
-        }
-    };
 
     // Check for mobile view - run once on client
     useEffect(() => {
@@ -285,22 +232,35 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         checkScreenSize();
         window.addEventListener('resize', checkScreenSize);
         return () => window.removeEventListener('resize', checkScreenSize);
-    }, [setButtonsPosition]);
+    }, [setButtonsPosition, setIsMobileView]);
 
-    // Handle resetting filters
-    const handleResetFilters = useCallback(() => {
-        setFilters({
-            airlines: [],
-            priceRange: [minPrice, maxPrice],
-            departureTime: [],
-            arrivalTime: [],
-            duration: null,
-            stops: []
-        });
-        setAppliedSearchTerm('');
-    }, [minPrice, maxPrice]);
+    // Reset filters when search parameters change
+    useEffect(() => {
+        resetFilters();
+    }, [searchParams, resetFilters]);
 
+    // Initial data fetching
+    useEffect(() => {
+        fetchFlightData();
+        fetchDatePricesData();
+    }, [fetchFlightData, fetchDatePricesData]);
 
+    // Calculate if we're still loading data
+    const isLoading = isLoadingFlights || isLoadingPrices;
+
+    // Helper function to refresh flight data
+    const handleRefreshFlightData = useCallback(() => {
+        fetchFlightData();
+        fetchDatePricesData();
+    }, [fetchFlightData, fetchDatePricesData]);
+
+    // Get all unique airlines for filtering
+    const allAirlines = useMemo(() => {
+        const airlines = flightsData
+            .map(flight => flight.airline || flight.Airline)
+            .filter((airline): airline is string => !!airline);
+        return Array.from(new Set(airlines)).sort();
+    }, [flightsData]);
 
     return (
         <div className="min-h-screen">
@@ -308,12 +268,10 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                 {/* Only render UI components that depend on client state when we're on client */}
                 {isClient && !isMobileView && (
                     <div className="mb-6 bg-white p-4 rounded-xl shadow-md border border-gray-200">
-                        <Suspense fallback={<SearchFlightSkeleton />}>
-                            <SearchFlight
-                                searchParams={searchParams}
-                                setSearchParams={setSearchParams}
-                            />
-                        </Suspense>
+                        <SearchFlight
+                            searchParams={searchParams}
+                            setSearchParams={setSearchParams}
+                        />
                     </div>
                 )}
 
@@ -321,18 +279,14 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                     {/* Filter sidebar - hidden on mobile */}
                     {isClient && !isMobileView && (
                         <div className="lg:w-1/4 mb-6 lg:mb-0">
-                            <Suspense fallback={<FlightFilterPanelSkeleton />}>
+                            {isLoading ? (
+                                <FlightFilterPanelSkeleton />
+                            ) : (
                                 <FlightFilterPanel
-                                    filters={filters}
-                                    setFilters={setFilters}
                                     allAirlines={allAirlines}
                                     airlines={flightData?.ListAirline || []} // Use real airline data from API
-                                    minPrice={minPrice}
-                                    maxPrice={maxPrice}
-                                    activeFilterCount={activeFilterCount}
-                                    resetFilters={handleResetFilters}
                                 />
-                            </Suspense>
+                            )}
                         </div>
                     )}
 
@@ -342,47 +296,47 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                             <div className="flex justify-between items-center">
                                 <ItemCountText
                                     count={filteredFlights.length}
-                                    searchTerm={""}
+                                    searchTerm={appliedSearchTerm}
                                     activeFilterCount={activeFilterCount}
                                     itemNoun="chuyến bay"
+                                    isLoading={isLoading}
                                 />
+
+
                             </div>
                         </div>
 
                         {isClient ? (
-                            filteredFlights.length > 0 ? (
+                            isLoading ? (
+                                <FlightListSkeleton />
+                            ) : filteredFlights.length > 0 ? (
                                 <Suspense fallback={<FlightListSkeleton />}>
                                     <FlightList
                                         flights={filteredFlights}
-                                        datePrices={initialDatePrices}
-
+                                        datePrices={datePrices}
+                                        onRefresh={handleRefreshFlightData}
                                     />
                                 </Suspense>
                             ) : (
-                                <EmptyFlightResults onClick={handleResetFilters} />
+                                <EmptyFlightResults onClick={resetFilters} />
                             )
                         ) : (
                             <FlightListSkeleton />
                         )}
                     </div>
                 </div>
-            </div>            {/* Mobile Bottom Navigation - only visible on mobile screens */}
+            </div>
+
+            {/* Mobile Bottom Navigation - only visible on mobile screens */}
             {isClient && isMobileView && (
-                <Suspense fallback={<div className="fixed bottom-0 left-0 right-0 h-14 bg-gray-100"></div>}>
-                    <MobileFlightBottomNav
-                        filters={filters}
-                        setFilters={setFilters}
-                        allAirlines={allAirlines}
-                        minPrice={minPrice}
-                        maxPrice={maxPrice}
-                        activeFilterCount={activeFilterCount}
-                        resetFilters={handleResetFilters}
-                        searchParams={searchParams}
-                        setSearchParams={setSearchParams}
-                        airlines={flightData?.ListAirline || []} // Use real airline data from API
-                        listAircraft={flightData?.ListAircraft || []} // Pass aircraft data
-                        geoCodeList={flightData?.ListGeoCode || []} // Pass geocode data
-                    />
+                <Suspense fallback={<div className="fixed bottom-0 left-0 right-0 h-14 bg-gray-100"></div>}>                    <MobileFlightBottomNav
+                    allAirlines={allAirlines}
+                    searchParams={searchParams}
+                    setSearchParams={setSearchParams}
+                    airlines={flightData?.ListAirline || []}
+                    listAircraft={flightData?.ListAircraft || []}
+                    geoCodeList={flightData?.ListGeoCode || []}
+                />
                 </Suspense>
             )}
         </div>

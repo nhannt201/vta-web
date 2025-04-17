@@ -20,7 +20,23 @@ const airlineImageMap: Record<string, string> = {
     'MF': 'xiamen.png',
     'CZ': 'china-southern.png',
     'NH': 'all-nippon.png',
-    // Add more mappings as needed
+    // Additional airlines
+    'UA': 'united.png',
+    'AA': 'american.png',
+    'DL': 'delta.png',
+    'BA': 'british-airways.png',
+    'LH': 'lufthansa.png',
+    'EK': 'emirates.png',
+    'QF': 'qantas.png',
+    'CA': 'air-china.png',
+    'MU': 'china-eastern.png',
+    'AK': 'airasia.png',
+    'FD': 'thai-airasia.png',
+    '3K': 'jetstar-asia.png',
+    'TR': 'scoot.png',
+    'QR': 'qatar.png',
+    'EY': 'etihad.png',
+    'PR': 'philippine.png',
 };
 
 export default airlineImageMap;

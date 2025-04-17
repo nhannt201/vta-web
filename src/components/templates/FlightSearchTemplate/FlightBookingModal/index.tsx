@@ -1,6 +1,5 @@
 'use client';
 import React, { useEffect } from 'react';
-import { FlightContent } from '@/types/flight';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import PassengerInformation from './PassengerInformation';
@@ -10,7 +9,7 @@ import BookingSummary from './BookingSummary';
 import BookingProgress from './BookingProgress';
 import UnifiedFlightPreview from './UnifiedFlightPreview';
 import { BookingSubmission } from './types';
-import { submitBooking } from '@/services/bookingService';
+import { submitBooking } from '@/actions/bookingActions';
 import Button from '@/components/atoms/Button';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
@@ -98,8 +97,6 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
     // Return early if no flight data is available
     if (!departFlight || !isOpen) return null;
-
-
     // Prepare booking data for submission with improved validation and formatting
     const prepareBookingSubmission = (): BookingSubmission => {
         // Transform passengers data based on flight type
@@ -130,6 +127,8 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     {
                         Session: departFlight.Session,
                         FareDataId: departFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
+                        // For international flights, we need to set AutoIssue to true
+                        ...(flightType === 'international' && { AutoIssue: true }),
                         ListFlight: [
                             {
                                 FlightValue: departFlight.FlightValue,

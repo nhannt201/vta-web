@@ -1,7 +1,9 @@
+'use client';
+
 import { create } from 'zustand';
 import { Aircraft, Airline, FlightContent, GeoCode } from '@/types/flight';
 import { BaggageOption, BookingPassenger, ContactInfo, PaymentMethodType } from '@/components/templates/FlightSearchTemplate/FlightBookingModal/types';
-import { fetchBaggageOptions } from '@/services/baggageService';
+import { getBaggageOptions } from '@/actions/baggageActions';
 
 
 interface FlightBookingState {
@@ -39,11 +41,14 @@ interface FlightBookingState {
   listAirline: Airline[];
   listAircraft: Aircraft[];
   geoCodeList: GeoCode[];
+  stopNums: number[]
 
   // Actions
   setListAirline: (listAirline: Airline[] | []) => void;
   setListAircraft: (listAircraft: Aircraft[] | []) => void;
   setGeoCodeList: (geoCodeList: GeoCode[] | []) => void;
+  setStopNums: (stopNums: number[]) => void;
+
   openModal: (flight: FlightContent) => void;
   closeModal: () => void;
   setDepartFlight: (flight: FlightContent | null) => void;
@@ -100,6 +105,7 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
   listAircraft: [],
   listAirline: [],
   geoCodeList: [],
+  stopNums: [0],
 
   // Actions
   openModal: (flight) => {
@@ -309,21 +315,20 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
       returnBaggageOptions: []
     });
   },
-  
-  loadBaggageOptions: async () => {
+    loadBaggageOptions: async () => {
     const { departFlight, returnFlight } = get();
     if (!departFlight) return;
     
     try {
       set({ isLoadingBaggage: true });
       
-      // Fetch baggage options for departure flight
-      const departOptions = await fetchBaggageOptions(departFlight);
+      // Fetch baggage options for departure flight using server action
+      const departOptions = await getBaggageOptions(departFlight);
       set({ baggageOptions: departOptions });
       
       // If there's a return flight, fetch its baggage options too
       if (returnFlight) {
-        const returnOptions = await fetchBaggageOptions(returnFlight);
+        const returnOptions = await getBaggageOptions(returnFlight);
         set({ returnBaggageOptions: returnOptions });
       }
     } catch (error) {
@@ -349,5 +354,8 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
   },
   setGeoCodeList: (geoCodeList: GeoCode[]) => {
     set({ geoCodeList });
-  }
+  },
+  setStopNums: (stopNums: number[]) => {
+    set({ stopNums });
+  },
 }));

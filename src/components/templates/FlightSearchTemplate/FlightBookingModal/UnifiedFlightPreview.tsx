@@ -84,9 +84,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                             {flightTypeTag === "international" ? 'Quốc tế' : 'Nội địa'}
                         </div>
                     </div>
-                </div>
-
-                {/* Flight journey */}
+                </div>                {/* Flight journey */}
                 <div className="flex justify-between items-center my-4">
                     {/* Origin */}
                     <div className="text-center">
@@ -102,7 +100,11 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                     <div className="flex-1 mx-4 my-2 flex flex-col items-center">
                         <div className="bg-white px-3 py-1 rounded-full border border-blue-200 shadow-sm text-blue-700 text-xs flex items-center">
                             <ClockIcon className="h-3 w-3 mr-1" />
-                            <span className="font-medium">{formatDuration(flight.DurationFormat, flight.ListSegment)}</span>
+                            <span className="font-medium">
+                                {flightTypeTag === "international" ?
+                                    formatDuration(flight.TotalDurationFormat || flight.DurationFormat, flight.ListSegment) :
+                                    formatDuration(flight.DurationFormat, flight.ListSegment)}
+                            </span>
                         </div>
 
                         <div className="relative h-6 w-full flex items-center my-1">
@@ -110,21 +112,36 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                             <div className="absolute left-0">
                                 <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
                             </div>
-                            {flight.ListSegment && flight.ListSegment.length > 1 && (
+                            {/* For domestic flights */}
+                            {flightTypeTag === "domestic" && flight.ListSegment && flight.ListSegment.length > 1 && (
                                 <div className="absolute left-1/2 transform -translate-x-1/2">
                                     <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                                 </div>
                             )}
+                            {/* For international flights */}
+                            {flightTypeTag === "international" && flight.ListFlight && flight.ListFlight[0]?.ListSegment &&
+                                flight.ListFlight[0].ListSegment.length > 1 &&
+                                flight.ListFlight[0].ListSegment.map((_, index) => (
+                                    index > 0 && index < flight.ListFlight![0].ListSegment.length && (
+                                        <div
+                                            key={index}
+                                            className="absolute transform -translate-x-1/2"
+                                            style={{ left: `${(index / flight.ListFlight![0].ListSegment.length) * 100}%` }}
+                                        >
+                                            <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                                        </div>
+                                    ))
+                                )}
                             <div className="absolute right-0">
                                 <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
                             </div>
                         </div>
 
                         <div className="text-xs text-gray-500">
-                            {!flight.ListSegment || flight.ListSegment.length === 1
-                                ? 'Bay thẳng'
-                                : `${flight.ListSegment.length - 1} điểm dừng`
-                            }
+                            {flightTypeTag === "domestic" ?
+                                (!flight.ListSegment || flight.ListSegment.length === 1 ? 'Bay thẳng' : `${flight.ListSegment.length - 1} điểm dừng`) :
+                                (flight.ListFlight && flight.ListFlight[0]?.ListSegment && flight.ListFlight[0].ListSegment.length > 1 ?
+                                    `${flight.ListFlight[0].ListSegment.length - 1} điểm dừng` : 'Bay thẳng')}
                         </div>
                     </div>
 

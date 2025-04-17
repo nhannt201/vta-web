@@ -53,9 +53,9 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
     const [selectedOriginAirport, setSelectedOriginAirport] = useState<any>(null);
     const [selectedDestinationAirport, setSelectedDestinationAirport] = useState<any>(null);
     const [passengers, setPassengers] = useState({
-        adults: Math.max(searchParams.passengers || 1, 1),
-        children: 0,
-        infants: 0
+        adults: Math.max(searchParams.adults || 1, 1),
+        children: searchParams.children || 0,
+        infants: searchParams.infants || 0
     });
 
     // Add state for origin/destination swap animation
@@ -148,7 +148,9 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
             destination: destinationCode,
             departureDate: departDate,
             returnDate: tripType === 'roundTrip' ? returnDate : undefined,
-            passengers: passengers.adults + passengers.children + passengers.infants,
+            adults: passengers.adults || 1,
+            children: passengers.children || 0,
+            infants: passengers.infants || 0,
             tripType: tripType === 'roundTrip' ? 'roundTrip' : 'oneWay'
         });
 
@@ -242,7 +244,9 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
                 destination: selectedDestinationAirport?.code || '',
                 departureDate: departDate,
                 returnDate: tripType === 'roundTrip' ? returnDate : undefined,
-                passengers: passengers.adults + passengers.children + passengers.infants,
+                adults: passengers.adults || 1,
+                children: passengers.children || 0,
+                infants: passengers.infants || 0,
                 tripType: tripType === 'roundTrip' ? 'roundTrip' : 'oneWay'
             });
         }
