@@ -18,7 +18,6 @@ const AirportInput: React.FC<AirportInputProps> = ({
   onSelect,
   placeholder,
   label,
-  airports, // Keep but don't use
   selectedAirport,
   filterOutAirport,
   icon,

@@ -19,7 +19,6 @@ export interface AirportInputProps {
   onSelect: (airport: Airport) => void;
   placeholder: string;
   label: string;
-  airports?: any[]; // Keep for backward compatibility but don't use it
   selectedAirport: Airport | null;
   filterOutAirport?: Airport | null;
   icon?: React.ReactNode;

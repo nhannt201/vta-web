@@ -5,7 +5,7 @@ import { Aircraft, Airline, FlightContent, FlightSegment, GeoCode } from "@/type
  * International flights have ListFlight property which contains segments
  */
 export const isInternationalFlight = (flight: FlightContent): boolean => {
-  return !!flight.ListFlight && Array.isArray(flight.ListFlight) && flight.ListFlight.length > 0;
+  return !!flight?.ListFlight && Array.isArray(flight?.ListFlight) && flight?.ListFlight?.length > 0;
 };
 
 /**

@@ -56,6 +56,25 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
         }
     };
 
+    // Get segments to display based on flight type
+    const getFlightSegments = () => {
+        if (flightTypeTag === 'international' && flight.ListFlight &&
+            Array.isArray(flight.ListFlight) && flight.ListFlight.length > 0 &&
+            flight.ListFlight[0]?.ListSegment) {
+            return flight.ListFlight[0].ListSegment;
+        }
+        return flight.ListSegment || [];
+    };
+
+    // Get stop count
+    const getStopCount = () => {
+        const segments = getFlightSegments();
+        return segments.length > 1 ? segments.length - 1 : 0;
+    };
+
+    const segments = getFlightSegments();
+    const stopCount = getStopCount();
+
     return (
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden relative">
             {/* Flight type indicator */}
@@ -84,7 +103,9 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                             {flightTypeTag === "international" ? 'Quốc tế' : 'Nội địa'}
                         </div>
                     </div>
-                </div>                {/* Flight journey */}
+                </div>
+
+                {/* Flight journey */}
                 <div className="flex justify-between items-center my-4">
                     {/* Origin */}
                     <div className="text-center">
@@ -102,8 +123,8 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                             <ClockIcon className="h-3 w-3 mr-1" />
                             <span className="font-medium">
                                 {flightTypeTag === "international" ?
-                                    formatDuration(flight.TotalDurationFormat || flight.DurationFormat, flight.ListSegment) :
-                                    formatDuration(flight.DurationFormat, flight.ListSegment)}
+                                    formatDuration(flight.TotalDurationFormat || flight.DurationFormat, segments) :
+                                    formatDuration(flight.DurationFormat, segments)}
                             </span>
                         </div>
 
@@ -112,36 +133,27 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                             <div className="absolute left-0">
                                 <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
                             </div>
-                            {/* For domestic flights */}
-                            {flightTypeTag === "domestic" && flight.ListSegment && flight.ListSegment.length > 1 && (
-                                <div className="absolute left-1/2 transform -translate-x-1/2">
-                                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                </div>
-                            )}
-                            {/* For international flights */}
-                            {flightTypeTag === "international" && flight.ListFlight && flight.ListFlight[0]?.ListSegment &&
-                                flight.ListFlight[0].ListSegment.length > 1 &&
-                                flight.ListFlight[0].ListSegment.map((_, index) => (
-                                    index > 0 && index < flight.ListFlight![0].ListSegment.length && (
-                                        <div
-                                            key={index}
-                                            className="absolute transform -translate-x-1/2"
-                                            style={{ left: `${(index / flight.ListFlight![0].ListSegment.length) * 100}%` }}
-                                        >
-                                            <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-                                        </div>
-                                    ))
-                                )}
+
+                            {/* Stop indicators */}
+                            {stopCount > 0 && segments.map((_, index) => (
+                                index > 0 && index < segments.length && (
+                                    <div
+                                        key={index}
+                                        className="absolute transform -translate-x-1/2"
+                                        style={{ left: `${(index / segments.length) * 100}%` }}
+                                    >
+                                        <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                                    </div>
+                                )
+                            ))}
+
                             <div className="absolute right-0">
                                 <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
                             </div>
                         </div>
 
                         <div className="text-xs text-gray-500">
-                            {flightTypeTag === "domestic" ?
-                                (!flight.ListSegment || flight.ListSegment.length === 1 ? 'Bay thẳng' : `${flight.ListSegment.length - 1} điểm dừng`) :
-                                (flight.ListFlight && flight.ListFlight[0]?.ListSegment && flight.ListFlight[0].ListSegment.length > 1 ?
-                                    `${flight.ListFlight[0].ListSegment.length - 1} điểm dừng` : 'Bay thẳng')}
+                            {stopCount === 0 ? 'Bay thẳng' : `${stopCount} điểm dừng`}
                         </div>
                     </div>
 
@@ -174,7 +186,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                 </div>
 
                 {/* Baggage info */}
-                {showBaggageInfo && flight.ListSegment && flight.ListSegment.length > 0 && (
+                {showBaggageInfo && segments && segments.length > 0 && (
                     <div className="mt-3 pt-3 border-t border-gray-200 text-sm">
                         <div className="font-medium mb-2 text-gray-700">Thông tin hành lý:</div>
                         <div className="flex flex-col gap-2">
@@ -185,25 +197,25 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                                 </div>
                                 <div>
                                     <span className="font-medium text-gray-600">Hành lý xách tay:</span>{' '}
-                                    <span className="text-gray-700">{flight.ListSegment[0].HandBaggage || 'Tiêu chuẩn'}</span>
+                                    <span className="text-gray-700">{segments[0].HandBaggage || 'Tiêu chuẩn'}</span>
                                 </div>
                             </div>
 
                             {/* Checked baggage - only show if available */}
-                            {flight.ListSegment[0].AllowanceBaggage && flight.ListSegment[0].AllowanceBaggage !== '0kg' && (
+                            {segments[0].AllowanceBaggage && segments[0].AllowanceBaggage !== '0kg' && (
                                 <div className="flex items-start">
                                     <div className="bg-blue-50 p-1.5 rounded-full mr-2">
                                         <PaperAirplaneIcon className="h-4 w-4 text-blue-500 flex-shrink-0 transform rotate-45" />
                                     </div>
                                     <div>
                                         <span className="font-medium text-gray-600">Hành lý ký gửi:</span>{' '}
-                                        <span className="text-gray-700">{flight.ListSegment[0].AllowanceBaggage}</span>
+                                        <span className="text-gray-700">{segments[0].AllowanceBaggage}</span>
                                     </div>
                                 </div>
                             )}
 
                             {/* No checked baggage message */}
-                            {(!flight.ListSegment[0].AllowanceBaggage || flight.ListSegment[0].AllowanceBaggage === '0kg') && (
+                            {(!segments[0].AllowanceBaggage || segments[0].AllowanceBaggage === '0kg') && (
                                 <div className="flex items-start">
                                     <div className="bg-amber-50 p-1.5 rounded-full mr-2">
                                         <XMarkIcon className="h-4 w-4 text-amber-500 flex-shrink-0 transform" />

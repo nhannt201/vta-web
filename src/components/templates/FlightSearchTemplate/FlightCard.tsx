@@ -46,7 +46,9 @@ const FlightCard: React.FC<FlightCardProps> = ({
         setDepartFlight,
         setReturnFlight,
         flightType,
-        stopNums
+        stopNums,
+        initializePassengers,
+        loadBaggageOptions
     } = useFlightBookingStore(useShallow(state => ({
         geoCodeList: state.geoCodeList,
         airlines: state.listAirline,
@@ -55,7 +57,9 @@ const FlightCard: React.FC<FlightCardProps> = ({
         setDepartFlight: state.setDepartFlight,
         setReturnFlight: state.setReturnFlight,
         flightType: state.flightType,
-        stopNums: state.stopNums
+        stopNums: state.stopNums,
+        initializePassengers: state.initializePassengers,
+        loadBaggageOptions: state.loadBaggageOptions
     })));
 
     const isInternational = flightType === 'international';
@@ -360,11 +364,20 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                                 setDepartFlight(flight);
                                                 // For one-way tickets, open modal immediately
                                                 if (!hasValidReturnDate) {
-                                                    setIsBookingModalOpen(true);
+                                                    // Initialize passengers and load baggage options before opening the modal
+                                                    setTimeout(() => {
+                                                        initializePassengers();
+                                                        loadBaggageOptions();
+                                                        setIsBookingModalOpen(true);
+                                                    }, 0);
                                                 }
                                                 // If this is a round-trip and we have both flights, open the modal
                                                 else if (returnFlight) {
-                                                    setIsBookingModalOpen(true);
+                                                    setTimeout(() => {
+                                                        initializePassengers();
+                                                        loadBaggageOptions();
+                                                        setIsBookingModalOpen(true);
+                                                    }, 0);
                                                 }
                                             }
                                         } else {
@@ -375,7 +388,11 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                                 setReturnFlight(flight);
                                                 // If we have a depart flight, open the booking modal
                                                 if (departFlight) {
-                                                    setIsBookingModalOpen(true);
+                                                    setTimeout(() => {
+                                                        initializePassengers();
+                                                        loadBaggageOptions();
+                                                        setIsBookingModalOpen(true);
+                                                    }, 0);
                                                 }
                                             }
                                         }

@@ -23,6 +23,7 @@ import SearchFlight from './SearchFlight';
 import FlightList from './FlightList';
 
 
+
 // Type definition for flight search params
 export interface FlightSearchParams {
     origin: string;

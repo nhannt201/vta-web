@@ -2,6 +2,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import { FlightContent, Airline, Aircraft, GeoCode } from '@/types/flight';
+// Đảm bảo đường dẫn trỏ đến file FlightPreviewModal.tsx đúng vị trí
 import FlightPreviewModal from './FlightPreviewModal';
 import FlightCard from './FlightCard';
 import FlightBookingModal from './FlightBookingModal';

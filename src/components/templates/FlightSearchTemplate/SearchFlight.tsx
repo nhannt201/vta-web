@@ -8,6 +8,7 @@ import { formStyles } from '@/styles/formStyles';
 import AirportInput from '@/components/molecules/SearchForm/AirportInput';
 import PassengersSelect from '@/components/molecules/PassengersSelect';
 import { geocodeData } from '@/components/molecules/SearchForm/AirportInput/data';
+import { Airport } from '@/components/molecules/SearchForm/AirportInput/types';
 import { FlightSearchParams } from './index';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createCompactFlightQuery, parseFlightSearchParams, FlightSearchParams as CompactFlightParams } from '@/utils/flightParamsUtils';
@@ -48,10 +49,10 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
     const [origin, setOrigin] = useState('');
     const [destination, setDestination] = useState('');
     const [departDate, setDepartDate] = useState(searchParams.departureDate || new Date());
-    const [returnDate, setReturnDate] = useState(searchParams.returnDate || new Date());
-    const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-    const [selectedOriginAirport, setSelectedOriginAirport] = useState<any>(null);
-    const [selectedDestinationAirport, setSelectedDestinationAirport] = useState<any>(null);
+    const [returnDate, setReturnDate] = useState(searchParams.returnDate || new Date()); const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+
+    const [selectedOriginAirport, setSelectedOriginAirport] = useState<Airport | null>(null);
+    const [selectedDestinationAirport, setSelectedDestinationAirport] = useState<Airport | null>(null);
     const [passengers, setPassengers] = useState({
         adults: Math.max(searchParams.adults || 1, 1),
         children: searchParams.children || 0,
@@ -156,12 +157,24 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
 
         // Navigate to flight search results with compact query parameters
         router.push(`/ve-may-bay?${queryString}`);
-    };
-
-    // Find airport from code
+    };    // Find airport from code and convert to Airport type
     const findAirport = (code: string) => {
         if (!code) return null;
-        return geocodeData[0].datas[0].dataGeoCode.find(airport => airport.code === code);
+        // Search in all data categories
+        for (const category of geocodeData[0].datas) {
+            // Check in main category
+            const foundInMain = category.dataGeoCode.find(airport => airport.code === code);
+            if (foundInMain) return foundInMain;
+
+            // Check in subcategories
+            if (category.subData) {
+                for (const subCategory of category.subData) {
+                    const foundInSub = subCategory.dataGeoCode.find(airport => airport.code === code);
+                    if (foundInSub) return foundInSub;
+                }
+            }
+        }
+        return null;
     }
 
     // Update values when URL parameters change
@@ -250,9 +263,18 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
                 tripType: tripType === 'roundTrip' ? 'roundTrip' : 'oneWay'
             });
         }
-    }, [urlSearchParams]); // Add urlSearchParams as dependency to react to URL changes
+    }, [urlSearchParams]); // Add urlSearchParams as dependency to react to URL changes    // Convert GeoCodeItem to Airport type
+    const convertToAirport = (airport: any): Airport => {
+        return {
+            code: airport.code,
+            name: airport.cityName,
+            city: airport.cityName,
+            country: airport.countryName,
+            countryCode: airport.countryCode || ''
+        };
+    };
 
-    // Initial setup for default values or first load
+    // Initial setup for default values or first load - Runs immediately after component mounts
     useEffect(() => {
         const urlParams = getUrlParams();
 
@@ -262,14 +284,9 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
             const originAirport = findAirport(originCode);
 
             if (originAirport) {
+                // Set both the display text and the selected airport object
                 setOrigin(`${originAirport.cityName} (${originAirport.code})`);
-                setSelectedOriginAirport({
-                    code: originAirport.code,
-                    name: originAirport.cityName,
-                    city: originAirport.cityName,
-                    country: originAirport.countryName,
-                    countryCode: originAirport.countryCode
-                });
+                setSelectedOriginAirport(convertToAirport(originAirport));
             }
         }
 
@@ -279,16 +296,12 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
             const destAirport = findAirport(destCode);
 
             if (destAirport) {
+                // Set both the display text and the selected airport object
                 setDestination(`${destAirport.cityName} (${destAirport.code})`);
-                setSelectedDestinationAirport({
-                    code: destAirport.code,
-                    name: destAirport.cityName,
-                    city: destAirport.cityName,
-                    country: destAirport.countryName,
-                    countryCode: destAirport.countryCode
-                });
+                setSelectedDestinationAirport(convertToAirport(destAirport));
             }
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []); // Run only on mount
 
     return (
