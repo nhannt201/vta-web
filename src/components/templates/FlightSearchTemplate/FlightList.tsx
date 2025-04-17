@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, Suspense } from 'react';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
-import { FlightContent, Airline, Aircraft, GeoCode } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent, Airline, Aircraft, GeoCode } from '@/types/flight';
 // Đảm bảo đường dẫn trỏ đến file FlightPreviewModal.tsx đúng vị trí
 import FlightPreviewModal from './FlightPreviewModal';
 import FlightCard from './FlightCard';
@@ -40,11 +40,33 @@ const FlightList: React.FC<FlightListProps> = ({
     const hasReturnDate = returnDate && returnDate.trim() !== '';
 
     // Active tab state
-    const [activeTab, setActiveTab] = useState(0);
+    const [activeTab, setActiveTab] = useState(0);    // Helper function to check if a flight is outbound (from origin to destination)
+    const isOutboundFlight = (flight: FlightContent): boolean => {
+        if ('ListFlight' in flight && flight.ListFlight.length > 0) {
+            // International flight - check first flight segment
+            return flight.ListFlight[0].StartPoint === originFromUrl;
+        } else if ('StartPoint' in flight) {
+            // Domestic flight
+            return flight.StartPoint === originFromUrl;
+        }
+        return false;
+    };
+
+    // Helper function to check if a flight is return (from destination to origin)
+    const isReturnFlight = (flight: FlightContent): boolean => {
+        if ('ListFlight' in flight && flight.ListFlight.length > 0) {
+            // International flight - check first flight segment
+            return flight.ListFlight[0].EndPoint === originFromUrl;
+        } else if ('EndPoint' in flight) {
+            // Domestic flight
+            return flight.EndPoint === originFromUrl;
+        }
+        return false;
+    };
 
     // Filter flights for outbound and return
-    const outboundFlights = flights.filter(flight => flight.StartPoint === originFromUrl);
-    const returnFlights = flights.filter(flight => flight.EndPoint === originFromUrl);    // State for the preview modal
+    const outboundFlights = flights.filter(isOutboundFlight);
+    const returnFlights = flights.filter(isReturnFlight);// State for the preview modal
     const [selectedFlight, setSelectedFlight] = useState<FlightContent | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);    // State for booking modal
     const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);

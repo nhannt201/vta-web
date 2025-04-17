@@ -3,7 +3,7 @@ import {
     CalendarDaysIcon,
     ArrowPathRoundedSquareIcon
 } from '@heroicons/react/24/outline';
-import { FlightContent } from '@/types/flight';
+import { FlightContent, InternationalFlightContent } from '@/types/flight';
 import * as flightUtils from '../utils/flightUtils';
 import FlightSegmentPreview from './FlightSegmentPreview';
 
@@ -21,9 +21,16 @@ const InternationalFlightDetails: React.FC<InternationalFlightDetailsProps> = ({
     airlines,
     geoCodeList,
     listAircraft
-}) => {
+}) => {    // Kiểm tra xem flight có phải là chuyến bay quốc tế không
+    if (!flightUtils.isInternationalFlight(flight)) {
+        return <div className="text-sm text-gray-500">Không thể hiển thị dữ liệu chuyến bay nội địa trong component dành cho chuyến bay quốc tế.</div>;
+    }
+
+    // Cast to international flight content
+    const internationalFlight = flight as InternationalFlightContent;
+
     // Check if we have international flight data
-    if (!flight.ListFlight || !flight.ListFlight[0]?.ListSegment) {
+    if (!internationalFlight.ListFlight || !internationalFlight.ListFlight[0]?.ListSegment) {
         return <div className="text-sm text-gray-500">Không có thông tin chuyến bay quốc tế.</div>;
     }
 
@@ -38,7 +45,7 @@ const InternationalFlightDetails: React.FC<InternationalFlightDetailsProps> = ({
             </h3>
 
             <div className="space-y-2">
-                {flight.ListFlight[0].ListSegment.map((segment, index) => (
+                {internationalFlight.ListFlight[0].ListSegment.map((segment, index) => (
                     <FlightSegmentPreview
                         key={index}
                         segment={segment}

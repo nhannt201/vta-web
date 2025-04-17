@@ -3,7 +3,7 @@ import {
     CalendarDaysIcon,
     ArrowPathRoundedSquareIcon
 } from '@heroicons/react/24/outline';
-import { FlightContent } from '@/types/flight';
+import { FlightContent, DomesticFlightContent } from '@/types/flight';
 import * as flightUtils from '../utils/flightUtils';
 import FlightSegmentPreview from './FlightSegmentPreview';
 
@@ -21,20 +21,27 @@ const DomesticFlightDetails: React.FC<DomesticFlightDetailsProps> = ({
     airlines,
     geoCodeList,
     listAircraft
-}) => {
+}) => {    // Kiểm tra xem flight có phải là chuyến bay nội địa không
+    if (flightUtils.isInternationalFlight(flight)) {
+        return <div className="text-sm text-gray-500">Không thể hiển thị dữ liệu chuyến bay quốc tế trong component dành cho chuyến bay nội địa.</div>;
+    }
+
+    // Cast to domestic flight content
+    const domesticFlight = flight as DomesticFlightContent;
+
     // Check if we have domestic flight data
-    if (!flight.ListSegment || flight.ListSegment.length === 0) {
+    if (!domesticFlight.ListSegment || domesticFlight.ListSegment.length === 0) {
         return <div className="text-sm text-gray-500">Không có thông tin chuyến bay nội địa.</div>;
     }
 
     // For domestic flights with multiple segments, we need to calculate connections
     const createConnections = () => {
-        if (flight.ListSegment.length <= 1) return [];
+        if (domesticFlight.ListSegment.length <= 1) return [];
 
         const connections = [];
-        for (let i = 0; i < flight.ListSegment.length - 1; i++) {
-            const currentSegment = flight.ListSegment[i];
-            const nextSegment = flight.ListSegment[i + 1];
+        for (let i = 0; i < domesticFlight.ListSegment.length - 1; i++) {
+            const currentSegment = domesticFlight.ListSegment[i];
+            const nextSegment = domesticFlight.ListSegment[i + 1];
 
             // Convert times to Date objects
             const currentEnd = new Date(`${currentSegment.EndDate.split('-').reverse().join('-')}T${currentSegment.EndTime}:00`);
@@ -67,7 +74,7 @@ const DomesticFlightDetails: React.FC<DomesticFlightDetailsProps> = ({
             </h3>
 
             <div className="space-y-2">
-                {flight.ListSegment.map((segment, index) => (
+                {domesticFlight.ListSegment.map((segment, index) => (
                     <FlightSegmentPreview
                         key={index}
                         segment={segment}

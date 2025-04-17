@@ -1,12 +1,12 @@
 import React from 'react';
-import { FlightContent } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 import {
     BriefcaseIcon,
     ClockIcon,
     PaperAirplaneIcon,
 } from '@heroicons/react/24/outline';
 import { XMarkIcon } from '@heroicons/react/24/solid';
-import { getAirlineName, formatDuration } from '../utils/flightUtils';
+import { getAirlineName, formatDuration, isInternationalFlight } from '../utils/flightUtils';
 import airlineImageMap from '../utils/airlineLogoMap';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
@@ -29,6 +29,9 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
     })));
 
     if (!flight) return null;
+
+    // Kiểm tra loại chuyến bay (international hoặc domestic)
+    const isInter = isInternationalFlight(flight);
 
     // Helper function to get airline logo
     const getAirlineLogo = (airlineCode: string) => {
@@ -56,14 +59,60 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
         }
     };
 
+    // Lấy các thông tin chuyến bay dựa trên loại dữ liệu
+    const getFlightInfo = (): {
+        startPoint: string;
+        endPoint: string;
+        startDate: string;
+        endDate: string;
+        startTime: string;
+        endTime: string;
+        flightNumber: string;
+        airlineCode: string;
+        duration: string;
+    } => {
+        if (isInter) {
+            const interFlight = flight as InternationalFlightContent;
+            const mainFlight = interFlight.ListFlight && interFlight.ListFlight.length > 0 ?
+                interFlight.ListFlight[0] : null;
+
+            return {
+                startPoint: mainFlight?.StartPoint || '',
+                endPoint: mainFlight?.EndPoint || '',
+                startDate: mainFlight?.StartDate || '',
+                endDate: mainFlight?.EndDate || '',
+                startTime: mainFlight?.StartTime || '',
+                endTime: mainFlight?.EndTime || '',
+                flightNumber: mainFlight?.FlightNumber || '',
+                airlineCode: interFlight.PlatingCarrier || (mainFlight?.Airline || ''),
+                duration: interFlight.TotalDurationFormat || ''
+            };
+        } else {
+            const domFlight = flight as DomesticFlightContent;
+
+            return {
+                startPoint: domFlight.StartPoint || '',
+                endPoint: domFlight.EndPoint || '',
+                startDate: domFlight.StartDate || '',
+                endDate: domFlight.EndDate || '',
+                startTime: domFlight.StartTime || '',
+                endTime: domFlight.EndTime || '',
+                flightNumber: domFlight.FlightNumber || '',
+                airlineCode: domFlight.Airline || '',
+                duration: domFlight.DurationFormat || ''
+            };
+        }
+    };
+
     // Get segments to display based on flight type
     const getFlightSegments = () => {
-        if (flightTypeTag === 'international' && flight.ListFlight &&
-            Array.isArray(flight.ListFlight) && flight.ListFlight.length > 0 &&
-            flight.ListFlight[0]?.ListSegment) {
-            return flight.ListFlight[0].ListSegment;
+        if (isInter) {
+            const interFlight = flight as InternationalFlightContent;
+            return interFlight.ListFlight?.[0]?.ListSegment || [];
         }
-        return flight.ListSegment || [];
+
+        const domFlight = flight as DomesticFlightContent;
+        return domFlight.ListSegment || [];
     };
 
     // Get stop count
@@ -74,6 +123,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
 
     const segments = getFlightSegments();
     const stopCount = getStopCount();
+    const flightInfo = getFlightInfo();
 
     return (
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden relative">
@@ -88,19 +138,19 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
             <div className="p-4">
                 {/* Airline info */}
                 <div className="flex items-center mb-3">
-                    {getAirlineLogo(flight.Airline) && (
+                    {getAirlineLogo(flightInfo.airlineCode) && (
                         <img
-                            src={`/images/airlines/${getAirlineLogo(flight.Airline)}`}
-                            alt={getAirlineName(flight.Airline, airlines)}
+                            src={`/images/airlines/${getAirlineLogo(flightInfo.airlineCode)}`}
+                            alt={getAirlineName(flightInfo.airlineCode, airlines)}
                             className="h-6 w-auto mr-2"
                         />
                     )}
                     <div>
                         <div className="font-medium text-sm">
-                            {getAirlineName(flight.Airline, airlines)} {flight.FlightNumber}
+                            {getAirlineName(flightInfo.airlineCode, airlines)} {flightInfo.flightNumber}
                         </div>
                         <div className="text-xs text-gray-500">
-                            {flightTypeTag === "international" ? 'Quốc tế' : 'Nội địa'}
+                            {isInter ? 'Quốc tế' : 'Nội địa'}
                         </div>
                     </div>
                 </div>
@@ -109,12 +159,12 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                 <div className="flex justify-between items-center my-4">
                     {/* Origin */}
                     <div className="text-center">
-                        <div className="text-xl font-bold text-blue-700">{flight.StartTime}</div>
-                        <div className="text-xs text-gray-500">{flight.StartDate}</div>
+                        <div className="text-xl font-bold text-blue-700">{flightInfo.startTime}</div>
+                        <div className="text-xs text-gray-500">{flightInfo.startDate}</div>
                         <div className="font-medium text-sm mt-1">
-                            {getAirportDetails(flight.StartPoint).cityName}
+                            {getAirportDetails(flightInfo.startPoint).cityName}
                         </div>
-                        <div className="text-xs text-gray-600">{flight.StartPoint}</div>
+                        <div className="text-xs text-gray-600">{flightInfo.startPoint}</div>
                     </div>
 
                     {/* Flight path visualization */}
@@ -122,9 +172,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                         <div className="bg-white px-3 py-1 rounded-full border border-blue-200 shadow-sm text-blue-700 text-xs flex items-center">
                             <ClockIcon className="h-3 w-3 mr-1" />
                             <span className="font-medium">
-                                {flightTypeTag === "international" ?
-                                    formatDuration(flight.TotalDurationFormat || flight.DurationFormat, segments) :
-                                    formatDuration(flight.DurationFormat, segments)}
+                                {formatDuration(flightInfo.duration, segments)}
                             </span>
                         </div>
 
@@ -159,12 +207,12 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
 
                     {/* Destination */}
                     <div className="text-center">
-                        <div className="text-xl font-bold text-blue-700">{flight.EndTime}</div>
-                        <div className="text-xs text-gray-500">{flight.EndDate}</div>
+                        <div className="text-xl font-bold text-blue-700">{flightInfo.endTime}</div>
+                        <div className="text-xs text-gray-500">{flightInfo.endDate}</div>
                         <div className="font-medium text-sm mt-1">
-                            {getAirportDetails(flight.EndPoint).cityName}
+                            {getAirportDetails(flightInfo.endPoint).cityName}
                         </div>
-                        <div className="text-xs text-gray-600">{flight.EndPoint}</div>
+                        <div className="text-xs text-gray-600">{flightInfo.endPoint}</div>
                     </div>
                 </div>
 

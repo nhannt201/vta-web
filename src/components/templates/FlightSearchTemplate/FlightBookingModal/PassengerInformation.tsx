@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { FlightContent } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 import { BaggageOption, BookingPassenger } from './types';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import DateInput from '@/components/molecules/DateInput';
@@ -12,7 +12,35 @@ interface PassengerInformationProps {
     flightData?: FlightContent;
 }
 
-const PassengerInformation: React.FC<PassengerInformationProps> = ({ flightData }) => {    // Get state and actions from the store
+const PassengerInformation: React.FC<PassengerInformationProps> = ({ flightData }) => {
+    // Hàm tiện ích để kiểm tra kiểu FlightContent
+    const isInternationalFlight = (flight?: FlightContent): boolean => {
+        return flight ? ('ListFlight' in flight &&
+            Array.isArray((flight as InternationalFlightContent).ListFlight) &&
+            (flight as InternationalFlightContent).ListFlight?.length > 0) : false;
+    };    // Hàm tiện ích để lấy điểm đi/đến từ FlightContent
+    const getFlightPoints = (flight: FlightContent | null | undefined) => {
+        if (!flight) return { startPoint: '', endPoint: '' };
+
+        if (isInternationalFlight(flight)) {
+            const interFlight = flight as InternationalFlightContent;
+            if (interFlight.ListFlight && interFlight.ListFlight.length > 0) {
+                return {
+                    startPoint: interFlight.ListFlight[0].StartPoint || '',
+                    endPoint: interFlight.ListFlight[0].EndPoint || ''
+                };
+            }
+            return { startPoint: '', endPoint: '' };
+        } else {
+            const domFlight = flight as DomesticFlightContent;
+            return {
+                startPoint: domFlight.StartPoint || '',
+                endPoint: domFlight.EndPoint || ''
+            };
+        }
+    };
+
+    // Get state and actions from the store
     const {
         passengers,
         baggageOptions,
@@ -303,33 +331,40 @@ const PassengerInformation: React.FC<PassengerInformationProps> = ({ flightData 
                                                 </div>
                                             </>
                                         )}
-                                    </div>
-
-                                    {/* Baggage options */}
+                                    </div>                                    {/* Baggage options */}
                                     <div className="mt-6">
                                         <h5 className="font-medium text-gray-700 mb-2">
                                             Hành lý
-                                        </h5>                                        {/* Outbound flight baggage */}
-                                        <BaggageSelector
-                                            passenger={passenger}
-                                            leg={0}
-                                            route={`${departFlight?.StartPoint} - ${departFlight?.EndPoint}`}
-                                            baggageOptions={baggageOptions}
-                                            isLoading={isLoadingBaggage}
-                                            onSelect={handleBaggageSelect}
-                                        />
+                                        </h5>
+                                        {/* Outbound flight baggage */}
+                                        {(() => {
+                                            const departPoints = getFlightPoints(departFlight);
+                                            return (
+                                                <BaggageSelector
+                                                    passenger={passenger}
+                                                    leg={0}
+                                                    route={`${departPoints.startPoint} - ${departPoints.endPoint}`}
+                                                    baggageOptions={baggageOptions}
+                                                    isLoading={isLoadingBaggage}
+                                                    onSelect={handleBaggageSelect}
+                                                />
+                                            );
+                                        })()}
 
                                         {/* Return flight baggage */}
-                                        {returnFlight && (
-                                            <BaggageSelector
-                                                passenger={passenger}
-                                                leg={1}
-                                                route={`${returnFlight.StartPoint} - ${returnFlight.EndPoint}`}
-                                                baggageOptions={returnBaggageOptions}
-                                                isLoading={isLoadingBaggage}
-                                                onSelect={handleBaggageSelect}
-                                            />
-                                        )}
+                                        {returnFlight && (() => {
+                                            const returnPoints = getFlightPoints(returnFlight);
+                                            return (
+                                                <BaggageSelector
+                                                    passenger={passenger}
+                                                    leg={1}
+                                                    route={`${returnPoints.startPoint} - ${returnPoints.endPoint}`}
+                                                    baggageOptions={returnBaggageOptions}
+                                                    isLoading={isLoadingBaggage}
+                                                    onSelect={handleBaggageSelect}
+                                                />
+                                            );
+                                        })()}
                                     </div>
                                 </div>
                             ))}

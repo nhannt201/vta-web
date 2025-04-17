@@ -9,21 +9,17 @@ import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import { FlightSearchParams } from './index';
 import FlightFilterPanel from './FlightFilterPanel';
 import SearchFlight from './SearchFlight';
-import { Airline, Aircraft, GeoCode } from '@/types/flight';
+import { Airline } from '@/types/flight';
 import { useFlightFilterStore } from '@/store/useFlightFilterStore';
 import { useShallow } from 'zustand/shallow';
 
 interface MobileFlightBottomNavProps {
-    allAirlines: string[];
     searchParams: FlightSearchParams;
     setSearchParams: React.Dispatch<React.SetStateAction<FlightSearchParams>>;
     airlines: Airline[];
-    listAircraft?: Aircraft[];  // Made optional since it's not used in the component
-    geoCodeList?: GeoCode[];    // Made optional since it's not used in the component
 }
 
 const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
-    allAirlines,
     searchParams,
     setSearchParams,
     airlines
@@ -84,7 +80,6 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
             >
                 <div className="pb-4">
                     <FlightFilterPanel
-                        allAirlines={allAirlines}
                         airlines={airlines}
                         isMobileView={true}
                     />

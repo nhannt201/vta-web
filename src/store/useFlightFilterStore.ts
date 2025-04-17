@@ -8,7 +8,7 @@ import {
   getFlightDuration,
   getFlightAirline
 } from '@/utils/flightFilterUtils';
-import { FlightContent } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 
 interface FlightFilterState {
   // Filter values
@@ -19,6 +19,12 @@ interface FlightFilterState {
   activeFilterCount: number;
   
   // Filtered data
+  filteredDomesticFlights: DomesticFlightContent[];
+  filteredInternationalFlights: InternationalFlightContent[];
+  originalDomesticFlights: DomesticFlightContent[];
+  originalInternationalFlights: InternationalFlightContent[];
+  
+  // Để tương thích ngược với code cũ
   filteredFlights: FlightContent[];
   originalFlights: FlightContent[];
   
@@ -54,18 +60,45 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
   maxPrice: 5000000,
   appliedSearchTerm: '',
   activeFilterCount: 0,
+  
+  // Initialize both types of flight data
+  filteredDomesticFlights: [],
+  filteredInternationalFlights: [],
+  originalDomesticFlights: [],
+  originalInternationalFlights: [],
+  
+  // Backwards compatibility props
   filteredFlights: [],
   originalFlights: [],
   
   // Flight data operations
   setFlights: (flights) => {
-    set({ originalFlights: flights });
-    get().applyFilters();
-  },
-    applyFilters: () => {
-    const { filters, originalFlights } = get();
+    // Phân loại các chuyến bay theo kiểu
+    const domesticFlights: DomesticFlightContent[] = [];
+    const internationalFlights: InternationalFlightContent[] = [];
     
-    const filtered = originalFlights.filter(flight => {
+    flights.forEach(flight => {
+      if ('ListFlight' in flight) {
+        // International flight
+        internationalFlights.push(flight as InternationalFlightContent);
+      } else {
+        // Domestic flight
+        domesticFlights.push(flight as DomesticFlightContent);
+      }
+    });
+    
+    set({ 
+      originalDomesticFlights: domesticFlights,
+      originalInternationalFlights: internationalFlights,
+      originalFlights: flights // Giữ lại cho tương thích ngược
+    });
+    
+    get().applyFilters();
+  },    applyFilters: () => {
+    const { filters, originalDomesticFlights, originalInternationalFlights } = get();
+    
+    // Hàm lọc chung cho cả hai loại chuyến bay
+    const filterFlight = (flight: FlightContent) => {
       // Airline filter
       if (filters.airlines.length > 0) {
         const airline = getFlightAirline(flight);
@@ -81,12 +114,12 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       }
 
       // Departure time filter
-      if (!matchesDepartureTime(flight, filters.departureTime)) {
+      if (filters.departureTime.length > 0 && !matchesDepartureTime(flight, filters.departureTime)) {
         return false;
       }
 
       // Arrival time filter
-      if (!matchesArrivalTime(flight, filters.arrivalTime)) {
+      if (filters.arrivalTime.length > 0 && !matchesArrivalTime(flight, filters.arrivalTime)) {
         return false;
       }
 
@@ -94,7 +127,9 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       if (filters.duration !== null) {
         const duration = getFlightDuration(flight);
         if (duration > filters.duration) return false;
-      }      // Stops filter
+      }
+      
+      // Stops filter
       if (filters.stops.length > 0) {
         const stops = getFlightStops(flight);
         // Check if stops matches any in the filter
@@ -105,9 +140,20 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       }
 
       return true;
+    };
+    
+    // Lọc cho từng loại chuyến bay
+    const filteredDomestic = originalDomesticFlights.filter(filterFlight);
+    const filteredInternational = originalInternationalFlights.filter(filterFlight);
+    
+    // Kết hợp kết quả và cập nhật state
+    const allFilteredFlights = [...filteredDomestic, ...filteredInternational];
+    
+    set({ 
+      filteredDomesticFlights: filteredDomestic,
+      filteredInternationalFlights: filteredInternational,
+      filteredFlights: allFilteredFlights  // Cho tương thích ngược
     });
-
-    set({ filteredFlights: filtered });
   },
   
   // Actions

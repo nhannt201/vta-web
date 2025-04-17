@@ -96,9 +96,17 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     }, [isOpen, departFlight, initializePassengers, loadBaggageOptions]);
 
     // Return early if no flight data is available
-    if (!departFlight || !isOpen) return null;
-    // Prepare booking data for submission with improved validation and formatting
+    if (!departFlight || !isOpen) return null;    // Prepare booking data for submission with improved validation and formatting
     const prepareBookingSubmission = (): BookingSubmission => {
+        // Import từ utils để kiểm tra kiểu FlightContent
+        const isInternationalFlight = (flight: any): boolean => {
+            return flight?.ListFlight && Array.isArray(flight?.ListFlight) && flight?.ListFlight?.length > 0;
+        };
+
+        // Kiểm tra loại chuyến bay dựa trên cấu trúc dữ liệu chứ không chỉ từ flightType
+        const isDepartInter = isInternationalFlight(departFlight);
+        const isReturnInter = returnFlight ? isInternationalFlight(returnFlight) : false;
+
         // Transform passengers data based on flight type
         const transformedPassengers = passengers.map(passenger => {
             // Convert gender to string format as required by API
@@ -107,7 +115,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             // Clone passenger to avoid modifying the original
             const passengerCopy = { ...passenger, Gender: genderStr };
 
-            if (flightType === 'domestic') {
+            if (flightType === 'domestic' || (!isDepartInter && !isReturnInter)) {
                 // For domestic flights, remove passport-related fields
                 const { PassportNumber, Nationality, IssueCountry, PassportExpiry, ...domesticPassenger } = passengerCopy;
                 return domesticPassenger;
@@ -115,6 +123,27 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             // For international flights, keep all fields
             return passengerCopy;
         });
+
+        // Hàm trợ giúp để lấy FlightValue dựa trên kiểu chuyến bay
+        const getFlightValue = (flight: any) => {
+            if (isInternationalFlight(flight)) {
+                // Với chuyến bay quốc tế, cần ghép nối các FlightValue từ ListFlight
+                if (flight.ListFlight && flight.ListFlight.length > 0) {
+                    // Ghép tất cả các chuyến bay thành một chuỗi FlightValue
+                    // Ví dụ: "0565DHANBKK202504172045;586DBKKPNH202504180735"
+                    if (flight.ListFlight[0].ListSegment && flight.ListFlight[0].ListSegment.length > 0) {
+                        return flight.ListFlight[0].ListSegment
+                            .map((seg: any) => seg.FlightNumber + seg.StartPoint + seg.EndPoint +
+                                seg.StartDate.replace(/-/g, '') + seg.StartTime.replace(':', ''))
+                            .join(';');
+                    }
+                }
+                return flight.FlightValue || '';
+            } else {
+                // Với chuyến bay nội địa, sử dụng FlightValue sẵn có
+                return flight.FlightValue || '';
+            }
+        };
 
         const bookingSubmission: BookingSubmission = {
             IsBilling: false,
@@ -127,11 +156,11 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     {
                         Session: departFlight.Session,
                         FareDataId: departFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
-                        // For international flights, we need to set AutoIssue to true
-                        ...(flightType === 'international' && { AutoIssue: true }),
+                        // Set AutoIssue based on actual flight structure
+                        ...(isDepartInter && { AutoIssue: true }),
                         ListFlight: [
                             {
-                                FlightValue: departFlight.FlightValue,
+                                FlightValue: getFlightValue(departFlight),
                                 Leg: 0
                             }
                         ]
@@ -152,13 +181,37 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             bookingSubmission.Booking.ListFareData.push({
                 Session: returnFlight.Session,
                 FareDataId: returnFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
+                // Set AutoIssue based on actual flight structure for return flight
+                ...(isReturnInter && { AutoIssue: true }),
                 ListFlight: [
                     {
-                        FlightValue: returnFlight.FlightValue,
+                        FlightValue: getFlightValue(returnFlight),
                         Leg: 1
                     }
                 ]
             });
+
+            // Lấy thông tin StartPoint/EndPoint dựa vào kiểu chuyến bay
+            const getFlightPoints = (flight: any) => {
+                if (isInternationalFlight(flight)) {
+                    if (flight.ListFlight && flight.ListFlight.length > 0) {
+                        return {
+                            startPoint: flight.ListFlight[0].StartPoint || '',
+                            endPoint: flight.ListFlight[0].EndPoint || ''
+                        };
+                    }
+                    return { startPoint: '', endPoint: '' };
+                } else {
+                    return {
+                        startPoint: flight.StartPoint || '',
+                        endPoint: flight.EndPoint || ''
+                    };
+                }
+            };
+
+            // Lấy StartPoint và EndPoint cho cả hai chuyến bay
+            const departPoints = getFlightPoints(departFlight);
+            const returnPoints = getFlightPoints(returnFlight);
 
             // Ensure all passengers have baggage options for both legs if this is a round-trip
             bookingSubmission.Booking.ListPassenger.forEach((passenger, idx) => {
@@ -166,20 +219,20 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 const baggageForLeg1 = passenger.ListBaggage.find(b => b.Leg === 1);
 
                 // If passenger has baggage for one leg but not the other, add default baggage options
-                if (baggageForLeg0 && !baggageForLeg1 && returnFlight) {
+                if (baggageForLeg0 && !baggageForLeg1) {
                     // Create a new baggage option for leg 1 based on leg 0, but update route
                     const leg1Baggage = {
                         ...baggageForLeg0,
                         Leg: 1,
-                        Route: returnFlight.StartPoint + returnFlight.EndPoint
+                        Route: returnPoints.startPoint + returnPoints.endPoint
                     };
                     passenger.ListBaggage.push(leg1Baggage);
-                } else if (!baggageForLeg0 && baggageForLeg1 && departFlight) {
+                } else if (!baggageForLeg0 && baggageForLeg1) {
                     // Create a new baggage option for leg 0 based on leg 1, but update route
                     const leg0Baggage = {
                         ...baggageForLeg1,
                         Leg: 0,
-                        Route: departFlight.StartPoint + departFlight.EndPoint
+                        Route: departPoints.startPoint + departPoints.endPoint
                     };
                     passenger.ListBaggage.push(leg0Baggage);
                 }

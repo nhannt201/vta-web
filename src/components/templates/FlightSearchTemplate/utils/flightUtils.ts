@@ -1,11 +1,20 @@
-import { Aircraft, Airline, FlightContent, FlightSegment, GeoCode } from "@/types/flight";
+import { 
+  Aircraft, 
+  Airline, 
+  FlightContent, 
+  FlightSegment, 
+  GeoCode, 
+  DomesticFlightContent, 
+  InternationalFlightContent 
+} from "@/types/flight";
 
 /**
  * Helper function to determine if a flight is international based on its structure
  * International flights have ListFlight property which contains segments
  */
 export const isInternationalFlight = (flight: FlightContent): boolean => {
-  return !!flight?.ListFlight && Array.isArray(flight?.ListFlight) && flight?.ListFlight?.length > 0;
+  return 'ListFlight' in flight && Array.isArray((flight as InternationalFlightContent).ListFlight) && 
+    (flight as InternationalFlightContent).ListFlight.length > 0;
 };
 
 /**
@@ -16,17 +25,19 @@ export const getInternationalStopCount = (flight: FlightContent): number => {
     return 0;
   }
 
+  const interFlight = flight as InternationalFlightContent;
+
   // For international flights, calculate total stops from all flights
   let totalStops = 0;
-  flight.ListFlight?.forEach(flightSegment => {
+  interFlight.ListFlight?.forEach(flightSegment => {
     // Each flight's StopNum indicates direct (0) or with stops (>=1)
     totalStops += flightSegment.StopNum || 0;
   });
   
   // If we have multiple flight segments (e.g., HAN->BKK->PNH), 
   // the connections between flights are also considered stops
-  if (flight.ListFlight && flight.ListFlight.length > 1) {
-    totalStops += flight.ListFlight.length - 1;
+  if (interFlight.ListFlight && interFlight.ListFlight.length > 1) {
+    totalStops += interFlight.ListFlight.length - 1;
   }
   
   return totalStops;
@@ -35,7 +46,8 @@ export const getInternationalStopCount = (flight: FlightContent): number => {
 /**
  * Helper function to format time (e.g., "05:45")
  */
-export const formatTime = (timeString: string): string => {
+export const formatTime = (timeString?: string): string => {
+  if (!timeString) return "";
   return timeString;
 };
 
@@ -50,14 +62,17 @@ export const getAirlineName = (flightOrCode: FlightContent | string, airlines: A
 
   if (isInternationalFlight(flightOrCode)) {
     // For international flights, use the PlatingCarrier or the Airline from the first flight
-    const airlineCode = flightOrCode.PlatingCarrier || 
-                        (flightOrCode.ListFlight && flightOrCode.ListFlight[0]?.Airline) ||
+    const interFlight = flightOrCode as InternationalFlightContent;
+    const airlineCode = interFlight.PlatingCarrier || 
+                        (interFlight.ListFlight && interFlight.ListFlight[0]?.Airline) ||
                         '';
     const foundAirline = airlines.find(a => a.Code === airlineCode);
     return foundAirline ? foundAirline.Name : airlineCode;
   }
 
-  const code = flightOrCode.Airline;
+  // For domestic flights
+  const domFlight = flightOrCode as DomesticFlightContent;
+  const code = domFlight.Airline || '';
   const airline = airlines.find(a => a.Code === code);
   return airline ? airline.Name : code;
 };
@@ -71,16 +86,27 @@ export const getLocationName = (flightOrCode: FlightContent | string, geoCodeLis
     return location ? `${location.CityName}` : flightOrCode;
   }
 
+  let airportCode = '';
+
   if (isInternationalFlight(flightOrCode)) {
-    // For international flights, use the appropriate property
-    const airportCode = isEndPoint ? flightOrCode.EndPoint : flightOrCode.StartPoint;
-    const location = geoCodeList.find(g => g.AirportCode === airportCode);
-    return location ? `${location.CityName}` : airportCode || (isEndPoint ? "Unknown Destination" : "Unknown Origin");
+    // For international flights, extract from ListFlight
+    const interFlight = flightOrCode as InternationalFlightContent;
+    
+    if (interFlight.ListFlight && interFlight.ListFlight.length > 0) {
+      if (isEndPoint) {
+        airportCode = interFlight.ListFlight[0].EndPoint || '';
+      } else {
+        airportCode = interFlight.ListFlight[0].StartPoint || '';
+      }
+    }
+  } else {
+    // For domestic flights
+    const domFlight = flightOrCode as DomesticFlightContent;
+    airportCode = isEndPoint ? domFlight.EndPoint : domFlight.StartPoint;
   }
 
-  const airportCode = flightOrCode[isEndPoint ? 'EndPoint' : 'StartPoint'];
   const location = geoCodeList.find(g => g.AirportCode === airportCode);
-  return location ? `${location.CityName}` : airportCode;
+  return location ? `${location.CityName}` : airportCode || (isEndPoint ? "Unknown Destination" : "Unknown Origin");
 };
 
 /**
@@ -116,7 +142,7 @@ export const getAircraftDetails = (planeCode: string, aircraftList: Aircraft[] =
 /**
  * Helper to format duration
  */
-export const formatDuration = (durationFormat: string, flightSegments?: FlightSegment[]): string => {
+export const formatDuration = (durationFormat?: string, flightSegments?: FlightSegment[]): string => {
   // For international flights with TotalDurationFormat
   if (durationFormat && durationFormat !== '0p') {
     return durationFormat;
@@ -161,13 +187,15 @@ export const getAirlineLogo = (flightOrCode: FlightContent | string, airlineImag
   }
  
   if (isInternationalFlight(flightOrCode)) {
-    if (!flightOrCode.ListFlight || !flightOrCode.ListFlight.length) return undefined;
+    const interFlight = flightOrCode as InternationalFlightContent;
+    if (!interFlight.ListFlight || !interFlight.ListFlight.length) return undefined;
     
-    const airlineCode = flightOrCode.ListFlight[0].Airline;
+    const airlineCode = interFlight.ListFlight[0].Airline || '';
     return airlineImageMap[airlineCode] || undefined;
   }
 
-  return airlineImageMap[flightOrCode.Airline] || undefined;
+  const domFlight = flightOrCode as DomesticFlightContent;
+  return airlineImageMap[domFlight.Airline] || undefined;
 };
 
 /**
@@ -203,11 +231,16 @@ export const getConnectingFlights = (flight: FlightContent): Array<{
   waitTime?: string;
 }> | null => {
   // Only process international flights with multiple segments
-  if (!isInternationalFlight(flight) || 
-      !flight.ListFlight || 
-      flight.ListFlight.length === 0 ||
-      !flight.ListFlight[0].ListSegment ||
-      flight.ListFlight[0].ListSegment.length <= 1) {
+  if (!isInternationalFlight(flight)) {
+    return null;
+  }
+
+  const interFlight = flight as InternationalFlightContent;
+  
+  if (!interFlight.ListFlight || 
+      interFlight.ListFlight.length === 0 ||
+      !interFlight.ListFlight[0].ListSegment ||
+      interFlight.ListFlight[0].ListSegment.length <= 1) {
     return null;
   }
   
@@ -218,7 +251,7 @@ export const getConnectingFlights = (flight: FlightContent): Array<{
     waitTime?: string;
   }> = [];
   
-  const segments = flight.ListFlight[0].ListSegment;
+  const segments = interFlight.ListFlight[0].ListSegment;
   
   // Process all segments except the last one for connections
   for (let i = 0; i < segments.length - 1; i++) {
@@ -287,14 +320,16 @@ const parseDateString = (dateString: string): Date => {
  */
 export const getFormattedFlightNumber = (flight: FlightContent): string => {
   if (isInternationalFlight(flight)) {
-    if (!flight.ListFlight || !flight.ListFlight.length) return "";
+    const interFlight = flight as InternationalFlightContent;
+    if (!interFlight.ListFlight || !interFlight.ListFlight.length) return "";
     
     // For international flights, we might have multiple flight numbers
-    const flightNumber = flight.ListFlight[0].FlightNumber;
+    const flightNumber = interFlight.ListFlight[0].FlightNumber;
     return flightNumber ? flightNumber.split(',').join(', ') : "";
   }
   
-  return flight.FlightNumber || "";
+  const domFlight = flight as DomesticFlightContent;
+  return domFlight.FlightNumber || "";
 };
 
 /**
@@ -302,11 +337,13 @@ export const getFormattedFlightNumber = (flight: FlightContent): string => {
  */
 export const getFlightDate = (flight: FlightContent, isEndDate: boolean = false): string => {
   if (isInternationalFlight(flight)) {
-    if (!flight.ListFlight || !flight.ListFlight.length) return "";
-    return isEndDate ? flight.ListFlight[0].EndDate : flight.ListFlight[0].StartDate;
+    const interFlight = flight as InternationalFlightContent;
+    if (!interFlight.ListFlight || !interFlight.ListFlight.length) return "";
+    return isEndDate ? interFlight.ListFlight[0].EndDate : interFlight.ListFlight[0].StartDate;
   }
   
-  return isEndDate ? flight.EndDate : flight.StartDate;
+  const domFlight = flight as DomesticFlightContent;
+  return isEndDate ? domFlight.EndDate : domFlight.StartDate;
 };
 
 /**
@@ -314,11 +351,13 @@ export const getFlightDate = (flight: FlightContent, isEndDate: boolean = false)
  */
 export const getFlightTime = (flight: FlightContent, isEndTime: boolean = false): string => {
   if (isInternationalFlight(flight)) {
-    if (!flight.ListFlight || !flight.ListFlight.length) return "";
-    return isEndTime ? flight.ListFlight[0].EndTime : flight.ListFlight[0].StartTime;
+    const interFlight = flight as InternationalFlightContent;
+    if (!interFlight.ListFlight || !interFlight.ListFlight.length) return "";
+    return isEndTime ? interFlight.ListFlight[0].EndTime : interFlight.ListFlight[0].StartTime;
   }
   
-  return isEndTime ? flight.EndTime : flight.StartTime;
+  const domFlight = flight as DomesticFlightContent;
+  return isEndTime ? domFlight.EndTime : domFlight.StartTime;
 };
 
 /**
@@ -331,7 +370,8 @@ export const getStopCount = (flight: FlightContent): number => {
   }
   
   // For domestic flights, check if ListSegment has connecting flights
-  const segments = flight.ListSegment;
+  const domFlight = flight as DomesticFlightContent;
+  const segments = domFlight.ListSegment;
   return segments && segments.length > 1 ? segments.length - 1 : 0;
 };
 
@@ -340,5 +380,65 @@ export const getStopCount = (flight: FlightContent): number => {
  */
 export const formatTotalPrice = (flight: FlightContent): string => {
   return flight.TotalPriceFormat || `${flight.TotalPrice.toLocaleString()}`;
+};
+
+/**
+ * Get flight segments based on flight type
+ */
+export const getFlightSegments = (flight: FlightContent): FlightSegment[] => {
+  if (isInternationalFlight(flight)) {
+    const interFlight = flight as InternationalFlightContent;
+    return interFlight.ListFlight?.[0]?.ListSegment || [];
+  }
+  
+  const domFlight = flight as DomesticFlightContent;
+  return domFlight.ListSegment || [];
+};
+
+/**
+ * Get flight info object with common properties extracted based on flight type
+ */
+export const getFlightInfo = (flight: FlightContent): {
+  startPoint: string;
+  endPoint: string;
+  startDate: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  flightNumber: string;
+  airlineCode: string;
+  duration: string;
+} => {
+  if (isInternationalFlight(flight)) {
+    const interFlight = flight as InternationalFlightContent;
+    const mainFlight = interFlight.ListFlight && interFlight.ListFlight.length > 0 ? 
+        interFlight.ListFlight[0] : null;
+    
+    return {
+        startPoint: mainFlight?.StartPoint || '',
+        endPoint: mainFlight?.EndPoint || '',
+        startDate: mainFlight?.StartDate || '',
+        endDate: mainFlight?.EndDate || '',
+        startTime: mainFlight?.StartTime || '',
+        endTime: mainFlight?.EndTime || '',
+        flightNumber: mainFlight?.FlightNumber || '',
+        airlineCode: interFlight.PlatingCarrier || (mainFlight?.Airline || ''),
+        duration: interFlight.TotalDurationFormat || ''
+    };
+  } else {
+    const domFlight = flight as DomesticFlightContent;
+    
+    return {
+        startPoint: domFlight.StartPoint || '',
+        endPoint: domFlight.EndPoint || '',
+        startDate: domFlight.StartDate || '',
+        endDate: domFlight.EndDate || '',
+        startTime: domFlight.StartTime || '',
+        endTime: domFlight.EndTime || '',
+        flightNumber: domFlight.FlightNumber || '',
+        airlineCode: domFlight.Airline || '',
+        duration: domFlight.DurationFormat || ''
+    };
+  }
 };
 

@@ -8,14 +8,15 @@ import {
     GlobeAsiaAustraliaIcon,
     ArrowPathIcon
 } from '@heroicons/react/24/outline';
-import { FlightContent, Airline, GeoCode } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent, Airline, GeoCode } from '@/types/flight';
 import airlineImageMap from './utils/airlineLogoMap';
 import {
     formatTime,
     getAirlineName,
     getLocationName,
     formatDuration,
-    getAirlineLogo
+    getAirlineLogo,
+    isInternationalFlight
 } from './utils/flightUtils';
 import FlightBookingModal from './FlightBookingModal';
 import { useSearchParams } from 'next/navigation';
@@ -38,7 +39,9 @@ const FlightCard: React.FC<FlightCardProps> = ({
 
     const urlSearchParams = useSearchParams();
 
-    const { origin: originFromUrl, returnDate: returnDate } = parseFlightSearchParams(urlSearchParams); const {
+    const { origin: originFromUrl, returnDate: returnDate } = parseFlightSearchParams(urlSearchParams);
+
+    const {
         geoCodeList,
         airlines,
         departFlight,
@@ -62,23 +65,65 @@ const FlightCard: React.FC<FlightCardProps> = ({
         loadBaggageOptions: state.loadBaggageOptions
     })));
 
-    const isInternational = flightType === 'international';
+    const isInterFlightType = flightType === 'international';
+
+    // Kiểm tra xem flight có phải là InternationalFlightContent hay không
+    const isInterFlight = isInternationalFlight(flight);
+
+    // Lấy các thông tin chuyến bay dựa trên kiểu dữ liệu
+    const getFlightProperty = (property: string): any => {
+        if (isInterFlight) {
+            const interFlight = flight as InternationalFlightContent;
+            switch (property) {
+                case 'startPoint': return interFlight.ListFlight?.[0]?.StartPoint;
+                case 'endPoint': return interFlight.ListFlight?.[0]?.EndPoint;
+                case 'startDate': return interFlight.ListFlight?.[0]?.StartDate;
+                case 'endDate': return interFlight.ListFlight?.[0]?.EndDate;
+                case 'startTime': return interFlight.ListFlight?.[0]?.StartTime;
+                case 'endTime': return interFlight.ListFlight?.[0]?.EndTime;
+                case 'flightNumber': return interFlight.ListFlight?.[0]?.FlightNumber;
+                case 'duration': return interFlight.TotalDurationFormat;
+                case 'listSegment': return interFlight.ListFlight?.[0]?.ListSegment;
+                case 'id': return interFlight.Id;
+            }
+        } else {
+            const domFlight = flight as DomesticFlightContent;
+            switch (property) {
+                case 'startPoint': return domFlight.StartPoint;
+                case 'endPoint': return domFlight.EndPoint;
+                case 'startDate': return domFlight.StartDate;
+                case 'endDate': return domFlight.EndDate;
+                case 'startTime': return domFlight.StartTime;
+                case 'endTime': return domFlight.EndTime;
+                case 'flightNumber': return domFlight.FlightNumber;
+                case 'duration': return domFlight.DurationFormat;
+                case 'listSegment': return domFlight.ListSegment;
+                case 'id': return domFlight.Id;
+            }
+        }
+        return '';
+    };
 
     // Calculate stop count based on flight type
-    const stopCount = isInternational ?
-        (flight.ListFlight?.[0]?.StopNum || 0) :
-        (flight.ListSegment?.length > 1 ? flight.ListSegment.length - 1 : 0);
+    const stopCount = isInterFlight
+        ? (flight as InternationalFlightContent).ListFlight?.[0]?.StopNum || 0
+        : ((flight as DomesticFlightContent).ListSegment?.length > 1 ? (flight as DomesticFlightContent).ListSegment.length - 1 : 0);
+
     // Kiểm tra returnDate có giá trị hợp lệ không (không rỗng)
     const hasValidReturnDate = returnDate && returnDate.trim() !== '';
-    const isOutbound = flight.StartPoint === originFromUrl;
+
+    // Kiểm tra xem đây là chuyến đi hay về dựa trên điểm khởi hành
+    const isOutbound = getFlightProperty('startPoint') === originFromUrl;
     const showMark = hasValidReturnDate; // Chỉ hiển thị mark khi có returnDate hợp lệ
 
     // Check if this flight is selected as depart or return flight
     const isSelected = isOutbound
-        ? departFlight?.Id === flight.Id
-        : returnFlight?.Id === flight.Id;
+        ? departFlight?.Id === getFlightProperty('id')
+        : returnFlight?.Id === getFlightProperty('id');
 
-    const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false); return (
+    const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
+
+    return (
         <>
             <div className={`bg-white rounded-xl p-5 shadow-md border ${isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200'} hover:shadow-lg transition-shadow duration-300 relative overflow-hidden`}>
                 {/* Flight Type Badge - Chỉ hiển thị khi có returnDate hợp lệ */}
@@ -91,7 +136,7 @@ const FlightCard: React.FC<FlightCardProps> = ({
                 )}
 
                 {/* International Flight Badge */}
-                {isInternational && (
+                {isInterFlight && (
                     <div className="absolute top-0 right-0">
                         <div className="px-3 py-1 bg-purple-600 text-white text-xs font-medium rounded-bl-lg flex items-center">
                             <GlobeAsiaAustraliaIcon className="h-3 w-3 mr-1" />
@@ -118,9 +163,9 @@ const FlightCard: React.FC<FlightCardProps> = ({
                         </div>
                         <div className="flex flex-col md:items-center">
                             <div className="font-medium text-base md:text-center">{getAirlineName(flight, airlines)}</div>
-                            {isInternational && flight.FlightNumber && (
+                            {isInterFlight && getFlightProperty('flightNumber') && (
                                 <div className="text-xs text-gray-500 md:text-center">
-                                    {flight.FlightNumber.split(',').join(', ')}
+                                    {getFlightProperty('flightNumber').split(',').join(', ')}
                                 </div>
                             )}
                         </div>
@@ -134,16 +179,16 @@ const FlightCard: React.FC<FlightCardProps> = ({
                             <div className="text-center">
                                 <div className="font-medium text-sm mt-1">
                                     {getLocationName(flight, geoCodeList)}
-                                    {isInternational && (
+                                    {isInterFlight && (
                                         <div className="text-xs text-gray-500 font-normal mt-0.5">
-                                            {flight.StartPoint}
+                                            {getFlightProperty('startPoint')}
                                         </div>
                                     )}
                                 </div>
                                 <div className="text-2xl font-bold text-blue-700">
-                                    {formatTime(flight.StartTime)}
+                                    {formatTime(getFlightProperty('startTime'))}
                                 </div>
-                                <div className="text-xs text-gray-500">{flight.StartDate}</div>
+                                <div className="text-xs text-gray-500">{getFlightProperty('startDate')}</div>
                             </div>
 
                             {/* Flight path visualization */}
@@ -153,7 +198,7 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                     <div className="bg-white px-3 py-1 rounded-full border border-blue-200 shadow-sm text-blue-700 text-xs flex items-center whitespace-nowrap min-w-0">
                                         <ClockIcon className="h-3 w-3 mr-1 flex-shrink-0" />
                                         <span className="font-medium truncate">
-                                            {formatDuration(flight.TotalDurationFormat || flight.DurationFormat, flight.ListSegment)}
+                                            {formatDuration(getFlightProperty('duration'), getFlightProperty('listSegment'))}
                                         </span>
                                     </div>
                                 </div>
@@ -172,14 +217,16 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                     {/* End endpoint */}
                                     <div className="absolute right-0 flex flex-col items-center">
                                         <div className="w-2 h-2 bg-blue-600 rounded-full z-10"></div>
-                                    </div>                                    {/* Stop indicators */}
+                                    </div>
+
+                                    {/* Stop indicators */}
                                     {stopCount > 0 && (
-                                        isInternational && flight.ListFlight && flight.ListFlight[0]?.ListSegment ?
+                                        isInterFlight && (flight as InternationalFlightContent).ListFlight && (flight as InternationalFlightContent).ListFlight[0]?.ListSegment ?
                                             // For international flights, show stops based on segments
-                                            flight.ListFlight[0].ListSegment.slice(0, -1).map((segment, i) => (
+                                            (flight as InternationalFlightContent).ListFlight[0].ListSegment.slice(0, -1).map((segment, i) => (
                                                 <div
                                                     className="absolute flex flex-col items-center"
-                                                    style={{ left: `${((i + 1) / flight.ListFlight![0].ListSegment.length) * 100}%` }}
+                                                    style={{ left: `${((i + 1) / (flight as InternationalFlightContent).ListFlight![0].ListSegment.length) * 100}%` }}
                                                     key={i}
                                                 >
                                                     <div className="w-2 h-2 bg-amber-500 rounded-full z-10"></div>
@@ -202,7 +249,7 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                 <div className="flex justify-center mt-2">
                                     {stopCount === 0 ? (
                                         <div className="text-xs text-gray-600">Bay thẳng</div>
-                                    ) : isInternational ? (
+                                    ) : isInterFlight ? (
                                         <div className="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full flex items-center">
                                             <ArrowPathIcon className="h-3 w-3 mr-1" />
                                             {stopCount} điểm dừng
@@ -213,31 +260,33 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                 </div>
 
                                 {/* Layover information - only for international flights */}
-                                {/* {isInternational && layoverInfo && layoverInfo.length > 0 && (
-                                    <div className="flex justify-center mt-1 gap-2 flex-wrap">
-                                        {layoverInfo.map((layover, i) => (
-                                            <div key={i} className="text-xs text-gray-600 bg-gray-50 px-1.5 py-0.5 rounded">
-                                                {getLocationName(layover.location, geoCodeList)} · {layover.duration}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )} */}
+                                {isInterFlight && (flight as InternationalFlightContent).ListFlight &&
+                                    (flight as InternationalFlightContent).ListFlight[0]?.ListSegment &&
+                                    (flight as InternationalFlightContent).ListFlight[0].ListSegment.length > 1 && (
+                                        <div className="flex justify-center mt-1 gap-2 flex-wrap">
+                                            {(flight as InternationalFlightContent).ListFlight[0].ListSegment.slice(0, -1).map((segment, idx) => (
+                                                <div key={idx} className="text-xs text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                                                    {segment.EndPoint} · {segment.Duration}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                             </div>
 
                             {/* Arrival */}
                             <div className="text-center">
                                 <div className="font-medium text-sm mt-1">
                                     {getLocationName(flight, geoCodeList, true)}
-                                    {isInternational && (
+                                    {isInterFlight && (
                                         <div className="text-xs text-gray-500 font-normal mt-0.5">
-                                            {flight.EndPoint}
+                                            {getFlightProperty('endPoint')}
                                         </div>
                                     )}
                                 </div>
                                 <div className="text-2xl font-bold text-blue-700">
-                                    {formatTime(flight.EndTime)}
+                                    {formatTime(getFlightProperty('endTime'))}
                                 </div>
-                                <div className="text-xs text-gray-500">{flight.EndDate}</div>
+                                <div className="text-xs text-gray-500">{getFlightProperty('endDate')}</div>
                             </div>
                         </div>
 
@@ -250,15 +299,15 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                     <div className="text-sm font-medium text-gray-700 break-words hyphens-auto">
                                         {getLocationName(flight, geoCodeList, false)}
                                     </div>
-                                    {isInternational && (
+                                    {isInterFlight && (
                                         <div className="text-xs text-gray-500 mb-1">
-                                            {flight.StartPoint}
+                                            {getFlightProperty('startPoint')}
                                         </div>
                                     )}
                                     <div className="text-xl font-bold text-gray-800">
-                                        {formatTime(flight.StartTime)}
+                                        {formatTime(getFlightProperty('startTime'))}
                                     </div>
-                                    <div className="text-xs text-gray-500">{flight.StartDate}</div>
+                                    <div className="text-xs text-gray-500">{getFlightProperty('startDate')}</div>
                                 </div>
 
                                 <div className="flex flex-col items-center justify-center">
@@ -270,15 +319,15 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                     <div className="text-sm font-medium text-gray-700 break-words hyphens-auto">
                                         {getLocationName(flight, geoCodeList, true)}
                                     </div>
-                                    {isInternational && (
+                                    {isInterFlight && (
                                         <div className="text-xs text-gray-500 mb-1">
-                                            {flight.EndPoint}
+                                            {getFlightProperty('endPoint')}
                                         </div>
                                     )}
                                     <div className="text-xl font-bold text-gray-800">
-                                        {formatTime(flight.EndTime)}
+                                        {formatTime(getFlightProperty('endTime'))}
                                     </div>
-                                    <div className="text-xs text-gray-500">{flight.EndDate}</div>
+                                    <div className="text-xs text-gray-500">{getFlightProperty('endDate')}</div>
                                 </div>
                             </div>
 
@@ -309,30 +358,31 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                 </div>
 
                                 {/* Flight type badge */}
-                                <div className="flex justify-center mt-1">                                {stopCount === 0 ? (
-                                    <div className="text-xs bg-gray-100 text-gray-700 font-medium px-2 py-0.5 rounded-full flex items-center">
-                                        Bay thẳng
-                                    </div>
-                                ) : (
-                                    <div className="text-xs bg-amber-50 text-amber-700 font-medium px-2 py-0.5 rounded-full flex items-center">
-                                        <span className="w-2 h-2 bg-amber-500 rounded-full mr-1"></span>
-                                        {stopCount} điểm dừng ({formatDuration(flight.TotalDurationFormat || flight.DurationFormat, flight.ListSegment)})
-                                    </div>
-                                )}
+                                <div className="flex justify-center mt-1">
+                                    {stopCount === 0 ? (
+                                        <div className="text-xs bg-gray-100 text-gray-700 font-medium px-2 py-0.5 rounded-full flex items-center">
+                                            Bay thẳng
+                                        </div>
+                                    ) : (
+                                        <div className="text-xs bg-amber-50 text-amber-700 font-medium px-2 py-0.5 rounded-full flex items-center">
+                                            <span className="w-2 h-2 bg-amber-500 rounded-full mr-1"></span>
+                                            {stopCount} điểm dừng ({formatDuration(getFlightProperty('duration'), getFlightProperty('listSegment'))})
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* Layover information - only for international flights mobile view */}
-                                {isInternational && (
-                                    <div className="flex justify-center mt-1 gap-1 flex-wrap">
-                                        {flight.ListFlight && flight.ListFlight[0]?.ListSegment && flight.ListFlight[0].ListSegment.length > 1 && (
-                                            flight.ListFlight[0].ListSegment.slice(0, -1).map((segment, idx) => (
+                                {isInterFlight && (flight as InternationalFlightContent).ListFlight &&
+                                    (flight as InternationalFlightContent).ListFlight[0]?.ListSegment &&
+                                    (flight as InternationalFlightContent).ListFlight[0].ListSegment.length > 1 && (
+                                        <div className="flex justify-center mt-1 gap-1 flex-wrap">
+                                            {(flight as InternationalFlightContent).ListFlight[0].ListSegment.slice(0, -1).map((segment, idx) => (
                                                 <div key={idx} className="text-xs text-gray-600 bg-gray-50 px-1.5 py-0.5 rounded text-center">
                                                     {segment.EndPoint} · {segment.Duration}
                                                 </div>
-                                            ))
-                                        )}
-                                    </div>
-                                )}
+                                            ))}
+                                        </div>
+                                    )}
                             </div>
                         </div>
                     </div>
@@ -354,7 +404,9 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                     className="cursor-pointer bg-white text-blue-600 border border-blue-600 py-1.5 md:py-2 px-3 rounded-lg hover:bg-blue-50 text-xs md:text-sm font-medium flex-1 xs:flex-none"
                                 >
                                     Xem chi tiết
-                                </button>                                <button
+                                </button>
+
+                                <button
                                     onClick={() => {
                                         if (isOutbound) {
                                             // Toggle selection for outbound flight
@@ -413,15 +465,15 @@ const FlightCard: React.FC<FlightCardProps> = ({
                         </div>
                     </div>
                 </div>
-            </div>            {/* Flight Booking Modal - Only for one-way flights */}
-            {!hasValidReturnDate && (
-                <FlightBookingModal
-                    isOpen={isBookingModalOpen}
-                    onClose={() => {
-                        setIsBookingModalOpen(false);
-                    }}
-                />
-            )}
+            </div>
+
+            {/* Flight Booking Modal - mở cho cả chuyến bay một chiều và khứ hồi */}
+            <FlightBookingModal
+                isOpen={isBookingModalOpen}
+                onClose={() => {
+                    setIsBookingModalOpen(false);
+                }}
+            />
         </>
     );
 };

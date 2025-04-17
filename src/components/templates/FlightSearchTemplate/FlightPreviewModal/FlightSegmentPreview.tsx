@@ -36,6 +36,16 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
         return flightUtils.getAircraftDetails(planeCode, listAircraft);
     };
 
+    // Ensure segment exists and has required properties
+    if (!segment) {
+        return <div className="text-xs text-gray-500 p-2">Không có thông tin chuyến bay</div>;
+    }
+
+    // Đảm bảo thông tin segment có đầy đủ dữ liệu cần thiết
+    if (!segment.StartPoint || !segment.EndPoint || !segment.StartTime || !segment.EndTime) {
+        return <div className="text-xs text-gray-500 p-2">Thông tin chuyến bay không đầy đủ</div>;
+    }
+
     return (
         <div className="border border-gray-200 rounded-lg overflow-hidden">
             {/* Segment header */}

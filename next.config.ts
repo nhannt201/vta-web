@@ -31,6 +31,11 @@ const nextConfig: NextConfig = {
         hostname: 'commondatastorage.googleapis.com',
         pathname: '/**',
       },
+       {
+        protocol: 'https',
+        hostname: 'plugin.datacom.vn',
+        pathname: '/**',
+      },
     ],
   },
   distDir: isProd ? '.next-prod' : '.next-dev',

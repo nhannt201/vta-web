@@ -3,23 +3,26 @@ import React, { useMemo } from 'react';
 import FilterSection from '@/components/atoms/FilterSection';
 import TagFilterGroupObject from '@/components/atoms/TagFilterGroup/TagFilterGroupObject';
 import PriceRangeSlider from '@/components/atoms/PriceRangeSlider';
-import { Airline } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent, Airline } from '@/types/flight';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { useFlightFilterStore } from '@/store/useFlightFilterStore';
 import { useShallow } from 'zustand/shallow';
 import { getAirlineName } from './utils/flightUtils';
 
 interface FlightFilterPanelProps {
-    allAirlines: string[];  // Airline codes used for filtering
     airlines: Airline[];    // Full airline info for displaying names
     isMobileView?: boolean;
 }
 
 const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
-    allAirlines,
     airlines = [],
     isMobileView = false
 }) => {
+    // Tạo danh sách mã hãng bay từ thông tin airlines
+    const allAirlines = useMemo(() => {
+        const airlineCodes = airlines.map(airline => airline.Code).filter(Boolean);
+        return Array.from(new Set(airlineCodes)).sort();
+    }, [airlines]);
     // Get filter state and actions from the store
     const {
         filters,

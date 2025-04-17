@@ -75,7 +75,7 @@ export const useBaggageOptions = (flight: FlightContent | null, enabled: boolean
   return useQuery({
     queryKey: ['baggage', flight?.Session, flight?.FareDataId, 
       // Nếu là chuyến bay quốc tế, sử dụng FlightValue của chuyến bay đầu tiên
-      'ListFlight' in flight ? flight?.ListFlight[0]?.FlightValue : flight?.FlightValue],
+      flight ? ('ListFlight' in flight ? flight.ListFlight[0]?.FlightValue : flight.FlightValue) : undefined],
     queryFn: () => {
       if (!flight) {
         return Promise.resolve([]);
