@@ -16,7 +16,7 @@ import {
 
 interface InternationalFlightListProps {
     flights: InternationalFlightContent[];
-    onSelect: (flight: Flight, parentFlight: InternationalFlightContent) => void;
+    onSelect: (parentFlight: InternationalFlightContent) => void;
     airlines: Airline[];
     geoCodeList: GeoCode[];
     isReturnList?: boolean;

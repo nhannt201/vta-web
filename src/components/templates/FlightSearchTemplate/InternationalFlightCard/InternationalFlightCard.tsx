@@ -32,7 +32,7 @@ import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 interface FlightCardProps {
     flightItem: Flight; // Flight item hiện tại
     parentFlight: InternationalFlightContent; // InternationalFlightContent gốc chứa thông tin giá cả
-    onSelect?: (flight: Flight, parentFlight: InternationalFlightContent) => void;
+    onSelect?: (parentFlight: InternationalFlightContent) => void;
     isSelected?: boolean;
     showJourneyType?: boolean;
     airlines: Airline[];
@@ -383,7 +383,7 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
                             {/* Nút Chọn */}
                             {onSelect && (
                                 <button
-                                    onClick={() => onSelect(flightItem, parentFlight)}
+                                    onClick={() => onSelect(parentFlight)}
                                     className="cursor-pointer py-1.5 md:py-2 px-4 rounded-lg text-xs md:text-sm font-medium flex-1 xs:flex-none transition-colors duration-200 bg-blue-600 hover:bg-blue-700 text-white w-full"
                                 >
                                     {isSelected ? 'Đã chọn' : 'Chọn'}

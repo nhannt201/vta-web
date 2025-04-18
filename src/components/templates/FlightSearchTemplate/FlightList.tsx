@@ -4,7 +4,7 @@ import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
 
-import { DomesticFlightContent, InternationalFlightContent, FlightContent } from '@/types/flight';
+import { DomesticFlightContent, InternationalFlightContent, FlightContent, Flight } from '@/types/flight';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/react/shallow';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
@@ -57,13 +57,15 @@ const FlightList: React.FC<FlightListProps> = ({
         airlines,
         setDepartFlight,
         setReturnFlight,
-        flightType
+        flightType,
+        setFlightType
     } = useFlightBookingStore(useShallow(state => ({
         geoCodeList: state.geoCodeList,
         airlines: state.listAirline,
         setDepartFlight: state.setDepartFlight,
         setReturnFlight: state.setReturnFlight,
         flightType: state.flightType,
+        setFlightType: state.setFlightType
     })));
 
     // Open the flight preview modal
@@ -121,6 +123,61 @@ const FlightList: React.FC<FlightListProps> = ({
             }, 0);
         }
     };
+
+    // New handler specifically for international flights
+    // const handleInternationalFlightSelect = (flight: Flight, parentFlight: InternationalFlightContent) => {
+    //     setFlightType('international')
+
+    //     // Create a deep copy to prevent mutation issues
+    //     const flightCopy = JSON.parse(JSON.stringify(parentFlight));
+
+    //     if (hasReturnDate) {
+    //         if (activeTab === 0) {
+    //             // Selected outbound flight
+    //             setDepartFlight(flightCopy);
+    //             // Set flight type to international
+    //             useFlightBookingStore.getState().setFlightType('international');
+    //             // Automatically switch to the return tab
+    //             setActiveTab(1);
+    //         } else {
+    //             // Selected return flight
+    //             setReturnFlight(flightCopy);
+    //             // Set flight type to international
+    //             useFlightBookingStore.getState().setFlightType('international');
+
+    //             // Initialize passengers and load baggage options before opening the modal
+    //             setTimeout(() => {
+    //                 initializePassengers();
+    //                 loadBaggageOptions();
+
+    //                 // Verify passengers were created
+    //                 const passengerCount = useFlightBookingStore.getState().passengers.length;
+    //                 console.log(`Passenger count before opening modal: ${passengerCount}`);
+
+    //                 // Open the booking modal with both flights
+    //                 setIsBookingModalOpen(true);
+    //             }, 0);
+    //         }
+    //     } else {
+    //         // For one-way trips
+    //         setDepartFlight(flightCopy);
+    //         // Set flight type to international
+    //         useFlightBookingStore.getState().setFlightType('international');
+
+    //         // Initialize passengers and load baggage options before opening the modal
+    //         setTimeout(() => {
+    //             initializePassengers();
+    //             loadBaggageOptions();
+
+    //             // Verify passengers were created
+    //             const passengerCount = useFlightBookingStore.getState().passengers.length;
+    //             console.log(`Passenger count before opening modal: ${passengerCount}`);
+
+    //             // Open booking modal with the selected flight
+    //             setIsBookingModalOpen(true);
+    //         }, 0);
+    //     }
+    // };
 
     // Get current date from tab
     const currentDate = activeTab === 0 || !hasReturnDate
@@ -194,7 +251,6 @@ const FlightList: React.FC<FlightListProps> = ({
                             <InternationalFlightList
                                 flights={internationalFlights}
                                 onSelect={handleFlightSelect}
-                                onQuickView={handleQuickView}
                                 airlines={airlines}
                                 geoCodeList={geoCodeList}
                                 isReturnList={activeTab === 1}
@@ -217,7 +273,7 @@ const FlightList: React.FC<FlightListProps> = ({
                     {flightType === 'international' ? (
                         <InternationalFlightList
                             flights={internationalFlights}
-                            onSelect={handleFlightSelect}
+                            onSelect={handleFlightSelect}  // Use the international handler here
                             airlines={airlines}
                             geoCodeList={geoCodeList}
                         />

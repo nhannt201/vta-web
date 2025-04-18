@@ -12,9 +12,6 @@ import {
     ClockIcon,
     ArrowLongRightIcon,
     ArrowPathIcon,
-    ChevronDownIcon,
-    ChevronUpIcon,
-    ArrowPathRoundedSquareIcon
 } from '@heroicons/react/24/outline';
 
 interface DomesticFlightCardProps {
@@ -36,7 +33,6 @@ const DomesticFlightCard: React.FC<DomesticFlightCardProps> = ({
     airlines,
     geoCodeList
 }) => {
-    const [expandedSegments, setExpandedSegments] = useState(false);
     const urlSearchParams = useSearchParams();
     const { origin: originFromUrl, returnDate } = parseFlightSearchParams(urlSearchParams);
 
@@ -68,11 +64,6 @@ const DomesticFlightCard: React.FC<DomesticFlightCardProps> = ({
     const origin = domesticFlightUtils.getAirportDetails(startPoint, geoCodeList);
     const destination = domesticFlightUtils.getAirportDetails(endPoint, geoCodeList);
     const formattedDuration = domesticFlightUtils.formatDuration(duration, segments);
-
-    // Toggle function to show/hide flight segments
-    const toggleSegments = () => {
-        setExpandedSegments(!expandedSegments);
-    };
 
     return (
         <div className={`bg-white rounded-xl p-5 shadow-md border ${isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200'} hover:shadow-lg transition-shadow duration-300 relative overflow-hidden`}>
@@ -194,25 +185,6 @@ const DomesticFlightCard: React.FC<DomesticFlightCardProps> = ({
                                 <CarbonEmissions durationFormat={formattedDuration} />
                             </div>
 
-                            {/* Toggle button for segments - only show if there are segments */}
-                            {segments && segments.length > 0 && (
-                                <div className="flex justify-center mt-2">
-                                    <button
-                                        onClick={toggleSegments}
-                                        className="text-xs text-blue-600 flex items-center hover:text-blue-800"
-                                    >
-                                        {expandedSegments ? (
-                                            <>
-                                                Ẩn chi tiết các chặng bay <ChevronUpIcon className="h-3 w-3 ml-1" />
-                                            </>
-                                        ) : (
-                                            <>
-                                                Xem chi tiết các chặng bay <ChevronDownIcon className="h-3 w-3 ml-1" />
-                                            </>
-                                        )}
-                                    </button>
-                                </div>
-                            )}
                         </div>
 
                         {/* Arrival */}

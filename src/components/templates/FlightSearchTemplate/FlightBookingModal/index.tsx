@@ -54,6 +54,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         failSubmission,
         initializePassengers,
         loadBaggageOptions,
+        setFlightType,
     } = useFlightBookingStore(useShallow(state => ({
         currentStep: state.currentStep,
         isMobileView: state.isMobileView,
@@ -77,6 +78,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         failSubmission: state.failSubmission,
         initializePassengers: state.initializePassengers,
         loadBaggageOptions: state.loadBaggageOptions,
+        setFlightType: state.setFlightType,
     })));
 
     const TOTAL_STEPS = 6;
@@ -84,23 +86,34 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     // Initialize the store when modal opens with a depart flight
     useEffect(() => {
         if (isOpen && departFlight) {
-            // Make sure passengers are initialized when the modal opens
-            setTimeout(() => {
-                // This ensures the store's passengers are initialized based on the flight data
-                // when the modal opens
-                initializePassengers();
-                loadBaggageOptions();
-            }, 0);
+            // Set flight type based on the flight data
+            initializePassengers();
+            loadBaggageOptions();
         } else if (isOpen && !departFlight) {
             // The modal is open but we don't have flight data
             // This shouldn't normally happen as we expect the parent
             // to set the departFlight in the store before opening the modal
-            console.warn('Modal is open but no flight data is available');
+            console.error('Modal is open but no flight data is available');
+            closeModal();
+            onClose();
         }
-    }, [isOpen, departFlight, initializePassengers, loadBaggageOptions]);
+    }, [isOpen, departFlight, initializePassengers, loadBaggageOptions, setFlightType, closeModal, onClose]);
 
     // Return early if no flight data is available
-    if (!departFlight || !isOpen) return null;    // Prepare booking data for submission with improved validation and formatting
+    if (!departFlight || !isOpen) return null;
+
+    // Debug information for international flights
+    if (isInternationalFlight(departFlight)) {
+        console.log('International flight detected:', departFlight);
+        // Ensure we have the necessary fields available
+        console.log('Flight passenger counts:', {
+            adults: departFlight.Adt,
+            children: departFlight.Chd,
+            infants: departFlight.Inf
+        });
+    }
+
+    // Prepare booking data for submission with improved validation and formatting
     const prepareBookingSubmission = (): BookingSubmission => {
         // Import từ utils để kiểm tra kiểu FlightContent
 
