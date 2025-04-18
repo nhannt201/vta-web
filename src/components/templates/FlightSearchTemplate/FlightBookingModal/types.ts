@@ -41,6 +41,20 @@ export interface BookingPassenger {
 // Define payment method type
 export type PaymentMethodType = 'bank_transfer' | 'office_payment';
 
+// Type for flight data in booking submission
+export interface BookingFlightData {
+    FlightValue: string;
+    Leg: number;
+}
+
+// Type for fare data in booking submission
+export interface BookingFareData {
+    Session: string;
+    FareDataId: number;
+    AutoIssue?: boolean;
+    ListFlight: BookingFlightData[];
+}
+
 // Update the interface to match the API example
 export interface BookingSubmission {
     IsBilling: boolean;
@@ -48,16 +62,8 @@ export interface BookingSubmission {
         ProductKey: string;
         LanguageCode: string;
         FlightType: string; // "domestic" or "international"
-        ListFlight: any[];
-        ListFareData: {
-            Session: string;
-            FareDataId: number;
-            AutoIssue?: boolean; // Added based on the curl example
-            ListFlight: {
-                FlightValue: string;
-                Leg: number;
-            }[];
-        }[];
+        ListFlight: BookingFlightData[]; // More specific type instead of any[]
+        ListFareData: BookingFareData[];
         ListPassenger: {
             Index: number;
             FirstName: string;
@@ -66,6 +72,10 @@ export interface BookingSubmission {
             Type: string;
             Birthday: string;
             ListBaggage: BaggageOption[];
+            PassportNumber?: string; // Added for international flights
+            Nationality?: string; // Added for international flights
+            IssueCountry?: string; // Added for international flights
+            PassportExpiry?: string; // Added for international flights
         }[];
         Contact: ContactInfo;
         Remark: string;

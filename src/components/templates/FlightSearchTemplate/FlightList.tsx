@@ -54,7 +54,6 @@ const FlightList: React.FC<FlightListProps> = ({
     const isReturnFlight = (flight: FlightContent): boolean => {
         if ('ListFlight' in flight && flight.ListFlight.length > 0) {
             // International flight - check if any flight segment ends at the origin
-            console.log('Return Date:', flight);
             return flight.ListFlight.find(f => returnDate && f.StartDate === format(new Date(returnDate), 'dd-MM-yyyy') && f.EndDate === format(new Date(returnDate), 'dd-MM-yyyy')) !== undefined;
         } else if ('EndPoint' in flight) {
             // Domestic flight

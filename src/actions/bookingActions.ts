@@ -17,7 +17,7 @@ import {
 export async function submitBooking(bookingData: BookingSubmission) {
   try {
     // Call the service function to handle the API request
-    return await submitBookingService(bookingData);
+    return submitBookingService(bookingData);
   } catch (error) {
     console.error('Error in booking submission server action:', error);
     throw error; // Re-throw to allow client to handle the error
@@ -31,7 +31,7 @@ export async function submitBooking(bookingData: BookingSubmission) {
  */
 export async function getBookingConfirmation(bookingCode: string): Promise<BookingConfirmationResponse> {
   try {
-    return await getBookingConfirmationService(bookingCode);
+    return getBookingConfirmationService(bookingCode);
   } catch (error) {
     console.error('Error in booking confirmation server action:', error);
     throw error;

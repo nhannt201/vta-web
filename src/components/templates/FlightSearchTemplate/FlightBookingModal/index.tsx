@@ -15,6 +15,9 @@ import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
 import BookingConfirmation from './BookingConfirmation';
 import { FlightContent, InternationalFlightContent, DomesticFlightContent } from '@/types/flight';
+import {
+    isInternationalFlight
+} from '../utils/flightUtils';
 
 interface FlightBookingModalProps {
     isOpen: boolean;
@@ -100,9 +103,6 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     if (!departFlight || !isOpen) return null;    // Prepare booking data for submission with improved validation and formatting
     const prepareBookingSubmission = (): BookingSubmission => {
         // Import từ utils để kiểm tra kiểu FlightContent
-        const isInternationalFlight = (flight: any): boolean => {
-            return flight?.ListFlight && Array.isArray(flight?.ListFlight) && flight?.ListFlight?.length > 0;
-        };
 
         // Kiểm tra loại chuyến bay dựa trên cấu trúc dữ liệu chứ không chỉ từ flightType
         const isDepartInter = isInternationalFlight(departFlight);
@@ -126,23 +126,25 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         });
 
         // Hàm trợ giúp để lấy FlightValue dựa trên kiểu chuyến bay
-        const getFlightValue = (flight: any) => {
+        const getFlightValue = (flight: FlightContent) => {
             if (isInternationalFlight(flight)) {
+                const flightInternational = flight as InternationalFlightContent;
                 // Với chuyến bay quốc tế, cần ghép nối các FlightValue từ ListFlight
-                if (flight.ListFlight && flight.ListFlight.length > 0) {
+                if (flightInternational.ListFlight && flightInternational.ListFlight.length > 0) {
                     // Ghép tất cả các chuyến bay thành một chuỗi FlightValue
                     // Ví dụ: "0565DHANBKK202504172045;586DBKKPNH202504180735"
-                    if (flight.ListFlight[0].ListSegment && flight.ListFlight[0].ListSegment.length > 0) {
-                        return flight.ListFlight[0].ListSegment
-                            .map((seg: any) => seg.FlightNumber + seg.StartPoint + seg.EndPoint +
+                    if (flightInternational.ListFlight[0].ListSegment && flightInternational.ListFlight[0].ListSegment.length > 0) {
+                        return flightInternational.ListFlight[0].ListSegment
+                            .map((seg) => seg.FlightNumber + seg.StartPoint + seg.EndPoint +
                                 seg.StartDate.replace(/-/g, '') + seg.StartTime.replace(':', ''))
                             .join(';');
                     }
                 }
-                return flight.FlightValue || '';
+                return flightInternational.ListFlight[0].FlightValue || '';
             } else {
+                const flightDomestic = flight as DomesticFlightContent;
                 // Với chuyến bay nội địa, sử dụng FlightValue sẵn có
-                return flight.FlightValue || '';
+                return flightDomestic.FlightValue || '';
             }
         };
 
@@ -158,7 +160,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                         Session: departFlight.Session,
                         FareDataId: departFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
                         // Set AutoIssue based on actual flight structure
-                        ...(isDepartInter && { AutoIssue: true }),
+                        ...(isDepartInter && { AutoIssue: false }),
                         ListFlight: [
                             {
                                 FlightValue: getFlightValue(departFlight),
@@ -183,7 +185,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 Session: returnFlight.Session,
                 FareDataId: returnFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
                 // Set AutoIssue based on actual flight structure for return flight
-                ...(isReturnInter && { AutoIssue: true }),
+                ...(isReturnInter && { AutoIssue: false }),
                 ListFlight: [
                     {
                         FlightValue: getFlightValue(returnFlight),
@@ -253,28 +255,30 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
         try {
             const bookingData = prepareBookingSubmission();
-            console.log('Submitting booking:', JSON.stringify(bookingData, null, 2));
 
             // Submit booking to API
             const response = await submitBooking(bookingData);
-            console.log('Booking response:', response);
 
             // Set booking code for display on confirmation page
             setBookingCode(response.Code || 'UNKNOWN');
             completeSubmission();
 
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Error submitting booking:', error);
 
             // Handle error and set error message
-            setSubmissionError(
-                error?.message ||
-                'Có lỗi xảy ra khi đặt vé. Vui lòng thử lại sau.'
-            );
+            if (error instanceof Error) {
+                setSubmissionError(
+                    error.message ||
+                    'Có lỗi xảy ra khi đặt vé. Vui lòng thử lại sau.'
+                );
+            } else {
+                setSubmissionError('Có lỗi xảy ra khi đặt vé. Vui lòng thử lại sau.');
+            }
 
             // Still set a booking code if possible from error response
-            if (error?.response?.data?.Code) {
-                setBookingCode(error.response.data.Code);
+            if (typeof error === 'object' && error !== null && 'response' in error && 'data' in (error as any).response) {
+                setBookingCode((error as any).response.data.Code || 'ERROR');
             } else {
                 setBookingCode('ERROR');
             }
