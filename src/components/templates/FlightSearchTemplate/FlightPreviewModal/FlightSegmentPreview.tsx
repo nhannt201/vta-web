@@ -9,7 +9,8 @@ import {
     ArrowLongRightIcon
 } from '@heroicons/react/24/outline';
 import { FlightSegment, Airline, GeoCode, Aircraft } from '@/types/flight';
-import * as flightUtils from '../utils/flightUtils';
+import * as domesticFlightUtils from '../utils/domesticFlightUtils';
+import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 
 interface FlightSegmentPreviewProps {
     segment: FlightSegment;
@@ -28,12 +29,35 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
     isInternational,
     index
 }) => {
-    const getSegmentAirportDetails = (airportCode: string) => {
-        return flightUtils.getAirportDetails(airportCode, geoCodeList);
+    // Use the appropriate utility functions based on whether the flight is international or domestic
+    const getAirportDetails = (airportCode: string) => {
+        return isInternational
+            ? internationalFlightUtils.getAirportDetails(airportCode, geoCodeList)
+            : domesticFlightUtils.getAirportDetails(airportCode, geoCodeList);
     };
 
-    const getSegmentAircraftDetails = (planeCode: string) => {
-        return flightUtils.getAircraftDetails(planeCode, listAircraft);
+    const getAircraftDetails = (planeCode: string) => {
+        return isInternational
+            ? internationalFlightUtils.getAircraftDetails(planeCode, listAircraft)
+            : domesticFlightUtils.getAircraftDetails(planeCode, listAircraft);
+    };
+
+    const getAirlineName = (airlineCode: string) => {
+        return isInternational
+            ? internationalFlightUtils.getAirlineName(airlineCode, airlines)
+            : domesticFlightUtils.getAirlineName(airlineCode, airlines);
+    };
+
+    const getAirlineLogo = (airlineCode: string) => {
+        return isInternational
+            ? internationalFlightUtils.getAirlineLogo(airlineCode, airlines)
+            : domesticFlightUtils.getAirlineLogo(airlineCode, airlines);
+    };
+
+    const getCabinInfo = (cabin: string, classCode: string) => {
+        return isInternational
+            ? internationalFlightUtils.getCabinInfo(cabin, classCode)
+            : domesticFlightUtils.getCabinInfo(cabin, classCode);
     };
 
     // Ensure segment exists and has required properties
@@ -52,10 +76,10 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
             <div className="bg-gray-50 p-2 border-b border-gray-200">
                 <div className="flex justify-between items-center">
                     <div className="flex items-center">
-                        {flightUtils.getAirlineLogo(segment.Airline, airlines) ? (
+                        {getAirlineLogo(segment.Airline) ? (
                             <Image
-                                src={`https://plugin.datacom.vn/Resources/Images/Airline/${flightUtils.getAirlineLogo(segment.Airline, airlines)}`}
-                                alt={flightUtils.getAirlineName(segment.Airline, airlines)}
+                                src={`https://plugin.datacom.vn/Resources/Images/Airline/${getAirlineLogo(segment.Airline)}`}
+                                alt={getAirlineName(segment.Airline)}
                                 width={16}
                                 height={16}
                                 style={{ height: '0.5rem', width: 'auto' }}
@@ -67,7 +91,7 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
                             </div>
                         )}
                         <div className="font-medium text-xs text-gray-900">
-                            {flightUtils.getAirlineName(segment.Airline, airlines)} {segment.FlightNumber}
+                            {getAirlineName(segment.Airline)} {segment.FlightNumber}
                         </div>
                     </div>
                     <div className="text-xs text-gray-600 flex items-center">
@@ -86,7 +110,7 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
                             {segment.StartTime}, {segment.StartDate}
                         </div>
                         {(() => {
-                            const origin = getSegmentAirportDetails(segment.StartPoint);
+                            const origin = getAirportDetails(segment.StartPoint);
                             return (
                                 <div className="text-xs text-gray-600 mt-0.5">
                                     {origin.cityName} ({segment.StartPoint})
@@ -109,7 +133,7 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
                             {segment.EndTime}, {segment.EndDate}
                         </div>
                         {(() => {
-                            const destination = getSegmentAirportDetails(segment.EndPoint);
+                            const destination = getAirportDetails(segment.EndPoint);
                             return (
                                 <div className="text-xs text-gray-600 mt-0.5">
                                     {destination.cityName} ({segment.EndPoint})
@@ -133,7 +157,7 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
                     {!segment.Cabin && segment.Class && (
                         <div className="text-xs text-gray-600 flex items-center">
                             <TicketIcon className="h-3 w-3 mr-1 text-purple-600" />
-                            {flightUtils.getCabinInfo('', segment.Class)}
+                            {getCabinInfo('', segment.Class)}
                         </div>
                     )}
                     {segment.HandBaggage && (
@@ -151,7 +175,7 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
                     {segment.Plane && (
                         <div className="text-xs text-gray-600 flex items-center">
                             <PaperAirplaneIcon className="h-3 w-3 mr-1 text-gray-600" />
-                            {getSegmentAircraftDetails(segment.Plane).manufacturer} {getSegmentAircraftDetails(segment.Plane).model}
+                            {getAircraftDetails(segment.Plane).manufacturer} {getAircraftDetails(segment.Plane).model}
                         </div>
                     )}
                 </div>

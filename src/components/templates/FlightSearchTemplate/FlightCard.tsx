@@ -23,6 +23,8 @@ import { useSearchParams } from 'next/navigation';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
+import _get from 'lodash/get';
+import _isEmpty from 'lodash/isEmpty';
 
 interface FlightCardProps {
     flight: FlightContent;
@@ -61,23 +63,65 @@ const FlightCard: React.FC<FlightCardProps> = ({
     })));
 
     // Kiểm tra xem flight có phải là InternationalFlightContent hay không
-    const isInterFlight = isInternationalFlight(flight);
-
-    // Lấy các thông tin chuyến bay dựa trên kiểu dữ liệu
+    const isInterFlight = isInternationalFlight(flight);    // Lấy các thông tin chuyến bay dựa trên kiểu dữ liệu
     const getFlightProperty = (property: string): any => {
         if (isInterFlight) {
             const interFlight = flight as InternationalFlightContent;
             switch (property) {
-                case 'startPoint': return interFlight.ListFlight?.[0]?.StartPoint;
-                case 'endPoint': return interFlight.ListFlight?.[0]?.EndPoint;
-                case 'startDate': return interFlight.ListFlight?.[0]?.StartDate;
-                case 'endDate': return interFlight.ListFlight?.[0]?.EndDate;
-                case 'startTime': return interFlight.ListFlight?.[0]?.StartTime;
-                case 'endTime': return interFlight.ListFlight?.[0]?.EndTime;
-                case 'flightNumber': return interFlight.ListFlight?.[0]?.FlightNumber;
-                case 'duration': return interFlight.TotalDurationFormat;
-                case 'listSegment': return interFlight.ListFlight?.[0]?.ListSegment;
+                case 'startPoint': return _get(interFlight, 'ListFlight[0].StartPoint', '');
+                case 'endPoint': return _get(interFlight, 'ListFlight[0].EndPoint', '');
+                case 'startDate': return _get(interFlight, 'ListFlight[0].StartDate', '');
+                case 'endDate': return _get(interFlight, 'ListFlight[0].EndDate', '');
+                case 'startTime': return _get(interFlight, 'ListFlight[0].StartTime', '');
+                case 'endTime': return _get(interFlight, 'ListFlight[0].EndTime', '');
+                case 'flightNumber': return _get(interFlight, 'ListFlight[0].FlightNumber', '');
+                case 'duration': {
+                    // Sử dụng Duration của flight segment nếu có
+                    const segmentDuration = _get(interFlight, 'ListFlight[0].Duration');
+                    const formatDuration = _get(interFlight, 'ListFlight[0].DurationFormat');
+
+                    // Ưu tiên DurationFormat từ segment, sau đó đến Duration, cuối cùng là TotalDurationFormat
+                    return formatDuration || segmentDuration || interFlight.TotalDurationFormat || '';
+                }
+                case 'listSegment': return _get(interFlight, 'ListFlight[0].ListSegment', []);
                 case 'id': return interFlight.Id;
+                case 'price': {
+                    // Nếu có thông tin giá trên segment, sử dụng nó
+                    const originalFlightId = interFlight.Session ?
+                        interFlight.Session.split('_orig:').pop() : null;
+
+                    // Nếu đây là chuyến bay đã được phẳng hóa, giá có thể đã được tính lại
+                    if (interFlight.Session && interFlight.Session.includes('_orig:')) {
+                        // Thường thì giá vé sẽ được tính dựa trên số lượng hành khách
+                        const totalAdult = interFlight.Adt || 1;
+                        const totalChild = interFlight.Chd || 0;
+                        const totalInfant = interFlight.Inf || 0;
+
+                        // Tính giá mỗi segment (giá vé người lớn + trẻ em + em bé)
+                        const adultPrice = _get(interFlight, 'FareAdt', 0) * totalAdult;
+                        const childPrice = _get(interFlight, 'FareChd', 0) * totalChild;
+                        const infantPrice = _get(interFlight, 'FareInf', 0) * totalInfant;
+
+                        // Tính thuế phí cho mỗi loại hành khách
+                        const adultTax = _get(interFlight, 'TotalFeeTaxAdt', 0) * totalAdult;
+                        const childTax = _get(interFlight, 'TotalFeeTaxChd', 0) * totalChild;
+                        const infantTax = _get(interFlight, 'TotalFeeTaxInf', 0) * totalInfant;
+
+                        // Tổng giá = giá vé + thuế phí
+                        return adultPrice + childPrice + infantPrice + adultTax + childTax + infantTax;
+                    }
+
+                    // Trường hợp mặc định, sử dụng TotalPrice
+                    return interFlight.TotalPrice;
+                }
+                case 'priceFormat': {
+                    // Nếu chuyến bay đã được phẳng hóa, format lại giá
+                    if (interFlight.Session && interFlight.Session.includes('_orig:')) {
+                        const price = getFlightProperty('price');
+                        return formatCurrency(price);
+                    }
+                    return interFlight.TotalPriceFormat;
+                }
             }
         } else {
             const domFlight = flight as DomesticFlightContent;
@@ -92,6 +136,8 @@ const FlightCard: React.FC<FlightCardProps> = ({
                 case 'duration': return domFlight.DurationFormat;
                 case 'listSegment': return domFlight.ListSegment;
                 case 'id': return domFlight.Id;
+                case 'price': return domFlight.TotalPrice;
+                case 'priceFormat': return domFlight.TotalPriceFormat;
             }
         }
         return '';
@@ -385,14 +431,13 @@ const FlightCard: React.FC<FlightCardProps> = ({
                     {/* Price & Buttons */}
                     <div className="flex flex-col md:flex-col items-start border-t md:border-t-0 md:border-l border-gray-200 pt-4 md:pt-0 md:pl-4 md:w-44">
                         {/* Mobile: Price & buttons stacked on very small screens, side by side on larger mobile */}
-                        <div className="flex flex-col xs:flex-row w-full justify-between items-start xs:items-center">
-                            <div className="flex flex-col items-start md:items-center mb-3 xs:mb-0">
-                                <div className="text-xs text-gray-500 md:text-center">Giá vé</div>
-                                <div className="text-xl md:text-2xl font-bold text-blue-600">
-                                    {formatCurrency(flight.TotalPrice)}
-                                </div>
-                                <div className="text-xs text-gray-500">{flight.Currency}</div>
+                        <div className="flex flex-col xs:flex-row w-full justify-between items-start xs:items-center">                            <div className="flex flex-col items-start md:items-center mb-3 xs:mb-0">
+                            <div className="text-xs text-gray-500 md:text-center">Giá vé</div>
+                            <div className="text-xl md:text-2xl font-bold text-blue-600">
+                                {getFlightProperty('priceFormat') || formatCurrency(getFlightProperty('price'))}
                             </div>
+                            <div className="text-xs text-gray-500">{flight.Currency}</div>
+                        </div>
                             <div className="flex flex-row xs:flex-row md:flex-col gap-2 w-full xs:w-auto md:w-full mt-2 xs:mt-0">
                                 <button
                                     onClick={() => onQuickView(flight)}
