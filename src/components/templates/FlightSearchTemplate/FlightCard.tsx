@@ -47,7 +47,6 @@ const FlightCard: React.FC<FlightCardProps> = ({
         returnFlight,
         setDepartFlight,
         setReturnFlight,
-        flightType,
         initializePassengers,
         loadBaggageOptions
     } = useFlightBookingStore(useShallow(state => ({
@@ -57,12 +56,9 @@ const FlightCard: React.FC<FlightCardProps> = ({
         returnFlight: state.returnFlight,
         setDepartFlight: state.setDepartFlight,
         setReturnFlight: state.setReturnFlight,
-        flightType: state.flightType,
         initializePassengers: state.initializePassengers,
         loadBaggageOptions: state.loadBaggageOptions
     })));
-
-    const isInterFlightType = flightType === 'international';
 
     // Kiểm tra xem flight có phải là InternationalFlightContent hay không
     const isInterFlight = isInternationalFlight(flight);
@@ -115,8 +111,8 @@ const FlightCard: React.FC<FlightCardProps> = ({
 
     // Check if this flight is selected as depart or return flight
     const isSelected = isOutbound
-        ? departFlight?.Id === getFlightProperty('id')
-        : returnFlight?.Id === getFlightProperty('id');
+        ? departFlight === flight  // Compare flight objects directly
+        : returnFlight === flight;
 
     const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
 

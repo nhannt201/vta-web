@@ -128,8 +128,8 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
     return (
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden relative">
             {/* Flight type indicator */}
-            <div className="absolute top-0 left-0">
-                <div className={`px-3 py-1 text-white text-xs font-medium rounded-br-lg ${colors[flightType].badge}`}>
+            <div className="absolute top-0 right-0">
+                <div className={`px-3 py-1 text-white text-xs font-medium rounded-l-lg ${colors[flightType].badge}`}>
                     {colors[flightType].text}
                 </div>
             </div>
