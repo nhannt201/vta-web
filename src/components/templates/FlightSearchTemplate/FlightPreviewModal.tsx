@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import {
     ClockIcon,
     CurrencyDollarIcon,
@@ -10,7 +11,6 @@ import { FlightContent, DomesticFlightContent, InternationalFlightContent } from
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import * as flightUtils from './utils/flightUtils';
-import airlineImageMap from '@/components/templates/FlightSearchTemplate/utils/airlineLogoMap';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
 import InternationalFlightDetails from './FlightPreviewModal/InternationalFlightDetails';
@@ -110,12 +110,15 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                 <div className="flex flex-col md:flex-row items-start mb-4 pb-4 border-b border-gray-200">
                     <div className="flex items-start mb-2 md:mb-0 md:mr-4">
                         {/* Airline logo */}
-                        {flightUtils.getAirlineLogo(flightInfo.airline, airlineImageMap) ? (
+                        {flightUtils.getAirlineLogo(flight, airlines) ? (
                             <div className="mr-3 p-2 bg-gray-50 rounded-lg flex items-center justify-center">
-                                <img
-                                    src={`/images/airlines/${flightUtils.getAirlineLogo(flightInfo.airline, airlineImageMap)}`}
+                                <Image
+                                    src={`https://plugin.datacom.vn/Resources/Images/Airline/${flightUtils.getAirlineLogo(flight, airlines)}`}
                                     alt={flightUtils.getAirlineName(flightInfo.airline, airlines)}
-                                    className="h-8 w-auto object-contain"
+                                    width={32}
+                                    height={32}
+                                    style={{ height: '1rem', width: 'auto' }}
+                                    className="object-contain"
                                 />
                             </div>
                         ) : (
@@ -127,7 +130,7 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                         {/* Airline details */}
                         <div>
                             <div className="flex items-center flex-wrap gap-1">
-                                <h3 className="font-bold text-base md:text-lg">{flightUtils.getAirlineName(flightInfo.airline, airlines)}</h3>
+                                <h3 className="font-bold text-base md:text-lg">{flightUtils.getAirlineName(flight, airlines)}</h3>
 
                                 {flightInfo.flightNumber && (
                                     <span className="text-xs bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded-md">
@@ -158,7 +161,7 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                 {stopCount > 0 && (
                                     <span className="ml-2 text-xs text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded flex items-center">
                                         <ArrowPathRoundedSquareIcon className="h-3 w-3 mr-1" />
-                                        {stopCount} điểm dừng
+                                        {connectingFlights.length} điểm dừng
                                     </span>
                                 )}
                             </div>

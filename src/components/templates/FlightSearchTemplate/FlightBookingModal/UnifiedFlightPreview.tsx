@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 import {
     BriefcaseIcon,
@@ -6,8 +7,7 @@ import {
     PaperAirplaneIcon,
 } from '@heroicons/react/24/outline';
 import { XMarkIcon } from '@heroicons/react/24/solid';
-import { getAirlineName, formatDuration, isInternationalFlight } from '../utils/flightUtils';
-import airlineImageMap from '../utils/airlineLogoMap';
+import { getAirlineName, formatDuration, isInternationalFlight, getAirlineLogo } from '../utils/flightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
 
@@ -22,8 +22,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
     showBaggageInfo = true,
     flightType = 'outbound',
 }) => {
-    const { flightTypeTag, geoCodeList, airlines } = useFlightBookingStore(useShallow(state => ({
-        flightTypeTag: state.flightType,
+    const { geoCodeList, airlines } = useFlightBookingStore(useShallow(state => ({
         geoCodeList: state.geoCodeList,
         airlines: state.listAirline,
     })));
@@ -32,11 +31,6 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
 
     // Kiểm tra loại chuyến bay (international hoặc domestic)
     const isInter = isInternationalFlight(flight);
-
-    // Helper function to get airline logo
-    const getAirlineLogo = (airlineCode: string) => {
-        return airlineImageMap[airlineCode] || null;
-    };
 
     // Helper function to get airport details
     const getAirportDetails = (airportCode: string) => {
@@ -138,11 +132,14 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
             <div className="p-4">
                 {/* Airline info */}
                 <div className="flex items-center mb-3">
-                    {getAirlineLogo(flightInfo.airlineCode) && (
-                        <img
-                            src={`/images/airlines/${getAirlineLogo(flightInfo.airlineCode)}`}
+                    {getAirlineLogo(flightInfo.airlineCode, airlines) && (
+                        <Image
+                            src={`https://plugin.datacom.vn/Resources/Images/Airline/${getAirlineLogo(flightInfo.airlineCode, airlines)}`}
                             alt={getAirlineName(flightInfo.airlineCode, airlines)}
-                            className="h-6 w-auto mr-2"
+                            width={24}
+                            height={24}
+                            style={{ height: '1.5rem', width: 'auto' }}
+                            className="mr-2 object-contain"
                         />
                     )}
                     <div>

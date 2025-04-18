@@ -63,9 +63,7 @@ export const getAirlineName = (flightOrCode: FlightContent | string, airlines: A
   if (isInternationalFlight(flightOrCode)) {
     // For international flights, use the PlatingCarrier or the Airline from the first flight
     const interFlight = flightOrCode as InternationalFlightContent;
-    const airlineCode = interFlight.PlatingCarrier || 
-                        (interFlight.ListFlight && interFlight.ListFlight[0]?.Airline) ||
-                        '';
+    const airlineCode =  (interFlight.ListFlight && interFlight.ListFlight[0]?.Airline) ||  '';
     const foundAirline = airlines.find(a => a.Code === airlineCode);
     return foundAirline ? foundAirline.Name : airlineCode;
   }
@@ -179,23 +177,27 @@ export const formatDuration = (durationFormat?: string, flightSegments?: FlightS
 
 /**
  * Helper function to get airline logo from code
+ * Returns the logo filename from the airline object
  */
-export const getAirlineLogo = (flightOrCode: FlightContent | string, airlineImageMap: Record<string, string>): string | undefined => {
+export const getAirlineLogo = (flightOrCode: FlightContent | string, airlines: Airline[]): string | undefined => {
+  let airlineCode: string;
+  
   // If flightOrCode is a string, assume it's an airline code
   if (typeof flightOrCode === 'string') {
-    return airlineImageMap[flightOrCode];
-  }
- 
-  if (isInternationalFlight(flightOrCode)) {
+    airlineCode = flightOrCode;
+  } else if (isInternationalFlight(flightOrCode)) {
     const interFlight = flightOrCode as InternationalFlightContent;
     if (!interFlight.ListFlight || !interFlight.ListFlight.length) return undefined;
     
-    const airlineCode = interFlight.ListFlight[0].Airline || '';
-    return airlineImageMap[airlineCode] || undefined;
+    airlineCode =  interFlight.ListFlight[0].Airline || '';
+  } else {
+    const domFlight = flightOrCode as DomesticFlightContent;
+    airlineCode = domFlight.Airline || '';
   }
-
-  const domFlight = flightOrCode as DomesticFlightContent;
-  return airlineImageMap[domFlight.Airline] || undefined;
+  
+  // Find the airline in the airlines array
+  const airline = airlines.find(a => a.Code === airlineCode);
+  return airline?.Logo;
 };
 
 /**

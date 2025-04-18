@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import {
     ClockIcon,
     CheckIcon,
@@ -9,7 +10,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { FlightSegment, Airline, GeoCode, Aircraft } from '@/types/flight';
 import * as flightUtils from '../utils/flightUtils';
-import airlineImageMap from '../utils/airlineLogoMap';
 
 interface FlightSegmentPreviewProps {
     segment: FlightSegment;
@@ -52,10 +52,13 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
             <div className="bg-gray-50 p-2 border-b border-gray-200">
                 <div className="flex justify-between items-center">
                     <div className="flex items-center">
-                        {flightUtils.getAirlineLogo(segment.Airline, airlineImageMap) ? (
-                            <img
-                                src={`/images/airlines/${flightUtils.getAirlineLogo(segment.Airline, airlineImageMap)}`}
+                        {flightUtils.getAirlineLogo(segment.Airline, airlines) ? (
+                            <Image
+                                src={`https://plugin.datacom.vn/Resources/Images/Airline/${flightUtils.getAirlineLogo(segment.Airline, airlines)}`}
                                 alt={flightUtils.getAirlineName(segment.Airline, airlines)}
+                                width={16}
+                                height={16}
+                                style={{ height: '0.5rem', width: 'auto' }}
                                 className="h-4 w-auto object-contain mr-2"
                             />
                         ) : (

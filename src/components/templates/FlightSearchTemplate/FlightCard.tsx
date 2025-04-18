@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import Image from 'next/image';
 import { formatCurrency } from '@/utils/formatCurrency';
 import {
     PaperAirplaneIcon,
@@ -8,8 +9,7 @@ import {
     GlobeAsiaAustraliaIcon,
     ArrowPathIcon
 } from '@heroicons/react/24/outline';
-import { FlightContent, DomesticFlightContent, InternationalFlightContent, Airline, GeoCode } from '@/types/flight';
-import airlineImageMap from './utils/airlineLogoMap';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 import {
     formatTime,
     getAirlineName,
@@ -115,7 +115,6 @@ const FlightCard: React.FC<FlightCardProps> = ({
         : returnFlight === flight;
 
     const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
-
     return (
         <>
             <div className={`bg-white rounded-xl p-5 shadow-md border ${isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200'} hover:shadow-lg transition-shadow duration-300 relative overflow-hidden`}>
@@ -142,10 +141,12 @@ const FlightCard: React.FC<FlightCardProps> = ({
                     {/* Airline info */}
                     <div className="flex flex-row md:flex-col items-center justify-center md:w-40 border-b md:border-b-0 md:border-r border-gray-200 pb-4 md:pb-0 md:pr-4">
                         <div className="relative h-16 w-16 flex items-center justify-center shrink-0 mr-3 md:mr-0 md:mb-3">
-                            {getAirlineLogo(flight, airlineImageMap) ? (
-                                <img
-                                    src={`/images/airlines/${getAirlineLogo(flight, airlineImageMap)}`}
+                            {getAirlineLogo(flight, airlines) ? (
+                                <Image
+                                    src={`https://plugin.datacom.vn/Resources/Images/Airline/${getAirlineLogo(flight, airlines)}`}
                                     alt={getAirlineName(flight, airlines)}
+                                    width={56}
+                                    height={56}
                                     className="h-14 w-auto object-contain"
                                 />
                             ) : (
