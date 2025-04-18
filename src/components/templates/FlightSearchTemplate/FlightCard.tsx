@@ -27,8 +27,7 @@ import { useShallow } from 'zustand/shallow';
 interface FlightCardProps {
     flight: FlightContent;
     onQuickView: (flight: FlightContent) => void;
-    onSelect?: (flight: FlightContent) => void; // Add handler for flight selection
-    isSelected?: boolean; // Flag to indicate if this flight is currently selected
+    onSelect?: (flight: FlightContent) => void;
 }
 
 const FlightCard: React.FC<FlightCardProps> = ({
@@ -49,7 +48,6 @@ const FlightCard: React.FC<FlightCardProps> = ({
         setDepartFlight,
         setReturnFlight,
         flightType,
-        stopNums,
         initializePassengers,
         loadBaggageOptions
     } = useFlightBookingStore(useShallow(state => ({
@@ -60,7 +58,6 @@ const FlightCard: React.FC<FlightCardProps> = ({
         setDepartFlight: state.setDepartFlight,
         setReturnFlight: state.setReturnFlight,
         flightType: state.flightType,
-        stopNums: state.stopNums,
         initializePassengers: state.initializePassengers,
         loadBaggageOptions: state.loadBaggageOptions
     })));

@@ -2,134 +2,163 @@
  * Utility functions for flight filtering
  */
 
-import { FlightContent } from "@/types/flight";
+import { FlightContent, InternationalFlightContent, DomesticFlightContent } from "@/types/flight";
 
 /**
- * Parse duration format string (e.g., "02h 05p") to minutes
- * @param durationStr Duration string in format "XXh YYp" 
- * @returns Total minutes
+ * Check if flight is international type
  */
-export const parseDurationFormat = (durationStr: string): number => {
-  try {
-    const matches = durationStr.match(/(\d+)h\s*(\d+)p/);
-    if (matches && matches.length >= 3) {
-      const hours = parseInt(matches[1], 10);
-      const minutes = parseInt(matches[2], 10);
-      return hours * 60 + minutes;
+export const isInternationalFlight = (flight: FlightContent): boolean => {
+  return 'ListFlight' in flight && !!flight.ListFlight;
+};
+
+/**
+ * Get flight airline code
+ */
+export const getFlightAirline = (flight: FlightContent): string => {
+  if (isInternationalFlight(flight)) {
+    // For international flights, use PlatingCarrier or the first flight's airline
+    const interFlight = flight as InternationalFlightContent;
+    return interFlight.PlatingCarrier || 
+           (interFlight.ListFlight?.[0]?.Airline || '');
+  }
+  // For domestic flights
+  return (flight as DomesticFlightContent).Airline || '';
+};
+
+/**
+ * Get flight price in number format
+ */
+export const getFlightPrice = (flight: FlightContent): number => {
+  return flight.TotalPrice || 0;
+};
+
+/**
+ * Get flight duration in minutes
+ */
+export const getFlightDuration = (flight: FlightContent): number => {
+  if (isInternationalFlight(flight)) {
+    // For international flights, use TotalDuration
+    return (flight as InternationalFlightContent).TotalDuration || 0;
+  }
+  // For domestic flights, use Duration
+  return (flight as DomesticFlightContent).Duration || 0;
+};
+
+/**
+ * Get number of stops for a flight
+ */
+export const getFlightStops = (flight: FlightContent): number => {
+  if (isInternationalFlight(flight)) {
+    // For international flights, either use the first flight's stop number
+    // or count the number of segments minus 1
+    const interFlight = flight as InternationalFlightContent;
+    if (interFlight.ListFlight?.[0]?.StopNum !== undefined) {
+      return interFlight.ListFlight[0].StopNum;
     }
-    return 120; // Default value
-  } catch (error) {
-    return 120; // Default value on error
+    // Alternatively count segments if available
+    return interFlight.ListFlight?.[0]?.ListSegment?.length 
+      ? interFlight.ListFlight[0].ListSegment.length - 1 
+      : 0;
+  }
+  // For domestic flights, use ListSegment length minus 1 (0 if no segments)
+  const domFlight = flight as DomesticFlightContent;
+  return domFlight.ListSegment?.length ? domFlight.ListSegment.length - 1 : 0;
+};
+
+/**
+ * Parse time from different formats used in flight data
+ * @param timeString Time string which could be in format "HH:MM" or "YYYYMMDDHHMM"
+ * @returns An object with hours and minutes
+ */
+const parseTimeString = (timeString: string): { hours: number, minutes: number } | null => {
+  if (!timeString) return null;
+  
+  // Handle format "HH:MM"
+  if (timeString.includes(':')) {
+    const [hours, minutes] = timeString.split(':').map(Number);
+    return { hours, minutes };
+  }
+  
+  // Handle format "YYYYMMDDHHMM"
+  if (timeString.length === 12) {
+    const hours = parseInt(timeString.substring(8, 10), 10);
+    const minutes = parseInt(timeString.substring(10, 12), 10);
+    return { hours, minutes };
+  }
+  
+  return null;
+};
+
+/**
+ * Check if a time (in hours) falls within a specific time range
+ */
+const isInTimeRange = (hourNumber: number, range: string): boolean => {
+  switch (range) {
+    case 'morning': // 5:00 - 11:59
+      return hourNumber >= 5 && hourNumber < 12;
+    case 'afternoon': // 12:00 - 17:59
+      return hourNumber >= 12 && hourNumber < 18;
+    case 'evening': // 18:00 - 21:59
+      return hourNumber >= 18 && hourNumber < 22;
+    case 'night': // 22:00 - 4:59
+      return hourNumber >= 22 || hourNumber < 5;
+    default:
+      return false;
   }
 };
 
 /**
  * Check if flight departure time matches the selected time ranges
- * @param flight Flight data object 
- * @param timeRanges Array of time range identifiers ('morning', 'afternoon', etc)
- * @returns true if flight departure time matches any of the selected ranges
  */
 export const matchesDepartureTime = (flight: FlightContent, timeRanges: string[]): boolean => {
-  if (!timeRanges.length) return true;
-
-  let departureDate: Date;
-  if (flight.departureTime) {
-    departureDate = new Date(flight.departureTime);
-  } else if (flight.StartTime && flight.StartDate) {
-    const [hours, minutes] = flight.StartTime.split(':').map(Number);
-    const [day, month, year] = flight.StartDate.split('-').map(Number);
-    departureDate = new Date(year, month - 1, day, hours, minutes);
+  let departureTime = '';
+  
+  if (isInternationalFlight(flight)) {
+    // For international flights - use the first flight's StartTime
+    const interFlight = flight as InternationalFlightContent;
+    if (interFlight.ListFlight && interFlight.ListFlight.length > 0) {
+      departureTime = interFlight.ListFlight[0].StartTime;
+    }
   } else {
-    return true; // No time data to filter on
+    // For domestic flights
+    departureTime = (flight as DomesticFlightContent).StartTime || '';
   }
-
-  const departureHour = departureDate.getHours();
-  return timeRanges.some(timeRange => {
-    if (timeRange === 'morning') return departureHour >= 5 && departureHour < 12;
-    if (timeRange === 'afternoon') return departureHour >= 12 && departureHour < 18;
-    if (timeRange === 'evening') return departureHour >= 18 && departureHour < 22;
-    if (timeRange === 'night') return departureHour >= 22 || departureHour < 5;
-    return false;
-  });
+  
+  const parsedTime = parseTimeString(departureTime);
+  if (!parsedTime) return false;
+  
+  // Calculate hour number for comparison
+  const hourNumber = parsedTime.hours + (parsedTime.minutes / 60);
+  
+  // Check if the hour falls within any of the selected time ranges
+  return timeRanges.some(range => isInTimeRange(hourNumber, range));
 };
 
 /**
  * Check if flight arrival time matches the selected time ranges
- * @param flight Flight data object
- * @param timeRanges Array of time range identifiers ('morning', 'afternoon', etc)
- * @returns true if flight arrival time matches any of the selected ranges
  */
 export const matchesArrivalTime = (flight: FlightContent, timeRanges: string[]): boolean => {
-  if (!timeRanges.length) return true;
-
-  let arrivalDate: Date;
-  if (flight.arrivalTime) {
-    arrivalDate = new Date(flight.arrivalTime);
-  } else if (flight.EndTime && flight.EndDate) {
-    const [hours, minutes] = flight.EndTime.split(':').map(Number);
-    const [day, month, year] = flight.EndDate.split('-').map(Number);
-    arrivalDate = new Date(year, month - 1, day, hours, minutes);
-  } else {
-    return true; // No time data to filter on
-  }
-
-  const arrivalHour = arrivalDate.getHours();
-  return timeRanges.some(timeRange => {
-    if (timeRange === 'morning') return arrivalHour >= 5 && arrivalHour < 12;
-    if (timeRange === 'afternoon') return arrivalHour >= 12 && arrivalHour < 18;
-    if (timeRange === 'evening') return arrivalHour >= 18 && arrivalHour < 22;
-    if (timeRange === 'night') return arrivalHour >= 22 || arrivalHour < 5;
-    return false;
-  });
-};
-
-/**
- * Get the number of stops for a flight
- * @param flight Flight data object
- * @returns Number of stops
- */
-export const getFlightStops = (flight: FlightContent): number => {
-  if (flight.ListFlight && flight.ListFlight.length > 0) {
-    // For international flights, use StopNum from the first flight
-    return flight.ListFlight[0].StopNum || 0;
-  } 
+  let arrivalTime = '';
   
-  // For domestic flights, calculate from ListSegment
-  return flight.stops ?? 
-    (flight.ListSegment && flight.ListSegment.length > 0 ? 
-      flight.ListSegment.length - 1 : 
-      0);
-};
-
-/**
- * Get the price of a flight
- * @param flight Flight data object
- * @returns Flight price
- */
-export const getFlightPrice = (flight: FlightContent): number => {
-  return flight.price ?? flight.TotalPrice ?? 0;
-};
-
-/**
- * Get the duration of a flight in minutes
- * @param flight Flight data object
- * @returns Duration in minutes
- */
-export const getFlightDuration = (flight: FlightContent): number => {
-  return flight.durationMinutes ?? 
-    flight.Duration ?? 
-    (flight.DurationFormat ? 
-      parseDurationFormat(flight.DurationFormat) : 
-      120);  // Default value
-};
-
-/**
- * Get the airline code of a flight
- * @param flight Flight data object
- * @returns Airline code
- */
-export const getFlightAirline = (flight: FlightContent): string => {
-  return flight.airline || flight.Airline || '';
+  if (isInternationalFlight(flight)) {
+    // For international flights - use the first flight's EndTime
+    const interFlight = flight as InternationalFlightContent;
+    if (interFlight.ListFlight && interFlight.ListFlight.length > 0) {
+      arrivalTime = interFlight.ListFlight[0].EndTime;
+    }
+  } else {
+    // For domestic flights
+    arrivalTime = (flight as DomesticFlightContent).EndTime || '';
+  }
+  
+  const parsedTime = parseTimeString(arrivalTime);
+  if (!parsedTime) return false;
+  
+  // Calculate hour number for comparison
+  const hourNumber = parsedTime.hours + (parsedTime.minutes / 60);
+  
+  // Check if the hour falls within any of the selected time ranges
+  return timeRanges.some(range => isInTimeRange(hourNumber, range));
 };
 
 /**
@@ -206,7 +235,7 @@ export const applyFilters = (flights: FlightContent[], filters: FlightFilterValu
     if (filters.searchTerm && filters.searchTerm.trim() !== '') {
       const searchTermLower = filters.searchTerm.toLowerCase();
       const airlineName = getFlightAirline(flight).toLowerCase();
-      const flightNumber = (flight.FlightNumber || '').toLowerCase();
+      const flightNumber = getFlightNumber(flight).toLowerCase();
       
       // Search in relevant fields
       const matchesSearch = 
@@ -220,4 +249,17 @@ export const applyFilters = (flights: FlightContent[], filters: FlightFilterValu
 
     return true;
   });
+};
+
+/**
+ * Get flight number for searching
+ */
+export const getFlightNumber = (flight: FlightContent): string => {
+  if (isInternationalFlight(flight)) {
+    // For international flights, get flight number from the first flight
+    const interFlight = flight as InternationalFlightContent;
+    return interFlight.ListFlight?.[0]?.FlightNumber || '';
+  }
+  // For domestic flights
+  return (flight as DomesticFlightContent).FlightNumber || '';
 };

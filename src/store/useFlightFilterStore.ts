@@ -6,7 +6,7 @@ import {
   getFlightStops,
   getFlightPrice,
   getFlightDuration,
-  getFlightAirline
+  getFlightAirline,
 } from '@/utils/flightFilterUtils';
 import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 
