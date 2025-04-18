@@ -10,8 +10,8 @@ import PassengersSelect from '@/components/molecules/PassengersSelect';
 import { geocodeData } from '@/components/molecules/SearchForm/AirportInput/data';
 import { Airport } from '@/components/molecules/SearchForm/AirportInput/types';
 import { FlightSearchParams } from './index';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { createCompactFlightQuery, parseFlightSearchParams, FlightSearchParams as CompactFlightParams } from '@/utils/flightParamsUtils';
+import { useRouter } from 'next/navigation';
+import { createCompactFlightQuery, FlightSearchParams as CompactFlightParams } from '@/utils/flightParamsUtils';
 
 interface SearchFlightProps {
     searchParams: FlightSearchParams;
@@ -23,22 +23,6 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
     isMobileView = false
 }) => {
     const router = useRouter();
-    const urlSearchParams = useSearchParams();    // Parse URL params
-    const getUrlParams = () => {
-        // Parse parameters from URL into a detailed structure (supporting both formats)
-        const params = parseFlightSearchParams(urlSearchParams);
-
-        return {
-            tripType: params.returnDate ? 'roundTrip' : 'oneWay',
-            origin: params.origin || null,
-            destination: params.destination || null,
-            departDate: params.departDate ? parse(params.departDate, 'yyyy-MM-dd', new Date()) : null,
-            returnDate: params.returnDate ? parse(params.returnDate, 'yyyy-MM-dd', new Date()) : null,
-            adults: params.adults || null,
-            children: params.children || null,
-            infants: params.infants || null
-        };
-    };
 
     // Form state
     const [tripType, setTripType] = useState<string>(
@@ -47,8 +31,8 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
     const [origin, setOrigin] = useState('');
     const [destination, setDestination] = useState('');
     const [departDate, setDepartDate] = useState(searchParams.departDate || new Date());
-    const [returnDate, setReturnDate] = useState(searchParams.returnDate || new Date()); const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-
+    const [returnDate, setReturnDate] = useState(searchParams.returnDate || new Date());
+    const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const [selectedOriginAirport, setSelectedOriginAirport] = useState<Airport | null>(null);
     const [selectedDestinationAirport, setSelectedDestinationAirport] = useState<Airport | null>(null);
     const [passengers, setPassengers] = useState({
@@ -143,7 +127,9 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
 
         // Navigate to flight search results with compact query parameters
         router.replace(`/ve-may-bay?${queryString}`);
-    };    // Find airport from code and convert to Airport type
+    };
+
+    // Find airport from code and convert to Airport type
     const findAirport = (code: string) => {
         if (!code) return null;
         // Search in all data categories
@@ -173,35 +159,60 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
         };
     };
 
-    // Initial setup for default values or first load - Runs immediately after component mounts
+    // Updated effect to respond to searchParams changes
     useEffect(() => {
-        const urlParams = getUrlParams();
+        // Update trip type based on whether returnDate exists
+        setTripType(searchParams.returnDate ? 'roundTrip' : 'oneWay');
 
-        // Set default origin if not already set
-        if (!selectedOriginAirport) {
-            const originCode = urlParams.origin || searchParams.origin || 'HAN';
-            const originAirport = findAirport(originCode);
+        // Update passenger counts
+        setPassengers({
+            adults: Math.max(searchParams.adults || 1, 1),
+            children: searchParams.children || 0,
+            infants: searchParams.infants || 0
+        });
 
-            if (originAirport) {
-                // Set both the display text and the selected airport object
-                setOrigin(`${originAirport.cityName} (${originAirport.code})`);
-                setSelectedOriginAirport(convertToAirport(originAirport));
+        // Update departure date
+        if (searchParams.departDate) {
+            // If departDate is a string, parse it, otherwise use it directly
+            const parsedDepartDate = typeof searchParams.departDate === 'string'
+                ? parse(searchParams.departDate, 'yyyy-MM-dd', new Date())
+                : searchParams.departDate;
+
+            if (!isNaN(parsedDepartDate.getTime())) {
+                setDepartDate(parsedDepartDate);
             }
         }
 
-        // Set default destination if not already set
-        if (!selectedDestinationAirport) {
-            const destCode = urlParams.destination || searchParams.destination || 'SGN';
-            const destAirport = findAirport(destCode);
+        // Update return date if it exists
+        if (searchParams.returnDate) {
+            // If returnDate is a string, parse it, otherwise use it directly
+            const parsedReturnDate = typeof searchParams.returnDate === 'string'
+                ? parse(searchParams.returnDate, 'yyyy-MM-dd', new Date())
+                : searchParams.returnDate;
 
-            if (destAirport) {
-                // Set both the display text and the selected airport object
-                setDestination(`${destAirport.cityName} (${destAirport.code})`);
-                setSelectedDestinationAirport(convertToAirport(destAirport));
+            if (!isNaN(parsedReturnDate.getTime())) {
+                setReturnDate(parsedReturnDate);
             }
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []); // Run only on mount
+
+        // Update origin airport
+        const originCode = searchParams.origin || 'HAN';
+        const originAirport = findAirport(originCode);
+
+        if (originAirport) {
+            setOrigin(`${originAirport.cityName} (${originAirport.code})`);
+            setSelectedOriginAirport(convertToAirport(originAirport));
+        }
+
+        // Update destination airport
+        const destCode = searchParams.destination || 'SGN';
+        const destAirport = findAirport(destCode);
+
+        if (destAirport) {
+            setDestination(`${destAirport.cityName} (${destAirport.code})`);
+            setSelectedDestinationAirport(convertToAirport(destAirport));
+        }
+    }, [searchParams]); // Now responds to searchParams changes
 
     return (
         <div className="p-4">

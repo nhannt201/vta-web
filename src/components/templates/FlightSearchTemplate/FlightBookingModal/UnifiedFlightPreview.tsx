@@ -132,13 +132,13 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
             <div className="p-4">
                 {/* Airline info */}
                 <div className="flex items-center mb-3">
-                    {getAirlineLogo(flightInfo.airlineCode, airlines) && (
+                    {getAirlineLogo(flight, airlines) && (
                         <Image
-                            src={`https://plugin.datacom.vn/Resources/Images/Airline/${getAirlineLogo(flightInfo.airlineCode, airlines)}`}
+                            src={`https://plugin.datacom.vn/Resources/Images/Airline/${getAirlineLogo(flight, airlines)}`}
                             alt={getAirlineName(flightInfo.airlineCode, airlines)}
                             width={24}
                             height={24}
-                            style={{ height: '1.5rem', width: 'auto' }}
+                            style={{ height: '0.5rem', width: 'auto' }}
                             className="mr-2 object-contain"
                         />
                     )}

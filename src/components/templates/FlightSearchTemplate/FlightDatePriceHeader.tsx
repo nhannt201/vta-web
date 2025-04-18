@@ -302,7 +302,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         const queryString = createCompactFlightQuery(flightParams);
 
         // Navigate to the new URL with updated parameters using compact format
-        router.push(`/ve-may-bay?${queryString}`);
+        router.replace(`/ve-may-bay?${queryString}`);
     };
 
     // Get visible days based on start index
