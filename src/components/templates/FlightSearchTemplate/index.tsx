@@ -5,9 +5,6 @@ import { useFlightFilterStore } from '@/store/useFlightFilterStore';
 import { useShallow } from 'zustand/shallow';
 import { applyFilters } from '@/utils/flightFilterUtils';
 
-// Import React Query
-import { useQueryClient } from '@tanstack/react-query';
-
 // Import hooks
 import { useFlightSearch, useFlightPrices } from '@/hooks/useFlightQueries';
 
@@ -19,7 +16,7 @@ import FlightFilterPanelSkeleton from './FlightFilterPanelSkeleton';
 import FlightListSkeleton from './FlightListSkeleton';
 import MobileFlightBottomNav from './MobileFlightBottomNav';
 import EmptyFlightResults from './EmptyFlightResults';
-import { FlightSearchResponse, FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 
 // Import components directly instead of using lazy loading to avoid promise issues
@@ -31,7 +28,7 @@ import FlightList from './FlightList';
 export interface FlightSearchParams {
     origin: string;
     destination: string;
-    departureDate: Date;
+    departDate: Date;
     returnDate?: Date;
     adults: number;
     children: number;
@@ -49,71 +46,37 @@ export interface FlightFilterValues {
     stops: number[]; // 0, 1, 2+
 }
 
-// Type definition for FlightSearchTemplate props
-export interface FlightSearchTemplateProps {
-    initialSearchParams?: {
-        origin: string;
-        destination: string;
-        departDate: Date;
-        returnDate?: Date | undefined;
-        adults: number;
-        children: number;
-        infants: number;
-        tripType?: 'oneWay' | 'roundTrip';
-    };
-}
-
 // Main component
-const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
-    initialSearchParams = {
-        origin: 'HAN',
-        destination: 'SGN',
-        departDate: new Date(),
-        adults: 1,
-        children: 0,
-        infants: 0,
-    }
-}) => {
+const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }> = ({ initialSearchParams }) => {
     const setButtonsPosition = useModalStore(state => (state.setButtonsPosition));
-
-    // Search parameters state
-    const [searchParams, setSearchParams] = useState<FlightSearchParams>({
-        origin: initialSearchParams.origin || '',
-        destination: initialSearchParams.destination || '',
-        departureDate: initialSearchParams.departDate || new Date(),
-        returnDate: initialSearchParams.returnDate,
-        adults: initialSearchParams.adults || 1,
-        children: initialSearchParams.children || 0,
-        infants: initialSearchParams.infants || 0,
-        tripType: initialSearchParams.returnDate ? 'roundTrip' : 'oneWay'
-    });
 
     // Use React Query hooks
     const {
         data: flightData,
         isLoading: isLoadingFlights,
-        refetch: refetchFlights
-    } = useFlightSearch(
-        searchParams.origin,
-        searchParams.destination,
-        searchParams.departureDate,
-        searchParams.returnDate,
-        searchParams.adults,
-        searchParams.children,
-        searchParams.infants,
-        !!searchParams.origin && !!searchParams.destination // Only enable query when we have both origin and destination
-    );
+    } = useFlightSearch({
+        origin: initialSearchParams.origin,
+        destination: initialSearchParams.destination,
+        departDate: initialSearchParams.departDate,
+        returnDate: initialSearchParams.returnDate,
+        adults: initialSearchParams.adults,
+        children: initialSearchParams.children,
+        infants: initialSearchParams.infants,
+        enabled: !!initialSearchParams.origin && !!initialSearchParams.destination // Only enable query when we have both origin and destination
+    });
 
     const {
         data: datePrices,
         isLoading: isLoadingPrices,
-        refetch: refetchPrices
-    } = useFlightPrices(
-        searchParams.origin,
-        searchParams.destination,
-        searchParams.departureDate,
-        searchParams.returnDate,
-    );    // Xác định loại chuyến bay từ API
+        // refetch: refetchPrices
+    } = useFlightPrices({
+        origin: initialSearchParams.origin,
+        destination: initialSearchParams.destination,
+        departDate: initialSearchParams.departDate,
+        returnDate: initialSearchParams.returnDate,
+    });
+
+    // Xác định loại chuyến bay từ API
     const flightType = flightData?.FlightType || 'domestic';
 
     // Tách riêng dữ liệu nội địa và quốc tế
@@ -148,8 +111,10 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         appliedSearchTerm: state.appliedSearchTerm,
         resetFilters: state.resetFilters,
         setFilters: state.setFilters,
-    })));    // Fix for Maximum update depth exceeded error
-    // Calculate price range for filters - without creating infinite loops
+    })));
+
+    // Fix for Maximum update depth exceeded error
+    // Calculate initial price range for filters - only when flights load
     useEffect(() => {
         if (currentFlights.length === 0) return;
 
@@ -157,18 +122,10 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
         const min = Math.min(...prices);
         const max = Math.max(...prices);
 
-        // Store the current price range values to check if we need to update
-        const currentMin = filters.priceRange[0];
-        const currentMax = filters.priceRange[1];
-
-        // Only update if min or max have actually changed
-        if (min !== currentMin || max !== currentMax) {
-            setFilters({
-                ...filters,
-                priceRange: [min, max]
-            });
-        }
-    }, [currentFlights, filters, setFilters]);
+        // Only update price range when flight data initially loads
+        // or when there's a new search (with new flights)
+        useFlightFilterStore.getState().setPriceRange(min, max);
+    }, [currentFlights.length]);
 
     const {
         setFlightType,
@@ -218,16 +175,10 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
     // Reset filters when search parameters change
     useEffect(() => {
         resetFilters();
-    }, [searchParams, resetFilters]);
+    }, [initialSearchParams, resetFilters]);
 
     // Calculate if we're still loading data
     const isLoading = isLoadingFlights || isLoadingPrices;
-
-    // Helper function to refresh flight data
-    const handleRefreshFlightData = useCallback(() => {
-        refetchFlights();
-        refetchPrices();
-    }, [refetchFlights, refetchPrices]);
 
     return (
         <div className="min-h-screen">
@@ -236,8 +187,7 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                 {!isMobileView && (
                     <div className="mb-6 bg-white p-4 rounded-xl shadow-md border border-gray-200">
                         <SearchFlight
-                            searchParams={searchParams}
-                            setSearchParams={setSearchParams}
+                            searchParams={initialSearchParams}
                         />
                     </div>
                 )}
@@ -277,7 +227,6 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
                                 <FlightList
                                     flights={filteredFlights}
                                     datePrices={datePrices || []}
-                                    onRefresh={handleRefreshFlightData}
                                 />
                             </Suspense>
                         ) : (
@@ -291,8 +240,7 @@ const FlightSearchTemplate: React.FC<FlightSearchTemplateProps> = ({
             {isMobileView && (
                 <Suspense fallback={<div className="fixed bottom-0 left-0 right-0 h-14 bg-gray-100"></div>}>
                     <MobileFlightBottomNav
-                        searchParams={searchParams}
-                        setSearchParams={setSearchParams}
+                        searchParams={initialSearchParams}
                         airlines={flightData?.ListAirline || []}
                     />
                 </Suspense>

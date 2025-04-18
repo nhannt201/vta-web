@@ -56,20 +56,11 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
             ? filters.airlines.filter(a => a !== airline)
             : [...filters.airlines, airline];
         updateAirlineFilters(newAirlines);
-    };    // Use adjusted min/max price values to handle edge cases
-    const { adjustedMinPrice, adjustedMaxPrice } = useMemo(() => {
-        // If minPrice equals maxPrice, set minPrice to 0 to allow for a range
-        if (minPrice === maxPrice) {
-            return {
-                adjustedMinPrice: 0,
-                adjustedMaxPrice: maxPrice
-            };
-        }
-        return {
-            adjustedMinPrice: minPrice,
-            adjustedMaxPrice: maxPrice
-        };
-    }, [minPrice, maxPrice]);
+    };
+
+
+
+
 
     // Price range filter change handler
     const handlePriceRangeChange = (range: [number, number]) => {
@@ -139,20 +130,20 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                             <div className="text-sm font-medium text-gray-700">{formatCurrency(filters.priceRange[0])}</div>
                             <div className="text-sm font-medium text-gray-700">{formatCurrency(filters.priceRange[1])}</div>
                         </div>                        <PriceRangeSlider
-                            min={adjustedMinPrice}
-                            max={adjustedMaxPrice}
+                            min={minPrice}
+                            max={maxPrice}
                             value={filters.priceRange}
                             onChange={handlePriceRangeChange}
                         />
                         <div className="flex justify-between mt-3">
-                            <div className="text-xs text-gray-500">{formatCurrency(adjustedMinPrice)}</div>
+                            <div className="text-xs text-gray-500">{formatCurrency(minPrice)}</div>
                             <button
-                                onClick={() => handlePriceRangeChange([adjustedMinPrice, adjustedMaxPrice])}
+                                onClick={() => handlePriceRangeChange([minPrice, maxPrice])}
                                 className="text-xs text-blue-600 hover:text-blue-800"
                             >
                                 Đặt lại
                             </button>
-                            <div className="text-xs text-gray-500">{formatCurrency(adjustedMaxPrice)}</div>
+                            <div className="text-xs text-gray-500">{formatCurrency(maxPrice)}</div>
                         </div>
                     </div>                </FilterSection>
 

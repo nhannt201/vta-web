@@ -4,27 +4,47 @@ import { getBaggageOptions } from '@/actions/baggageActions';
 import { FlightContent, FlightSearchResponse } from '@/types/flight';
 
 /**
- * Hook để tìm kiếm chuyến bay
- * @param origin Mã sân bay đi
- * @param destination Mã sân bay đến
- * @param departDate Ngày đi
- * @param returnDate Ngày về (tùy chọn, cho chuyến khứ hồi)
- * @param adults Số lượng người lớn
- * @param children Số lượng trẻ em
- * @param infants Số lượng em bé
+ * Interface for flight search parameters
  */
-export const useFlightSearch = (
-  origin: string,
-  destination: string,
-  departDate: Date,
-  returnDate: Date | undefined,
-  adults: number,
-  children: number,
-  infants: number,
-  enabled: boolean = true
-) => {
+export interface FlightSearchParams {
+  origin: string;
+  destination: string;
+  departDate: Date;
+  returnDate?: Date;
+  adults: number;
+  children: number;
+  infants: number;
+  enabled?: boolean;
+}
+
+/**
+ * Interface for flight prices parameters
+ */
+export interface FlightPricesParams {
+  origin: string;
+  destination: string;
+  departDate: Date;
+  returnDate?: Date;
+}
+
+/**
+ * Hook để tìm kiếm chuyến bay
+ * @param params Object chứa các tham số tìm kiếm chuyến bay
+ */
+export const useFlightSearch = ({
+  origin,
+  destination,
+  departDate,
+  returnDate,
+  adults,
+  children,
+  infants,
+  enabled = true
+}: FlightSearchParams) => {
   return useQuery<FlightSearchResponse, Error>({
-    queryKey: ['flights', origin, destination, departDate.toISOString(), returnDate?.toISOString(), adults, children, infants],
+    queryKey: ['flights', origin, destination, departDate?.toISOString(), 
+               returnDate ? returnDate.toISOString() : null, 
+               adults, children, infants],
     queryFn: () => getFlightData(
       origin,
       destination,
@@ -42,19 +62,17 @@ export const useFlightSearch = (
 
 /**
  * Hook để lấy dữ liệu giá vé máy bay theo ngày
- * @param origin Mã sân bay đi
- * @param destination Mã sân bay đến
- * @param departDate Ngày đi tham chiếu
- * @param returnDate Ngày về tham chiếu (tùy chọn)
+ * @param params Object chứa các tham số lấy giá vé
  */
-export const useFlightPrices = (
-  origin: string,
-  destination: string,
-  departDate: Date,
-  returnDate?: Date
-) => {
+export const useFlightPrices = ({
+  origin,
+  destination,
+  departDate,
+  returnDate
+}: FlightPricesParams) => {
   return useQuery({
-    queryKey: ['flightPrices', origin, destination, departDate.toISOString(), returnDate?.toISOString()],
+    queryKey: ['flightPrices', origin, destination, departDate?.toISOString(), 
+               returnDate ? returnDate.toISOString() : null],
     queryFn: () => getFlightPricesData(
       origin,
       destination,

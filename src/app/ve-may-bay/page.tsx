@@ -62,7 +62,7 @@ export default async function FlightSearchPage({
                         origin,
                         destination,
                         departDate,
-                        returnDate,
+                        returnDate: returnDate,
                         adults: flightParams.adults || 1,
                         children: flightParams.children || 0,
                         infants: flightParams.infants || 0,

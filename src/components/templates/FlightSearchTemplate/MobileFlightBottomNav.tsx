@@ -15,13 +15,11 @@ import { useShallow } from 'zustand/shallow';
 
 interface MobileFlightBottomNavProps {
     searchParams: FlightSearchParams;
-    setSearchParams: React.Dispatch<React.SetStateAction<FlightSearchParams>>;
     airlines: Airline[];
 }
 
 const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
     searchParams,
-    setSearchParams,
     airlines
 }) => {
     // Get filter state from store
@@ -33,7 +31,7 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
     const handleCall = () => {
-        window.location.href = 'tel:+84888888888';
+        window.location.href = 'tel:19003173';
     };
 
     return (
@@ -98,7 +96,6 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
                 <div className="pb-4">
                     <SearchFlight
                         searchParams={searchParams}
-                        setSearchParams={setSearchParams}
                     />
                 </div>
             </SlideUpModal>

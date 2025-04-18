@@ -21,13 +21,11 @@ interface FlightListProps {
         priceFormat: string;
         isReturn?: boolean; // Đánh dấu là giá cho chuyến đi hay chuyến về
     }>;
-    onRefresh?: () => void; // Added to allow refresh functionality
 }
 
 const FlightList: React.FC<FlightListProps> = ({
     flights,
     datePrices = [],
-    onRefresh
 }) => {    // Get URL search params for filtering
     const searchParamsObj = useSearchParams();
     const flightParams = parseFlightSearchParams(searchParamsObj);
@@ -44,7 +42,7 @@ const FlightList: React.FC<FlightListProps> = ({
     const isOutboundFlight = (flight: FlightContent): boolean => {
         if ('ListFlight' in flight && flight.ListFlight.length > 0) {
             // International flight - check first flight segment
-            return flight.ListFlight[0].StartPoint === originFromUrl;
+            return flight.ListFlight.find(f => f.StartPoint === originFromUrl) !== undefined;
         } else if ('StartPoint' in flight) {
             // Domestic flight
             return flight.StartPoint === originFromUrl;
@@ -55,8 +53,9 @@ const FlightList: React.FC<FlightListProps> = ({
     // Helper function to check if a flight is return (from destination to origin)
     const isReturnFlight = (flight: FlightContent): boolean => {
         if ('ListFlight' in flight && flight.ListFlight.length > 0) {
-            // International flight - check first flight segment
-            return flight.ListFlight[0].EndPoint === originFromUrl;
+            // International flight - check if any flight segment ends at the origin
+            console.log('Return Date:', flight);
+            return flight.ListFlight.find(f => returnDate && f.StartDate === format(new Date(returnDate), 'dd-MM-yyyy') && f.EndDate === format(new Date(returnDate), 'dd-MM-yyyy')) !== undefined;
         } else if ('EndPoint' in flight) {
             // Domestic flight
             return flight.EndPoint === originFromUrl;
@@ -67,14 +66,14 @@ const FlightList: React.FC<FlightListProps> = ({
     // Filter flights for outbound and return
     const outboundFlights = flights.filter(isOutboundFlight);
     const returnFlights = flights.filter(isReturnFlight);// State for the preview modal
+
     const [selectedFlight, setSelectedFlight] = useState<FlightContent | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);    // State for booking modal
     const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
     // Get flight selection state from the store
     const {
-        departFlight,
-        returnFlight,
+
         setDepartFlight,
         setReturnFlight
     } = useFlightBookingStore(useShallow(state => ({
@@ -216,16 +215,15 @@ const FlightList: React.FC<FlightListProps> = ({
                                     <h3 className="text-lg font-medium text-gray-800 mb-2">Không tìm thấy chuyến bay</h3>
                                     <p className="text-gray-600">Vui lòng thử lại với các tiêu chí tìm kiếm khác</p>
                                 </div>
-                            ) : (
-                                <div className="space-y-4">                                    {outboundFlights.map((flight) => (
-                                    <FlightCard
-                                        key={flight.Id}
-                                        flight={flight}
-                                        onSelect={handleFlightSelect}
-                                        onQuickView={handleQuickView}
-                                    />
-                                ))}
-                                </div>
+                            ) : (<div className="space-y-4">                                    {outboundFlights.map((flight, index) => (
+                                <FlightCard
+                                    key={flight.Id || `outbound-flight-${index}-${Math.random()}`}
+                                    flight={flight}
+                                    onSelect={handleFlightSelect}
+                                    onQuickView={handleQuickView}
+                                />
+                            ))}
+                            </div>
                             )}
                         </div>
 
@@ -239,16 +237,15 @@ const FlightList: React.FC<FlightListProps> = ({
                                     <h3 className="text-lg font-medium text-gray-800 mb-2">Không tìm thấy chuyến bay</h3>
                                     <p className="text-gray-600">Vui lòng thử lại với các tiêu chí tìm kiếm khác</p>
                                 </div>
-                            ) : (
-                                <div className="space-y-4">                                    {returnFlights.map((flight) => (
-                                    <FlightCard
-                                        key={flight.Id}
-                                        flight={flight}
-                                        onSelect={handleFlightSelect}
-                                        onQuickView={handleQuickView}
-                                    />
-                                ))}
-                                </div>
+                            ) : (<div className="space-y-4">                                    {returnFlights.map((flight, index) => (
+                                <FlightCard
+                                    key={flight.Id || `return-flight-${index}-${Math.random()}`}
+                                    flight={flight}
+                                    onSelect={handleFlightSelect}
+                                    onQuickView={handleQuickView}
+                                />
+                            ))}
+                            </div>
                             )}
                         </div>
                     </div>
@@ -261,19 +258,18 @@ const FlightList: React.FC<FlightListProps> = ({
                         </div>
                         <h3 className="text-lg font-medium text-gray-800 mb-2">Không tìm thấy chuyến bay</h3>
                         <p className="text-gray-600">Vui lòng thử lại với các tiêu chí tìm kiếm khác</p>
-                    </div>
-                ) : (
+                    </div>) : (
                     <div className="space-y-4">
                         {currentFlights.map((flight) => (
                             <FlightCard
-                                key={flight.Id}
+                                key={flight.Id || `flight-${Math.random()}`}
                                 flight={flight}
-
+                                onSelect={handleFlightSelect}
                                 onQuickView={handleQuickView}
                             />
                         ))}
                     </div>
-                ))}            {/* Flight Booking Modal - This handles both one-way and round-trip bookings */}
+                ))}{/* Flight Booking Modal - This handles both one-way and round-trip bookings */}
             <FlightBookingModal
                 isOpen={isBookingModalOpen}
                 onClose={() => {
