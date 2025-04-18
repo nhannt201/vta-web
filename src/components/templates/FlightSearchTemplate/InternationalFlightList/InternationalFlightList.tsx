@@ -17,7 +17,6 @@ import {
 interface InternationalFlightListProps {
     flights: InternationalFlightContent[];
     onSelect: (flight: Flight, parentFlight: InternationalFlightContent) => void;
-    onQuickView: (flight: Flight, parentFlight: InternationalFlightContent) => void;
     airlines: Airline[];
     geoCodeList: GeoCode[];
     isReturnList?: boolean;
@@ -26,7 +25,6 @@ interface InternationalFlightListProps {
 const InternationalFlightList: React.FC<InternationalFlightListProps> = ({
     flights,
     onSelect,
-    onQuickView,
     airlines,
     geoCodeList,
     isReturnList = false
@@ -37,14 +35,6 @@ const InternationalFlightList: React.FC<InternationalFlightListProps> = ({
     const originFromUrl = flightParams.origin;
     const returnDate = flightParams.returnDate;
     const departDate = flightParams.departDate;
-
-    // Get selected flights from store
-    const { departFlight, returnFlight } = useFlightBookingStore(
-        useShallow(state => ({
-            departFlight: state.departFlight,
-            returnFlight: state.returnFlight
-        }))
-    );
 
     // Lấy bộ lọc từ useFlightFilterStore
     const { filters } = useFlightFilterStore(
@@ -123,7 +113,6 @@ const InternationalFlightList: React.FC<InternationalFlightListProps> = ({
                     flightItem={item.flightItem}
                     parentFlight={item.parentFlight}
                     onSelect={onSelect}
-                    onQuickView={onQuickView}
                     airlines={airlines}
                     geoCodeList={geoCodeList}
                     showJourneyType={!!returnDate && returnDate.trim() !== ''}

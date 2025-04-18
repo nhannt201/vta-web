@@ -47,9 +47,9 @@ export const getAirlineName = (airlineCode: string, airlines: Airline[]): string
 /**
  * Get airline logo from airline code
  */
-export const getAirlineLogo = (airlineCode: string, airlines: Airline[]): string | undefined => {
+export const getAirlineLogo = (airlineCode: string, airlines: Airline[]): string  => {
   const airline = airlines.find(a => a.Code === airlineCode);
-  return airline?.Logo;
+  return airline?.Logo || `${airlineCode}.gif`;
 };
 
 /**

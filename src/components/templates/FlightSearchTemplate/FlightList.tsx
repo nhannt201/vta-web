@@ -218,7 +218,6 @@ const FlightList: React.FC<FlightListProps> = ({
                         <InternationalFlightList
                             flights={internationalFlights}
                             onSelect={handleFlightSelect}
-                            onQuickView={handleQuickView}
                             airlines={airlines}
                             geoCodeList={geoCodeList}
                         />

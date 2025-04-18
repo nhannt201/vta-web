@@ -12,7 +12,6 @@ interface MobileSegmentModalProps {
     isOpen: boolean;
     onClose: () => void;
     flightItem: Flight;
-    parentFlight: InternationalFlightContent;
     origin: { cityName: string; countryName?: string; airportName?: string };
     destination: { cityName: string; countryName?: string; airportName?: string };
     airlineName: string;
@@ -39,7 +38,6 @@ const MobileSegmentModal: React.FC<MobileSegmentModalProps> = ({
     isOpen,
     onClose,
     flightItem,
-    parentFlight,
     origin,
     destination,
     airlineName,
