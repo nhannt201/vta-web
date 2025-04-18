@@ -147,6 +147,7 @@ const FlightCard: React.FC<FlightCardProps> = ({
                                     alt={getAirlineName(flight, airlines)}
                                     width={56}
                                     height={56}
+                                    style={{ height: '1.5rem', width: 'auto' }}
                                     className="h-14 w-auto object-contain"
                                 />
                             ) : (
