@@ -1,43 +1,9 @@
 'use client';
 import React from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
-import { format, addDays } from 'date-fns';
-import { vi } from 'date-fns/locale';
 
-interface FlightDatePriceHeaderSkeletonProps {
-    selectedDate: string; // format ddMMyyyy
-    isReturn?: boolean;
-}
 
-const FlightDatePriceHeaderSkeleton: React.FC<FlightDatePriceHeaderSkeletonProps> = ({
-    selectedDate,
-    isReturn = false
-}) => {
-    // Generate skeleton days (7 days will be visible)
-    const skeletonDays = React.useMemo(() => {
-        const days = [];
-        // Parse the date or use current date as fallback
-        let baseDate;
-        try {
-            const day = parseInt(selectedDate.substring(0, 2), 10);
-            const month = parseInt(selectedDate.substring(2, 4), 10) - 1;
-            const year = parseInt(selectedDate.substring(4, 8), 10);
-            baseDate = new Date(year, month, day);
-            if (isNaN(baseDate.getTime())) baseDate = new Date();
-        } catch (e) {
-            baseDate = new Date();
-        }
-
-        // Generate 7 days with selectedDate in the center
-        for (let i = 0; i < 7; i++) {
-            days.push({
-                formattedDay: format(addDays(baseDate, i - 3), 'EEE', { locale: vi }),
-                formattedDate: format(addDays(baseDate, i - 3), 'dd/MM'),
-                isSelected: i === 3
-            });
-        }
-        return days;
-    }, [selectedDate]);
+const FlightDatePriceHeaderSkeleton: React.FC = () => {
 
     return (
         <div className="bg-blue-50 px-4 py-3 rounded-lg mb-4">
@@ -50,9 +16,8 @@ const FlightDatePriceHeaderSkeleton: React.FC<FlightDatePriceHeaderSkeletonProps
                     <ChevronLeftIcon className="h-5 w-5" />
                 </button>
 
-                <h3 className="text-sm font-medium text-blue-800">
-                    {isReturn ? 'Giá vé chuyến về' : 'Giá vé chuyến đi'}
-                </h3>
+                {/* Replace h3 with skeleton */}
+                <div className="h-5 w-32 bg-gray-200 rounded animate-pulse"></div>
 
                 <button
                     className="p-2 rounded-full hover:bg-gray-100 text-gray-500"

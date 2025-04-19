@@ -2,35 +2,21 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import FlightDatePriceHeaderSkeleton from './FlightDatePriceHeaderSkeleton';
-import { format } from 'date-fns';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 
-interface FlightListSkeletonProps {
-    selectedDate?: string; // Format ddMMyyyy
-    isReturn?: boolean;
-    showDateHeader?: boolean;
-}
 
-const FlightListSkeleton: React.FC<FlightListSkeletonProps> = ({
-    selectedDate,
-    isReturn = false,
-    showDateHeader = true
-}) => {
-    // If no date is provided, use today's date
-    const currentDate = selectedDate || format(new Date(), 'ddMMyyyy');
+const FlightListSkeleton: React.FC = () => {
 
+    const isReturn = Boolean(useFlightBookingStore(state => state.returnFlight));
     return (
         <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
             className="space-y-4"
-        >            {/* Date Price Header Skeleton - conditionally rendered */}
-            {showDateHeader && (
-                <FlightDatePriceHeaderSkeleton
-                    selectedDate={currentDate}
-                    isReturn={isReturn}
-                />
-            )}
+        >
+
+            <FlightDatePriceHeaderSkeleton />
 
             {/* Flight list tabs for round-trip */}
             {isReturn && (

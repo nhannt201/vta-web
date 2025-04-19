@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import {
@@ -78,41 +78,6 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
     const isOutbound = startPoint === originFromUrl;
     const showJourneyDirection = showJourneyType && returnDate && returnDate.trim() !== '';
 
-    // Create connection information for flights with stops
-    const createConnections = () => {
-        if (!flightItem.ListSegment || flightItem.ListSegment.length <= 1) return [];
-
-        const connections = [];
-        for (let i = 0; i < flightItem.ListSegment.length - 1; i++) {
-            const currentSegment = flightItem.ListSegment[i];
-            const nextSegment = flightItem.ListSegment[i + 1];
-
-            // Calculate layover time
-            const currentEnd = new Date(`${currentSegment.EndDate.split('-').reverse().join('-')}T${currentSegment.EndTime}:00`);
-            const nextStart = new Date(`${nextSegment.StartDate.split('-').reverse().join('-')}T${nextSegment.StartTime}:00`);
-
-            const layoverMinutes = (nextStart.getTime() - currentEnd.getTime()) / (1000 * 60);
-            const layoverHours = Math.floor(layoverMinutes / 60);
-            const remainingMinutes = Math.floor(layoverMinutes % 60);
-
-            const layoverDuration = layoverHours > 0
-                ? `${layoverHours}h ${remainingMinutes > 0 ? remainingMinutes + 'm' : ''}`
-                : `${remainingMinutes}m`;
-
-            const airportDetails = internationalFlightUtils.getAirportDetails(currentSegment.EndPoint, geoCodesList);
-
-            connections.push({
-                airport: currentSegment.EndPoint,
-                duration: layoverDuration,
-                waitTime: layoverDuration,
-                city: airportDetails.cityName
-            });
-        }
-
-        return connections;
-    };
-
-    const connections = createConnections();
     const stopCount = flightItem.ListSegment && flightItem.ListSegment.length > 1
         ? flightItem.ListSegment.length - 1
         : 0;

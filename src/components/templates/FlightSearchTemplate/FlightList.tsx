@@ -4,7 +4,7 @@ import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
 
-import { DomesticFlightContent, InternationalFlightContent, FlightContent, Flight } from '@/types/flight';
+import { DomesticFlightContent, InternationalFlightContent, Flight } from '@/types/flight';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/react/shallow';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';

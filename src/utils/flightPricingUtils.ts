@@ -4,7 +4,7 @@
 
 // Make this regular client-side code (remove 'use server')
 import { FlightPriceResponse } from "@/services/flightPriceService";
-import { format, addDays, subDays, differenceInDays } from "date-fns";
+import { format, addDays, subDays } from "date-fns";
 import { vi } from "date-fns/locale";
 
 /**
@@ -107,7 +107,7 @@ export function parseDateFromString(dateStr: string): Date {
         }
         
         return dateObj;
-    } catch (e) {
+    } catch  {
         // Fallback to current date if any error occurs
         return new Date();
     }

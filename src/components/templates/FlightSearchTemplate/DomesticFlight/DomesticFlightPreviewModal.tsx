@@ -13,7 +13,6 @@ import * as domesticFlightUtils from '../utils/domesticFlightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
 import DomesticFlightDetails from './DomesticFlightDetails';
-import _get from 'lodash/get';
 import { formatCurrency } from '@/utils/formatCurrency';
 
 // Định nghĩa kiểu dữ liệu cho connecting flights
