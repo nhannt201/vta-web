@@ -14,19 +14,21 @@ import { useRouter } from 'next/navigation';
 import { GeoCodeItem } from '@/components/molecules/SearchForm/AirportInput/data';
 
 import { createCompactFlightQuery, FlightSearchParams as CompactFlightParams } from '@/utils/flightParamsUtils';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 
 interface SearchFlightProps {
     searchParams: FlightSearchParams;
-    isMobileView?: boolean;
     onClose?: () => void;
 }
 
 const SearchFlight: React.FC<SearchFlightProps> = ({
     searchParams,
-    isMobileView = false,
     onClose
 }) => {
     const router = useRouter();
+
+    const isMobileView = useFlightBookingStore(state => state.isMobileView);
+
 
     // Form state
     const [tripType, setTripType] = useState<string>(

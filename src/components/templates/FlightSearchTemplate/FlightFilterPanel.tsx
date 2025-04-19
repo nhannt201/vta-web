@@ -8,17 +8,20 @@ import { formatCurrency } from '@/utils/formatCurrency';
 import { useFlightFilterStore } from '@/store/useFlightFilterStore';
 import { useShallow } from 'zustand/shallow';
 import { getAirlineName } from './utils/flightUtils';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 
 interface FlightFilterPanelProps {
     airlines: Airline[];    // Full airline info for displaying names
-    isMobileView?: boolean;
+    onClose?: () => void;
 }
 
 const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
     airlines = [],
-    isMobileView = false
+    onClose
 }) => {
-    // Tạo danh sách mã hãng bay từ thông tin airlines
+    const isMobileView = useFlightBookingStore(state => state.isMobileView);
+
+
     const allAirlines = useMemo(() => {
         const airlineCodes = airlines.map(airline => airline.Code).filter(Boolean);
         return Array.from(new Set(airlineCodes)).sort();
@@ -57,6 +60,7 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
             : [...filters.airlines, airline];
         updateAirlineFilters(newAirlines);
     };
+
 
 
 
@@ -118,7 +122,7 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                 </div>
             )}
 
-            <div className="p-4 space-y-4 custom-scrollbar">
+            <div className={`p-4 space-y-4 custom-scrollbar ${isMobileView ? 'pb-20' : ''}`}>
                 {/* Price range filter */}
                 <FilterSection
                     title="Khoảng giá"
@@ -256,6 +260,26 @@ const FlightFilterPanel: React.FC<FlightFilterPanelProps> = ({
                     </div>
                 </FilterSection>
             </div>
+
+            {/* Mobile Apply Filter Button */}
+            {isMobileView && (
+                <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 z-10">
+                    <div className="flex items-center justify-between">
+                        <button
+                            onClick={resetFilters}
+                            className="text-blue-600 font-medium"
+                        >
+                            Đặt lại
+                        </button>
+                        <button
+                            onClick={onClose}
+                            className="flex-1 ml-4 py-3 bg-blue-600 text-white font-medium rounded-lg flex items-center justify-center"
+                        >
+                            {activeFilterCount > 0 ? `Áp dụng (${activeFilterCount})` : 'Áp dụng'}
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

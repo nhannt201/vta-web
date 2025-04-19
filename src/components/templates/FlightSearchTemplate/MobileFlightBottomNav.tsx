@@ -124,7 +124,7 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
                 <div className="pb-4">
                     <FlightFilterPanel
                         airlines={airlines}
-                        isMobileView={true}
+                        onClose={() => setIsFilterModalOpen(false)}
                     />
                 </div>
             </SlideUpModal>

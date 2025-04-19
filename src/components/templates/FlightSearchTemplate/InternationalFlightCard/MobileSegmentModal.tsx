@@ -96,6 +96,8 @@ const MobileSegmentModal: React.FC<MobileSegmentModalProps> = ({
                                 width={40}
                                 height={40}
                                 className="mr-3"
+                                style={{ height: '1rem', width: 'auto' }}
+                            // className="h-14 w-auto object-contain"
                             />
                         ) : (
                             <PaperAirplaneIcon className="h-8 w-8 text-blue-600 mr-3" />
