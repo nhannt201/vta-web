@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Bars3Icon,
   XMarkIcon,
@@ -27,7 +27,7 @@ const Header = () => {
   const pathname = usePathname();
   const isHomePage = pathname === '/';
   const [isClient, setIsClient] = useState(false);
-
+  const router = useRouter();
   // Get modal state to coordinate with FixedActionButtons
   const { setModalOpen } = useModalStore();
 
@@ -106,7 +106,7 @@ const Header = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      window.location.href = `/tim-kiem?q=${encodeURIComponent(searchQuery)}`;
+      router.push(`/tim-kiem?q=${encodeURIComponent(searchQuery)}`);
     }
   };
 

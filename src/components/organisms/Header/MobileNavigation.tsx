@@ -62,6 +62,7 @@ const MobileMenuItem = ({
         >
             <div className={`flex items-center justify-between px-4 py-3 h-auto ${isActive ? 'bg-blue-600' : ''}`}>
                 <Link
+                    prefetch
                     href={item.href}
                     className={`flex-grow font-medium text-sm sm:text-base py-1 ${isActive
                         ? 'text-white'

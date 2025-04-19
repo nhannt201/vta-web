@@ -140,6 +140,7 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({ currentPath }) =>
                         ref={createRefCallback(item.title)}
                     >
                         <Link
+                            prefetch
                             href={item.href}
                             className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${isMenuItemActive(item.href, item.type)
                                 ? 'text-white font-bold'

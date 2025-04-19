@@ -1,7 +1,9 @@
+'use client';
 import React, { useState, useRef, useEffect } from 'react';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { ClockIcon } from '@heroicons/react/24/solid';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
+import { useRouter } from 'next/navigation';
 
 interface MobileSearchModalProps {
     isOpen: boolean;
@@ -12,6 +14,8 @@ const MobileSearchModal: React.FC<MobileSearchModalProps> = ({ isOpen, onClose }
     const [searchQuery, setSearchQuery] = useState('');
     const [recentSearches, setRecentSearches] = useState<string[]>([]);
     const inputRef = useRef<HTMLInputElement>(null);
+
+    const router = useRouter();
 
     // Focus input when modal opens
     useEffect(() => {
@@ -44,7 +48,7 @@ const MobileSearchModal: React.FC<MobileSearchModalProps> = ({ isOpen, onClose }
             localStorage.setItem('recentSearches', JSON.stringify(newRecentSearches));
 
             // Navigate to search results
-            window.location.href = `/tim-kiem?q=${encodeURIComponent(searchQuery)}`;
+            router.push(`/tim-kiem?q=${encodeURIComponent(searchQuery)}`);
             onClose();
         }
     };
@@ -59,7 +63,7 @@ const MobileSearchModal: React.FC<MobileSearchModalProps> = ({ isOpen, onClose }
             setRecentSearches(newRecentSearches);
             localStorage.setItem('recentSearches', JSON.stringify(newRecentSearches));
 
-            window.location.href = `/tim-kiem?q=${encodeURIComponent(query)}`;
+            router.push(`/tim-kiem?q=${encodeURIComponent(query)}`);
             onClose();
         }, 150);
     };
