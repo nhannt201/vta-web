@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
-import { InternationalFlightContent, Airline, GeoCode } from '@/types/flight';
+import { InternationalFlightContent, Airline, GeoCode, Flight } from '@/types/flight';
 import InternationalFlightCard from '../InternationalFlightCard/InternationalFlightCard';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 import { useFlightFilterStore } from '@/store/useFlightFilterStore';
@@ -15,7 +15,7 @@ import {
 
 interface InternationalFlightListProps {
     flights: InternationalFlightContent[];
-    onSelect: (parentFlight: InternationalFlightContent) => void;
+    onSelect: (parentFlight: InternationalFlightContent, flightItem: Flight) => void;
     airlines: Airline[];
     geoCodeList: GeoCode[];
     isReturnList?: boolean;
@@ -111,7 +111,7 @@ const InternationalFlightList: React.FC<InternationalFlightListProps> = ({
                     key={`international-flight-${item.parentFlight.Id}-${item.flightItem.FlightId}-${index}`}
                     flightItem={item.flightItem}
                     parentFlight={item.parentFlight}
-                    onSelect={onSelect}
+                    onSelect={(parentFlight) => onSelect(parentFlight, item.flightItem)}
                     airlines={airlines}
                     geoCodeList={geoCodeList}
                     showJourneyType={!!returnDate && returnDate.trim() !== ''}

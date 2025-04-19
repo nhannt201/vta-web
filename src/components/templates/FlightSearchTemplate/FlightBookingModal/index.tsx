@@ -114,16 +114,6 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
     // Return early if no flight data is available
     if (!departFlight || !isOpen) return null;
 
-    // Debug information for international flights
-    if (isInternationalFlight(departFlight)) {
-        console.log('International flight detected:', departFlight);
-        // Ensure we have the necessary fields available
-        console.log('Flight passenger counts:', {
-            adults: departFlight.Adt,
-            children: departFlight.Chd,
-            infants: departFlight.Inf
-        });
-    }
 
     // Prepare booking data for submission with improved validation and formatting
     const prepareBookingSubmission = (): BookingSubmission => {

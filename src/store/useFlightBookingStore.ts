@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { Aircraft, Airline, FlightContent, GeoCode } from '@/types/flight';
+import { Aircraft, Airline, FlightContent, GeoCode, Flight } from '@/types/flight';
 import { BaggageOption, BookingPassenger, ContactInfo, PaymentMethodType } from '@/components/templates/FlightSearchTemplate/FlightBookingModal/types';
 import { getBaggageOptions } from '@/actions/baggageActions';
 
@@ -14,9 +14,11 @@ interface FlightBookingState {
   isMobileView: boolean;
   currentStep: number;
   
-  // Flight data
+  // Flight data - add selected flight items
   departFlight: FlightContent | null;
   returnFlight: FlightContent | null;
+  selectedDepartFlightItem: Flight | null; // For international flights
+  selectedReturnFlightItem: Flight | null; // For international flights
 
   isReturnFlight: boolean;     
   
@@ -51,8 +53,8 @@ interface FlightBookingState {
 
   openModal: (flight: FlightContent) => void;
   closeModal: () => void;
-  setDepartFlight: (flight: FlightContent | null) => void;
-  setReturnFlight: (flight: FlightContent | null) => void;
+  setDepartFlight: (flight: FlightContent | null, flightItem?: Flight | null) => void;
+  setReturnFlight: (flight: FlightContent | null, flightItem?: Flight | null) => void;
   setCurrentStep: (step: number) => void;
   nextStep: () => void;
   prevStep: () => void;
@@ -89,10 +91,11 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
   isMobileView: false,
   currentStep: 1,
   departFlight: null,
-  flight: null,            // For backward compatibility 
+  returnFlight: null,
+  selectedDepartFlightItem: null,
+  selectedReturnFlightItem: null,
   isReturnTrip: false,
   isReturnFlight: false,   // For backward compatibility
-  returnFlight: null,
   passengers: [],
   contactInfo: { ...initialContactInfo },
   paymentMethod: 'bank_transfer',
@@ -128,15 +131,17 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
     get().resetStore(); // Reset store to initial state
   },
   
-  setDepartFlight: (departFlight) => {
+  setDepartFlight: (departFlight, flightItem = null) => {
     set({ 
       departFlight,
+      selectedDepartFlightItem: flightItem
     });
   },
   
-  setReturnFlight: (returnFlight) => {
+  setReturnFlight: (returnFlight, flightItem = null) => {
     set({ 
       returnFlight,
+      selectedReturnFlightItem: flightItem,
       isReturnFlight: returnFlight !== null  // For backward compatibility
     });
   },
@@ -314,6 +319,8 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
       submissionSuccess: false,
       departFlight: null,
       returnFlight: null,
+      selectedDepartFlightItem: null,
+      selectedReturnFlightItem: null,
       isReturnFlight: false, // For backward compatibility
       baggageOptions: [],
       returnBaggageOptions: []

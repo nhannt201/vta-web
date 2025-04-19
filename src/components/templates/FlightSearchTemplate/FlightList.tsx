@@ -4,7 +4,7 @@ import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
 
-import { DomesticFlightContent, InternationalFlightContent, FlightContent } from '@/types/flight';
+import { DomesticFlightContent, InternationalFlightContent, FlightContent, Flight } from '@/types/flight';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/react/shallow';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
@@ -93,11 +93,11 @@ const FlightList: React.FC<FlightListProps> = ({
     })));
 
     // Handle flight selection for booking
-    const handleFlightSelect = (flight: DomesticFlightContent | InternationalFlightContent) => {
+    const handleFlightSelect = (flight: DomesticFlightContent | InternationalFlightContent, flightItem?: Flight) => {
         if (hasReturnDate) {
             if (activeTab === 0) {
                 // Selected outbound flight
-                setDepartFlight(flight);
+                setDepartFlight(flight, flightItem);
 
                 // If return flight is already selected, show booking modal
                 if (returnFlight) {
@@ -113,7 +113,7 @@ const FlightList: React.FC<FlightListProps> = ({
             } else {
                 // We're in the return tab (activeTab === 1)
                 // Selected return flight
-                setReturnFlight(flight);
+                setReturnFlight(flight, flightItem);
 
                 // If depart flight is already selected, show booking modal
                 if (departFlight) {
@@ -129,7 +129,7 @@ const FlightList: React.FC<FlightListProps> = ({
             }
         } else {
             // For one-way trips
-            setDepartFlight(flight);
+            setDepartFlight(flight, flightItem);
 
             // Initialize passengers and load baggage options before opening the modal
             setTimeout(() => {
