@@ -8,7 +8,7 @@ import PaymentMethod from './PaymentMethod';
 import BookingSummary from './BookingSummary';
 import BookingProgress from './BookingProgress';
 import UnifiedFlightPreview from './UnifiedFlightPreview';
-import { BookingSubmission } from './types';
+import { BookingFlightData, BookingSubmission } from './types';
 import { submitBooking } from '@/actions/bookingActions';
 import Button from '@/components/atoms/Button';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
@@ -18,6 +18,7 @@ import { FlightContent, InternationalFlightContent, DomesticFlightContent } from
 import {
     isInternationalFlight
 } from '../utils/flightUtils';
+import _split from 'lodash/split';
 
 // Define error response type for better error handling
 interface ErrorResponse {
@@ -67,6 +68,8 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         initializePassengers,
         loadBaggageOptions,
         setFlightType,
+        selectedDepartFlightItem,
+        selectedReturnFlightItem,
     } = useFlightBookingStore(useShallow(state => ({
         currentStep: state.currentStep,
         isMobileView: state.isMobileView,
@@ -91,10 +94,14 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
         initializePassengers: state.initializePassengers,
         loadBaggageOptions: state.loadBaggageOptions,
         setFlightType: state.setFlightType,
+        selectedDepartFlightItem: state.selectedDepartFlightItem,
+        selectedReturnFlightItem: state.selectedReturnFlightItem,
     })));
 
     const TOTAL_STEPS = 6;
 
+    console.log('departFlight', departFlight);
+    console.log('returnFlight', returnFlight);
     // Initialize the store when modal opens with a depart flight
     useEffect(() => {
         if (isOpen && departFlight) {
@@ -139,28 +146,29 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             return passengerCopy;
         });
 
-        // Hàm trợ giúp để lấy FlightValue dựa trên kiểu chuyến bay
-        const getFlightValue = (flight: FlightContent) => {
+        function getListFlight({ flight, isReturn }: { flight: FlightContent; isReturn: boolean; }): BookingFlightData[] {
             if (isInternationalFlight(flight)) {
-                const flightInternational = flight as InternationalFlightContent;
-                // Với chuyến bay quốc tế, cần ghép nối các FlightValue từ ListFlight
-                if (flightInternational.ListFlight && flightInternational.ListFlight.length > 0) {
-                    // Ghép tất cả các chuyến bay thành một chuỗi FlightValue
-                    // Ví dụ: "0565DHANBKK202504172045;586DBKKPNH202504180735"
-                    if (flightInternational.ListFlight[0].ListSegment && flightInternational.ListFlight[0].ListSegment.length > 0) {
-                        return flightInternational.ListFlight[0].ListSegment
-                            .map((seg) => seg.FlightNumber + seg.StartPoint + seg.EndPoint +
-                                seg.StartDate.replace(/-/g, '') + seg.StartTime.replace(':', ''))
-                            .join(';');
-                    }
-                }
-                return flightInternational.ListFlight[0].FlightValue || '';
+                const flightValue = isReturn
+                    ? selectedReturnFlightItem?.FlightValue
+                    : selectedDepartFlightItem?.FlightValue;
+                // Sử dụng hàm parseFlightValue để xử lý chuỗi
+                return [
+                    {
+                        FlightValue: flightValue ?? '',
+                        Leg: 0,
+                    },
+                ];
             } else {
                 const flightDomestic = flight as DomesticFlightContent;
-                // Với chuyến bay nội địa, sử dụng FlightValue sẵn có
-                return flightDomestic.FlightValue || '';
+
+                return [
+                    {
+                        FlightValue: flightDomestic.FlightValue,
+                        Leg: 0,
+                    },
+                ];
             }
-        };
+        }
 
         const bookingSubmission: BookingSubmission = {
             IsBilling: false,
@@ -175,12 +183,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                         FareDataId: departFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
                         // Set AutoIssue based on actual flight structure
                         ...(isDepartInter && { AutoIssue: false }),
-                        ListFlight: [
-                            {
-                                FlightValue: getFlightValue(departFlight),
-                                Leg: 0
-                            }
-                        ]
+                        ListFlight: getListFlight({ flight: departFlight, isReturn: false })
                     }
                 ],
                 ListPassenger: transformedPassengers,
@@ -200,12 +203,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                 FareDataId: returnFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
                 // Set AutoIssue based on actual flight structure for return flight
                 ...(isReturnInter && { AutoIssue: false }),
-                ListFlight: [
-                    {
-                        FlightValue: getFlightValue(returnFlight),
-                        Leg: 1
-                    }
-                ]
+                ListFlight: getListFlight({ flight: returnFlight, isReturn: true })
             });
 
             // Lấy thông tin StartPoint/EndPoint dựa vào kiểu chuyến bay

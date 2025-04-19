@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { getBookingConfirmation } from '@/services/bookingService';
 import {
     CheckCircleIcon,
@@ -11,10 +12,18 @@ import {
     EnvelopeIcon,
     CreditCardIcon,
     ClockIcon,
-    PaperAirplaneIcon,
     ExclamationCircleIcon
 } from '@heroicons/react/24/outline';
 import Button from '@/components/atoms/Button';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { useShallow } from 'zustand/shallow';
+import {
+    getAirportDetails,
+    getAircraftDetails,
+    getAirlineName,
+    getAirlineLogo
+} from '@/components/templates/FlightSearchTemplate/utils/flightUtils';
+
 
 interface BookingConfirmationData {
     referenceCode: string;
@@ -33,6 +42,7 @@ interface BookingConfirmationData {
             endTime: string;
             duration: string;
             handBaggage: string;
+            plane: string;
         }>;
     }>;
     contactInfo: {
@@ -55,6 +65,12 @@ interface BookingConfirmationProps {
     errorMessage?: string | null;
 }
 
+// Helper function to format airline logo URL
+const formatAirlineLogo = (logoPath: string | undefined): string => {
+    if (!logoPath) return '';
+    return `https://plugin.datacom.vn//Resources/Images/Airline/${logoPath}`;
+};
+
 const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
     bookingCode,
     isError = false,
@@ -63,7 +79,13 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
     const [isLoading, setIsLoading] = useState(false);
     const [bookingData, setBookingData] = useState<BookingConfirmationData | null>(null);
     const [error, setError] = useState<string | null>(errorMessage);
-    const [copied, setCopied] = useState(false);
+    const [copiedId, setCopiedId] = useState<string | null>(null);
+
+    const { geoCodeList, airlines, listAircraft } = useFlightBookingStore(useShallow(state => ({
+        geoCodeList: state.geoCodeList,
+        airlines: state.listAirline,
+        listAircraft: state.listAircraft
+    })));
 
     useEffect(() => {
         const fetchBookingConfirmation = async () => {
@@ -94,7 +116,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
                             endDate: seg.EndDate,
                             endTime: seg.EndTime,
                             duration: seg.Duration,
-                            handBaggage: seg.HandBaggage
+                            handBaggage: seg.HandBaggage,
+                            plane: seg.Plane
                         }))
                     })),
                     contactInfo: {
@@ -127,11 +150,11 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
     }, [isError, bookingCode, errorMessage]);
 
     // Copy airline code to clipboard
-    const copyToClipboard = (text: string) => {
+    const copyToClipboard = (text: string, id: string) => {
         navigator.clipboard.writeText(text)
             .then(() => {
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
+                setCopiedId(id);
+                setTimeout(() => setCopiedId(null), 2000);
             })
             .catch(err => console.error('Failed to copy text: ', err));
     };
@@ -193,12 +216,12 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
                         <div className="flex items-center">
                             <p className="text-xl font-semibold text-blue-600">{bookingData.referenceCode}</p>
                             <button
-                                onClick={() => copyToClipboard(bookingData.referenceCode)}
-                                className="text-blue-600 hover:text-blue-800 transition-colors ml-2"
+                                onClick={() => copyToClipboard(bookingData.referenceCode, 'reference')}
+                                className="text-blue-600 hover:text-blue-800 transition-colors ml-2 relative"
                                 title="Copy to clipboard"
                             >
                                 <ClipboardIcon className="h-5 w-5" />
-                                {copied && <span className="absolute text-xs bg-gray-800 text-white py-1 px-2 rounded -mt-10 ml-2">Đã sao chép!</span>}
+                                {copiedId === 'reference' && <span className="absolute text-xs bg-gray-800 text-white py-1 px-2 rounded -top-8 left-1/2 transform -translate-x-1/2 whitespace-nowrap">Đã sao chép!</span>}
                             </button>
                         </div>
                     </div>
@@ -212,13 +235,22 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
                     <div className="p-4">
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="text-lg font-medium">
-                                <PaperAirplaneIcon className="h-5 w-5 inline-block mr-2 rotate-45" />
                                 <span className={`${index === 0 ? 'text-blue-600' : 'text-orange-500'} font-semibold`}>
                                     {index === 0 ? 'Chuyến đi' : 'Chuyến về'}
-                                </span>: {flight.startPoint} - {flight.endPoint}
+                                </span>: {getAirportDetails(flight.startPoint, geoCodeList).cityName} - {getAirportDetails(flight.endPoint, geoCodeList).cityName}
                             </h3>
-                            <div className="text-sm font-medium">
-                                {flight.airline}
+                            <div className="text-sm font-medium flex items-center">
+                                {getAirlineLogo(flight.airline, airlines) && (
+                                    <Image
+                                        src={formatAirlineLogo(getAirlineLogo(flight.airline, airlines))}
+                                        alt={getAirlineName(flight.airline, airlines)}
+                                        width={24}
+                                        height={24}
+                                        className="h-6 w-auto mr-2 object-contain"
+                                        unoptimized={true}
+                                    />
+                                )}
+                                {getAirlineName(flight.airline, airlines)}
                             </div>
                         </div>
 
@@ -228,11 +260,12 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
                                 <span className="mr-1">Mã đặt chỗ:</span>
                                 <span className="font-semibold">{flight.code}</span>
                                 <button
-                                    onClick={() => copyToClipboard(flight.code)}
-                                    className="text-blue-600 hover:text-blue-800 transition-colors ml-2"
+                                    onClick={() => copyToClipboard(flight.code, `flight-${index}`)}
+                                    className="text-blue-600 hover:text-blue-800 transition-colors ml-2 relative"
                                     title="Copy to clipboard"
                                 >
                                     <ClipboardIcon className="h-4 w-4" />
+                                    {copiedId === `flight-${index}` && <span className="absolute text-xs bg-gray-800 text-white py-1 px-2 rounded -top-8 left-1/2 transform -translate-x-1/2 whitespace-nowrap">Đã sao chép!</span>}
                                 </button>
                             </div>
                         ) : (
@@ -251,30 +284,47 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
                                     <CalendarDaysIcon className="h-5 w-5 text-gray-500 mr-1" />
                                     <span className="font-medium">{segment.startDate}</span>
                                 </div>
-                                <div className="text-sm text-gray-500">Chuyến bay: <span className="font-medium">{segment.flightNumber}</span></div>
+                                <div className="text-sm text-gray-500">
+                                    Chuyến bay: <span className="font-medium">{segment.flightNumber}</span>
+                                    {segment.plane && (
+                                        <span className="ml-2">• {getAircraftDetails(segment.plane, listAircraft).manufacturer} {getAircraftDetails(segment.plane, listAircraft).model}</span>
+                                    )}
+                                </div>
                             </div>
 
                             <div className="flex justify-between mt-3">
                                 <div>
                                     <p className="font-bold text-lg">{segment.startTime}</p>
-                                    <p className="text-sm text-gray-600">{flight.startPoint}</p>
+                                    <p className="text-sm text-gray-600">
+                                        {getAirportDetails(flight.startPoint, geoCodeList).airportName}
+                                    </p>
+                                    <p className="text-xs text-gray-500">
+                                        {getAirportDetails(flight.startPoint, geoCodeList).cityName}
+                                    </p>
                                 </div>
 
-                                <div className="text-center">
-                                    <p className="text-xs text-gray-500 mb-1">{segment.duration}</p>
-                                    <div className="w-20 h-0.5 bg-gray-300 relative">
-                                        <div className="absolute -top-1.5 right-0 w-2.5 h-2.5 rounded-full bg-gray-500"></div>
+                                <div className="text-center flex flex-col items-center flex-1 mx-2">
+                                    <p className="text-xs text-gray-500 mb-2">{segment.duration}</p>
+                                    <div className="w-full h-0.5 bg-gray-200 relative mt-1">
+                                        <div className="absolute top-1/2 left-0 right-0 border-t border-gray-400 border-dashed" style={{ transform: 'translateY(-50%)' }}></div>
+                                        <div className="absolute -top-1 left-0 w-2 h-2 rounded-full bg-blue-500"></div>
+                                        <div className="absolute -top-1 right-0 w-2 h-2 rounded-full bg-blue-500"></div>
                                     </div>
                                 </div>
 
                                 <div className="text-right">
                                     <p className="font-bold text-lg">{segment.endTime}</p>
-                                    <p className="text-sm text-gray-600">{flight.endPoint}</p>
+                                    <p className="text-sm text-gray-600">
+                                        {getAirportDetails(flight.endPoint, geoCodeList).airportName}
+                                    </p>
+                                    <p className="text-xs text-gray-500">
+                                        {getAirportDetails(flight.endPoint, geoCodeList).cityName}
+                                    </p>
                                 </div>
                             </div>
 
                             <div className="mt-3 text-sm text-gray-600">
-                                <p>Hành lý xách tay: {segment.handBaggage}</p>
+                                <p>Hành lý xách tay: {segment.handBaggage ? segment.handBaggage : "Hành lý cơ bản, không có mua thêm"}</p>
                             </div>
                         </div>
                     ))}

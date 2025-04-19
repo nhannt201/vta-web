@@ -65,6 +65,8 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
         enabled: !!initialSearchParams.origin && !!initialSearchParams.destination // Only enable query when we have both origin and destination
     });
 
+    console.log('Flight data:', flightData);
+
     const {
         data: datePrices,
         isLoading: isLoadingPrices,
