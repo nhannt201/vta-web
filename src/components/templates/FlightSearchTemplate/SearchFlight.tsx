@@ -18,11 +18,13 @@ import { createCompactFlightQuery, FlightSearchParams as CompactFlightParams } f
 interface SearchFlightProps {
     searchParams: FlightSearchParams;
     isMobileView?: boolean;
+    onClose?: () => void;
 }
 
 const SearchFlight: React.FC<SearchFlightProps> = ({
     searchParams,
-    isMobileView = false
+    isMobileView = false,
+    onClose
 }) => {
     const router = useRouter();
 
@@ -123,6 +125,8 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
             infants: passengers.infants,
             tripType: tripType === 'roundTrip' ? 'roundTrip' : 'oneWay'
         };
+
+        onClose?.(); // Close the modal if onClose is provided
 
         // Create compact query string - định dạng sẽ được chuyển thành ddMMyyyy tự động
         const queryString = createCompactFlightQuery(flightParams);

@@ -108,6 +108,7 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
                 <div className="pb-4">
                     <SearchFlight
                         searchParams={searchParams}
+                        onClose={() => setIsSearchModalOpen(false)}
                     />
                 </div>
             </SlideUpModal>
