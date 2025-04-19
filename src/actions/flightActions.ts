@@ -1,6 +1,6 @@
 'use server';
 
-import { fetchFlightPricesForRange, FlightPriceResponse } from '@/services/flightPriceService';
+import { fetchFlightPricesForRange } from '@/services/flightPriceService';
 import { searchFlightsMultiAirline } from '@/services/flightSearchService';
 import { FlightSearchResponse } from '@/types/flight';
 
@@ -38,69 +38,51 @@ export async function getFlightPricesData(
     returnDate?: Date
 ) {
     console.log('Server Action: Fetching flight price data');
-    // Tổng số ngày cần lấy dữ liệu
-    const totalDaysNeeded = 7;
+    
+    // Import the necessary utilities from flightPricingUtils
+    // Use dynamic import to keep the server action lightweight
+    const { calculateDateRangeParams, formatFlightPrices } = await import('@/utils/flightPricingUtils');
+    
+    try {
+        // Calculate date range parameters for departure
+        const { baseDate: baseDepartDate, daysToFetch: departDaysToFetch } = 
+            calculateDateRangeParams(departDate);
 
-    // Lấy ngày hiện tại
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+        // Fetch prices for departure flights
+        const departPrices = await fetchFlightPricesForRange(
+            origin,
+            destination,
+            baseDepartDate,
+            departDaysToFetch
+        );
 
-    // Tính ngày bắt đầu cho chuyến đi
-    let baseDepartDate = new Date(departDate);
-    baseDepartDate.setDate(baseDepartDate.getDate() - 3);
-
-    // Kiểm tra nếu ngày bắt đầu nằm trong quá khứ
-    if (baseDepartDate < today) {
-        baseDepartDate = new Date(today);
-    }
-
-    // Tính số ngày cần bổ sung thêm
-    const daysLost = Math.max(0, Math.floor((today.getTime() - baseDepartDate.getTime()) / (24 * 60 * 60 * 1000)));
-    const daysToFetch = totalDaysNeeded + daysLost;
-
-    // Fetch giá vé cho chuyến đi
-    const departPrices = await fetchFlightPricesForRange(
-        origin,
-        destination,
-        baseDepartDate,
-        daysToFetch
-    );
-
-    // Nếu có ngày về, lấy thêm giá cho ngày về
-    let returnPrices: FlightPriceResponse[] = [];
-    if (returnDate) {
-        let baseReturnDate = new Date(returnDate);
-        baseReturnDate.setDate(baseReturnDate.getDate() - 3);
-
-        if (baseReturnDate < today) {
-            baseReturnDate = new Date(today);
+        // Format departure prices
+        const departPricesFormatted = formatFlightPrices(departPrices, false);
+        
+        // If return date is provided, fetch return flight prices
+        let returnPricesFormatted: ReturnType<typeof formatFlightPrices> = [];
+        if (returnDate) {
+            // Calculate date range parameters for return
+            const { baseDate: baseReturnDate, daysToFetch: returnDaysToFetch } = 
+                calculateDateRangeParams(returnDate);
+                
+            // Fetch prices for return flights (swap origin/destination)
+            const returnPrices = await fetchFlightPricesForRange(
+                destination,
+                origin,
+                baseReturnDate,
+                returnDaysToFetch
+            );
+            
+            // Format return prices
+            returnPricesFormatted = formatFlightPrices(returnPrices, true);
         }
 
-        const returnDaysLost = Math.max(0, Math.floor((today.getTime() - baseReturnDate.getTime()) / (24 * 60 * 60 * 1000)));
-        const returnDaysToFetch = totalDaysNeeded + returnDaysLost;
-
-        returnPrices = await fetchFlightPricesForRange(
-            destination,
-            origin,
-            baseReturnDate,
-            returnDaysToFetch
-        );
+        // Return combined price data
+        return [...departPricesFormatted, ...returnPricesFormatted];
+    } catch (error) {
+        console.error("Error fetching flight prices:", error);
+        // Return empty array if there's an error
+        return [];
     }
-
-    // Format kết quả
-    const departPricesFormatted = departPrices.map(price => ({
-        date: price.Date,
-        price: price.Price,
-        priceFormat: price.PriceFormat,
-        isReturn: false
-    }));
-
-    const returnPricesFormatted = returnPrices.map(price => ({
-        date: price.Date,
-        price: price.Price,
-        priceFormat: price.PriceFormat,
-        isReturn: true
-    }));
-
-    return [...departPricesFormatted, ...returnPricesFormatted];
 }
