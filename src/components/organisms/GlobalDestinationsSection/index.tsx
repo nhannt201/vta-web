@@ -322,10 +322,10 @@ const DestinationCard = ({
         </div>
 
         <div className="mt-auto">
-          <Link href={`/destinations/${destination.id}`}>
+          <Link href={`/tour-du-lich`}>
             <Button
               variant="primary"
-              className="w-full py-2 text-sm justify-center"
+              className="w-full py-2 text-sm justify-center cursor-pointer"
             >
               Khám phá
               <ArrowRightIcon className="ml-1 h-4 w-4" />
@@ -395,7 +395,7 @@ const GlobalDestinationsSection = () => {
             >
               <Button
                 variant="primary"
-                href="/flights"
+                href="/ve-may-bay"
                 className="px-6 py-3 text-base font-medium"
               >
                 Đặt vé ngay
@@ -403,7 +403,7 @@ const GlobalDestinationsSection = () => {
 
               <Button
                 variant="outline"
-                href="/destinations"
+                href="/tour-du-lich"
                 className="px-6 py-3 text-base font-medium border-blue-500 text-blue-600 hover:bg-blue-50"
               >
                 Khám phá điểm đến
@@ -448,7 +448,7 @@ const GlobalDestinationsSection = () => {
           </div>
 
           <Link
-            href="/destinations"
+            href="/tour-du-lich"
             className="hidden md:inline-flex items-center px-5 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-md"
           >
             Xem tất cả

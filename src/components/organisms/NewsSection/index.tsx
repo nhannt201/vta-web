@@ -93,9 +93,8 @@ const NewsCategoryBadge = ({ category }: { category: string }) => {
 
   return (
     <span
-      className={`${
-        colorMap[category] || 'bg-blue-600'
-      } text-white px-3 py-1.5 text-sm font-medium rounded-md shadow-sm`}
+      className={`${colorMap[category] || 'bg-blue-600'
+        } text-white px-3 py-1.5 text-sm font-medium rounded-md shadow-sm`}
     >
       {category}
     </span>
@@ -146,7 +145,7 @@ const NewsCard = ({ news }: { news: (typeof newsItems)[0] }) => {
         <div className="flex justify-between items-center pt-3 border-t border-gray-100">
           <span className="text-xs text-gray-500">Bởi {news.author}</span>
           <a
-            href={news.url}
+            href={'/tin-tuc'}
             className="flex items-center gap-1 text-blue-600 text-sm font-medium hover:text-blue-800"
           >
             Đọc tiếp
@@ -202,11 +201,10 @@ const NewsSection = () => {
           {categories.map(category => (
             <button
               key={category}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                activeCategory === category
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeCategory === category
                   ? 'bg-blue-600 text-white shadow-md'
                   : 'bg-white text-gray-700 border border-gray-200 hover:bg-blue-50 hover:text-blue-600'
-              }`}
+                }`}
               onClick={() => setActiveCategory(category)}
             >
               {category}

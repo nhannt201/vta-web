@@ -252,7 +252,7 @@ const DestinationCard = ({
       <ContentRow className="mt-auto pb-2 sm:pb-3 lg:pb-4">
         <Button
           variant="primary"
-          href={`/destinations/${destination.id}`}
+          href={`/tour-du-lich`}
           className="w-full text-center justify-center text-xs sm:text-sm py-1.5 sm:py-2 lg:py-2.5"
         >
           Khám phá ngay
@@ -559,11 +559,11 @@ const VNDestinationsSection = () => {
                       ? { opacity: 0, scale: 0.9 }
                       : mapFocus.isZoomed
                         ? {
-                            opacity: 1,
-                            scale: mapFocus.scale,
-                            x: mapFocus.position.x * 800 * -1, // Invert for correct movement
-                            y: mapFocus.position.y * 800 * -1,
-                          }
+                          opacity: 1,
+                          scale: mapFocus.scale,
+                          x: mapFocus.position.x * 800 * -1, // Invert for correct movement
+                          y: mapFocus.position.y * 800 * -1,
+                        }
                         : { opacity: 1, scale: 1, x: 0, y: 0 }
                   }
                   transition={{
@@ -707,16 +707,16 @@ const VNDestinationsSection = () => {
                         ? { opacity: 0, x: index % 2 === 0 ? -30 : 30 }
                         : otherIsHovered
                           ? {
-                              opacity: 0.4,
-                              scale: 0.95,
-                              filter: 'grayscale(70%)',
-                            }
+                            opacity: 0.4,
+                            scale: 0.95,
+                            filter: 'grayscale(70%)',
+                          }
                           : {
-                              opacity: 1,
-                              x: 0,
-                              scale: 1,
-                              filter: 'grayscale(0%)',
-                            }
+                            opacity: 1,
+                            x: 0,
+                            scale: 1,
+                            filter: 'grayscale(0%)',
+                          }
                     }
                     transition={{
                       duration: 0.4,
@@ -735,20 +735,19 @@ const VNDestinationsSection = () => {
                     {/* Add glass effect to non-hovered cards */}
                     <div
                       className={`bg-white rounded-lg overflow-hidden transition-all duration-100 
-                      ${
-                        isHovered
+                      ${isHovered
                           ? 'shadow-xl ring-2 ring-blue-400'
                           : otherIsHovered
                             ? 'backdrop-blur-sm bg-opacity-90 shadow-md'
                             : 'hover:shadow-xl shadow-lg'
-                      }`}
+                        }`}
                     >
                       <div className="relative h-32 w-full">
                         <Image
                           src={
                             destination.image ||
                             'https://picsum.photos/400/200?random=' +
-                              destination.id
+                            destination.id
                           }
                           alt={destination.title}
                           fill
@@ -779,7 +778,7 @@ const VNDestinationsSection = () => {
                           ))}
                         </div>
                         <div className="flex justify-end">
-                          <Link href={`/destinations/${destination.id}`}>
+                          <Link href={`/tour-du-lich`}>
                             <span
                               className={`bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded-full hover:shadow-md transition-all flex items-center`}
                             >
@@ -854,7 +853,7 @@ const VNDestinationsSection = () => {
                     ))}
                   </div>
                   <div className="flex justify-end">
-                    <Link href={`/destinations/${destination.id}`}>
+                    <Link href={`/tour-du-lich`}>
                       <span
                         className={`bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded-full hover:shadow-md transition-all flex items-center`}
                       >
@@ -875,7 +874,7 @@ const VNDestinationsSection = () => {
           title="Tất cả điểm đến Việt Nam"
           subtitle="Đa dạng điểm tham quan"
           description="Từ những bãi biển tuyệt đẹp đến những ngọn núi hùng vĩ, khám phá vẻ đẹp đa dạng của Việt Nam."
-          viewAllLink="/destinations/vietnam"
+          viewAllLink="/tour-du-lich"
           viewAllText="Xem tất cả điểm đến"
           items={destinations}
           renderItem={(destination, index) => (

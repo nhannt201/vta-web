@@ -230,7 +230,7 @@ const FeaturedStayCard = ({
 
           <Button
             variant="primary"
-            href={`/hotels/detail?id=${stay.id}`}
+            href={`/khach-san`}
             className="text-xs sm:text-sm py-1 px-2 sm:px-3 lg:px-4 whitespace-nowrap flex-shrink-0"
           >
             Đặt ngay
@@ -249,7 +249,7 @@ const FeaturedStaysSection = () => {
         title="Khu nghỉ dưỡng cao cấp"
         subtitle="Chỗ ở nổi bật"
         description="Trải nghiệm dịch vụ 5 sao đẳng cấp thế giới với những khu nghỉ dưỡng sang trọng nhất tại Việt Nam"
-        viewAllLink="/hotels"
+        viewAllLink="/khach-san"
         viewAllText="Xem tất cả chỗ ở"
         items={featuredStays}
         renderItem={(stay, index) => (

@@ -161,7 +161,7 @@ const PromotionsSection = () => {
         title="Khuyến mãi đang diễn ra"
         subtitle="Ưu đãi đặc biệt"
         description="Săn ngay những ưu đãi tốt nhất để có chuyến đi tiết kiệm với giá không thể tốt hơn."
-        viewAllLink="/promotions"
+        viewAllLink="/khuyen-mai"
         viewAllText="Xem tất cả khuyến mãi"
         items={promotions}
         renderItem={(promo, index) => (
