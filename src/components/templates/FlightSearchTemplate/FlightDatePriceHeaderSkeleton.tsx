@@ -59,7 +59,7 @@ const FlightDatePriceHeaderSkeleton: React.FC = () => {
                         }
                     `}
                 >
-                    {[...Array(isMobile ? 7 : 7)].map((_, index) => (
+                    {[...Array(isMobile ? 3 : 7)].map((_, index) => (
                         <div
                             key={`skeleton-day-${index}`}
                             className={`
