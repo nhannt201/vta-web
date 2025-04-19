@@ -12,6 +12,7 @@ import { getAirlineName, isInternationalFlight, getAirlineLogo } from '../utils/
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
 import * as internationalFlightUtils from '../utils/internationalFlightUtils';
+import * as domesticFlightUtils from '../utils/domesticFlightUtils';
 
 interface UnifiedFlightPreviewProps {
     flight: FlightContent;
@@ -128,7 +129,9 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
             };
         } else {
             const domFlight = flight as DomesticFlightContent;
-
+            const duration = domFlight.DurationFormat;
+            const segments = domFlight.ListSegment || [];
+            const formattedDuration = domesticFlightUtils.formatDuration(duration, segments);
             return {
                 startPoint: domFlight.StartPoint || '',
                 endPoint: domFlight.EndPoint || '',
@@ -138,7 +141,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                 endTime: domFlight.EndTime || '',
                 flightNumber: domFlight.FlightNumber || '',
                 airlineCode: domFlight.Airline || '',
-                duration: domFlight.DurationFormat || '', // Keep domestic duration formatting unchanged
+                duration: formattedDuration, // Use the correctly formatted duration
                 mainFlightItem: null
             };
         }
@@ -270,6 +273,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                                         alt={getAirlineName(flightInfo.airlineCode, airlines)}
                                         width={24}
                                         height={24}
+                                        style={{ height: '0.5rem', width: 'auto' }}
                                         className="h-5 w-auto object-contain"
                                     />
                                 </div>
@@ -300,6 +304,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                                     alt={getAirlineName(flightInfo.airlineCode, airlines)}
                                     width={24}
                                     height={24}
+                                    style={{ height: '0.5rem', width: 'auto' }}
                                     className="h-5 w-auto mr-2 object-contain"
                                 />
                             )}
