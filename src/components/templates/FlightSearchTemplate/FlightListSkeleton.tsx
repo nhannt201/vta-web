@@ -6,22 +6,8 @@ import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { ArrowLongRightIcon } from '@heroicons/react/24/outline';
 
 const FlightListSkeleton: React.FC = () => {
-    const [isMobile, setIsMobile] = useState(false);
     const isReturn = Boolean(useFlightBookingStore(state => state.returnFlight));
-
-    // Check for mobile view when component mounts
-    useEffect(() => {
-        const checkMobile = () => {
-            setIsMobile(window.innerWidth < 768);
-        };
-
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-
-        return () => {
-            window.removeEventListener('resize', checkMobile);
-        };
-    }, []);
+    const isMobile = Boolean(useFlightBookingStore(state => state.isMobileView));
 
     return (
         <motion.div
