@@ -311,28 +311,45 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         }
     };
 
+    // Format currency based on screen size
+    const formatPriceForDisplay = (price: number, formattedPrice: string): string => {
+        if (isMobile) {
+            // On mobile, use abbreviated format (M, K)
+            return formatAbbreviatedCurrency(price);
+        } else {
+            // On desktop, use the full formatted price if available
+            return formattedPrice || formatAbbreviatedCurrency(price);
+        }
+    };
+
     return (
         <div className="bg-blue-50 px-4 py-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-                <button
-                    onClick={handlePreviousDays}
-                    disabled={!canNavigatePrevious()}
-                    className={`p-2 rounded-full ${canNavigatePrevious() ? 'hover:bg-blue-100 text-blue-700' : 'text-gray-400 cursor-not-allowed'}`}
-                >
-                    <ChevronLeftIcon className="h-5 w-5" />
-                </button>
+                {canNavigatePrevious() ? (
+                    <button
+                        onClick={handlePreviousDays}
+                        className="p-2 rounded-full hover:bg-blue-100 text-blue-700"
+                    >
+                        <ChevronLeftIcon className="h-5 w-5" />
+                    </button>
+                ) : (
+                    <div className="w-9 h-9">{/* Placeholder div with same size */}</div>
+                )}
 
                 <h3 className="text-sm font-medium text-blue-800">
                     {isReturn ? 'Giá vé chuyến về' : 'Giá vé chuyến đi'}
                 </h3>
 
-                <button
-                    onClick={handleNextDays}
-                    disabled={!canNavigateNext()}
-                    className={`p-2 rounded-full ${canNavigateNext() ? 'hover:bg-blue-100 text-blue-700' : 'text-gray-400 cursor-not-allowed'}`}
-                >
-                    <ChevronRightIcon className="h-5 w-5" />
-                </button>
+                {canNavigateNext() ? (
+                    <button
+                        onClick={handleNextDays}
+                        className="p-2 rounded-full hover:bg-blue-100 text-blue-700"
+                    >
+                        <ChevronRightIcon className="h-5 w-5" />
+                    </button>
+                ) : (
+                    <div className="w-9 h-9">{/* Placeholder div with same size */}</div>
+                )}
             </div>
 
             <div className="grid grid-cols-3 md:grid-cols-7 gap-2">
@@ -355,7 +372,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                         </span>
                         {day.hasData ? (
                             <span className={`text-xs ${day.isSelected ? 'text-blue-200' : 'text-blue-600'}`}>
-                                {formatAbbreviatedCurrency(day.price)}
+                                {formatPriceForDisplay(day.price, day.priceFormatted)}
                             </span>
                         ) : (
                             <span className="text-xs text-gray-400">--</span>

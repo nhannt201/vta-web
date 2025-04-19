@@ -59,6 +59,7 @@ const FlightList: React.FC<FlightListProps> = ({
         setReturnFlight,
         flightType,
         departFlight,
+        returnFlight
 
     } = useFlightBookingStore(useShallow(state => ({
         geoCodeList: state.geoCodeList,
@@ -67,6 +68,7 @@ const FlightList: React.FC<FlightListProps> = ({
         setReturnFlight: state.setReturnFlight,
         flightType: state.flightType,
         departFlight: state.departFlight,
+        returnFlight: state.returnFlight,
 
     })));
 
@@ -96,30 +98,34 @@ const FlightList: React.FC<FlightListProps> = ({
             if (activeTab === 0) {
                 // Selected outbound flight
                 setDepartFlight(flight);
-                // Automatically switch to the return tab
-                setActiveTab(1);
-            } else {
-                // Check if the selected return flight is the same as the departure flight
-                if (departFlight === flight) {
-                    // Reset return flight selection if it's the same as departure flight
-                    alert('Không thể chọn cùng một chuyến bay cho chuyến đi và chuyến về');
-                    return;
-                }
 
+                // If return flight is already selected, show booking modal
+                if (returnFlight) {
+                    setTimeout(() => {
+                        initializePassengers();
+                        loadBaggageOptions();
+                        setIsBookingModalOpen(true);
+                    }, 0);
+                } else {
+                    // Otherwise switch to return tab to select return flight
+                    setActiveTab(1);
+                }
+            } else {
+                // We're in the return tab (activeTab === 1)
                 // Selected return flight
                 setReturnFlight(flight);
 
-                // Initialize passengers and load baggage options before opening the modal
-                setTimeout(() => {
-                    initializePassengers();
-                    loadBaggageOptions();
-
-                    // Ensure both departure and return flights are selected
-                    if (departFlight && flight) {
-                        // Open the booking modal with both flights
+                // If depart flight is already selected, show booking modal
+                if (departFlight) {
+                    setTimeout(() => {
+                        initializePassengers();
+                        loadBaggageOptions();
                         setIsBookingModalOpen(true);
-                    }
-                }, 0);
+                    }, 0);
+                } else {
+                    // Otherwise switch to depart tab to select depart flight
+                    setActiveTab(0);
+                }
             }
         } else {
             // For one-way trips
@@ -135,61 +141,6 @@ const FlightList: React.FC<FlightListProps> = ({
             }, 0);
         }
     };
-
-    // New handler specifically for international flights
-    // const handleInternationalFlightSelect = (flight: Flight, parentFlight: InternationalFlightContent) => {
-    //     setFlightType('international')
-
-    //     // Create a deep copy to prevent mutation issues
-    //     const flightCopy = JSON.parse(JSON.stringify(parentFlight));
-
-    //     if (hasReturnDate) {
-    //         if (activeTab === 0) {
-    //             // Selected outbound flight
-    //             setDepartFlight(flightCopy);
-    //             // Set flight type to international
-    //             useFlightBookingStore.getState().setFlightType('international');
-    //             // Automatically switch to the return tab
-    //             setActiveTab(1);
-    //         } else {
-    //             // Selected return flight
-    //             setReturnFlight(flightCopy);
-    //             // Set flight type to international
-    //             useFlightBookingStore.getState().setFlightType('international');
-
-    //             // Initialize passengers and load baggage options before opening the modal
-    //             setTimeout(() => {
-    //                 initializePassengers();
-    //                 loadBaggageOptions();
-
-    //                 // Verify passengers were created
-    //                 const passengerCount = useFlightBookingStore.getState().passengers.length;
-    //                 console.log(`Passenger count before opening modal: ${passengerCount}`);
-
-    //                 // Open the booking modal with both flights
-    //                 setIsBookingModalOpen(true);
-    //             }, 0);
-    //         }
-    //     } else {
-    //         // For one-way trips
-    //         setDepartFlight(flightCopy);
-    //         // Set flight type to international
-    //         useFlightBookingStore.getState().setFlightType('international');
-
-    //         // Initialize passengers and load baggage options before opening the modal
-    //         setTimeout(() => {
-    //             initializePassengers();
-    //             loadBaggageOptions();
-
-    //             // Verify passengers were created
-    //             const passengerCount = useFlightBookingStore.getState().passengers.length;
-    //             console.log(`Passenger count before opening modal: ${passengerCount}`);
-
-    //             // Open booking modal with the selected flight
-    //             setIsBookingModalOpen(true);
-    //         }, 0);
-    //     }
-    // };
 
     // Get current date from tab
     const currentDate = activeTab === 0 || !hasReturnDate
@@ -227,8 +178,6 @@ const FlightList: React.FC<FlightListProps> = ({
             <Suspense fallback={<div className="h-24 bg-gray-100 rounded-xl animate-pulse"></div>}>
                 <FlightDatePriceHeader
                     selectedDate={currentDate}
-                    origin={origin}
-                    destination={destination}
                     prices={filteredDatePrices}
                     isReturn={hasReturnDate && activeTab === 1 || false}
                 />
