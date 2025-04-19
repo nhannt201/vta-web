@@ -10,8 +10,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 import FlightBookingModal from './FlightBookingModal';
 import FlightDatePriceHeader from './FlightDatePriceHeader';
-import DomesticFlightList from './DomesticFlightList/DomesticFlightList';
-import InternationalFlightList from './InternationalFlightList/InternationalFlightList';
+import DomesticFlightList from './DomesticFlight/DomesticFlightList';
+import InternationalFlightList from './InternationalFlight/InternationalFlightList';
 import * as internationalFlightUtils from './utils/internationalFlightUtils';
 
 interface DatePrice {

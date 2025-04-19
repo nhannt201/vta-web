@@ -2,39 +2,13 @@
 
 import React from 'react';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
-import { Flight, GeoCode } from '@/types/flight';
 import Image from 'next/image';
 import { PaperAirplaneIcon, InformationCircleIcon, ClockIcon, CalendarIcon } from '@heroicons/react/24/outline';
 import FlightSegmentDetails from './FlightSegmentDetails';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { SegmentModalProps } from './SegmentModalProps';
 
-interface MobileSegmentModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    flightItem: Flight;
-    origin: { cityName: string; countryName?: string; airportName?: string };
-    destination: { cityName: string; countryName?: string; airportName?: string };
-    airlineName: string;
-    airlineLogo: string;
-    flightNumber: string;
-    formattedDuration: string;
-    stopCount: number;
-    startTime: string;
-    endTime: string;
-    startDate: string;
-    endDate: string;
-    startPoint: string;
-    endPoint: string;
-    connections: Array<{
-        airport: string;
-        city: string;
-        duration: string;
-        waitTime?: string;
-    }>;
-    geoCodeList: GeoCode[];
-}
-
-const MobileSegmentModal: React.FC<MobileSegmentModalProps> = ({
+const MobileSegmentModal: React.FC<SegmentModalProps> = ({
     isOpen,
     onClose,
     flightItem,

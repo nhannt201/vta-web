@@ -12,8 +12,6 @@ import {
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import CarbonEmissions from '@/components/atoms/CarbonEmissions';
-import DesktopSegmentModal from './DesktopSegmentModal';
-import MobileSegmentModal from './MobileSegmentModal';
 import {
     PaperAirplaneIcon,
     ClockIcon,
@@ -32,6 +30,7 @@ interface FlightCardProps {
     showJourneyType?: boolean;
     airlines: Airline[];
     geoCodeList: GeoCode[];
+    onOpenModal?: () => void; // Thêm prop mới để xử lý việc mở modal
 }
 
 const InternationalFlightCard: React.FC<FlightCardProps> = ({
@@ -41,35 +40,16 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
     isSelected = false,
     showJourneyType = true,
     airlines,
-    geoCodeList
+    geoCodeList,
+    onOpenModal // Thêm prop mới
 }) => {
     const urlSearchParams = useSearchParams();
     const { origin: originFromUrl, returnDate } = parseFlightSearchParams(urlSearchParams);
-    const [showSegmentsModal, setShowSegmentsModal] = useState(false);
-    const [isDesktop, setIsDesktop] = useState(true);
 
     // Use flight data from store if it's available, otherwise use props
     const storeData = useFlightBookingStore();
     const airlinesList = storeData.listAirline.length > 0 ? storeData.listAirline : airlines;
     const geoCodesList = storeData.geoCodeList.length > 0 ? storeData.geoCodeList : geoCodeList;
-
-    // Kiểm tra xem thiết bị có phải là desktop hay không
-    useEffect(() => {
-        const checkIfDesktop = () => {
-            setIsDesktop(window.innerWidth > 1024);
-        };
-
-        // Kiểm tra lần đầu
-        checkIfDesktop();
-
-        // Đăng ký event listener khi resize cửa sổ
-        window.addEventListener('resize', checkIfDesktop);
-
-        // Cleanup event listener khi unmount
-        return () => {
-            window.removeEventListener('resize', checkIfDesktop);
-        };
-    }, []);
 
     // Get flight information directly from the Flight item
     const startPoint = flightItem.StartPoint;
@@ -136,11 +116,6 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
     const stopCount = flightItem.ListSegment && flightItem.ListSegment.length > 1
         ? flightItem.ListSegment.length - 1
         : 0;
-
-    // Toggle flight segments modal
-    const toggleSegmentsModal = () => {
-        setShowSegmentsModal(!showSegmentsModal);
-    };
 
     return (
         <div className={`bg-white rounded-xl p-5 shadow-md border ${isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200'} hover:shadow-lg transition-shadow duration-300 relative overflow-hidden`}>
@@ -380,7 +355,7 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
                             {/* Nút Xem chi tiết */}
                             {flightItem.ListSegment && flightItem.ListSegment.length > 0 && (
                                 <button
-                                    onClick={toggleSegmentsModal}
+                                    onClick={onOpenModal}
                                     className="cursor-pointer bg-white text-blue-600 border border-blue-600 py-1.5 md:py-2 px-3 rounded-lg hover:bg-blue-50 text-xs md:text-sm font-medium flex-1 xs:flex-none flex items-center justify-center"
                                 >
                                     Xem chi tiết
@@ -400,51 +375,6 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
                     </div>
                 </div>
             </div>
-
-            {/* Modals for flight details - conditionally render dựa trên kích thước màn hình */}
-            {isDesktop ? (
-                <DesktopSegmentModal
-                    isOpen={showSegmentsModal}
-                    onClose={() => setShowSegmentsModal(false)}
-                    flightItem={flightItem}
-                    origin={origin}
-                    destination={destination}
-                    airlineName={airlineName}
-                    airlineLogo={airlineLogo}
-                    flightNumber={flightNumber}
-                    formattedDuration={formattedDuration}
-                    stopCount={stopCount}
-                    startTime={startTime}
-                    endTime={endTime}
-                    startDate={startDate}
-                    endDate={endDate}
-                    startPoint={startPoint}
-                    endPoint={endPoint}
-                    connections={connections}
-                    geoCodeList={geoCodeList}
-                />
-            ) : (
-                <MobileSegmentModal
-                    isOpen={showSegmentsModal}
-                    onClose={() => setShowSegmentsModal(false)}
-                    flightItem={flightItem}
-                    origin={origin}
-                    destination={destination}
-                    airlineName={airlineName}
-                    airlineLogo={airlineLogo}
-                    flightNumber={flightNumber}
-                    formattedDuration={formattedDuration}
-                    stopCount={stopCount}
-                    startTime={startTime}
-                    endTime={endTime}
-                    startDate={startDate}
-                    endDate={endDate}
-                    startPoint={startPoint}
-                    endPoint={endPoint}
-                    connections={connections}
-                    geoCodeList={geoCodeList}
-                />
-            )}
         </div>
     );
 };

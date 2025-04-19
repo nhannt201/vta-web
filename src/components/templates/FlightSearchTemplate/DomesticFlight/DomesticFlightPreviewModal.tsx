@@ -9,10 +9,10 @@ import {
 import { DomesticFlightContent } from '@/types/flight';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
-import * as domesticFlightUtils from './utils/domesticFlightUtils';
+import * as domesticFlightUtils from '../utils/domesticFlightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
-import DomesticFlightDetails from './FlightPreviewModal/DomesticFlightDetails';
+import DomesticFlightDetails from './DomesticFlightDetails';
 import _get from 'lodash/get';
 import { formatCurrency } from '@/utils/formatCurrency';
 

@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import { DomesticFlightContent, Airline, GeoCode, FlightContent } from '@/types/flight';
-import DomesticFlightCard from '../DomesticFlightCard/DomesticFlightCard';
+import DomesticFlightCard from './DomesticFlightCard';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/react/shallow';
-import DomesticFlightPreviewModal from '../DomesticFlightPreviewModal';
+import DomesticFlightPreviewModal from './DomesticFlightPreviewModal';
 
 interface DomesticFlightListProps {
     flights: DomesticFlightContent[];
