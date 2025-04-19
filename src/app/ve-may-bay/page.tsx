@@ -4,6 +4,42 @@ import Loading from '@/app/loading';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { parseISO } from 'date-fns';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
+import { Metadata } from 'next';
+
+// Generate metadata for the page
+export async function generateMetadata(
+    { searchParams }: { searchParams: { [key: string]: string | string[] } },
+): Promise<Metadata> {
+    // Parse parameters
+    const searchParamsObj = new URLSearchParams();
+    Object.entries(searchParams).forEach(([key, value]) => {
+        if (typeof value === 'string') {
+            searchParamsObj.set(key, value);
+        } else if (Array.isArray(value)) {
+            searchParamsObj.set(key, value[0] || '');
+        }
+    });
+
+    const flightParams = parseFlightSearchParams(searchParamsObj);
+
+    // Get origin and destination
+    const origin = flightParams.origin || 'HAN';
+    const destination = flightParams.destination || 'SGN';
+
+    // Create title with airport codes
+    let title = `Vé máy bay ${origin} đi ${destination}`;
+
+    if (flightParams.returnDate) {
+        title += ` - Khứ hồi`;
+    } else {
+        title += ` - Một chiều`;
+    }
+
+    return {
+        title,
+        description: `Tìm vé máy bay giá rẻ từ ${origin} đến ${destination}. So sánh giá vé, đặt vé nhanh chóng và tiện lợi.`,
+    };
+}
 
 export default async function FlightSearchPage({
     searchParams
