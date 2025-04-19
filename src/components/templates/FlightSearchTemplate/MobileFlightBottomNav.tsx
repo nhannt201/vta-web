@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     AdjustmentsHorizontalIcon,
     MagnifyingGlassIcon,
@@ -12,6 +12,7 @@ import SearchFlight from './SearchFlight';
 import { Airline } from '@/types/flight';
 import { useFlightFilterStore } from '@/store/useFlightFilterStore';
 import { useShallow } from 'zustand/shallow';
+import useModalStore from '@/store/useModalStore';
 
 interface MobileFlightBottomNavProps {
     searchParams: FlightSearchParams;
@@ -30,72 +31,99 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
-    const handleCall = () => {
-        window.location.href = 'tel:19003173';
+    const setModalOpen = useModalStore(state => state.setModalOpen);
+    const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
+
+    useEffect(() => {
+        setModalOpen(isSearchModalOpen || isFilterModalOpen);
+    }, [setModalOpen, isFilterModalOpen, isSearchModalOpen]);
+
+    // Hide fixed buttons when this component is mounted
+    useEffect(() => {
+        setShowFixedButtons(false);
+
+        return () => {
+            // Reset when unmounted
+            setShowFixedButtons(true);
+        };
+    }, [setShowFixedButtons]);
+
+    // Handle contact button click - show the fixed buttons menu
+    const handleContactClick = () => {
+        useModalStore.getState().openContactMenu();
     };
 
     return (
         <>
-            <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe">
-                <div className="grid grid-cols-3 h-14">
-                    <button
-                        onClick={() => setIsFilterModalOpen(true)}
-                        className="flex flex-col items-center justify-center space-y-1 relative"
-                    >
-                        <AdjustmentsHorizontalIcon className="h-6 w-6 text-gray-600" />
-                        <span className="text-xs text-gray-600">Lọc</span>
-                        {activeFilterCount > 0 && (
-                            <span className="absolute top-0 right-1/3 bg-blue-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                                {activeFilterCount}
-                            </span>
-                        )}
-                    </button>
+            {/* Mobile Bottom Nav */}
+            <div
+                className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
+                style={{ height: '64px' }}
+            >
+                <div className="grid grid-cols-3 divide-x divide-gray-700 h-full">
+                    {/* Search Button */}
                     <button
                         onClick={() => setIsSearchModalOpen(true)}
-                        className="flex flex-col items-center justify-center space-y-1"
+                        className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
                     >
-                        <MagnifyingGlassIcon className="h-6 w-6 text-gray-600" />
-                        <span className="text-xs text-gray-600">Tìm kiếm</span>
+                        <MagnifyingGlassIcon className="h-5 w-5 mb-1 text-white" />
+                        <span className="font-medium text-xs">Tìm kiếm</span>
                     </button>
+
+                    {/* Filter Button */}
                     <button
-                        onClick={handleCall}
-                        className="flex flex-col items-center justify-center space-y-1"
+                        onClick={() => setIsFilterModalOpen(true)}
+                        className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors relative"
                     >
-                        <PhoneIcon className="h-6 w-6 text-gray-600" />
-                        <span className="text-xs text-gray-600">Gọi hỗ trợ</span>
+                        <div className="relative">
+                            <AdjustmentsHorizontalIcon className="h-5 w-5 mb-1 text-white" />
+                            {activeFilterCount > 0 && (
+                                <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center text-[10px]">
+                                    {activeFilterCount}
+                                </span>
+                            )}
+                        </div>
+                        <span className="font-medium text-xs">Bộ lọc</span>
+                    </button>
+
+                    {/* Contact Button */}
+                    <button
+                        onClick={handleContactClick}
+                        className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+                    >
+                        <PhoneIcon className="h-5 w-5 mb-1 text-white" />
+                        <span className="font-medium text-xs">Liên hệ</span>
                     </button>
                 </div>
             </div>
 
-            {/* Filter modal for mobile */}
-            <SlideUpModal
-                isOpen={isFilterModalOpen}
-                onClose={() => setIsFilterModalOpen(false)}
-                title="Bộ lọc tìm kiếm"
-                showCloseButton={true}
-                height="tall"
-                showDragHandle={true}
-            >
-                <div className="pb-4">
-                    <FlightFilterPanel
-                        airlines={airlines}
-                        isMobileView={true}
-                    />
-                </div>
-            </SlideUpModal>
-
-            {/* Search modal for mobile */}
+            {/* Search Modal */}
             <SlideUpModal
                 isOpen={isSearchModalOpen}
                 onClose={() => setIsSearchModalOpen(false)}
                 title="Tìm chuyến bay"
                 showCloseButton={true}
                 height="tall"
-                showDragHandle={true}
             >
                 <div className="pb-4">
                     <SearchFlight
                         searchParams={searchParams}
+                    />
+                </div>
+            </SlideUpModal>
+
+            {/* Filter Modal */}
+            <SlideUpModal
+                isOpen={isFilterModalOpen}
+                onClose={() => setIsFilterModalOpen(false)}
+                title="Bộ lọc tìm kiếm"
+                showCloseButton={true}
+                height="tall"
+            >
+                <div className="pb-4">
+                    <FlightFilterPanel
+                        airlines={airlines}
+                        isMobileView={true}
                     />
                 </div>
             </SlideUpModal>

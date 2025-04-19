@@ -388,7 +388,6 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
             title={`Chi tiết chuyến bay ${isInternational ? 'quốc tế' : 'nội địa'}`}
             showCloseButton={true}
             height="tall"
-            showDragHandle={true}
             contentClassName="pb-safe"
         >
             {renderFlightContent()}

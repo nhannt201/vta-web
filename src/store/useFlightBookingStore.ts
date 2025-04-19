@@ -172,15 +172,6 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
   
   initializePassengers: () => {
     const { departFlight, flightType } = get();
-    console.log("Initializing passengers:", { 
-        departFlight: departFlight ? {
-            id: departFlight.Id,
-            adults: departFlight.Adt,
-            children: departFlight.Chd,
-            infants: departFlight.Inf
-        } : null,
-        flightType
-    });
     
     if (!departFlight) {
         console.error("Cannot initialize passengers: departFlight is null");
@@ -241,7 +232,6 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
       });
     }
     
-    console.log(`Created ${newPassengers.length} passengers`);
     set({ passengers: newPassengers });
   },
   
