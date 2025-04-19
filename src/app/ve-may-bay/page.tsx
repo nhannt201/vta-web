@@ -8,11 +8,12 @@ import { Metadata } from 'next';
 
 // Generate metadata for the page
 export async function generateMetadata(
-    { searchParams }: { searchParams: { [key: string]: string | string[] } },
+    { searchParams }: { searchParams?: Promise<{ [key: string]: string | string[] }> }
 ): Promise<Metadata> {
     // Parse parameters
     const searchParamsObj = new URLSearchParams();
-    Object.entries(searchParams).forEach(([key, value]) => {
+    const params = await searchParams || {};
+    Object.entries(params).forEach(([key, value]) => {
         if (typeof value === 'string') {
             searchParamsObj.set(key, value);
         } else if (Array.isArray(value)) {
