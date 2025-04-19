@@ -1,5 +1,7 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useCallback, useMemo, useRef } from 'react';
+import { useForm, FormProvider, Controller } from 'react-hook-form';
+import { debounce } from 'lodash';
 import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 import { BaggageOption, BookingPassenger } from './types';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
@@ -10,6 +12,11 @@ import { convertToDDMMYYYY, convertToISODate } from '@/utils/dateUtils';
 
 interface PassengerInformationProps {
     flightData?: FlightContent;
+}
+
+// Define form type
+interface PassengerFormData {
+    passengers: BookingPassenger[];
 }
 
 const PassengerInformation: React.FC<PassengerInformationProps> = () => {
@@ -56,494 +63,461 @@ const PassengerInformation: React.FC<PassengerInformationProps> = () => {
         nextStep
     } = useFlightBookingStore();
 
-    const [errors, setErrors] = useState<Record<string, string>>({});
-    const [touched, setTouched] = useState<Record<string, boolean>>({});
+    // Setup React Hook Form with optimized configuration
+    const methods = useForm<PassengerFormData>({
+        defaultValues: {
+            passengers: [] // We'll populate this in useEffect
+        },
+        mode: 'onChange', // Change to onChange since we're not using onBlur
+        shouldUnregister: false,
+    });
 
-    // Handle form validation
-    const validateForm = (): boolean => {
-        const newErrors: Record<string, string> = {};
-        let isValid = true;
+    const { control, handleSubmit, reset, formState: { errors, isDirty }, setValue, getValues } = methods;
 
-        passengers.forEach((passenger) => {
-            // Validate first name
-            if (!passenger.FirstName) {
-                newErrors[`firstName-${passenger.Index}`] = 'Vui lòng nhập Tên';
-                isValid = false;
-            }
+    // Initialize form with data from store
+    useEffect(() => {
+        if (passengers && passengers.length > 0) {
+            // Ensure all passenger objects have defined values for all fields
+            const initializedPassengers = passengers.map(passenger => ({
+                ...passenger,
+                FirstName: passenger.FirstName || '',
+                LastName: passenger.LastName || '',
+                Gender: typeof passenger.Gender === 'boolean' ? passenger.Gender : false,
+                Birthday: passenger.Birthday || '',
+                PassportNumber: passenger.PassportNumber || '',
+                Nationality: passenger.Nationality || '',
+                PassportExpiry: passenger.PassportExpiry || '',
+            }));
 
-            // Validate last name
-            if (!passenger.LastName) {
-                newErrors[`lastName-${passenger.Index}`] = 'Vui lòng nhập Họ';
-                isValid = false;
-            }
-
-            // Validate birthday
-            if (!passenger.Birthday || passenger.Birthday.length !== 8) {
-                newErrors[`birthday-${passenger.Index}`] = 'Ngày sinh không hợp lệ (DD/MM/YYYY)';
-                isValid = false;
-            } else {
-                // Check date format and validity
-                const day = parseInt(passenger.Birthday.substring(0, 2));
-                const month = parseInt(passenger.Birthday.substring(2, 4));
-                const year = parseInt(passenger.Birthday.substring(4, 8));
-
-                const isValidDate = day > 0 && day <= 31 && month > 0 && month <= 12 && year > 1900 && year <= new Date().getFullYear();
-
-                if (!isValidDate) {
-                    newErrors[`birthday-${passenger.Index}`] = 'Ngày sinh không hợp lệ';
-                    isValid = false;
-                }
-
-                // Additional validation for child and infant ages
-                const today = new Date();
-                const birthDate = new Date(year, month - 1, day);
-                const ageInYears = (today.getTime() - birthDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
-
-                if (passenger.Type === 'CHD' && (ageInYears < 2 || ageInYears >= 12)) {
-                    newErrors[`birthday-${passenger.Index}`] = 'Trẻ em phải từ 2 đến dưới 12 tuổi';
-                    isValid = false;
-                }
-
-                if (passenger.Type === 'INF' && (ageInYears < 0 || ageInYears >= 2)) {
-                    newErrors[`birthday-${passenger.Index}`] = 'Em bé phải dưới 2 tuổi';
-                    isValid = false;
-                }
-            }
-
-            // For international flights, validate passport information
-            if (flightType === 'international') {
-                // Passport number
-                if (!passenger.PassportNumber) {
-                    newErrors[`passportNumber-${passenger.Index}`] = 'Vui lòng nhập số hộ chiếu';
-                    isValid = false;
-                }
-
-                // Nationality
-                if (!passenger.Nationality) {
-                    newErrors[`nationality-${passenger.Index}`] = 'Vui lòng chọn quốc tịch';
-                    isValid = false;
-                }
-
-                // Passport expiry
-                if (!passenger.PassportExpiry || passenger.PassportExpiry.length !== 8) {
-                    newErrors[`passportExpiry-${passenger.Index}`] = 'Ngày hết hạn không hợp lệ (DD/MM/YYYY)';
-                    isValid = false;
-                }
-            }
-        });
-
-        setErrors(newErrors);
-        return isValid;
-    };
-
-    // Handle form submit
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        // Mark all fields as touched
-        const allTouched: Record<string, boolean> = {};
-        passengers.forEach((passenger) => {
-            allTouched[`firstName-${passenger.Index}`] = true;
-            allTouched[`lastName-${passenger.Index}`] = true;
-            allTouched[`birthday-${passenger.Index}`] = true;
-
-            if (flightType === 'international') {
-                allTouched[`passportNumber-${passenger.Index}`] = true;
-                allTouched[`nationality-${passenger.Index}`] = true;
-                allTouched[`passportExpiry-${passenger.Index}`] = true;
-            }
-        });
-
-        setTouched(allTouched);
-
-        if (validateForm()) {
-            nextStep();
+            reset({ passengers: initializedPassengers }, { keepDefaultValues: true });
         }
-    };
+    }, [passengers, reset]);
 
-    // Handle field change
-    const handleChange = (index: number, field: keyof BookingPassenger, value: string | boolean) => {
-        const updatedPassengers = [...passengers];
-        const passengerIndex = updatedPassengers.findIndex(p => p.Index === index);
+    // Reference to track if the component is mounted
+    const isMountedRef = useRef(true);
 
-        if (passengerIndex !== -1) {
-            updatedPassengers[passengerIndex] = {
-                ...updatedPassengers[passengerIndex],
-                [field]: value
-            };
+    // Create a debounced function for updating passenger data
+    // This is better than setTimeout as it properly handles multiple rapid updates
+    const debouncedUpdatePassenger = useRef(
+        debounce((updatedPassengers: BookingPassenger[]) => {
+            if (isMountedRef.current && updatedPassengers.length > 0) {
+                updatePassenger(updatedPassengers);
+            }
+        }, 300)
+    ).current;
 
-            updatePassenger(updatedPassengers);
+    // Save form data when fields change - optimized with debounce
+    const handleFormChange = useCallback(() => {
+        const currentValues = getValues('passengers');
+        if (currentValues && currentValues.length > 0) {
+            debouncedUpdatePassenger(currentValues);
         }
-    };
+    }, [getValues, debouncedUpdatePassenger]);
 
+    // Handle date change without setTimeout
+    const handleDateChange = useCallback((index: number, field: 'Birthday' | 'PassportExpiry', e: React.ChangeEvent<HTMLInputElement>) => {
+        const isoDate = e.target.value || '';
 
-    // Handle date change from DateInput
-    const handleDateChange = (index: number, field: 'Birthday' | 'PassportExpiry', e: React.ChangeEvent<HTMLInputElement>) => {
-        // DateInput returns ISO format (yyyy-MM-dd) which we convert to DDMMYYYY
-        const isoDate = e.target.value;
         if (isoDate) {
             const formattedDate = convertToDDMMYYYY(isoDate);
-            handleChange(index, field, formattedDate);
+            setValue(`passengers.${index}.${field}`, formattedDate, {
+                shouldValidate: true,
+                shouldDirty: true
+            });
         } else {
-            handleChange(index, field, '');
+            setValue(`passengers.${index}.${field}`, '', {
+                shouldValidate: true,
+                shouldDirty: true
+            });
         }
 
-        // Mark as touched
-        setTouched({ ...touched, [`${field.toLowerCase()}-${index}`]: true });
-    };
+        // Update form state without setTimeout
+        handleFormChange();
+    }, [setValue, handleFormChange]);
+
+    // Clean up debounce function on unmount
+    useEffect(() => {
+        return () => {
+            isMountedRef.current = false;
+            debouncedUpdatePassenger.cancel();
+        };
+    }, [debouncedUpdatePassenger]);
+
+    // Handle form submission
+    const onSubmit = useCallback((data: PassengerFormData) => {
+        // Update store with final form data
+        updatePassenger(data.passengers);
+        nextStep();
+    }, [updatePassenger, nextStep]);
+
+    // Validate age for children and infants
+    const validateBirthday = useCallback((value: string, type: string): string | boolean => {
+        if (!value || value.length !== 8) return 'Ngày sinh không hợp lệ (DD/MM/YYYY)';
+
+        // Check date format and validity
+        const day = parseInt(value.substring(0, 2));
+        const month = parseInt(value.substring(2, 4));
+        const year = parseInt(value.substring(4, 8));
+
+        const isValidDate = day > 0 && day <= 31 && month > 0 && month <= 12 && year > 1900 && year <= new Date().getFullYear();
+        if (!isValidDate) return 'Ngày sinh không hợp lệ';
+
+        // Additional validation for child and infant ages
+        const today = new Date();
+        const birthDate = new Date(year, month - 1, day);
+        const ageInYears = (today.getTime() - birthDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
+
+        if (type === 'CHD' && (ageInYears < 2 || ageInYears >= 12)) {
+            return 'Trẻ em phải từ 2 đến dưới 12 tuổi';
+        }
+
+        if (type === 'INF' && (ageInYears < 0 || ageInYears >= 2)) {
+            return 'Em bé phải dưới 2 tuổi';
+        }
+
+        return true;
+    }, []);
 
     // Handle baggage selection
-    const handleBaggageSelect = (passengerIndex: number, optionLeg: number, baggage: BaggageOption | null) => {
+    const handleBaggageSelect = useCallback((passengerIndex: number, optionLeg: number, baggage: BaggageOption | null) => {
         updatePassengerBaggage(passengerIndex, baggage);
-    };
+    }, [updatePassengerBaggage]);
 
     // Group passengers by type for better display
-    const adultPassengers = passengers.filter(p => p.Type === 'ADT');
-    const childPassengers = passengers.filter(p => p.Type === 'CHD');
-    const infantPassengers = passengers.filter(p => p.Type === 'INF');
+    const { adultPassengers, childPassengers, infantPassengers } = useMemo(() => ({
+        adultPassengers: passengers.filter(p => p.Type === 'ADT'),
+        childPassengers: passengers.filter(p => p.Type === 'CHD'),
+        infantPassengers: passengers.filter(p => p.Type === 'INF')
+    }), [passengers]);
 
-    // Create the gender options for RadioField
-    const genderOptions = [
-        { value: 'true', label: 'Nam' },
-        { value: 'false', label: 'Nữ' }
-    ];
+    // Create form options as memoized values - FIX: use true/false Boolean values, not strings
+    const genderOptions = useMemo(() => [
+        { value: true, label: 'Nam' },
+        { value: false, label: 'Nữ' }
+    ], []);
 
-    // Create nationality options for SelectField
-    const nationalityOptions = [
+    const nationalityOptions = useMemo(() => [
         { value: 'VNM', label: 'Việt Nam' },
         { value: 'USA', label: 'Hoa Kỳ' },
         { value: 'JPN', label: 'Nhật Bản' },
         { value: 'KOR', label: 'Hàn Quốc' },
         { value: 'CHN', label: 'Trung Quốc' }
-    ];
+    ], []);
 
-    // Handle radio change for gender
-    const handleGenderChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value === 'true';
-        handleChange(index, 'Gender', value);
-    };
+    // Create a memoized render function for passenger form
+    const renderPassengerForm = useCallback((passenger: BookingPassenger, idx: number, passengerType: string) => {
+        const passengerIndex = passengers.findIndex(p => p.Index === passenger.Index);
+
+        // Get type-specific title text
+        let titleText = 'Hành khách';
+        let ageText = '';
+
+        if (passengerType === 'CHD') {
+            titleText = 'Trẻ em';
+            ageText = '(2-11 tuổi)';
+        } else if (passengerType === 'INF') {
+            titleText = 'Em bé';
+            ageText = '(dưới 2 tuổi)';
+        }
+
+        return (
+            <div
+                key={`${passengerType.toLowerCase()}-${passenger.Index}`}
+                className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm"
+            >
+                <h4 className="font-medium text-gray-800 mb-3">
+                    {titleText} {idx + 1} {ageText}
+                </h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Gender */}
+                    <div className="col-span-1">
+                        <Controller
+                            name={`passengers.${passengerIndex}.Gender`}
+                            control={control}
+                            rules={{
+                                validate: value =>
+                                    typeof value === 'boolean' || 'Vui lòng chọn giới tính'
+                            }}
+                            render={({ field }) => (
+                                <RadioField
+                                    label="Giới tính"
+                                    name={field.name}
+                                    value={String(field.value)}
+                                    onChange={(e) => {
+                                        const boolValue = e.target.value === 'true';
+                                        field.onChange(boolValue);
+                                        // Update form without setTimeout
+                                        handleFormChange();
+                                    }}
+                                    options={[
+                                        { value: "true", label: "Nam" },
+                                        { value: "false", label: "Nữ" }
+                                    ]}
+                                    className="mb-0"
+                                    error={errors.passengers?.[passengerIndex]?.Gender?.message}
+                                />
+                            )}
+                        />
+                    </div>
+
+                    {/* Last Name */}
+                    <Controller
+                        name={`passengers.${passengerIndex}.LastName`}
+                        control={control}
+                        rules={{ required: 'Vui lòng nhập Họ' }}
+                        render={({ field }) => (
+                            <TextField
+                                label="Họ"
+                                name={field.name}
+                                value={field.value || ''}
+                                onChange={(e) => {
+                                    field.onChange(e.target.value);
+                                    // Update form without setTimeout
+                                    handleFormChange();
+                                }}
+                                icon={commonIcons.user}
+                                placeholder="Nguyễn"
+                                required={true}
+                                error={errors.passengers?.[passengerIndex]?.LastName?.message || ''}
+                                className="col-span-1"
+                            />
+                        )}
+                    />
+
+                    {/* First Name */}
+                    <Controller
+                        name={`passengers.${passengerIndex}.FirstName`}
+                        control={control}
+                        rules={{ required: 'Vui lòng nhập Tên' }}
+                        render={({ field }) => (
+                            <TextField
+                                label="Tên"
+                                name={field.name}
+                                value={field.value || ''}
+                                onChange={(e) => {
+                                    field.onChange(e.target.value);
+                                    // Update form without setTimeout
+                                    handleFormChange();
+                                }}
+                                icon={commonIcons.user}
+                                placeholder="Văn A"
+                                required={true}
+                                error={errors.passengers?.[passengerIndex]?.FirstName?.message || ''}
+                                className="col-span-1"
+                            />
+                        )}
+                    />
+
+                    {/* Birth Date */}
+                    <div className="col-span-1">
+                        <Controller
+                            name={`passengers.${passengerIndex}.Birthday`}
+                            control={control}
+                            rules={{
+                                required: 'Vui lòng nhập ngày sinh',
+                                validate: (value) => validateBirthday(value, passenger.Type)
+                            }}
+                            render={({ field }) => (
+                                <DateInput
+                                    label="Ngày sinh"
+                                    name={field.name}
+                                    value={(field.value && convertToISODate(field.value)) || ''}
+                                    onChange={(e) => handleDateChange(passengerIndex, 'Birthday', e)}
+                                    isBirthday={true}
+                                    required={true}
+                                    error={errors.passengers?.[passengerIndex]?.Birthday?.message || ''}
+                                />
+                            )}
+                        />
+                    </div>
+
+                    {/* International flight fields */}
+                    {flightType === 'international' && passengerType !== 'INF' && (
+                        <>
+                            <Controller
+                                name={`passengers.${passengerIndex}.PassportNumber`}
+                                control={control}
+                                rules={{ required: 'Vui lòng nhập số hộ chiếu' }}
+                                render={({ field }) => (
+                                    <TextField
+                                        label="Hộ chiếu"
+                                        name={field.name}
+                                        value={field.value || ''}
+                                        onChange={(e) => {
+                                            field.onChange(e.target.value);
+                                            // Update form without setTimeout
+                                            handleFormChange();
+                                        }}
+                                        icon={commonIcons.id}
+                                        placeholder="Số hộ chiếu"
+                                        required={true}
+                                        error={errors.passengers?.[passengerIndex]?.PassportNumber?.message || ''}
+                                        className="col-span-1"
+                                    />
+                                )}
+                            />
+
+                            <Controller
+                                name={`passengers.${passengerIndex}.Nationality`}
+                                control={control}
+                                rules={{ required: 'Vui lòng chọn quốc tịch' }}
+                                render={({ field }) => (
+                                    <SelectField
+                                        label="Quốc tịch"
+                                        name={field.name}
+                                        value={field.value || 'VNM'}
+                                        onChange={(e) => {
+                                            field.onChange(e.target.value);
+                                            // Update form without setTimeout
+                                            handleFormChange();
+                                        }}
+                                        options={nationalityOptions}
+                                        icon={commonIcons.globe}
+                                        required={true}
+                                        error={errors.passengers?.[passengerIndex]?.Nationality?.message || ''}
+                                        className="col-span-1"
+                                    />
+                                )}
+                            />
+
+                            <div className="col-span-1">
+                                <Controller
+                                    name={`passengers.${passengerIndex}.PassportExpiry`}
+                                    control={control}
+                                    rules={{ required: 'Vui lòng nhập ngày hết hạn hộ chiếu' }}
+                                    render={({ field }) => (
+                                        <DateInput
+                                            label="Ngày hết hạn"
+                                            name={field.name}
+                                            value={field.value ? convertToISODate(field.value) : ''}
+                                            onChange={(e) => handleDateChange(passengerIndex, 'PassportExpiry', e)}
+                                            required={true}
+                                            error={errors.passengers?.[passengerIndex]?.PassportExpiry?.message || ''}
+                                        />
+                                    )}
+                                />
+                            </div>
+                        </>
+                    )}
+                </div>
+
+                {/* Baggage options */}
+                {passengerType !== 'INF' && (
+                    <div className="mt-6">
+                        <h5 className="font-medium text-gray-700 mb-2">
+                            Hành lý
+                        </h5>
+                        {/* Outbound flight baggage */}
+                        {(() => {
+                            const departPoints = getFlightPoints(departFlight);
+                            return (
+                                <BaggageSelector
+                                    passenger={passenger}
+                                    leg={0}
+                                    route={`${departPoints.startPoint} - ${departPoints.endPoint}`}
+                                    baggageOptions={baggageOptions}
+                                    isLoading={isLoadingBaggage}
+                                    onSelect={handleBaggageSelect}
+                                />
+                            );
+                        })()}
+
+                        {/* Return flight baggage */}
+                        {returnFlight && (() => {
+                            const returnPoints = getFlightPoints(returnFlight);
+                            return (
+                                <BaggageSelector
+                                    passenger={passenger}
+                                    leg={1}
+                                    route={`${returnPoints.startPoint} - ${returnPoints.endPoint}`}
+                                    baggageOptions={returnBaggageOptions}
+                                    isLoading={isLoadingBaggage}
+                                    onSelect={handleBaggageSelect}
+                                />
+                            );
+                        })()}
+                    </div>
+                )}
+            </div>
+        );
+    }, [control, errors, flightType, handleFormChange, validateBirthday, departFlight, returnFlight, baggageOptions, returnBaggageOptions, isLoadingBaggage, handleBaggageSelect, getFlightPoints, passengers]);
 
     return (
-        <form onSubmit={handleSubmit} data-passenger-info-form>
-            {passengers.length === 0 ? (
-                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
-                    <div className="flex">
-                        <div className="flex-shrink-0">
-                            <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                            </svg>
-                        </div>
-                        <div className="ml-3">
-                            <p className="text-sm text-yellow-700">
-                                Không tìm thấy thông tin hành khách. Vui lòng thử tải lại trang.
-                            </p>
+        <FormProvider {...methods}>
+            <form onSubmit={handleSubmit(onSubmit)} data-passenger-info-form>
+                {passengers.length === 0 ? (
+                    <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                        <div className="flex">
+                            <div className="flex-shrink-0">
+                                <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                </svg>
+                            </div>
+                            <div className="ml-3">
+                                <p className="text-sm text-yellow-700">
+                                    Không tìm thấy thông tin hành khách. Vui lòng thử tải lại trang.
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
-            ) : (
-                <div className="space-y-8">
-                    {/* Adults section */}
-                    {adultPassengers.length > 0 && (
-                        <section>
-                            <h3 className="text-lg font-medium text-gray-900 mb-4">
-                                Người lớn ({adultPassengers.length})
-                            </h3>
-                            <div className="space-y-6">
-                                {adultPassengers.map((passenger, idx) => (
-                                    <div
-                                        key={`adult-${passenger.Index}`}
-                                        className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm"
-                                    >
-                                        <h4 className="font-medium text-gray-800 mb-3">
-                                            Hành khách {idx + 1}
-                                        </h4>
+                ) : (
+                    <div className="space-y-8">
+                        {/* Adults section */}
+                        {adultPassengers.length > 0 && (
+                            <section>
+                                <h3 className="text-lg font-medium text-gray-900 mb-4">
+                                    Người lớn ({adultPassengers.length})
+                                </h3>
+                                <div className="space-y-6">
+                                    {adultPassengers.map((passenger, idx) =>
+                                        renderPassengerForm(passenger, idx, 'ADT')
+                                    )}
+                                </div>
+                            </section>
+                        )}
 
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                            {/* Gender */}
-                                            <div className="col-span-1">
-                                                <RadioField
-                                                    label="Giới tính"
-                                                    name={`gender-${passenger.Index}`}
-                                                    value={passenger.Gender === true ? 'true' : 'false'}
-                                                    onChange={(e) => handleGenderChange(passenger.Index, e)}
-                                                    options={genderOptions}
-                                                    className="mb-0"
-                                                />
-                                            </div>
+                        {/* Children section */}
+                        {childPassengers.length > 0 && (
+                            <section>
+                                <h3 className="text-lg font-medium text-gray-900 mb-4">
+                                    Trẻ em ({childPassengers.length})
+                                </h3>
+                                <div className="space-y-6">
+                                    {childPassengers.map((passenger, idx) =>
+                                        renderPassengerForm(passenger, idx, 'CHD')
+                                    )}
+                                </div>
+                            </section>
+                        )}
 
-                                            {/* Last Name */}
-                                            <TextField
-                                                label="Họ"
-                                                name={`lastName-${passenger.Index}`}
-                                                value={passenger.LastName}
-                                                onChange={(e) => handleChange(passenger.Index, 'LastName', e.target.value)}
-                                                icon={commonIcons.user}
-                                                placeholder="Nguyễn"
-                                                required={true}
-                                                error={touched[`lastName-${passenger.Index}`] ? errors[`lastName-${passenger.Index}`] : ''}
-                                                className="col-span-1"
-                                            />
+                        {/* Infants section */}
+                        {infantPassengers.length > 0 && (
+                            <section>
+                                <h3 className="text-lg font-medium text-gray-900 mb-4">
+                                    Em bé ({infantPassengers.length})
+                                </h3>
+                                <div className="space-y-6">
+                                    {infantPassengers.map((passenger, idx) =>
+                                        renderPassengerForm(passenger, idx, 'INF')
+                                    )}
+                                </div>
+                            </section>
+                        )}
 
-                                            {/* First Name */}
-                                            <TextField
-                                                label="Tên"
-                                                name={`firstName-${passenger.Index}`}
-                                                value={passenger.FirstName}
-                                                onChange={(e) => handleChange(passenger.Index, 'FirstName', e.target.value)}
-                                                icon={commonIcons.user}
-                                                placeholder="Văn A"
-                                                required={true}
-                                                error={touched[`firstName-${passenger.Index}`] ? errors[`firstName-${passenger.Index}`] : ''}
-                                                className="col-span-1"
-                                            />
-
-                                            {/* Birth Date - continue using DateInput */}
-                                            <div className="col-span-1">
-                                                <DateInput
-                                                    label="Ngày sinh"
-                                                    name={`birthday-${passenger.Index}`}
-                                                    value={passenger.Birthday ? convertToISODate(passenger.Birthday) : ''}
-                                                    onChange={(e) => handleDateChange(passenger.Index, 'Birthday', e)}
-                                                    isBirthday={true}
-                                                    required={true}
-                                                    error={touched[`birthday-${passenger.Index}`] ? errors[`birthday-${passenger.Index}`] : ''}
-                                                />
-                                            </div>
-
-                                            {/* International flight fields */}
-                                            {flightType === 'international' && (
-                                                <>
-                                                    <TextField
-                                                        label="Hộ chiếu"
-                                                        name={`passportNumber-${passenger.Index}`}
-                                                        value={passenger.PassportNumber || ''}
-                                                        onChange={(e) => handleChange(passenger.Index, 'PassportNumber', e.target.value)}
-                                                        icon={commonIcons.id}
-                                                        placeholder="Số hộ chiếu"
-                                                        required={true}
-                                                        error={touched[`passportNumber-${passenger.Index}`] ? errors[`passportNumber-${passenger.Index}`] : ''}
-                                                        className="col-span-1"
-                                                    />
-
-                                                    <SelectField
-                                                        label="Quốc tịch"
-                                                        name={`nationality-${passenger.Index}`}
-                                                        value={passenger.Nationality || 'VNM'}
-                                                        onChange={(e) => handleChange(passenger.Index, 'Nationality', e.target.value)}
-                                                        options={nationalityOptions}
-                                                        icon={commonIcons.globe}
-                                                        required={true}
-                                                        error={touched[`nationality-${passenger.Index}`] ? errors[`nationality-${passenger.Index}`] : ''}
-                                                        className="col-span-1"
-                                                    />
-
-                                                    <div className="col-span-1">
-                                                        <DateInput
-                                                            label="Ngày hết hạn"
-                                                            name={`passportExpiry-${passenger.Index}`}
-                                                            value={passenger.PassportExpiry ? convertToISODate(passenger.PassportExpiry) : ''}
-                                                            onChange={(e) => handleDateChange(passenger.Index, 'PassportExpiry', e)}
-                                                            required={true}
-                                                            error={touched[`passportExpiry-${passenger.Index}`] ? errors[`passportExpiry-${passenger.Index}`] : ''}
-                                                        />
-                                                    </div>
-                                                </>
-                                            )}
-                                        </div>                                    {/* Baggage options */}
-                                        <div className="mt-6">
-                                            <h5 className="font-medium text-gray-700 mb-2">
-                                                Hành lý
-                                            </h5>
-                                            {/* Outbound flight baggage */}
-                                            {(() => {
-                                                const departPoints = getFlightPoints(departFlight);
-                                                return (
-                                                    <BaggageSelector
-                                                        passenger={passenger}
-                                                        leg={0}
-                                                        route={`${departPoints.startPoint} - ${departPoints.endPoint}`}
-                                                        baggageOptions={baggageOptions}
-                                                        isLoading={isLoadingBaggage}
-                                                        onSelect={handleBaggageSelect}
-                                                    />
-                                                );
-                                            })()}
-
-                                            {/* Return flight baggage */}
-                                            {returnFlight && (() => {
-                                                const returnPoints = getFlightPoints(returnFlight);
-                                                return (
-                                                    <BaggageSelector
-                                                        passenger={passenger}
-                                                        leg={1}
-                                                        route={`${returnPoints.startPoint} - ${returnPoints.endPoint}`}
-                                                        baggageOptions={returnBaggageOptions}
-                                                        isLoading={isLoadingBaggage}
-                                                        onSelect={handleBaggageSelect}
-                                                    />
-                                                );
-                                            })()}
-                                        </div>
-                                    </div>
-                                ))}
-
-                            </div>
-                        </section>
-                    )}
-
-                    {/* Children section */}
-                    {childPassengers.length > 0 && (
-                        <section>
-                            <h3 className="text-lg font-medium text-gray-900 mb-4">
-                                Trẻ em ({childPassengers.length})
-                            </h3>
-                            <div className="space-y-6">
-                                {childPassengers.map((passenger, idx) => (
-                                    <div
-                                        key={`child-${passenger.Index}`}
-                                        className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm"
-                                    >
-                                        <h4 className="font-medium text-gray-800 mb-3">
-                                            Trẻ em {idx + 1} (2-11 tuổi)
-                                        </h4>
-
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                            {/* Gender */}
-                                            <div className="col-span-1">
-                                                <RadioField
-                                                    label="Giới tính"
-                                                    name={`gender-${passenger.Index}`}
-                                                    value={passenger.Gender === true ? 'true' : 'false'}
-                                                    onChange={(e) => handleGenderChange(passenger.Index, e)}
-                                                    options={genderOptions}
-                                                    className="mb-0"
-                                                />
-                                            </div>
-
-                                            {/* Last Name */}
-                                            <TextField
-                                                label="Họ"
-                                                name={`lastName-${passenger.Index}`}
-                                                value={passenger.LastName}
-                                                onChange={(e) => handleChange(passenger.Index, 'LastName', e.target.value)}
-                                                icon={commonIcons.user}
-                                                placeholder="Nguyễn"
-                                                required={true}
-                                                error={touched[`lastName-${passenger.Index}`] ? errors[`lastName-${passenger.Index}`] : ''}
-                                                className="col-span-1"
-                                            />
-
-                                            {/* First Name */}
-                                            <TextField
-                                                label="Tên"
-                                                name={`firstName-${passenger.Index}`}
-                                                value={passenger.FirstName}
-                                                onChange={(e) => handleChange(passenger.Index, 'FirstName', e.target.value)}
-                                                icon={commonIcons.user}
-                                                placeholder="Văn A"
-                                                required={true}
-                                                error={touched[`firstName-${passenger.Index}`] ? errors[`firstName-${passenger.Index}`] : ''}
-                                                className="col-span-1"
-                                            />
-
-                                            {/* Birth Date */}
-                                            <div className="col-span-1">
-                                                <DateInput
-                                                    label="Ngày sinh"
-                                                    name={`birthday-${passenger.Index}`}
-                                                    value={passenger.Birthday ? convertToISODate(passenger.Birthday) : ''}
-                                                    onChange={(e) => handleDateChange(passenger.Index, 'Birthday', e)}
-                                                    isBirthday={true}
-                                                    required={true}
-                                                    error={touched[`birthday-${passenger.Index}`] ? errors[`birthday-${passenger.Index}`] : ''}
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
-
-                            </div>
-                        </section>
-                    )}
-
-                    {/* Infants section */}
-                    {infantPassengers.length > 0 && (
-                        <section>
-                            <h3 className="text-lg font-medium text-gray-900 mb-4">
-                                Em bé ({infantPassengers.length})
-                            </h3>
-                            <div className="space-y-6">
-                                {infantPassengers.map((passenger, idx) => (
-                                    <div
-                                        key={`infant-${passenger.Index}`}
-                                        className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm"
-                                    >
-                                        <h4 className="font-medium text-gray-800 mb-3">
-                                            Em bé {idx + 1} (dưới 2 tuổi)
-                                        </h4>
-
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                            {/* Gender */}
-                                            <div className="col-span-1">
-                                                <RadioField
-                                                    label="Giới tính"
-                                                    name={`gender-${passenger.Index}`}
-                                                    value={passenger.Gender === true ? 'true' : 'false'}
-                                                    onChange={(e) => handleGenderChange(passenger.Index, e)}
-                                                    options={genderOptions}
-                                                    className="mb-0"
-                                                />
-                                            </div>
-
-                                            {/* Last Name */}
-                                            <TextField
-                                                label="Họ"
-                                                name={`lastName-${passenger.Index}`}
-                                                value={passenger.LastName}
-                                                onChange={(e) => handleChange(passenger.Index, 'LastName', e.target.value)}
-                                                icon={commonIcons.user}
-                                                placeholder="Nguyễn"
-                                                required={true}
-                                                error={touched[`lastName-${passenger.Index}`] ? errors[`lastName-${passenger.Index}`] : ''}
-                                                className="col-span-1"
-                                            />
-
-                                            {/* First Name */}
-                                            <TextField
-                                                label="Tên"
-                                                name={`firstName-${passenger.Index}`}
-                                                value={passenger.FirstName}
-                                                onChange={(e) => handleChange(passenger.Index, 'FirstName', e.target.value)}
-                                                icon={commonIcons.user}
-                                                placeholder="Văn A"
-                                                required={true}
-                                                error={touched[`firstName-${passenger.Index}`] ? errors[`firstName-${passenger.Index}`] : ''}
-                                                className="col-span-1"
-                                            />
-
-                                            {/* Birth Date */}
-                                            <div className="col-span-1">
-                                                <DateInput
-                                                    label="Ngày sinh"
-                                                    name={`birthday-${passenger.Index}`}
-                                                    value={passenger.Birthday ? convertToISODate(passenger.Birthday) : ''}
-                                                    onChange={(e) => handleDateChange(passenger.Index, 'Birthday', e)}
-                                                    isBirthday={true}
-                                                    required={true}
-                                                    error={touched[`birthday-${passenger.Index}`] ? errors[`birthday-${passenger.Index}`] : ''}
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
-
-                            </div>
-                        </section>
-                    )}
-                </div>
-            )}
-        </form>
+                        <div className="flex justify-end pt-4">
+                            <button
+                                type="submit"
+                                className="px-6 py-2 bg-primary text-white font-medium rounded-md hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50"
+                            >
+                                Tiếp tục
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </form>
+        </FormProvider>
     );
 };
 
-export default PassengerInformation;
+export default React.memo(PassengerInformation);
