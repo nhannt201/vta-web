@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { InternationalFlightContent, Airline, GeoCode, Flight } from '@/types/flight';
+import { InternationalFlightContent, Airline, GeoCode } from '@/types/flight';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import InternationalFlightCard from './InternationalFlightCard';

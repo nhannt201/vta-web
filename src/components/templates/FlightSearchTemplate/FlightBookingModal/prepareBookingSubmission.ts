@@ -1,7 +1,7 @@
-import { BookingSubmission } from './types';
+import { BookingPassenger, BookingSubmission, ContactInfo } from './types';
 import { getFlightPoints, getListFlight, updateBaggageForRoundTrip } from './utils';
 import { isInternationalFlight } from '../utils/flightUtils';
-import { FlightContent } from '@/types/flight';
+import { Flight, FlightContent } from '@/types/flight';
 
 /**
  * Prepares the booking submission data
@@ -19,11 +19,11 @@ export const prepareBookingSubmission = ({
   flightType: string;
   departFlight: FlightContent;
   returnFlight: FlightContent | null;
-  passengers: any[];
-  contactInfo: any;
+  passengers: BookingPassenger[];
+  contactInfo: ContactInfo;
   paymentMethod: string;
-  selectedDepartFlightItem: any;
-  selectedReturnFlightItem: any;
+  selectedDepartFlightItem: Flight;
+  selectedReturnFlightItem: Flight;
 }): BookingSubmission => {
   // Check flight types
   const isDepartInter = isInternationalFlight(departFlight);

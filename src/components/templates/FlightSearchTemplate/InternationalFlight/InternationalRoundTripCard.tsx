@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { PaperAirplaneIcon, ClockIcon, GlobeAsiaAustraliaIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
-import { InternationalFlightContent, Airline, GeoCode, Flight } from '@/types/flight';
+import { InternationalFlightContent, Airline, GeoCode } from '@/types/flight';
 import FlightDetailModal from './FlightDetailModal';
 import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
@@ -57,7 +57,7 @@ const InternationalRoundTripCard: React.FC<InternationalRoundTripCardProps> = ({
     const formatDateForDisplay = (dateString: string) => {
         if (!dateString) return '';
         const [day, month, year] = dateString.split('-');
-        return `${day}/${month}`;
+        return `${day}/${month}/${year}`;
     };
 
     const outboundDate = formatDateForDisplay(outboundFlight.StartDate);

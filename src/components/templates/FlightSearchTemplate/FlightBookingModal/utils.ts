@@ -1,10 +1,11 @@
 import { 
   FlightContent, 
   InternationalFlightContent, 
-  DomesticFlightContent 
+  DomesticFlightContent, 
+  Flight
 } from '@/types/flight';
 import { isInternationalFlight } from '../../FlightSearchTemplate/utils/flightUtils';
-import { BookingFlightData, BookingSubmission } from './types';
+import { BookingFlightData, BookingPassenger } from './types';
 
 /**
  * Gets the start and end points from a flight
@@ -43,8 +44,8 @@ export const getListFlight = ({
 }: { 
   flight: FlightContent; 
   isReturn: boolean;
-  selectedDepartFlightItem: any;
-  selectedReturnFlightItem: any;
+  selectedDepartFlightItem: Flight;
+  selectedReturnFlightItem: Flight;
 }): BookingFlightData[] => {
   if (isInternationalFlight(flight)) {
     const flightValue = isReturn
@@ -73,13 +74,13 @@ export const getListFlight = ({
  * Updates baggage options for a roundtrip journey
  */
 export const updateBaggageForRoundTrip = (
-  passengers: any[], 
+  passengers: BookingPassenger[], 
   departPoints: { startPoint: string; endPoint: string },
   returnPoints: { startPoint: string; endPoint: string }
 ) => {
   passengers.forEach((passenger) => {
-    const baggageForLeg0 = passenger.ListBaggage.find((b: any) => b.Leg === 0);
-    const baggageForLeg1 = passenger.ListBaggage.find((b: any) => b.Leg === 1);
+    const baggageForLeg0 = passenger.ListBaggage.find((b) => b.Leg === 0);
+    const baggageForLeg1 = passenger.ListBaggage.find((b) => b.Leg === 1);
 
     // If passenger has baggage for one leg but not the other, add default baggage options
     if (baggageForLeg0 && !baggageForLeg1) {
