@@ -371,7 +371,6 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
                                     onClick={toggleSegmentsModal}
                                     className="cursor-pointer bg-white text-blue-600 border border-blue-600 py-1.5 md:py-2 px-3 rounded-lg hover:bg-blue-50 text-xs md:text-sm font-medium flex-1 xs:flex-none flex items-center justify-center"
                                 >
-                                    <InformationCircleIcon className="h-4 w-4 mr-1" />
                                     Xem chi tiết
                                 </button>
                             )}

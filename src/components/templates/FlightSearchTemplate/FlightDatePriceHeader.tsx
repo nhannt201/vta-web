@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { format, addDays, parse } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -41,6 +41,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
     const searchParams = useSearchParams();
     const [visibleDays, setVisibleDays] = useState<VisibleDayData[]>([]);
     const [startIndex, setStartIndex] = useState(0);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     // Number of days to show in the slider
     const visibleDaysCount = {
@@ -240,56 +241,137 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         }
     }, [visibleDays, isMobile, getVisibleCount]);
 
-    // Kiểm tra xem có thể điều hướng về ngày trước không (chỉ trong phạm vi có dữ liệu)
-    const canNavigatePrevious = (): boolean => {
-        return startIndex > 0;
+    // Can navigate to previous day?
+    const canNavigateToPrevDay = (): boolean => {
+        const selectedIndex = visibleDays.findIndex(day => day.isSelected);
+        if (selectedIndex <= 0) return false;
+        return visibleDays[selectedIndex - 1]?.hasData || false;
     };
 
-    // Kiểm tra xem có thể điều hướng đến ngày tiếp theo không (chỉ trong phạm vi có dữ liệu)
-    const canNavigateNext = (): boolean => {
-        const visibleCount = getVisibleCount();
-        return startIndex + visibleCount < visibleDays.length;
+    // Can navigate to next day?
+    const canNavigateToNextDay = (): boolean => {
+        const selectedIndex = visibleDays.findIndex(day => day.isSelected);
+        if (selectedIndex === -1 || selectedIndex >= visibleDays.length - 1) return false;
+        return visibleDays[selectedIndex + 1]?.hasData || false;
     };
 
-    // Handle previous days button click
-    const handlePreviousDays = (): void => {
-        if (canNavigatePrevious()) {
-            const visibleCount = getVisibleCount();
-            setStartIndex(prev => Math.max(0, prev - visibleCount));
-        }
-    };
+    // Add function to navigate to specific days
+    const navigateToAdjacentDay = (direction: 'next' | 'prev'): void => {
+        // Find the currently selected day
+        const selectedIndex = visibleDays.findIndex(day => day.isSelected);
+        if (selectedIndex === -1) return;
 
-    // Handle next days button click
-    const handleNextDays = (): void => {
-        if (canNavigateNext()) {
-            const visibleCount = getVisibleCount();
-            setStartIndex(prev =>
-                Math.min(prev + visibleCount, visibleDays.length - visibleCount)
-            );
-        }
-    };
-
-    const handleDateSelect = (date: Date): void => {
-        if (onDateSelected) {
-            onDateSelected(date, isReturn);
+        let newIndex: number;
+        if (direction === 'next') {
+            // Move to next day if possible
+            newIndex = selectedIndex + 1;
+            // Check if next day exists and has data
+            if (newIndex >= visibleDays.length || !visibleDays[newIndex].hasData) return;
         } else {
-            // Default behavior: update URL
-            const flightParams = parseFlightSearchParams(searchParams);
-            const newDateStr = format(date, 'ddMMyyyy');
-
-            if (isReturn) {
-                flightParams.returnDate = newDateStr;
-            } else {
-                flightParams.departDate = newDateStr;
-            }
-
-            const queryString = createCompactFlightQuery(flightParams);
-            router.push(`/ve-may-bay?${queryString}`);
+            // Move to previous day if possible
+            newIndex = selectedIndex - 1;
+            // Check if previous day exists and has data
+            if (newIndex < 0 || !visibleDays[newIndex].hasData) return;
         }
+
+        // Select the new day
+        handleDateSelect(visibleDays[newIndex].date);
     };
 
-    // Get visible days based on start index
+    // Add state to track if scrolling is possible in each direction
+    const [canScrollLeft, setCanScrollLeft] = useState(false);
+    const [canScrollRight, setCanScrollRight] = useState(false);
+
+    // Function to check if scrolling is possible
+    const checkScrollability = useCallback(() => {
+        if (scrollContainerRef.current && isMobile) {
+            const container = scrollContainerRef.current;
+
+            // Check if scrolling left is possible
+            setCanScrollLeft(container.scrollLeft > 0);
+
+            // Check if scrolling right is possible
+            setCanScrollRight(
+                container.scrollLeft < container.scrollWidth - container.clientWidth - 1
+            );
+        } else {
+            // For desktop, use direct checks instead of calling functions
+            setCanScrollLeft(startIndex > 0);
+            setCanScrollRight(startIndex + getVisibleCount() < visibleDays.length);
+        }
+    }, [isMobile, startIndex, getVisibleCount, visibleDays.length]);
+
+    // Check scrollability when component mounts, on resize, and when days change
+    useEffect(() => {
+        checkScrollability();
+
+        // Add scroll event listener to container
+        const container = scrollContainerRef.current;
+        if (container) {
+            container.addEventListener('scroll', checkScrollability);
+        }
+
+        return () => {
+            if (container) {
+                container.removeEventListener('scroll', checkScrollability);
+            }
+        };
+    }, [checkScrollability, visibleDays]);
+
+    // Check scrollability when window is resized
+    useEffect(() => {
+        window.addEventListener('resize', checkScrollability);
+        return () => {
+            window.removeEventListener('resize', checkScrollability);
+        };
+    }, [checkScrollability]);
+
+    // Handle scrolling on mobile
+    const scrollToIndex = (index: number) => {
+        if (!scrollContainerRef.current || !isMobile) return;
+
+        const container = scrollContainerRef.current;
+        const items = Array.from(container.children) as HTMLElement[];
+
+        if (items.length <= index) return;
+
+        const item = items[index];
+        const containerWidth = container.offsetWidth;
+        const itemWidth = item.offsetWidth + 8; // width + gap
+
+        const scrollLeft = item.offsetLeft - (containerWidth - itemWidth) / 2;
+        container.scrollTo({
+            left: scrollLeft,
+            behavior: 'smooth'
+        });
+    };
+
+    // Scroll to selected day when days change
+    useEffect(() => {
+        if (isMobile) {
+            const selectedIndex = visibleDays.findIndex(day => day.isSelected);
+            if (selectedIndex !== -1) {
+                scrollToIndex(selectedIndex);
+            }
+        }
+    }, [visibleDays, isMobile]);
+
+    // Handle previous day button click
+    const handlePreviousDay = (): void => {
+        navigateToAdjacentDay('prev');
+    };
+
+    // Handle next day button click
+    const handleNextDay = (): void => {
+        navigateToAdjacentDay('next');
+    };
+
+    // Modified to return all days on mobile
     const getCurrentlyVisibleDays = (): VisibleDayData[] => {
+        if (isMobile) {
+            return visibleDays; // Return all days for scrolling on mobile
+        }
+
         const visibleCount = getVisibleCount();
         return visibleDays.slice(startIndex, startIndex + visibleCount);
     };
@@ -322,63 +404,97 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         }
     };
 
+    const handleDateSelect = (date: Date): void => {
+        if (onDateSelected) {
+            onDateSelected(date, isReturn);
+        } else {
+            // Default behavior: update URL
+            const flightParams = parseFlightSearchParams(searchParams);
+            const newDateStr = format(date, 'ddMMyyyy');
+
+            if (isReturn) {
+                flightParams.returnDate = newDateStr;
+            } else {
+                flightParams.departDate = newDateStr;
+            }
+
+            const queryString = createCompactFlightQuery(flightParams);
+            router.replace(`/ve-may-bay?${queryString}`);
+        }
+    };
+
     return (
         <div className="bg-blue-50 px-4 py-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-                {canNavigatePrevious() ? (
-                    <button
-                        onClick={handlePreviousDays}
-                        className="p-2 rounded-full hover:bg-blue-100 text-blue-700"
-                    >
-                        <ChevronLeftIcon className="h-5 w-5" />
-                    </button>
-                ) : (
-                    <div className="w-9 h-9">{/* Placeholder div with same size */}</div>
-                )}
+                <button
+                    onClick={handlePreviousDay}
+                    className={`p-2 rounded-full transition-colors ${canNavigateToPrevDay()
+                        ? 'hover:bg-blue-100 text-blue-700'
+                        : 'text-gray-300 cursor-not-allowed'
+                        }`}
+                    disabled={!canNavigateToPrevDay()}
+                    aria-label="Previous day"
+                >
+                    <ChevronLeftIcon className="h-5 w-5" />
+                </button>
 
                 <h3 className="text-sm font-medium text-blue-800">
                     {isReturn ? 'Giá vé chuyến về' : 'Giá vé chuyến đi'}
                 </h3>
 
-                {canNavigateNext() ? (
-                    <button
-                        onClick={handleNextDays}
-                        className="p-2 rounded-full hover:bg-blue-100 text-blue-700"
-                    >
-                        <ChevronRightIcon className="h-5 w-5" />
-                    </button>
-                ) : (
-                    <div className="w-9 h-9">{/* Placeholder div with same size */}</div>
-                )}
+                <button
+                    onClick={handleNextDay}
+                    className={`p-2 rounded-full transition-colors ${canNavigateToNextDay()
+                        ? 'hover:bg-blue-100 text-blue-700'
+                        : 'text-gray-300 cursor-not-allowed'
+                        }`}
+                    disabled={!canNavigateToNextDay()}
+                    aria-label="Next day"
+                >
+                    <ChevronRightIcon className="h-5 w-5" />
+                </button>
             </div>
 
-            <div className="grid grid-cols-3 md:grid-cols-7 gap-2">
-                {getCurrentlyVisibleDays().map((day, i) => (
-                    <button
-                        key={`day-${i}-${day.formattedDate}`}
-                        onClick={() => handleDateSelect(day.date)}
-                        className={`p-2 rounded-lg flex flex-col items-center justify-center transition-colors
-                            ${day.isSelected
-                                ? 'bg-blue-600 text-white'
-                                : day.hasData
-                                    ? 'bg-white hover:bg-blue-100'
-                                    : 'bg-gray-100 text-gray-500 cursor-not-allowed'
-                            }`}
-                        disabled={!day.hasData}
-                    >
-                        <span className="text-xs font-medium capitalize">{day.dayOfWeek}</span>
-                        <span className={`text-sm ${day.isSelected ? 'font-semibold' : 'font-medium'}`}>
-                            {getDateLabel(day.date)}
-                        </span>
-                        {day.hasData ? (
-                            <span className={`text-xs ${day.isSelected ? 'text-blue-200' : 'text-blue-600'}`}>
-                                {formatPriceForDisplay(day.price, day.priceFormatted)}
+            <div>
+                <div
+                    ref={scrollContainerRef}
+                    className={`
+                        ${isMobile
+                            ? 'flex overflow-x-auto space-x-2 pb-2 hide-scrollbar'
+                            : 'grid grid-cols-3 md:grid-cols-7 gap-2'
+                        }
+                    `}
+                >
+                    {getCurrentlyVisibleDays().map((day, i) => (
+                        <button
+                            key={`day-${i}-${day.formattedDate}`}
+                            onClick={() => handleDateSelect(day.date)}
+                            className={`
+                                p-2 rounded-lg flex flex-col items-center justify-center transition-colors
+                                ${isMobile ? 'flex-shrink-0 w-[calc(33.333%-0.5rem)]' : ''}
+                                ${day.isSelected
+                                    ? 'bg-blue-600 text-white'
+                                    : day.hasData
+                                        ? 'bg-white hover:bg-blue-100'
+                                        : 'bg-gray-100 text-gray-500 cursor-not-allowed'
+                                }
+                            `}
+                            disabled={!day.hasData}
+                        >
+                            <span className="text-xs font-medium capitalize">{day.dayOfWeek}</span>
+                            <span className={`text-sm ${day.isSelected ? 'font-semibold' : 'font-medium'}`}>
+                                {getDateLabel(day.date)}
                             </span>
-                        ) : (
-                            <span className="text-xs text-gray-400">--</span>
-                        )}
-                    </button>
-                ))}
+                            {day.hasData ? (
+                                <span className={`text-xs ${day.isSelected ? 'text-blue-200' : 'text-blue-600'}`}>
+                                    {formatPriceForDisplay(day.price, day.priceFormatted)}
+                                </span>
+                            ) : (
+                                <span className="text-xs text-gray-400">--</span>
+                            )}
+                        </button>
+                    ))}
+                </div>
             </div>
         </div>
     );

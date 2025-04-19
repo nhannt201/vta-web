@@ -130,6 +130,7 @@ const FlightSegmentDetails: React.FC<FlightSegmentDetailsProps> = ({
                                             alt={airlineDetails.name}
                                             width={32}
                                             height={32}
+                                            style={{ height: 'auto' }}
                                             className="rounded-md"
                                         />
                                     </div>
