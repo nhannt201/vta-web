@@ -6,6 +6,7 @@ import {
     ChevronUpIcon,
     PhoneIcon,
 } from '@heroicons/react/24/outline';
+import { motion } from 'framer-motion'; // Import motion from framer-motion
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import PassengersSelect from '@/components/molecules/PassengersSelect';
 import PickupLocationsSelect from '@/components/molecules/PickupLocationsSelect';
@@ -342,7 +343,17 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
         <>
             {/* Only show bottom bar on mobile devices */}
             {isMobile && (
-                <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40 h-16">
+                <motion.div
+                    className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40 h-16"
+                    initial={{ y: 100 }} // Start position below the screen
+                    animate={{ y: 0 }} // End position at normal position
+                    transition={{
+                        type: "spring",
+                        stiffness: 300,
+                        damping: 30,
+                        duration: 0.4
+                    }}
+                >
                     <div className="grid grid-cols-5 h-full">
                         {/* Booking info and button - Taking first 4 columns */}
                         <div
@@ -378,7 +389,7 @@ const MobileTourBookingBottomNav: React.FC<MobileTourBookingBottomNavProps> = (p
                             <span>Liên hệ</span>
                         </button>
                     </div>
-                </div>
+                </motion.div>
             )}
 
             {/* SlideUpModal for expanded form */}

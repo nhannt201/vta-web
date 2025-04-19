@@ -6,6 +6,7 @@ import {
   GlobeAsiaAustraliaIcon,
   PhoneIcon,
 } from '@heroicons/react/24/outline';
+import { motion } from 'framer-motion'; // Import motion from framer-motion
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import FlightSearchForm from '@/components/molecules/SearchForm/FlightSearchForm';
 import HotelSearchForm from '@/components/molecules/SearchForm/HotelSearchForm';
@@ -76,7 +77,17 @@ const MobileHomeSearchBottomNav: React.FC = () => {
   return (
     <>
       {/* Bottom navigation bar - updated with dark theme to match header */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 shadow-lg z-50 flex divide-x divide-gray-700 lg:hidden">
+      <motion.div
+        className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 shadow-lg z-50 flex divide-x divide-gray-700 lg:hidden"
+        initial={{ y: 100 }} // Start position below the screen
+        animate={{ y: 0 }} // End position at normal position
+        transition={{
+          type: "spring",
+          stiffness: 300,
+          damping: 30,
+          duration: 0.4
+        }}
+      >
         <button
           onClick={() => setActiveModal('flight')}
           className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
@@ -108,7 +119,7 @@ const MobileHomeSearchBottomNav: React.FC = () => {
           <PhoneIcon className="h-5 w-5 mb-1" />
           {!isExtremelySmallScreen && <span>Liên hệ</span>}
         </button>
-      </div>
+      </motion.div>
 
       {/* Search modals */}
       <SlideUpModal

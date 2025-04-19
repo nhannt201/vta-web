@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { ShareIcon, PhoneIcon } from '@heroicons/react/24/outline';
+import { motion } from 'framer-motion'; // Import motion from framer-motion
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import useModalStore from '@/store/useModalStore';
 import ShareButtons from '@/components/templates/NewsDetailTemplate/ShareButtons';
@@ -64,7 +65,17 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
     return (
         <>
             {/* Bottom navigation bar - Height matched with MobileNewsBottomNav */}
-            <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40">
+            <motion.div
+                className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
+                initial={{ y: 100 }} // Start position below the screen
+                animate={{ y: 0 }} // End position at normal position
+                transition={{
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 30,
+                    duration: 0.4
+                }}
+            >
                 <div className="grid grid-cols-2 h-16 divide-x divide-gray-700">
                     {/* Share Button */}
                     <button
@@ -84,7 +95,7 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
                         <span>Liên hệ</span>
                     </button>
                 </div>
-            </div>
+            </motion.div>
 
             {/* Share Modal */}
             <SlideUpModal

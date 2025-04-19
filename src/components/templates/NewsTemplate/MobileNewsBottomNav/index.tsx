@@ -5,6 +5,7 @@ import {
   Squares2X2Icon,
   PhoneIcon,
 } from '@heroicons/react/24/outline';
+import { motion } from 'framer-motion'; // Import motion from framer-motion
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import useModalStore from '@/store/useModalStore';
 
@@ -76,14 +77,24 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
   return (
     <>
       {/* Bottom navigation bar - Height matched with MobileHotelSearchPanel */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40">
+      <motion.div
+        className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
+        initial={{ y: 100 }} // Start position below the screen
+        animate={{ y: 0 }} // End position at normal position
+        transition={{
+          type: "spring",
+          stiffness: 300,
+          damping: 30,
+          duration: 0.4
+        }}
+      >
         <div className="grid grid-cols-3 h-16 divide-x divide-gray-700">
           {/* Hot News */}
           <button
             onClick={() => onCategoryChange('Tin hot')}
             className={`flex flex-col items-center justify-center text-xs ${activeCategory === 'Tin hot'
-                ? 'text-blue-400'
-                : 'text-gray-300 hover:text-white'
+              ? 'text-blue-400'
+              : 'text-gray-300 hover:text-white'
               } transition-colors`}
           >
             <FireIcon className="h-5 w-5 mb-1" />
@@ -94,8 +105,8 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
           <button
             onClick={() => setIsCategoryModalOpen(true)}
             className={`flex flex-col items-center justify-center text-xs ${activeCategory !== 'Tin hot'
-                ? 'text-blue-400'
-                : 'text-gray-300 hover:text-white'
+              ? 'text-blue-400'
+              : 'text-gray-300 hover:text-white'
               } transition-colors`}
           >
             <Squares2X2Icon className="h-5 w-5 mb-1" />
@@ -111,7 +122,7 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
             <span>Liên hệ</span>
           </button>
         </div>
-      </div>
+      </motion.div>
 
       {/* Categories Modal */}
       <SlideUpModal
@@ -128,8 +139,8 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
                   key={category}
                   onClick={() => handleCategorySelect(category)}
                   className={`p-3 rounded-lg text-left transition-all ${activeCategory === category
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
                     }`}
                 >
                   <span className="font-medium">{category}</span>

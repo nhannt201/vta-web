@@ -5,7 +5,7 @@ import {
     MagnifyingGlassIcon,
     PhoneIcon,
 } from '@heroicons/react/24/outline';
-
+import { motion } from 'framer-motion'; // Import motion from framer-motion
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import useModalStore from '@/store/useModalStore';
 import MobileTourFilterPanel from '@/components/templates/TourSearchTemplate/MobileTourFilterPanel';
@@ -61,9 +61,17 @@ const MobileTourBottomNav: React.FC<MobileTourBottomNavProps> = ({
     return (
         <>
             {/* Bottom navigation bar */}
-            <div
+            <motion.div
                 className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
                 style={{ height: '64px' }}
+                initial={{ y: 100 }} // Start position below the screen
+                animate={{ y: 0 }} // End position at normal position
+                transition={{
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 30,
+                    duration: 0.4
+                }}
             >
                 <div className="grid grid-cols-3 divide-x divide-gray-700 h-full">
                     {/* Search Button */}
@@ -100,7 +108,7 @@ const MobileTourBottomNav: React.FC<MobileTourBottomNavProps> = ({
                         <span className="font-medium text-xs">Liên hệ</span>
                     </button>
                 </div>
-            </div>
+            </motion.div>
 
             {/* Search modal */}
             <SlideUpModal
