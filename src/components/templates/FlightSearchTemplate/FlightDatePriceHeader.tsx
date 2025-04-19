@@ -429,7 +429,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 <button
                     onClick={handlePreviousDay}
                     className={`p-2 rounded-full transition-colors ${canNavigateToPrevDay()
-                        ? 'hover:bg-blue-100 text-blue-700'
+                        ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
                         : 'text-gray-300 cursor-not-allowed'
                         }`}
                     disabled={!canNavigateToPrevDay()}
@@ -445,7 +445,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 <button
                     onClick={handleNextDay}
                     className={`p-2 rounded-full transition-colors ${canNavigateToNextDay()
-                        ? 'hover:bg-blue-100 text-blue-700'
+                        ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
                         : 'text-gray-300 cursor-not-allowed'
                         }`}
                     disabled={!canNavigateToNextDay()}
@@ -470,7 +470,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                             key={`day-${i}-${day.formattedDate}`}
                             onClick={() => handleDateSelect(day.date)}
                             className={`
-                                p-2 rounded-lg flex flex-col items-center justify-center transition-colors
+                                cursor-pointer p-2 rounded-lg flex flex-col items-center justify-center transition-colors
                                 ${isMobile ? 'flex-shrink-0 w-[calc(33.333%-0.5rem)]' : ''}
                                 ${day.isSelected
                                     ? 'bg-blue-600 text-white'
