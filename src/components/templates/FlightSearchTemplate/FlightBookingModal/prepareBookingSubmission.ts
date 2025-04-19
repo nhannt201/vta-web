@@ -22,8 +22,8 @@ export const prepareBookingSubmission = ({
   passengers: BookingPassenger[];
   contactInfo: ContactInfo;
   paymentMethod: string;
-  selectedDepartFlightItem: Flight;
-  selectedReturnFlightItem: Flight;
+  selectedDepartFlightItem: Flight | null;
+  selectedReturnFlightItem: Flight | null;
 }): BookingSubmission => {
   // Check flight types
   const isDepartInter = isInternationalFlight(departFlight);
@@ -31,11 +31,8 @@ export const prepareBookingSubmission = ({
 
   // Transform passengers data based on flight type
   const transformedPassengers = passengers.map(passenger => {
-    // Convert gender to string format as required by API
-    const genderStr = passenger.Gender === true ? "true" : "false";
-
     // Clone passenger to avoid modifying the original
-    const passengerCopy = { ...passenger, Gender: genderStr };
+    const passengerCopy = { ...passenger };
     
     if (flightType === 'domestic' || (!isDepartInter && !isReturnInter)) {
       // For domestic flights, remove passport-related fields

@@ -90,8 +90,6 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
 
     const TOTAL_STEPS = 6;
 
-    console.log('departFlight', departFlight);
-    console.log('returnFlight', returnFlight);
     // Initialize the store when modal opens with a depart flight
     useEffect(() => {
         if (isOpen && departFlight) {

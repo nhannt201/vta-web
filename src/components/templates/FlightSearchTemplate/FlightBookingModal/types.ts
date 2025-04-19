@@ -64,19 +64,7 @@ export interface BookingSubmission {
         FlightType: string; // "domestic" or "international"
         ListFlight: BookingFlightData[]; // More specific type instead of any[]
         ListFareData: BookingFareData[];
-        ListPassenger: {
-            Index: number;
-            FirstName: string;
-            LastName: string;
-            Gender: string | boolean; // "true" or "false" as string
-            Type: string;
-            Birthday: string;
-            ListBaggage: BaggageOption[];
-            PassportNumber?: string; // Added for international flights
-            Nationality?: string; // Added for international flights
-            IssueCountry?: string; // Added for international flights
-            PassportExpiry?: string; // Added for international flights
-        }[];
+        ListPassenger: BookingPassenger[];
         Contact: ContactInfo;
         Remark: string;
         PaymentMethod: string;

@@ -44,8 +44,8 @@ export const getListFlight = ({
 }: { 
   flight: FlightContent; 
   isReturn: boolean;
-  selectedDepartFlightItem: Flight;
-  selectedReturnFlightItem: Flight;
+  selectedDepartFlightItem: Flight | null;
+  selectedReturnFlightItem: Flight | null;
 }): BookingFlightData[] => {
   if (isInternationalFlight(flight)) {
     const flightValue = isReturn
