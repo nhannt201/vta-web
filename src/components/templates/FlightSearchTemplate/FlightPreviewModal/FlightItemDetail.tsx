@@ -26,12 +26,10 @@ const FlightItemDetail: React.FC<FlightItemDetailProps> = ({
     listAircraft,
     index
 }) => {
-    const [expanded, setExpanded] = useState(false);
-
-    // Get flight information using the international utils
+    const [expanded, setExpanded] = useState(false);    // Get flight information using the international utils
     const origin = internationalFlightUtils.getAirportDetails(flight.StartPoint, geoCodeList);
     const destination = internationalFlightUtils.getAirportDetails(flight.EndPoint, geoCodeList);
-    const airlineName = internationalFlightUtils.getAirlineName(flight.Airline, airlines);
+    // Removed unused airlineName variable
     const formattedDuration = internationalFlightUtils.formatDuration(flight.DurationFormat || "");
 
     // For flights with stops, create connection information
@@ -104,7 +102,6 @@ const FlightItemDetail: React.FC<FlightItemDetailProps> = ({
                                 geoCodeList={geoCodeList}
                                 listAircraft={listAircraft}
                                 isInternational={true}
-                                index={segmentIndex}
                             />
                         ))}
 

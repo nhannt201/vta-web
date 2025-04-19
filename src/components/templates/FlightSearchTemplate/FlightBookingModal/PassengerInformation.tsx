@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { FlightContent, DomesticFlightContent, InternationalFlightContent, Flight } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
 import { BaggageOption, BookingPassenger } from './types';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import DateInput from '@/components/molecules/DateInput';
@@ -12,7 +12,7 @@ interface PassengerInformationProps {
     flightData?: FlightContent;
 }
 
-const PassengerInformation: React.FC<PassengerInformationProps> = ({ flightData }) => {
+const PassengerInformation: React.FC<PassengerInformationProps> = () => {
     // Hàm tiện ích để kiểm tra kiểu FlightContent
     const isInternationalFlight = (flight?: FlightContent): boolean => {
         return flight ? ('ListFlight' in flight &&

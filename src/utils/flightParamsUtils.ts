@@ -3,8 +3,6 @@ import _get from 'lodash/get';
 import _isEmpty from 'lodash/isEmpty';
 import _defaultTo from 'lodash/defaultTo';
 import _parseInt from 'lodash/parseInt';
-import _replace from 'lodash/replace';
-import _toString from 'lodash/toString';
 
 /**
  * Utility functions for handling compact flight search parameters
@@ -74,13 +72,12 @@ const convertToDDMMYYYY = (dateStr: string): string => {
       return `${slashParts[1].padStart(2, '0')}${slashParts[0].padStart(2, '0')}${slashParts[2]}`;
     }
   }
-  
-  // Nếu là đối tượng Date, chuyển thành ddMMyyyy
+    // Nếu là đối tượng Date, chuyển thành ddMMyyyy
   if (!isNaN(new Date(dateStr).getTime())) {
     try {
       const date = new Date(dateStr);
       return format(date, 'ddMMyyyy');
-    } catch (e) {
+    } catch {
       // Ignore if this fails
     }
   }
@@ -201,11 +198,11 @@ export const createCompactFlightParams = (params: FlightSearchParams): string =>
     const locations = `${params.origin}.${params.destination}`;
     
     // Format dates (converting to DDMMYYYY)
-    let departDate = convertToDDMMYYYY(params.departDate);
+    const departDate = convertToDDMMYYYY(params.departDate);
     let dates = departDate;
     
     if (!_isEmpty(params.returnDate)) {
-      let returnDate = convertToDDMMYYYY(params.returnDate as string);
+      const returnDate = convertToDDMMYYYY(params.returnDate as string);
       dates += `.${returnDate}`;
     }
     

@@ -110,7 +110,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
   }, [value, updatePositionsFromValues]);
 
   // Start dragging a thumb
-  const startDrag = (type: 'min' | 'max') => (e: React.MouseEvent | React.TouchEvent) => {
+  const startDrag = (type: 'min' | 'max') => () => {
     // Don't call preventDefault in the initial handler, as it might be a passive event
     // Only set the dragging state
     setDragging(type);

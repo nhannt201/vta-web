@@ -95,7 +95,7 @@ export interface Flight {
   Leg: number;
   IsSelect: boolean;
   ListSegment: FlightSegment[];
-  ListTicket: any | null;
+  ListTicket: unknown | null;
 }
 
 export interface FlightSegment {
@@ -114,7 +114,7 @@ export interface FlightSegment {
   Plane: string;
   HandBaggage: string;
   AllowanceBaggage: string;
-  ListHiddenStop: any | null;
+  ListHiddenStop: unknown | null;
 }
 
 export interface Airline {

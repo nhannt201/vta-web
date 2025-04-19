@@ -9,8 +9,6 @@ interface DateInputProps {
     value: string;
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onDateSelect?: (date: Date) => void;
-    min?: string;
-    max?: string;
     placeholder?: string;
     required?: boolean;
     error?: string;
@@ -25,8 +23,6 @@ const DateInput: React.FC<DateInputProps> = ({
     value,
     onChange,
     onDateSelect,
-    min,
-    max,
     placeholder = 'Chọn ngày',
     required = false,
     error,
@@ -66,7 +62,7 @@ const DateInput: React.FC<DateInputProps> = ({
             // Handle display format (dd/MM/yyyy)
             const parsedDate = parse(dateStr, 'dd/MM/yyyy', new Date());
             return isValid(parsedDate) ? parsedDate : null;
-        } catch (error) {
+        } catch {
             return null;
         }
     };
@@ -116,7 +112,7 @@ const DateInput: React.FC<DateInputProps> = ({
                     }
                 }
             }
-        } catch (error) {
+        } catch {
             // If parsing fails, just keep the current input value
         }
     };
@@ -176,11 +172,9 @@ const DateInput: React.FC<DateInputProps> = ({
                         name,
                         value: ''
                     }
-                } as React.ChangeEvent<HTMLInputElement>;
-
-                onChange(syntheticEvent);
+                } as React.ChangeEvent<HTMLInputElement>; onChange(syntheticEvent);
             }
-        } catch (error) {
+        } catch {
             setIsFormatting(false);
             // If anything goes wrong, keep the current input
         }

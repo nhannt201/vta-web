@@ -4,7 +4,6 @@ import {
     ArrowPathRoundedSquareIcon
 } from '@heroicons/react/24/outline';
 import { DomesticFlightContent } from '@/types/flight';
-import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import * as domesticFlightUtils from '../utils/domesticFlightUtils';
 import FlightSegmentPreview from './FlightSegmentPreview';
 
@@ -76,7 +75,6 @@ const DomesticFlightDetails: React.FC<DomesticFlightDetailsProps> = ({
                         geoCodeList={geoCodeList}
                         listAircraft={listAircraft}
                         isInternational={false}
-                        index={index}
                     />
                 ))}
 

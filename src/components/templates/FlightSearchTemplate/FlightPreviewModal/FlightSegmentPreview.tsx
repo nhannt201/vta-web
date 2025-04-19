@@ -18,7 +18,7 @@ interface FlightSegmentPreviewProps {
     geoCodeList: GeoCode[];
     listAircraft: Aircraft[];
     isInternational: boolean;
-    index: number;
+
 }
 
 const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
@@ -27,7 +27,7 @@ const FlightSegmentPreview: React.FC<FlightSegmentPreviewProps> = ({
     geoCodeList,
     listAircraft,
     isInternational,
-    index
+
 }) => {
     // Use the appropriate utility functions based on whether the flight is international or domestic
     const getAirportDetails = (airportCode: string) => {

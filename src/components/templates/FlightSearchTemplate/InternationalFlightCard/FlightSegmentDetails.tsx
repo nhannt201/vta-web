@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { PaperAirplaneIcon, ClockIcon, ArrowRightIcon, ArrowPathIcon, TicketIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
+import { PaperAirplaneIcon, ClockIcon, ArrowPathIcon, TicketIcon } from '@heroicons/react/24/outline';
 import { FlightSegment, GeoCode } from '@/types/flight';
 import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
@@ -78,7 +78,7 @@ const FlightSegmentDetails: React.FC<FlightSegmentDetailsProps> = ({
             const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
             const dayOfWeek = dayNames[date.getDay()];
             return `${dayOfWeek}, ${dateString}`;
-        } catch (error) {
+        } catch {
             return dateString;
         }
     };

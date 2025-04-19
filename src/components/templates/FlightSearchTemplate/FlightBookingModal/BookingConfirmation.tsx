@@ -1,6 +1,5 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { getBookingConfirmation } from '@/services/bookingService';
 import {
     CheckCircleIcon,
@@ -8,7 +7,6 @@ import {
     CalendarDaysIcon,
     CurrencyDollarIcon,
     UserIcon,
-    InformationCircleIcon,
     PhoneIcon,
     EnvelopeIcon,
     CreditCardIcon,

@@ -19,6 +19,18 @@ import {
     isInternationalFlight
 } from '../utils/flightUtils';
 
+// Define error response type for better error handling
+interface ErrorResponse {
+    response?: {
+        data?: {
+            Code?: string;
+            Message?: string;
+        };
+        status?: number;
+    };
+    message?: string;
+}
+
 interface FlightBookingModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -127,10 +139,9 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             const genderStr = passenger.Gender === true ? "true" : "false";
 
             // Clone passenger to avoid modifying the original
-            const passengerCopy = { ...passenger, Gender: genderStr };
-
-            if (flightType === 'domestic' || (!isDepartInter && !isReturnInter)) {
+            const passengerCopy = { ...passenger, Gender: genderStr }; if (flightType === 'domestic' || (!isDepartInter && !isReturnInter)) {
                 // For domestic flights, remove passport-related fields
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { PassportNumber, Nationality, IssueCountry, PassportExpiry, ...domesticPassenger } = passengerCopy;
                 return domesticPassenger;
             }
@@ -208,9 +219,9 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             });
 
             // Lấy thông tin StartPoint/EndPoint dựa vào kiểu chuyến bay
-            const getFlightPoints = (flight: FlightContent) => {
+            const getFlightPoints = (flight: FlightContent): { startPoint: string; endPoint: string } => {
                 if (isInternationalFlight(flight)) {
-                    const flightInternational = flight as InternationalFlightContent
+                    const flightInternational = flight as InternationalFlightContent;
                     if (flightInternational.ListFlight && flightInternational.ListFlight.length > 0) {
                         return {
                             startPoint: flightInternational.ListFlight[0].StartPoint || '',
@@ -219,7 +230,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     }
                     return { startPoint: '', endPoint: '' };
                 } else {
-                    const flightDomestic = flight as DomesticFlightContent
+                    const flightDomestic = flight as DomesticFlightContent;
 
                     return {
                         startPoint: flightDomestic.StartPoint || '',
@@ -227,13 +238,12 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
                     };
                 }
             };
-
             // Lấy StartPoint và EndPoint cho cả hai chuyến bay
             const departPoints = getFlightPoints(departFlight);
             const returnPoints = getFlightPoints(returnFlight);
 
             // Ensure all passengers have baggage options for both legs if this is a round-trip
-            bookingSubmission.Booking.ListPassenger.forEach((passenger, idx) => {
+            bookingSubmission.Booking.ListPassenger.forEach((passenger) => {
                 const baggageForLeg0 = passenger.ListBaggage.find(b => b.Leg === 0);
                 const baggageForLeg1 = passenger.ListBaggage.find(b => b.Leg === 1);
 
@@ -290,8 +300,9 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             }
 
             // Still set a booking code if possible from error response
-            if (typeof error === 'object' && error !== null && 'response' in error && 'data' in (error as any).response) {
-                setBookingCode((error as any).response.data.Code || 'ERROR');
+            const errorObj = error as ErrorResponse;
+            if (errorObj && errorObj.response && errorObj.response.data) {
+                setBookingCode(errorObj.response.data.Code || 'ERROR');
             } else {
                 setBookingCode('ERROR');
             }

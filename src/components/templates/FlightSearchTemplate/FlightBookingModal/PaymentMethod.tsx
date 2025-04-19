@@ -2,7 +2,6 @@
 import React from 'react';
 import { PaymentMethodType } from './types';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
-import Button from '@/components/atoms/Button';
 import { BuildingLibraryIcon, CreditCardIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 
 const PaymentMethod: React.FC = () => {

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
-import { Flight, FlightSegment, GeoCode, InternationalFlightContent } from '@/types/flight';
+import { Flight, GeoCode } from '@/types/flight';
 import Image from 'next/image';
 import { PaperAirplaneIcon, ClockIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import FlightSegmentDetails from './FlightSegmentDetails';

@@ -367,13 +367,12 @@ const AirportInput: React.FC<AirportInputProps> = ({
     });
     setFlatResults(flatList);
     setFocusedIndex(-1); // Reset focused index when results change
-  };
-
-  // Update grouped results when search changes
+  };  // Update grouped results when search changes
   useEffect(() => {
     const groups = getFilteredAirportsGrouped();
     setGroupedResults(groups);
     updateFlatResults(groups);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm, filterOutAirport, selectedAirport]);
 
   // Handle airport selection
@@ -522,7 +521,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
                     <div className="px-3 py-1 bg-gray-100 text-xs font-medium text-gray-700 sticky top-0">
                       {group.title}
                     </div>
-                    {group.airports.map((airport, airportIndex) => {
+                    {group.airports.map((airport) => {
                       const globalIndex = flatResults.findIndex(a => a.code === airport.code);
                       return renderAirportItem(airport, globalIndex);
                     })}
@@ -578,7 +577,6 @@ const AirportInput: React.FC<AirportInputProps> = ({
                       {group.title}
                     </div>
                     {group.airports.map(airport => {
-                      const globalIndex = flatResults.findIndex(a => a.code === airport.code);
                       const isSelected = isAirportSelected(airport, selectedAirport, value);
 
                       return (

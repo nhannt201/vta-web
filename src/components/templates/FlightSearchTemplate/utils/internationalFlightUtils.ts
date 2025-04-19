@@ -5,7 +5,6 @@ import {
   FlightSegment, 
   GeoCode, 
   InternationalFlightContent,
-  Flight
 } from "@/types/flight";
 
 /**

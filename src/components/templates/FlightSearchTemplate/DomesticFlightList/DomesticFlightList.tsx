@@ -4,7 +4,6 @@ import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import { DomesticFlightContent, Airline, GeoCode } from '@/types/flight';
 import DomesticFlightCard from '../DomesticFlightCard/DomesticFlightCard';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
-import { format } from 'date-fns';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -31,7 +30,6 @@ const DomesticFlightList: React.FC<DomesticFlightListProps> = ({
     const originFromUrl = flightParams.origin;
     const destinationFromUrl = flightParams.destination;
     const returnDate = flightParams.returnDate;
-    const departDate = flightParams.departDate;
 
     // Get selected flights from store
     const { departFlight, returnFlight } = useFlightBookingStore(

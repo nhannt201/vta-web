@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {  useQuery } from '@tanstack/react-query';
 import { getFlightData, getFlightPricesData } from '@/actions/flightActions';
 import { getBaggageOptions } from '@/actions/baggageActions';
 import { FlightContent, FlightSearchResponse } from '@/types/flight';

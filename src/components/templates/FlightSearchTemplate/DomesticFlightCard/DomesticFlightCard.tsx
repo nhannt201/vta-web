@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { DomesticFlightContent, Airline, GeoCode } from '@/types/flight';
@@ -47,7 +47,6 @@ const DomesticFlightCard: React.FC<DomesticFlightCardProps> = ({
         EndDate: endDate,
         DurationFormat: duration,
         Airline: airline,
-        TotalPrice: price,
         TotalPriceFormat: priceFormat,
         ListSegment: segments,
         Currency: currency

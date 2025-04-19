@@ -1,12 +1,12 @@
 import { BookingSubmission } from '@/components/templates/FlightSearchTemplate/FlightBookingModal/types';
 
-interface BookingResponse {
+export interface BookingResponse {
   Code: string;
   StatusCode: number;
   StatusDes: string | null;
   BookingId: number;
   OrderCode: string | null;
-  ListBooking: any[]; // Có thể thay thế bằng kiểu dữ liệu cụ thể như Booking[]
+  ListBooking: object[]; // Có thể thay thế bằng kiểu dữ liệu cụ thể như Booking[]
   Status: boolean;
   ErrorCode: string;
   ErrorValue: string;
@@ -95,7 +95,7 @@ export interface BookingConfirmationResponse {
     PaymentCode?: string;
     PaymentGatewayCode?: string;
     PaymentStatus?: number;
-    Payment?: any;
+    Payment?: unknown | null;
     ListAirline: Array<{
       Code: string;
       Name: string;
@@ -245,7 +245,7 @@ export function isRoundTripBooking(data: BookingConfirmationResponse): boolean {
  * @param bookingCode The booking code to look up
  * @returns Booking details
  */
-export async function getBookingDetails(bookingCode: string): Promise<any> {
+export async function getBookingDetails(bookingCode: string): Promise<BookingConfirmationResponse | BookingResponse> {
   try {
     const response = await fetch(`https://plugin.datacom.vn/flightbookingdetail?code=${bookingCode}`, {
       method: 'GET',

@@ -16,7 +16,6 @@ import { useShallow } from 'zustand/shallow';
 import InternationalFlightDetails from './FlightPreviewModal/InternationalFlightDetails';
 import DomesticFlightDetails from './FlightPreviewModal/DomesticFlightDetails';
 import _get from 'lodash/get';
-import _isEmpty from 'lodash/isEmpty';
 import { formatCurrency } from '@/utils/formatCurrency';
 
 interface FlightPreviewModalProps {

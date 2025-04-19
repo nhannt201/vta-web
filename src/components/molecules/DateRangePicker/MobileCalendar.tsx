@@ -8,7 +8,7 @@ import {
   ChevronDoubleRightIcon,
 } from '@heroicons/react/24/outline';
 import { addDays } from 'date-fns';
-import { MobileCalendarProps, ViewMode } from './types';
+import { MobileCalendarProps } from './types';
 import { WEEKDAYS, MONTHS, goToPreviousMonth, goToNextMonth, generateYearOptions } from './utils';
 import Calendar from './Calendar';
 
@@ -18,17 +18,17 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
   minDate,
   maxDate,
   mode,
-  startPlaceholder,
-  endPlaceholder,
+  startPlaceholder = 'Ngày bắt đầu',
+  endPlaceholder = 'Ngày kết thúc',
   firstSelectedDate,
   selectionState,
   hoveredDate,
   onSelectDay,
-  onMouseEnter,
-  onMouseLeave,
+  onMouseEnter = () => { },
+  onMouseLeave = () => { },
   onQuickSelect,
   onClose,
-  viewMode,
+  viewMode = 'days',
   onViewModeChange,
   yearRange = { start: 1940, end: new Date().getFullYear() + 5 },
 }) => {

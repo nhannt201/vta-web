@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, Suspense, useMemo, useCallback } from 'react';
+import React, { useEffect, Suspense, useMemo } from 'react';
 import useModalStore from '@/store/useModalStore';
 import { useFlightFilterStore } from '@/store/useFlightFilterStore';
 import { useShallow } from 'zustand/shallow';
@@ -16,7 +16,7 @@ import FlightFilterPanelSkeleton from './FlightFilterPanelSkeleton';
 import FlightListSkeleton from './FlightListSkeleton';
 import MobileFlightBottomNav from './MobileFlightBottomNav';
 import EmptyFlightResults from './EmptyFlightResults';
-import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
+import { FlightContent } from '@/types/flight';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 
 // Import components directly instead of using lazy loading to avoid promise issues
@@ -103,14 +103,12 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
         activeFilterCount,
         appliedSearchTerm,
         resetFilters,
-        setFilters,
     } = useFlightFilterStore(useShallow(state => ({
         filters: state.filters,
         maxPrice: state.maxPrice,
         activeFilterCount: state.activeFilterCount,
         appliedSearchTerm: state.appliedSearchTerm,
         resetFilters: state.resetFilters,
-        setFilters: state.setFilters,
     })));
 
     // Fix for Maximum update depth exceeded error
@@ -120,11 +118,10 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
 
         const prices = currentFlights.map((f: FlightContent) => f.TotalPrice ?? 0);
         const min = Math.min(...prices);
-        const max = Math.max(...prices);
-
-        // Only update price range when flight data initially loads
+        const max = Math.max(...prices);        // Only update price range when flight data initially loads
         // or when there's a new search (with new flights)
         useFlightFilterStore.getState().setPriceRange(min, max);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentFlights.length]);
 
     const {

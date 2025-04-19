@@ -29,25 +29,28 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  // Common calendar props
+  // Provide a default implementation for onViewModeChange if it's not provided
+  const handleViewModeChange = onViewModeChange || (() => { });
+
+  // Common calendar props with default implementations for optional callbacks
   const calendarProps = {
     startDate,
     endDate,
     minDate,
     maxDate,
     mode,
-    startPlaceholder,
-    endPlaceholder,
+    startPlaceholder: startPlaceholder || 'Ngày bắt đầu',
+    endPlaceholder: endPlaceholder || 'Ngày kết thúc',
     firstSelectedDate,
     selectionState,
     hoveredDate,
     onSelectDay,
-    onMouseEnter,
-    onMouseLeave,
+    onMouseEnter: onMouseEnter || (() => { }),
+    onMouseLeave: onMouseLeave || (() => { }),
     onQuickSelect,
     onClose: closeModal,
     viewMode,
-    onViewModeChange: onViewModeChange || ((_: any) => { }),
+    onViewModeChange: handleViewModeChange,
     yearRange,
   };
 

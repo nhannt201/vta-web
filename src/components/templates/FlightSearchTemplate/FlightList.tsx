@@ -4,7 +4,7 @@ import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
 
-import { DomesticFlightContent, InternationalFlightContent, FlightContent, Flight } from '@/types/flight';
+import { DomesticFlightContent, InternationalFlightContent, FlightContent } from '@/types/flight';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/react/shallow';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
@@ -58,14 +58,16 @@ const FlightList: React.FC<FlightListProps> = ({
         setDepartFlight,
         setReturnFlight,
         flightType,
-        setFlightType
+        departFlight,
+
     } = useFlightBookingStore(useShallow(state => ({
         geoCodeList: state.geoCodeList,
         airlines: state.listAirline,
         setDepartFlight: state.setDepartFlight,
         setReturnFlight: state.setReturnFlight,
         flightType: state.flightType,
-        setFlightType: state.setFlightType
+        departFlight: state.departFlight,
+
     })));
 
     // Open the flight preview modal
@@ -97,6 +99,13 @@ const FlightList: React.FC<FlightListProps> = ({
                 // Automatically switch to the return tab
                 setActiveTab(1);
             } else {
+                // Check if the selected return flight is the same as the departure flight
+                if (departFlight === flight) {
+                    // Reset return flight selection if it's the same as departure flight
+                    alert('Không thể chọn cùng một chuyến bay cho chuyến đi và chuyến về');
+                    return;
+                }
+
                 // Selected return flight
                 setReturnFlight(flight);
 
@@ -105,8 +114,11 @@ const FlightList: React.FC<FlightListProps> = ({
                     initializePassengers();
                     loadBaggageOptions();
 
-                    // Open the booking modal with both flights
-                    setIsBookingModalOpen(true);
+                    // Ensure both departure and return flights are selected
+                    if (departFlight && flight) {
+                        // Open the booking modal with both flights
+                        setIsBookingModalOpen(true);
+                    }
                 }, 0);
             }
         } else {

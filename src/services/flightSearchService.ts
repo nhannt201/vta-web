@@ -1,9 +1,8 @@
 import axios from 'axios';
-import { DATACOM_CONFIG, FlightInfo } from '../config/datacom';
+import { DATACOM_CONFIG } from '../config/datacom';
 import { FlightSearchResponse } from '@/types/flight';
 import { formatDateForApi } from '@/utils/dateUtils';
 import { DEFAULT_RESPONSE, extractEncryptionVariables, generateToken, mergeFlightResponses } from '@/utils/datacomUltils';
-import { FlightInfoWithDays } from '@/types/flightDay';
 import { createInternationalFlightInfo } from '@/utils/flightDayUtils';
 
 /**

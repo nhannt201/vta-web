@@ -11,6 +11,8 @@ import { geocodeData } from '@/components/molecules/SearchForm/AirportInput/data
 import { Airport } from '@/components/molecules/SearchForm/AirportInput/types';
 import { FlightSearchParams } from './index';
 import { useRouter } from 'next/navigation';
+import { GeoCodeItem } from '@/components/molecules/SearchForm/AirportInput/data';
+
 import { createCompactFlightQuery, FlightSearchParams as CompactFlightParams } from '@/utils/flightParamsUtils';
 
 interface SearchFlightProps {
@@ -149,7 +151,7 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
         return null;
     }
 
-    const convertToAirport = (airport: any): Airport => {
+    const convertToAirport = (airport: GeoCodeItem): Airport => {
         return {
             code: airport.code,
             name: airport.cityName,

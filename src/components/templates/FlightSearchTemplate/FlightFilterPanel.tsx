@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import FilterSection from '@/components/atoms/FilterSection';
 import TagFilterGroupObject from '@/components/atoms/TagFilterGroup/TagFilterGroupObject';
 import PriceRangeSlider from '@/components/atoms/PriceRangeSlider';
-import { FlightContent, DomesticFlightContent, InternationalFlightContent, Airline } from '@/types/flight';
+import { Airline } from '@/types/flight';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { useFlightFilterStore } from '@/store/useFlightFilterStore';
 import { useShallow } from 'zustand/shallow';

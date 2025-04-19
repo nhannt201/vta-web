@@ -8,7 +8,6 @@ import {
     Airline,
     GeoCode,
     Flight,
-    FlightSegment
 } from '@/types/flight';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 import * as internationalFlightUtils from '../utils/internationalFlightUtils';
@@ -20,10 +19,7 @@ import {
     ClockIcon,
     GlobeAsiaAustraliaIcon,
     ArrowLongRightIcon,
-    ChevronDownIcon,
-    ChevronUpIcon,
     ArrowPathIcon,
-    ArrowPathRoundedSquareIcon,
     InformationCircleIcon
 } from '@heroicons/react/24/outline';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
@@ -97,7 +93,7 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
     const formattedDuration = internationalFlightUtils.formatDuration(duration, flightItem.ListSegment);
 
     // Price information - lấy từ parentFlight (InternationalFlightContent)
-    const { totalPrice, priceFormat } = internationalFlightUtils.calculateFlightPrice(parentFlight);
+    const { priceFormat } = internationalFlightUtils.calculateFlightPrice(parentFlight);
 
     // Determine journey type (outbound or return)
     const isOutbound = startPoint === originFromUrl;

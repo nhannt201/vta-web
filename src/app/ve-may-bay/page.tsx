@@ -8,7 +8,7 @@ import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 export default async function FlightSearchPage({
     searchParams
 }: {
-    searchParams?: { [key: string]: string | string[] | undefined }
+    searchParams?: Promise<{ [key: string]: string | string[] }>
 }) {
     // Xử lý searchParams
     const params = await searchParams || {};

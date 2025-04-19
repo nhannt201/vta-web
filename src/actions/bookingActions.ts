@@ -43,7 +43,7 @@ export async function getBookingConfirmation(bookingCode: string): Promise<Booki
  * @param bookingCode The booking code to look up
  * @returns Booking details
  */
-export async function getBookingDetails(bookingCode: string): Promise<any> {
+export async function getBookingDetails(bookingCode: string) {
   try {
     return await getBookingDetailsService(bookingCode);
   } catch (error) {

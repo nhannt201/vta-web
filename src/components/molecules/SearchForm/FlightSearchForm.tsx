@@ -177,6 +177,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
         });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
