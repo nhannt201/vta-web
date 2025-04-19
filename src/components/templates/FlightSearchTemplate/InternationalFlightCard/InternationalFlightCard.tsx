@@ -299,37 +299,50 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
                     {/* Mobile view */}
                     <div className="flex md:hidden flex-col h-full w-full">
                         {/* Times and locations */}
-                        <div className="flex justify-between items-start mb-3">
+                        <div className="flex justify-between items-center mb-3">
                             {/* Departure */}
-                            <div className="text-left w-[45%]">
-                                <div className="text-sm font-medium text-gray-700 break-words hyphens-auto">
-                                    {origin.cityName}
-                                </div>
-                                <div className="text-xs text-gray-500 mb-1">
-                                    {startPoint}
-                                </div>
-                                <div className="text-xl font-bold text-gray-800">
+                            <div className="text-left w-[42%]">
+                                <div className="text-2xl font-bold text-gray-800">
                                     {startTime}
                                 </div>
-                                <div className="text-xs text-gray-500">{startDate}</div>
+                                <div className="text-xs text-gray-500 mb-1">
+                                    {startDate}
+                                </div>
+                                <div className="text-sm font-medium text-gray-700 line-clamp-1">
+                                    {origin.cityName}
+                                </div>
+                                <div className="text-xs text-gray-500">
+                                    {startPoint}
+                                </div>
                             </div>
 
-                            <div className="flex flex-col items-center justify-center">
-                                <ArrowLongRightIcon className="h-4 w-4 text-blue-600" />
+                            {/* Flight path visual indicator */}
+                            <div className="flex flex-col items-center w-[16%]">
+                                <div className="relative w-full flex items-center justify-center">
+                                    <div className="h-0.5 bg-blue-200 w-full absolute"></div>
+                                    <div className="w-5 h-5 bg-white border border-blue-400 rounded-full z-10 flex items-center justify-center">
+                                        <ArrowLongRightIcon className="h-3 w-3 text-blue-600" />
+                                    </div>
+                                </div>
+                                <div className="text-[10px] text-gray-500 mt-1 text-center">
+                                    {formattedDuration}
+                                </div>
                             </div>
 
                             {/* Arrival */}
-                            <div className="text-right w-[45%]">
-                                <div className="text-sm font-medium text-gray-700 break-words hyphens-auto">
-                                    {destination.cityName}
-                                </div>
-                                <div className="text-xs text-gray-500 mb-1">
-                                    {endPoint}
-                                </div>
-                                <div className="text-xl font-bold text-gray-800">
+                            <div className="text-right w-[42%]">
+                                <div className="text-2xl font-bold text-gray-800">
                                     {endTime}
                                 </div>
-                                <div className="text-xs text-gray-500">{endDate}</div>
+                                <div className="text-xs text-gray-500 mb-1">
+                                    {endDate}
+                                </div>
+                                <div className="text-sm font-medium text-gray-700 line-clamp-1">
+                                    {destination.cityName}
+                                </div>
+                                <div className="text-xs text-gray-500">
+                                    {endPoint}
+                                </div>
                             </div>
                         </div>
 

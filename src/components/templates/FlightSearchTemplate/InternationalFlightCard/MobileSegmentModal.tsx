@@ -4,7 +4,7 @@ import React from 'react';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import { Flight, GeoCode } from '@/types/flight';
 import Image from 'next/image';
-import { PaperAirplaneIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
+import { PaperAirplaneIcon, InformationCircleIcon, ClockIcon, CalendarIcon } from '@heroicons/react/24/outline';
 import FlightSegmentDetails from './FlightSegmentDetails';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 
@@ -55,7 +55,7 @@ const MobileSegmentModal: React.FC<MobileSegmentModalProps> = ({
     geoCodeList
 }) => {
     // Title cho modal hiển thị chi tiết chặng bay
-    const modalTitle = `Chi tiết chuyến bay ${flightNumber || ''} - ${origin.cityName || startPoint} đến ${destination.cityName || endPoint}`;
+    const modalTitle = `Chi tiết chuyến bay`;
 
     // Get store data for additional information
     const listAircraft = useFlightBookingStore(state => state.listAircraft);
@@ -86,98 +86,128 @@ const MobileSegmentModal: React.FC<MobileSegmentModalProps> = ({
             title={modalTitle}
             height="tall"
         >
-            <div className="p-4">
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center">
-                        {airlineLogo ? (
-                            <Image
-                                src={`https://plugin.datacom.vn/Resources/Images/Airline/${airlineLogo}`}
-                                alt={airlineName}
-                                width={40}
-                                height={40}
-                                className="mr-3"
-                                style={{ height: '1rem', width: 'auto' }}
-                            // className="h-14 w-auto object-contain"
-                            />
-                        ) : (
-                            <PaperAirplaneIcon className="h-8 w-8 text-blue-600 mr-3" />
-                        )}
-                        <div>
-                            <div className="font-medium">{airlineName}</div>
-                            <div className="text-sm text-gray-500">
-                                {flightNumber}
-                                {aircraftInfo && (
-                                    <div className="text-xs text-blue-600 mt-0.5">
-                                        {aircraftInfo.manufacturer ? `${aircraftInfo.manufacturer} ` : ''}{aircraftInfo.model || aircraftInfo.code}
-                                    </div>
-                                )}
+            <div className="flex flex-col">
+                {/* Flight header with route - light blue background */}
+                <div className="bg-blue-50 p-4 border-b border-blue-100">
+                    <div className="text-center mb-1 text-sm font-medium text-blue-700">
+                        {origin.cityName} → {destination.cityName}
+                    </div>
+                    <div className="text-center text-xs text-blue-500">
+                        {flightNumber} • {startDate}
+                    </div>
+                </div>
+
+                <div className="p-4">
+                    {/* Airline and aircraft info - improved layout */}
+                    <div className="flex items-center justify-between mb-5 bg-white rounded-lg p-3 shadow-sm">
+                        <div className="flex items-center">
+                            {airlineLogo ? (
+                                <div className="mr-3 bg-white p-1 rounded-md shadow-sm">
+                                    <Image
+                                        src={`https://plugin.datacom.vn/Resources/Images/Airline/${airlineLogo}`}
+                                        alt={airlineName}
+                                        width={40}
+                                        height={40}
+                                        className="h-6 w-auto object-contain"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="mr-3 h-10 w-10 bg-blue-50 rounded-full flex items-center justify-center">
+                                    <PaperAirplaneIcon className="h-5 w-5 text-blue-600" />
+                                </div>
+                            )}
+                            <div>
+                                <div className="font-medium text-sm">{airlineName}</div>
+                                <div className="text-xs text-gray-500 mt-0.5">
+                                    {flightNumber}
+                                    {aircraftInfo && (
+                                        <span className="text-blue-600 ml-1">
+                                            {aircraftInfo.model || aircraftInfo.code}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="text-right">
+                            <div className="flex items-center text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
+                                <ClockIcon className="h-3 w-3 mr-1" />
+                                {formattedDuration}
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                                {stopCount === 0
+                                    ? 'Bay thẳng'
+                                    : `${stopCount} điểm dừng`}
                             </div>
                         </div>
                     </div>
-                    <div className="text-right">
-                        <div className="text-sm font-medium">{formattedDuration}</div>
-                        <div className="text-xs text-gray-500">
-                            {stopCount === 0
-                                ? 'Bay thẳng'
-                                : `${stopCount} điểm dừng`}
+
+                    {/* Flight route visualization - improved contrast and spacing */}
+                    <div className="flex justify-between items-start mb-6 bg-blue-50 p-4 rounded-xl">
+                        {/* Departure */}
+                        <div className="text-center">
+                            <div className="text-xl font-bold text-gray-800">{startTime}</div>
+                            <div className="text-xs flex items-center justify-center text-gray-500 mt-1">
+                                <CalendarIcon className="h-3 w-3 mr-1" />
+                                {startDate}
+                            </div>
+                            <div className="font-medium text-sm mt-2">{origin.cityName}</div>
+                            <div className="text-xs text-gray-500 mt-0.5">{startPoint}</div>
+                            {origin.countryName && (
+                                <div className="text-xs text-gray-500 mt-1">{origin.countryName}</div>
+                            )}
                         </div>
-                    </div>
-                </div>
 
-                <div className="flex justify-between items-start mb-6 bg-gray-50 p-4 rounded-lg">
-                    <div className="text-center">
-                        <div className="text-xl font-bold">{startTime}</div>
-                        <div className="text-sm">{startDate}</div>
-                        <div className="font-medium mt-1">{origin.cityName}</div>
-                        <div className="text-xs text-gray-500">{startPoint}</div>
-                        {origin.countryName && (
-                            <div className="text-xs text-gray-500 mt-1">{origin.countryName}</div>
-                        )}
-                    </div>
-
-                    <div className="flex-1 mx-6 flex flex-col items-center justify-center">
-                        <div className="w-full h-0.5 bg-gray-300 relative">
-                            {stopCount > 0 && flightItem.ListSegment && flightItem.ListSegment.length > 1 &&
-                                flightItem.ListSegment.slice(0, -1).map((segment, i) => (
+                        {/* Flight path visualization */}
+                        <div className="flex-1 mx-2 flex flex-col items-center justify-center">
+                            <div className="w-full h-0.5 bg-blue-200 relative">
+                                {stopCount > 0 && connections.map((connection, i) => (
                                     <div
                                         key={i}
-                                        className="absolute w-2 h-2 bg-amber-500 rounded-full -mt-0.75"
-                                        style={{ left: `${((i + 1) / flightItem.ListSegment.length) * 100}%`, top: '-0.25rem' }}
+                                        className="absolute w-2 h-2 bg-amber-500 rounded-full"
+                                        style={{ left: `${((i + 1) / (connections.length + 1)) * 100}%`, top: '-0.25rem' }}
                                     />
-                                ))
-                            }
+                                ))}
+                            </div>
+                            <div className="text-xs text-blue-600 font-medium mt-2">{formattedDuration}</div>
+                            {stopCount > 0 && (
+                                <div className="text-xs text-amber-600 mt-1">{stopCount} điểm dừng</div>
+                            )}
                         </div>
-                        <div className="text-xs text-gray-500 mt-1">{formattedDuration}</div>
+
+                        {/* Arrival */}
+                        <div className="text-center">
+                            <div className="text-xl font-bold text-gray-800">{endTime}</div>
+                            <div className="text-xs flex items-center justify-center text-gray-500 mt-1">
+                                <CalendarIcon className="h-3 w-3 mr-1" />
+                                {endDate}
+                            </div>
+                            <div className="font-medium text-sm mt-2">{destination.cityName}</div>
+                            <div className="text-xs text-gray-500 mt-0.5">{endPoint}</div>
+                            {destination.countryName && (
+                                <div className="text-xs text-gray-500 mt-1">{destination.countryName}</div>
+                            )}
+                        </div>
                     </div>
 
-                    <div className="text-center">
-                        <div className="text-xl font-bold">{endTime}</div>
-                        <div className="text-sm">{endDate}</div>
-                        <div className="font-medium mt-1">{destination.cityName}</div>
-                        <div className="text-xs text-gray-500">{endPoint}</div>
-                        {destination.countryName && (
-                            <div className="text-xs text-gray-500 mt-1">{destination.countryName}</div>
-                        )}
-                    </div>
+                    {/* Flight segments section with improved styling */}
+                    {flightItem.ListSegment && flightItem.ListSegment.length > 0 && (
+                        <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+                            <div className="bg-gray-50 border-b border-gray-200 px-4 py-3 flex items-center">
+                                <InformationCircleIcon className="h-5 w-5 text-blue-600 mr-2" />
+                                <h3 className="font-medium text-gray-800">Chi tiết chặng bay</h3>
+                            </div>
+                            <div className="p-3">
+                                <FlightSegmentDetails
+                                    segments={flightItem.ListSegment}
+                                    connections={connections}
+                                    flightId={flightItem.FlightId || 0}
+                                    geoCodeList={geoCodeList}
+                                    isMobile={true}
+                                />
+                            </div>
+                        </div>
+                    )}
                 </div>
-
-                {flightItem.ListSegment && flightItem.ListSegment.length > 0 && (
-                    <div className="border border-gray-200 rounded-lg overflow-hidden">
-                        <div className="bg-gray-50 border-b border-gray-200 px-4 py-3 flex items-center">
-                            <InformationCircleIcon className="h-5 w-5 text-blue-600 mr-2" />
-                            <h3 className="font-medium text-gray-800">Chi tiết chặng bay</h3>
-                        </div>
-                        <div className="p-4">
-                            <FlightSegmentDetails
-                                segments={flightItem.ListSegment}
-                                connections={connections}
-                                flightId={flightItem.FlightId || 0}
-                                geoCodeList={geoCodeList}
-                                isMobile={true}
-                            />
-                        </div>
-                    </div>
-                )}
             </div>
         </SlideUpModal>
     );

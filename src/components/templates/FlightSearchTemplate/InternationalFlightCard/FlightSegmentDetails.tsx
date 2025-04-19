@@ -104,14 +104,14 @@ const FlightSegmentDetails: React.FC<FlightSegmentDetailsProps> = ({
                 return (
                     <React.Fragment key={`segment-${flightId}-${index}`}>
                         {/* Segment card */}
-                        <div className={`flex flex-col ${isMobile ? 'p-2' : 'p-3'} border border-gray-200 rounded-lg`}>
+                        <div className={`flex flex-col ${isMobile ? 'p-3' : 'p-4'} border border-gray-200 rounded-lg bg-white`}>
                             {/* Segment header */}
                             <div className="flex justify-between items-center mb-3">
                                 <div className="flex items-center">
                                     <div className={`${isMobile ? 'h-5 w-5' : 'h-6 w-6'} bg-blue-100 rounded-full flex items-center justify-center mr-2`}>
                                         <span className="text-xs font-medium text-blue-700">{index + 1}</span>
                                     </div>
-                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} font-medium`}>
+                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} font-medium text-gray-800`}>
                                         Chặng {index + 1}: {originDetails.cityName || segment.StartPoint} → {destinationDetails.cityName || segment.EndPoint}
                                     </div>
                                 </div>
@@ -140,7 +140,7 @@ const FlightSegmentDetails: React.FC<FlightSegmentDetailsProps> = ({
                                     </div>
                                 )}
                                 <div>
-                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} font-medium`}>{airlineDetails.name}</div>
+                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} font-medium text-gray-800`}>{airlineDetails.name}</div>
                                     <div className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-500`}>
                                         {segment.FlightNumber}
                                         {aircraftDetails.model && ` • ${aircraftDetails.model}`}
@@ -148,37 +148,81 @@ const FlightSegmentDetails: React.FC<FlightSegmentDetailsProps> = ({
                                 </div>
                             </div>
 
-                            {/* Segment flight details */}
-                            <div className="flex flex-wrap justify-between items-center">
-                                {/* Time & Airport */}
-                                <div className="flex flex-col items-start">
-                                    <div className={`${isMobile ? 'text-sm' : 'text-base'} font-bold`}>{segment.StartTime}</div>
-                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-600`}>{formattedStartDate}</div>
-                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} font-medium mt-1`}>{segment.StartPoint}</div>
-                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-500`}>
-                                        {originDetails.airportName !== segment.StartPoint ? originDetails.airportName : originDetails.cityName}
-                                        {originDetails.countryName && `, ${originDetails.countryName}`}
+                            {/* Segment flight details - Mobile optimized */}
+                            {isMobile ? (
+                                <div className="flex flex-col">
+                                    {/* Departure */}
+                                    <div className="flex justify-between mb-3 pb-2 border-b border-gray-100">
+                                        <div>
+                                            <div className="text-xs text-gray-500">Khởi hành</div>
+                                            <div className="text-base font-bold text-gray-800">{segment.StartTime}</div>
+                                            <div className="text-xs text-gray-600">{formattedStartDate}</div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className="text-xs text-gray-500">Từ</div>
+                                            <div className="text-sm font-medium">{segment.StartPoint}</div>
+                                            <div className="text-xs text-gray-500">
+                                                {originDetails.airportName !== segment.StartPoint ? originDetails.airportName : originDetails.cityName}
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
 
-                                {/* Flight class */}
-                                <div className="flex flex-col items-center">
-                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} text-center max-w-[150px] bg-blue-50 px-2 py-1 rounded-md text-blue-700`}>
-                                        {internationalFlightUtils.getCabinInfo(segment.Cabin, segment.Class)}
+                                    {/* Arrival */}
+                                    <div className="flex justify-between mb-3">
+                                        <div>
+                                            <div className="text-xs text-gray-500">Đến</div>
+                                            <div className="text-base font-bold text-gray-800">{segment.EndTime}</div>
+                                            <div className="text-xs text-gray-600">{formattedEndDate}</div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className="text-xs text-gray-500">Đến</div>
+                                            <div className="text-sm font-medium">{segment.EndPoint}</div>
+                                            <div className="text-xs text-gray-500">
+                                                {destinationDetails.airportName !== segment.EndPoint ? destinationDetails.airportName : destinationDetails.cityName}
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
 
-                                {/* Arrival */}
-                                <div className="flex flex-col items-end">
-                                    <div className={`${isMobile ? 'text-sm' : 'text-base'} font-bold`}>{segment.EndTime}</div>
-                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-600`}>{formattedEndDate}</div>
-                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} font-medium mt-1`}>{segment.EndPoint}</div>
-                                    <div className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-500`}>
-                                        {destinationDetails.airportName !== segment.EndPoint ? destinationDetails.airportName : destinationDetails.cityName}
-                                        {destinationDetails.countryName && `, ${destinationDetails.countryName}`}
+                                    {/* Flight class - mobile */}
+                                    <div className="mb-3">
+                                        <div className="text-xs text-center bg-blue-50 px-2 py-1 rounded-md text-blue-700 inline-block">
+                                            {internationalFlightUtils.getCabinInfo(segment.Cabin, segment.Class)}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            ) : (
+                                /* Desktop view - keep original layout */
+                                <div className="flex flex-wrap justify-between items-center">
+                                    {/* Time & Airport */}
+                                    <div className="flex flex-col items-start">
+                                        <div className="text-base font-bold">{segment.StartTime}</div>
+                                        <div className="text-sm text-gray-600">{formattedStartDate}</div>
+                                        <div className="text-sm font-medium mt-1">{segment.StartPoint}</div>
+                                        <div className="text-sm text-gray-500">
+                                            {originDetails.airportName !== segment.StartPoint ? originDetails.airportName : originDetails.cityName}
+                                            {originDetails.countryName && `, ${originDetails.countryName}`}
+                                        </div>
+                                    </div>
+
+                                    {/* Flight class */}
+                                    <div className="flex flex-col items-center">
+                                        <div className="text-sm text-center max-w-[150px] bg-blue-50 px-2 py-1 rounded-md text-blue-700">
+                                            {internationalFlightUtils.getCabinInfo(segment.Cabin, segment.Class)}
+                                        </div>
+                                    </div>
+
+                                    {/* Arrival */}
+                                    <div className="flex flex-col items-end">
+                                        <div className="text-base font-bold">{segment.EndTime}</div>
+                                        <div className="text-sm text-gray-600">{formattedEndDate}</div>
+                                        <div className="text-sm font-medium mt-1">{segment.EndPoint}</div>
+                                        <div className="text-sm text-gray-500">
+                                            {destinationDetails.airportName !== segment.EndPoint ? destinationDetails.airportName : destinationDetails.cityName}
+                                            {destinationDetails.countryName && `, ${destinationDetails.countryName}`}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Aircraft and Baggage info */}
                             <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-2 gap-2">
