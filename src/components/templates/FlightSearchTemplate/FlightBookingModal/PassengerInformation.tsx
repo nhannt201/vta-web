@@ -20,15 +20,29 @@ interface PassengerFormData {
 }
 
 const PassengerInformation: React.FC<PassengerInformationProps> = () => {
-    // Hàm tiện ích để kiểm tra kiểu FlightContent
-    const isInternationalFlight = (flight?: FlightContent): boolean => {
+    // Get state and actions from the store
+    const {
+        passengers,
+        baggageOptions,
+        returnBaggageOptions,
+        isLoadingBaggage,
+        departFlight,
+        returnFlight,
+        flightType,
+        updatePassenger,
+        updatePassengerBaggage,
+        nextStep
+    } = useFlightBookingStore();
+
+    // Memoize utility functions with useCallback
+    const isInternationalFlight = useCallback((flight?: FlightContent): boolean => {
         return flight ? ('ListFlight' in flight &&
             Array.isArray((flight as InternationalFlightContent).ListFlight) &&
             (flight as InternationalFlightContent).ListFlight?.length > 0) : false;
-    };
+    }, []);
 
-    // Hàm tiện ích để lấy điểm đi/đến từ FlightContent
-    const getFlightPoints = (flight: FlightContent | null | undefined) => {
+    // Memoize getFlightPoints with useCallback
+    const getFlightPoints = useCallback((flight: FlightContent | null | undefined) => {
         if (!flight) return { startPoint: '', endPoint: '' };
 
         if (isInternationalFlight(flight)) {
@@ -47,21 +61,7 @@ const PassengerInformation: React.FC<PassengerInformationProps> = () => {
                 endPoint: domFlight.EndPoint || ''
             };
         }
-    };
-
-    // Get state and actions from the store
-    const {
-        passengers,
-        baggageOptions,
-        returnBaggageOptions,
-        isLoadingBaggage,
-        departFlight,
-        returnFlight,
-        flightType,
-        updatePassenger,
-        updatePassengerBaggage,
-        nextStep
-    } = useFlightBookingStore();
+    }, [isInternationalFlight]);
 
     // Setup React Hook Form with optimized configuration
     const methods = useForm<PassengerFormData>({
@@ -72,7 +72,7 @@ const PassengerInformation: React.FC<PassengerInformationProps> = () => {
         shouldUnregister: false,
     });
 
-    const { control, handleSubmit, reset, formState: { errors, isDirty }, setValue, getValues } = methods;
+    const { control, handleSubmit, reset, formState: { errors }, setValue, getValues } = methods;
 
     // Initialize form with data from store
     useEffect(() => {
@@ -189,12 +189,6 @@ const PassengerInformation: React.FC<PassengerInformationProps> = () => {
         childPassengers: passengers.filter(p => p.Type === 'CHD'),
         infantPassengers: passengers.filter(p => p.Type === 'INF')
     }), [passengers]);
-
-    // Create form options as memoized values - FIX: use true/false Boolean values, not strings
-    const genderOptions = useMemo(() => [
-        { value: true, label: 'Nam' },
-        { value: false, label: 'Nữ' }
-    ], []);
 
     const nationalityOptions = useMemo(() => [
         { value: 'VNM', label: 'Việt Nam' },
@@ -441,7 +435,7 @@ const PassengerInformation: React.FC<PassengerInformationProps> = () => {
                 )}
             </div>
         );
-    }, [control, errors, flightType, handleFormChange, validateBirthday, departFlight, returnFlight, baggageOptions, returnBaggageOptions, isLoadingBaggage, handleBaggageSelect, getFlightPoints, passengers]);
+    }, [control, errors, flightType, handleFormChange, validateBirthday, departFlight, returnFlight, baggageOptions, returnBaggageOptions, isLoadingBaggage, handleBaggageSelect, getFlightPoints, handleDateChange, nationalityOptions, passengers]);
 
     return (
         <FormProvider {...methods}>

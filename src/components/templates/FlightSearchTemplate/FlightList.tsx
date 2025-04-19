@@ -147,14 +147,6 @@ const FlightList: React.FC<FlightListProps> = ({
         ? departDate ? format(new Date(departDate), 'ddMMyyyy') : format(new Date(), 'ddMMyyyy')
         : returnDate ? format(new Date(returnDate), 'ddMMyyyy') : format(new Date(), 'ddMMyyyy');
 
-    // Get origin and destination based on tab
-    const origin = activeTab === 0 || !hasReturnDate
-        ? flightParams.origin || ''
-        : flightParams.destination || '';
-
-    const destination = activeTab === 0 || !hasReturnDate
-        ? flightParams.destination || ''
-        : flightParams.origin || '';
 
     // Filter price data based on journey type (outbound/return)
     const filteredDatePrices = hasReturnDate

@@ -278,56 +278,9 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         handleDateSelect(visibleDays[newIndex].date);
     };
 
-    // Add state to track if scrolling is possible in each direction
-    const [canScrollLeft, setCanScrollLeft] = useState(false);
-    const [canScrollRight, setCanScrollRight] = useState(false);
-
-    // Function to check if scrolling is possible
-    const checkScrollability = useCallback(() => {
-        if (scrollContainerRef.current && isMobile) {
-            const container = scrollContainerRef.current;
-
-            // Check if scrolling left is possible
-            setCanScrollLeft(container.scrollLeft > 0);
-
-            // Check if scrolling right is possible
-            setCanScrollRight(
-                container.scrollLeft < container.scrollWidth - container.clientWidth - 1
-            );
-        } else {
-            // For desktop, use direct checks instead of calling functions
-            setCanScrollLeft(startIndex > 0);
-            setCanScrollRight(startIndex + getVisibleCount() < visibleDays.length);
-        }
-    }, [isMobile, startIndex, getVisibleCount, visibleDays.length]);
-
-    // Check scrollability when component mounts, on resize, and when days change
-    useEffect(() => {
-        checkScrollability();
-
-        // Add scroll event listener to container
-        const container = scrollContainerRef.current;
-        if (container) {
-            container.addEventListener('scroll', checkScrollability);
-        }
-
-        return () => {
-            if (container) {
-                container.removeEventListener('scroll', checkScrollability);
-            }
-        };
-    }, [checkScrollability, visibleDays]);
-
-    // Check scrollability when window is resized
-    useEffect(() => {
-        window.addEventListener('resize', checkScrollability);
-        return () => {
-            window.removeEventListener('resize', checkScrollability);
-        };
-    }, [checkScrollability]);
 
     // Handle scrolling on mobile
-    const scrollToIndex = (index: number) => {
+    const scrollToIndex = useCallback((index: number) => {
         if (!scrollContainerRef.current || !isMobile) return;
 
         const container = scrollContainerRef.current;
@@ -344,7 +297,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
             left: scrollLeft,
             behavior: 'smooth'
         });
-    };
+    }, [isMobile]);
 
     // Scroll to selected day when days change
     useEffect(() => {
@@ -354,7 +307,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 scrollToIndex(selectedIndex);
             }
         }
-    }, [visibleDays, isMobile]);
+    }, [visibleDays, isMobile, scrollToIndex]);
 
     // Handle previous day button click
     const handlePreviousDay = (): void => {

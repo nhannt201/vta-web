@@ -20,7 +20,6 @@ import {
     GlobeAsiaAustraliaIcon,
     ArrowLongRightIcon,
     ArrowPathIcon,
-    InformationCircleIcon
 } from '@heroicons/react/24/outline';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 

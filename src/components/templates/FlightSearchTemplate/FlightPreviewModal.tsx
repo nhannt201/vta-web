@@ -7,7 +7,7 @@ import {
     ArrowPathRoundedSquareIcon,
     PaperAirplaneIcon
 } from '@heroicons/react/24/outline';
-import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
+import { FlightContent, DomesticFlightContent, InternationalFlightContent, FlightSegment } from '@/types/flight';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import * as flightUtils from './utils/flightUtils';
@@ -55,27 +55,51 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
     };
 
     // Lấy các thông tin chuyến bay dựa trên kiểu dữ liệu
-    const getFlightProperty = (property: string): any => {
+    type FlightPropertyType = {
+        'startPoint': string;
+        'endPoint': string;
+        'startDate': string;
+        'endDate': string;
+        'startTime': string;
+        'endTime': string;
+        'flightNumber': string;
+        'duration': string;
+        'listSegment': FlightSegment[];
+        'airline': string;
+        'price': number;
+        'priceFormat': string;
+    };
+
+    const getFlightProperty = <K extends keyof FlightPropertyType>(property: K): FlightPropertyType[K] => {
         if (isInternational) {
             const interFlight = flight as InternationalFlightContent;
             switch (property) {
-                case 'startPoint': return _get(interFlight, 'ListFlight[0].StartPoint', '');
-                case 'endPoint': return _get(interFlight, 'ListFlight[0].EndPoint', '');
-                case 'startDate': return _get(interFlight, 'ListFlight[0].StartDate', '');
-                case 'endDate': return _get(interFlight, 'ListFlight[0].EndDate', '');
-                case 'startTime': return _get(interFlight, 'ListFlight[0].StartTime', '');
-                case 'endTime': return _get(interFlight, 'ListFlight[0].EndTime', '');
-                case 'flightNumber': return _get(interFlight, 'ListFlight[0].FlightNumber', '');
+                case 'startPoint':
+                    return _get(interFlight, 'ListFlight[0].StartPoint', '') as FlightPropertyType[K];
+                case 'endPoint':
+                    return _get(interFlight, 'ListFlight[0].EndPoint', '') as FlightPropertyType[K];
+                case 'startDate':
+                    return _get(interFlight, 'ListFlight[0].StartDate', '') as FlightPropertyType[K];
+                case 'endDate':
+                    return _get(interFlight, 'ListFlight[0].EndDate', '') as FlightPropertyType[K];
+                case 'startTime':
+                    return _get(interFlight, 'ListFlight[0].StartTime', '') as FlightPropertyType[K];
+                case 'endTime':
+                    return _get(interFlight, 'ListFlight[0].EndTime', '') as FlightPropertyType[K];
+                case 'flightNumber':
+                    return _get(interFlight, 'ListFlight[0].FlightNumber', '') as FlightPropertyType[K];
                 case 'duration': {
                     // Sử dụng Duration của flight segment nếu có
                     const segmentDuration = _get(interFlight, 'ListFlight[0].Duration');
                     const formatDuration = _get(interFlight, 'ListFlight[0].DurationFormat');
 
                     // Ưu tiên DurationFormat từ segment, sau đó đến Duration, cuối cùng là TotalDurationFormat
-                    return formatDuration || segmentDuration || interFlight.TotalDurationFormat || '';
+                    return (formatDuration || segmentDuration || interFlight.TotalDurationFormat || '') as FlightPropertyType[K];
                 }
-                case 'listSegment': return _get(interFlight, 'ListFlight[0].ListSegment', []);
-                case 'airline': return _get(interFlight, 'ListFlight[0].Airline', '') || interFlight.PlatingCarrier || '';
+                case 'listSegment':
+                    return _get(interFlight, 'ListFlight[0].ListSegment', []) as FlightPropertyType[K];
+                case 'airline':
+                    return (_get(interFlight, 'ListFlight[0].Airline', '') || interFlight.PlatingCarrier || '') as FlightPropertyType[K];
                 case 'price': {
                     // Nếu đây là chuyến bay đã được phẳng hóa, giá có thể đã được tính lại
                     if (interFlight.Session && interFlight.Session.includes('_orig:')) {
@@ -85,49 +109,52 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                         const totalInfant = interFlight.Inf || 0;
 
                         // Tính giá mỗi segment (giá vé người lớn + trẻ em + em bé)
-                        const adultPrice = _get(interFlight, 'FareAdt', 0) * totalAdult;
-                        const childPrice = _get(interFlight, 'FareChd', 0) * totalChild;
-                        const infantPrice = _get(interFlight, 'FareInf', 0) * totalInfant;
+                        const adultPrice = (_get(interFlight, 'FareAdt', 0) as number) * totalAdult;
+                        const childPrice = (_get(interFlight, 'FareChd', 0) as number) * totalChild;
+                        const infantPrice = (_get(interFlight, 'FareInf', 0) as number) * totalInfant;
 
                         // Tính thuế phí cho mỗi loại hành khách
-                        const adultTax = _get(interFlight, 'TotalFeeTaxAdt', 0) * totalAdult;
-                        const childTax = _get(interFlight, 'TotalFeeTaxChd', 0) * totalChild;
-                        const infantTax = _get(interFlight, 'TotalFeeTaxInf', 0) * totalInfant;
+                        const adultTax = (_get(interFlight, 'TotalFeeTaxAdt', 0) as number) * totalAdult;
+                        const childTax = (_get(interFlight, 'TotalFeeTaxChd', 0) as number) * totalChild;
+                        const infantTax = (_get(interFlight, 'TotalFeeTaxInf', 0) as number) * totalInfant;
 
                         // Tổng giá = giá vé + thuế phí
-                        return adultPrice + childPrice + infantPrice + adultTax + childTax + infantTax;
+                        return (adultPrice + childPrice + infantPrice + adultTax + childTax + infantTax) as FlightPropertyType[K];
                     }
 
                     // Trường hợp mặc định, sử dụng TotalPrice
-                    return interFlight.TotalPrice;
+                    return interFlight.TotalPrice as FlightPropertyType[K];
                 }
                 case 'priceFormat': {
                     // Nếu chuyến bay đã được phẳng hóa, format lại giá
                     if (interFlight.Session && interFlight.Session.includes('_orig:')) {
                         const price = getFlightProperty('price');
-                        return formatCurrency(price);
+                        return formatCurrency(price) as FlightPropertyType[K];
                     }
-                    return interFlight.TotalPriceFormat;
+                    return interFlight.TotalPriceFormat as FlightPropertyType[K];
                 }
+                default:
+                    return '' as FlightPropertyType[K];
             }
         } else {
             const domFlight = flight as DomesticFlightContent;
             switch (property) {
-                case 'startPoint': return domFlight.StartPoint;
-                case 'endPoint': return domFlight.EndPoint;
-                case 'startDate': return domFlight.StartDate;
-                case 'endDate': return domFlight.EndDate;
-                case 'startTime': return domFlight.StartTime;
-                case 'endTime': return domFlight.EndTime;
-                case 'flightNumber': return domFlight.FlightNumber;
-                case 'duration': return domFlight.DurationFormat;
-                case 'listSegment': return domFlight.ListSegment;
-                case 'airline': return domFlight.Airline;
-                case 'price': return domFlight.TotalPrice;
-                case 'priceFormat': return domFlight.TotalPriceFormat;
+                case 'startPoint': return domFlight.StartPoint as FlightPropertyType[K];
+                case 'endPoint': return domFlight.EndPoint as FlightPropertyType[K];
+                case 'startDate': return domFlight.StartDate as FlightPropertyType[K];
+                case 'endDate': return domFlight.EndDate as FlightPropertyType[K];
+                case 'startTime': return domFlight.StartTime as FlightPropertyType[K];
+                case 'endTime': return domFlight.EndTime as FlightPropertyType[K];
+                case 'flightNumber': return domFlight.FlightNumber as FlightPropertyType[K];
+                case 'duration': return domFlight.DurationFormat as FlightPropertyType[K];
+                case 'listSegment': return domFlight.ListSegment as FlightPropertyType[K];
+                case 'airline': return domFlight.Airline as FlightPropertyType[K];
+                case 'price': return domFlight.TotalPrice as FlightPropertyType[K];
+                case 'priceFormat': return domFlight.TotalPriceFormat as FlightPropertyType[K];
+                default:
+                    return '' as FlightPropertyType[K];
             }
         }
-        return '';
     };
 
     const flightInfo = {
