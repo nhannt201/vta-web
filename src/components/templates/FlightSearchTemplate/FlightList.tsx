@@ -8,7 +8,6 @@ import { DomesticFlightContent, InternationalFlightContent, FlightContent, Fligh
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/react/shallow';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
-import FlightPreviewModal from './FlightPreviewModal';
 import FlightBookingModal from './FlightBookingModal';
 import FlightDatePriceHeader from './FlightDatePriceHeader';
 import DomesticFlightList from './DomesticFlightList/DomesticFlightList';
@@ -44,9 +43,6 @@ const FlightList: React.FC<FlightListProps> = ({
     // Active tab state
     const [activeTab, setActiveTab] = useState(0);
 
-    // State for the preview modal
-    const [selectedFlight, setSelectedFlight] = useState<FlightContent | null>(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
 
     // State for booking modal
     const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
@@ -72,16 +68,7 @@ const FlightList: React.FC<FlightListProps> = ({
 
     })));
 
-    // Open the flight preview modal
-    const handleQuickView = (flight: FlightContent) => {
-        setSelectedFlight(flight);
-        setIsModalOpen(true);
-    };
 
-    // Close the flight preview modal
-    const handleCloseModal = () => {
-        setIsModalOpen(false);
-    };
 
     // Get initialization functions from the store
     const {
@@ -159,12 +146,7 @@ const FlightList: React.FC<FlightListProps> = ({
 
     return (
         <div className="space-y-4">
-            {/* Flight preview modal */}
-            <FlightPreviewModal
-                isOpen={isModalOpen}
-                onClose={handleCloseModal}
-                flight={selectedFlight}
-            />
+
 
             {/* Flight date price header */}
             <Suspense fallback={<div className="h-24 bg-gray-100 rounded-xl animate-pulse"></div>}>
@@ -212,7 +194,6 @@ const FlightList: React.FC<FlightListProps> = ({
                             <DomesticFlightList
                                 flights={domesticFlights}
                                 onSelect={handleFlightSelect}
-                                onQuickView={handleQuickView}
                                 airlines={airlines}
                                 geoCodeList={geoCodeList}
                                 isReturnList={activeTab === 1}
@@ -234,7 +215,6 @@ const FlightList: React.FC<FlightListProps> = ({
                         <DomesticFlightList
                             flights={domesticFlights}
                             onSelect={handleFlightSelect}
-                            onQuickView={handleQuickView}
                             airlines={airlines}
                             geoCodeList={geoCodeList}
                         />

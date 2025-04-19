@@ -1,16 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
-import { DomesticFlightContent, Airline, GeoCode } from '@/types/flight';
+import { DomesticFlightContent, Airline, GeoCode, FlightContent } from '@/types/flight';
 import DomesticFlightCard from '../DomesticFlightCard/DomesticFlightCard';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/react/shallow';
+import DomesticFlightPreviewModal from '../DomesticFlightPreviewModal';
 
 interface DomesticFlightListProps {
     flights: DomesticFlightContent[];
     onSelect: (flight: DomesticFlightContent) => void;
-    onQuickView: (flight: DomesticFlightContent) => void;
     airlines: Airline[];
     geoCodeList: GeoCode[];
     isReturnList?: boolean;
@@ -19,7 +19,6 @@ interface DomesticFlightListProps {
 const DomesticFlightList: React.FC<DomesticFlightListProps> = ({
     flights,
     onSelect,
-    onQuickView,
     airlines,
     geoCodeList,
     isReturnList = false
@@ -38,6 +37,22 @@ const DomesticFlightList: React.FC<DomesticFlightListProps> = ({
             returnFlight: state.returnFlight
         }))
     );
+
+    // State for the preview modal
+    const [selectedFlight, setSelectedFlight] = useState<FlightContent | null>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+
+    // Open the flight preview modal
+    const handleQuickView = (flight: FlightContent) => {
+        setSelectedFlight(flight);
+        setIsModalOpen(true);
+    };
+
+    // Close the flight preview modal
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+    };
 
     // Filter flights based on journey type (outbound/return)
     const filteredFlights = flights.filter(flight => {
@@ -70,22 +85,31 @@ const DomesticFlightList: React.FC<DomesticFlightListProps> = ({
     }
 
     return (
-        <div className="space-y-4">
-            {filteredFlights.map((flight, index) => (
-                <DomesticFlightCard
-                    key={`domestic-flight-${flight.Id}-${index}`}
-                    flight={flight}
-                    onSelect={onSelect}
-                    onQuickView={onQuickView}
-                    airlines={airlines}
-                    geoCodeList={geoCodeList}
-                    showJourneyType={!!returnDate && returnDate.trim() !== ''}
-                    isSelected={isReturnList
-                        ? returnFlight === flight
-                        : departFlight === flight}
-                />
-            ))}
-        </div>
+
+        <>
+            {/* Flight preview modal */}
+            <DomesticFlightPreviewModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                flight={selectedFlight as DomesticFlightContent | null}
+            />
+            <div className="space-y-4">
+                {filteredFlights.map((flight, index) => (
+                    <DomesticFlightCard
+                        key={`domestic-flight-${flight.Id}-${index}`}
+                        flight={flight}
+                        onSelect={onSelect}
+                        onQuickView={handleQuickView}
+                        airlines={airlines}
+                        geoCodeList={geoCodeList}
+                        showJourneyType={!!returnDate && returnDate.trim() !== ''}
+                        isSelected={isReturnList
+                            ? returnFlight === flight
+                            : departFlight === flight}
+                    />
+                ))}
+            </div>
+        </>
     );
 };
 
