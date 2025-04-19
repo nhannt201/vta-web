@@ -18,12 +18,14 @@ interface UnifiedFlightPreviewProps {
     flight: FlightContent;
     showBaggageInfo?: boolean;
     flightType?: 'outbound' | 'return';
+    showPriceInfo?: boolean;
 }
 
 const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
     flight,
     showBaggageInfo = true,
     flightType = 'outbound',
+    showPriceInfo = true
 }) => {
     const { geoCodeList, airlines, listAircraft, selectedDepartFlightItem, selectedReturnFlightItem } = useFlightBookingStore(useShallow(state => ({
         geoCodeList: state.geoCodeList,
@@ -431,21 +433,24 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                 </div>
 
                 {/* Price summary */}
-                <div className="mt-3 pt-3 border-t border-gray-200">
-                    <div className="flex justify-between items-center">
-                        <div className="text-sm text-gray-600">
-                            <span className="font-medium">Hành khách:</span> {flight.Adt} người lớn
-                            {flight.Chd > 0 && `, ${flight.Chd} trẻ em`}
-                            {flight.Inf > 0 && `, ${flight.Inf} em bé`}
-                        </div>
-                        <div className="text-right">
-                            <div className="text-sm text-gray-600">Tổng giá:</div>
-                            <div className="text-blue-600 font-bold text-lg">
-                                {flight.TotalPriceFormat}
+
+                {showPriceInfo && (
+                    <div className="mt-3 pt-3 border-t border-gray-200">
+                        <div className="flex justify-between items-center">
+                            <div className="text-sm text-gray-600">
+                                <span className="font-medium">Hành khách:</span> {flight.Adt} người lớn
+                                {flight.Chd > 0 && `, ${flight.Chd} trẻ em`}
+                                {flight.Inf > 0 && `, ${flight.Inf} em bé`}
+                            </div>
+                            <div className="text-right">
+                                <div className="text-sm text-gray-600">Tổng giá:</div>
+                                <div className="text-blue-600 font-bold text-lg">
+                                    {flight.TotalPriceFormat}
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                )}
 
                 {/* Baggage info */}
                 {showBaggageInfo && baggageInfo && (

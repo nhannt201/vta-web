@@ -84,7 +84,7 @@ export const getAircraftDetails = (planeCode: string, aircraftList: Aircraft[] =
 /**
  * Helper to format duration
  */
-export const formatDuration = (durationFormat?: string, flightSegments?: FlightSegment[]): string => {
+export const formatDuration = (durationFormat?: string | null, flightSegments?: FlightSegment[]): string => {
   // Check if duration is in minutes or hours format
   if (durationFormat) {
     // Handle numeric duration (total minutes)

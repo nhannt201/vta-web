@@ -36,6 +36,8 @@ const BookingSummary: React.FC = () => {
         return <div className="text-center p-4">Không tìm thấy thông tin chuyến bay</div>;
     }
 
+
+    const isInter = flightType === 'international';
     // Calculate total baggage price
     const calculateBaggageTotal = (): number => {
         let total = 0;
@@ -66,7 +68,9 @@ const BookingSummary: React.FC = () => {
     const calculateTotalPrice = (): number => {
         let total = departFlight.TotalPrice;
 
-        if (returnFlight) {
+        // For domestic flights, add return flight price separately
+        // For international flights with return, the price is already included in departFlight.TotalPrice
+        if (returnFlight && !isInter) {
             total += returnFlight.TotalPrice;
         }
 
@@ -99,6 +103,7 @@ const BookingSummary: React.FC = () => {
                             flight={departFlight}
                             showBaggageInfo={false}
                             flightType="outbound"
+                            showPriceInfo={isInter && returnFlight ? false : true}
                         />
                     </div>
 
@@ -109,6 +114,7 @@ const BookingSummary: React.FC = () => {
                                 flight={returnFlight}
                                 showBaggageInfo={false}
                                 flightType="return"
+                                showPriceInfo={isInter && returnFlight ? false : true}
                             />
                         </div>
                     )}
@@ -258,15 +264,24 @@ const BookingSummary: React.FC = () => {
                     Thông tin giá
                 </h3>
                 <div className="space-y-2 border-b pb-4 mb-4">
-                    <div className="flex justify-between">
-                        <span className="text-gray-600">Giá vé chuyến đi</span>
-                        <span>{formatCurrency(departFlight.TotalPrice)}</span>
-                    </div>
-                    {returnFlight && (
+                    {isInter && returnFlight ? (
                         <div className="flex justify-between">
-                            <span className="text-gray-600">Giá vé chuyến về</span>
-                            <span>{formatCurrency(returnFlight.TotalPrice)}</span>
+                            <span className="text-gray-600">Giá vé khứ hồi</span>
+                            <span>{formatCurrency(departFlight.TotalPrice)}</span>
                         </div>
+                    ) : (
+                        <>
+                            <div className="flex justify-between">
+                                <span className="text-gray-600">Giá vé chuyến đi</span>
+                                <span>{formatCurrency(departFlight.TotalPrice)}</span>
+                            </div>
+                            {returnFlight && (
+                                <div className="flex justify-between">
+                                    <span className="text-gray-600">Giá vé chuyến về</span>
+                                    <span>{formatCurrency(returnFlight.TotalPrice)}</span>
+                                </div>
+                            )}
+                        </>
                     )}
                     <div className="flex justify-between">
                         <span className="text-gray-600">Hành lý bổ sung</span>

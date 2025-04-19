@@ -77,10 +77,44 @@ const FlightList: React.FC<FlightListProps> = ({
     } = useFlightBookingStore(useShallow(state => ({
         initializePassengers: state.initializePassengers,
         loadBaggageOptions: state.loadBaggageOptions
-    })));
-
-    // Handle flight selection for booking
+    })));    // Handle flight selection for booking
     const handleFlightSelect = (flight: DomesticFlightContent | InternationalFlightContent, flightItem?: Flight) => {
+        // Special case for international round-trip flights
+        if (hasReturnDate && flightType === 'international' && !flightItem) {
+            // For international round-trip, both outbound and return flights are in the same object
+            // We need to find the appropriate flights from ListFlight array
+
+            // Get the parent flight (which contains both outbound and return flights)
+            const internationalFlight = flight as InternationalFlightContent;
+
+            if (internationalFlight.ListFlight && internationalFlight.ListFlight.length > 0) {
+                // Find outbound flight (from origin to destination)
+                const outboundFlight = internationalFlight.ListFlight.find(f =>
+                    f.StartPoint === flightParams.origin
+                );
+
+                // Find return flight (from destination to origin)
+                const returnFlight = internationalFlight.ListFlight.find(f =>
+                    f.StartPoint === flightParams.destination
+                );
+
+                if (outboundFlight && returnFlight) {
+                    // Set both depart and return flights at once
+                    setDepartFlight(internationalFlight, outboundFlight);
+                    setReturnFlight(internationalFlight, returnFlight);
+
+                    // Open booking modal immediately
+                    setTimeout(() => {
+                        initializePassengers();
+                        loadBaggageOptions();
+                        setIsBookingModalOpen(true);
+                    }, 0);
+                    return;
+                }
+            }
+        }
+
+        // Standard tab-based logic for domestic flights or specific legs of international flights
         if (hasReturnDate) {
             if (activeTab === 0) {
                 // Selected outbound flight
@@ -127,18 +161,21 @@ const FlightList: React.FC<FlightListProps> = ({
                 setIsBookingModalOpen(true);
             }, 0);
         }
-    };
-
-    // Get current date from tab
+    };    // Get current date from tab
     const currentDate = activeTab === 0 || !hasReturnDate
         ? departDate ? format(new Date(departDate), 'ddMMyyyy') : format(new Date(), 'ddMMyyyy')
         : returnDate ? format(new Date(returnDate), 'ddMMyyyy') : format(new Date(), 'ddMMyyyy');
 
+    // Determine if we're in the special international round-trip mode
+    const isInternationalRoundTrip = hasReturnDate && flightType === 'international';
 
     // Filter price data based on journey type (outbound/return)
-    const filteredDatePrices = hasReturnDate
-        ? datePrices.filter(price => price.isReturn === (activeTab === 1))
-        : datePrices.filter(price => !price.isReturn);
+    // For international round-trips, include both outbound and return prices
+    const filteredDatePrices = isInternationalRoundTrip
+        ? datePrices // Include all prices for international round-trips
+        : hasReturnDate
+            ? datePrices.filter(price => price.isReturn === (activeTab === 1))
+            : datePrices.filter(price => !price.isReturn);
 
     // Separate flights by type
     const domesticFlights = flights.filter(flight => !internationalFlightUtils.isInternationalFlight(flight)) as DomesticFlightContent[];
@@ -155,10 +192,20 @@ const FlightList: React.FC<FlightListProps> = ({
                     prices={filteredDatePrices}
                     isReturn={hasReturnDate && activeTab === 1 || false}
                 />
-            </Suspense>
-
-            {/* Tabs for outbound and return flights */}
-            {hasReturnDate ? (
+            </Suspense>            {/* For international round-trip flights, we show paired flights directly */}
+            {hasReturnDate && flightType === 'international' ? (
+                // International round-trip flights - use special display mode
+                <div className="space-y-6">
+                    <InternationalFlightList
+                        flights={internationalFlights}
+                        onSelect={handleFlightSelect}
+                        airlines={airlines}
+                        geoCodeList={geoCodeList}
+                        isReturnList={false} // Important: Set to false for round-trip paired display
+                    />
+                </div>
+            ) : hasReturnDate ? (
+                // Domestic round-trip or tab-based navigation
                 <>
                     <div className="flex border-b border-gray-200">
                         <button

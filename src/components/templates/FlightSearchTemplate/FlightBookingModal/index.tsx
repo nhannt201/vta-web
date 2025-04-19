@@ -2,23 +2,16 @@
 import React, { useEffect } from 'react';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
-import PassengerInformation from './PassengerInformation';
-import ContactInformation from './ContactInformation';
-import PaymentMethod from './PaymentMethod';
-import BookingSummary from './BookingSummary';
 import BookingProgress from './BookingProgress';
-import UnifiedFlightPreview from './UnifiedFlightPreview';
-import { BookingFlightData, BookingSubmission } from './types';
+import { BookingSubmission } from './types';
 import { submitBooking } from '@/actions/bookingActions';
 import Button from '@/components/atoms/Button';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
-import BookingConfirmation from './BookingConfirmation';
-import { FlightContent, InternationalFlightContent, DomesticFlightContent } from '@/types/flight';
-import {
-    isInternationalFlight
-} from '../utils/flightUtils';
-import _split from 'lodash/split';
+import { FlightContent } from '@/types/flight';
+import StepContent from './StepContent';
+import NavigationButtons from './NavigationButtons';
+import { prepareBookingSubmission } from './prepareBookingSubmission';
 
 // Define error response type for better error handling
 interface ErrorResponse {
@@ -116,156 +109,25 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             closeModal();
             onClose();
         }
-    }, [isOpen, departFlight, initializePassengers, loadBaggageOptions, setFlightType, closeModal, onClose]);
-
-    // Return early if no flight data is available
+    }, [isOpen, departFlight, initializePassengers, loadBaggageOptions, setFlightType, closeModal, onClose]);    // Return early if no flight data is available
     if (!departFlight || !isOpen) return null;
-
-
-    // Prepare booking data for submission with improved validation and formatting
-    const prepareBookingSubmission = (): BookingSubmission => {
-        // Import từ utils để kiểm tra kiểu FlightContent
-
-        // Kiểm tra loại chuyến bay dựa trên cấu trúc dữ liệu chứ không chỉ từ flightType
-        const isDepartInter = isInternationalFlight(departFlight);
-        const isReturnInter = returnFlight ? isInternationalFlight(returnFlight) : false;
-
-        // Transform passengers data based on flight type
-        const transformedPassengers = passengers.map(passenger => {
-            // Convert gender to string format as required by API
-            const genderStr = passenger.Gender === true ? "true" : "false";
-
-            // Clone passenger to avoid modifying the original
-            const passengerCopy = { ...passenger, Gender: genderStr }; if (flightType === 'domestic' || (!isDepartInter && !isReturnInter)) {
-                // For domestic flights, remove passport-related fields
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const { PassportNumber, Nationality, IssueCountry, PassportExpiry, ...domesticPassenger } = passengerCopy;
-                return domesticPassenger;
-            }
-            // For international flights, keep all fields
-            return passengerCopy;
-        });
-
-        function getListFlight({ flight, isReturn }: { flight: FlightContent; isReturn: boolean; }): BookingFlightData[] {
-            if (isInternationalFlight(flight)) {
-                const flightValue = isReturn
-                    ? selectedReturnFlightItem?.FlightValue
-                    : selectedDepartFlightItem?.FlightValue;
-                // Sử dụng hàm parseFlightValue để xử lý chuỗi
-                return [
-                    {
-                        FlightValue: flightValue ?? '',
-                        Leg: 0,
-                    },
-                ];
-            } else {
-                const flightDomestic = flight as DomesticFlightContent;
-
-                return [
-                    {
-                        FlightValue: flightDomestic.FlightValue,
-                        Leg: 0,
-                    },
-                ];
-            }
-        }
-
-        const bookingSubmission: BookingSubmission = {
-            IsBilling: false,
-            Booking: {
-                ProductKey: "nuyewgk1l2gybkl", // Should come from configuration
-                LanguageCode: "vi",
-                FlightType: flightType,
-                ListFlight: [],
-                ListFareData: [
-                    {
-                        Session: departFlight.Session,
-                        FareDataId: departFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
-                        // Set AutoIssue based on actual flight structure
-                        ...(isDepartInter && { AutoIssue: false }),
-                        ListFlight: getListFlight({ flight: departFlight, isReturn: false })
-                    }
-                ],
-                ListPassenger: transformedPassengers,
-                Contact: contactInfo,
-                Remark: contactInfo.Description || '',
-                PaymentMethod: paymentMethod === 'bank_transfer' ? "Chuyển khoản ngân hàng" : "Thanh toán tại văn phòng",
-                PaymentCode: "",
-                PaymentGatewayCode: ""
-            },
-            Invoice: {}
-        };
-
-        // Add return flight if available
-        if (returnFlight) {
-            bookingSubmission.Booking.ListFareData.push({
-                Session: returnFlight.Session,
-                FareDataId: returnFlight.FareDataId || 0, // Ensure FareDataId is provided, default to 0 if undefined
-                // Set AutoIssue based on actual flight structure for return flight
-                ...(isReturnInter && { AutoIssue: false }),
-                ListFlight: getListFlight({ flight: returnFlight, isReturn: true })
-            });
-
-            // Lấy thông tin StartPoint/EndPoint dựa vào kiểu chuyến bay
-            const getFlightPoints = (flight: FlightContent): { startPoint: string; endPoint: string } => {
-                if (isInternationalFlight(flight)) {
-                    const flightInternational = flight as InternationalFlightContent;
-                    if (flightInternational.ListFlight && flightInternational.ListFlight.length > 0) {
-                        return {
-                            startPoint: flightInternational.ListFlight[0].StartPoint || '',
-                            endPoint: flightInternational.ListFlight[0].EndPoint || ''
-                        };
-                    }
-                    return { startPoint: '', endPoint: '' };
-                } else {
-                    const flightDomestic = flight as DomesticFlightContent;
-
-                    return {
-                        startPoint: flightDomestic.StartPoint || '',
-                        endPoint: flightDomestic.EndPoint || ''
-                    };
-                }
-            };
-            // Lấy StartPoint và EndPoint cho cả hai chuyến bay
-            const departPoints = getFlightPoints(departFlight);
-            const returnPoints = getFlightPoints(returnFlight);
-
-            // Ensure all passengers have baggage options for both legs if this is a round-trip
-            bookingSubmission.Booking.ListPassenger.forEach((passenger) => {
-                const baggageForLeg0 = passenger.ListBaggage.find(b => b.Leg === 0);
-                const baggageForLeg1 = passenger.ListBaggage.find(b => b.Leg === 1);
-
-                // If passenger has baggage for one leg but not the other, add default baggage options
-                if (baggageForLeg0 && !baggageForLeg1) {
-                    // Create a new baggage option for leg 1 based on leg 0, but update route
-                    const leg1Baggage = {
-                        ...baggageForLeg0,
-                        Leg: 1,
-                        Route: returnPoints.startPoint + returnPoints.endPoint
-                    };
-                    passenger.ListBaggage.push(leg1Baggage);
-                } else if (!baggageForLeg0 && baggageForLeg1) {
-                    // Create a new baggage option for leg 0 based on leg 1, but update route
-                    const leg0Baggage = {
-                        ...baggageForLeg1,
-                        Leg: 0,
-                        Route: departPoints.startPoint + departPoints.endPoint
-                    };
-                    passenger.ListBaggage.push(leg0Baggage);
-                }
-            });
-        }
-
-        return bookingSubmission;
-    };
-
 
     const handleSubmit = async () => {
         setSubmissionError(null);
         startSubmission();
 
         try {
-            const bookingData = prepareBookingSubmission();
+            // Use the imported prepareBookingSubmission function
+            const bookingData = prepareBookingSubmission({
+                flightType,
+                departFlight,
+                returnFlight,
+                passengers,
+                contactInfo,
+                paymentMethod,
+                selectedDepartFlightItem,
+                selectedReturnFlightItem
+            });
 
             // Submit booking to API
             const response = await submitBooking(bookingData);
@@ -313,214 +175,29 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
             case 6: return submissionSuccess ? 'Đặt vé thành công' : 'Đặt vé không thành công';
             default: return '';
         }
-    };
-
-    // Render the current step content
-    const renderStepContent = () => {
-        switch (currentStep) {
-            case 1: // Flight information
-                return (
-                    <div className="mb-6">
-                        <h3 className="font-medium text-gray-800 mb-3">Chi tiết chuyến bay</h3>
-
-                        {/* Outbound flight */}
-                        <div className="mb-4">
-                            <UnifiedFlightPreview
-                                flight={departFlight}
-                                showBaggageInfo={true}
-                                flightType="outbound"
-                            />
-                        </div>
-
-                        {/* Return flight - only shown for round trips */}
-                        {returnFlight && (
-                            <div className="mt-4">
-                                <UnifiedFlightPreview
-                                    flight={returnFlight}
-                                    showBaggageInfo={true}
-                                    flightType="return"
-                                />
-                            </div>
-                        )}
-
-                        {/* Additional flight information like cancellation policy */}
-                        <div className="mt-6 bg-blue-50 border border-blue-100 rounded-lg p-4">
-                            <h4 className="text-sm font-medium text-blue-800 mb-2">Chính sách hoàn hủy</h4>
-                            <ul className="text-sm text-blue-700 space-y-2">
-                                <li>• Hủy trước 24h: Hoàn 70% giá vé</li>
-                                <li>• Hủy trong vòng 24h: Không hoàn tiền</li>
-                                <li>• Thay đổi ngày bay: Phụ thu 300.000₫ + chênh lệch giá vé (nếu có)</li>
-                            </ul>
-                        </div>
-                    </div>
-                );
-
-            case 2: // Passenger information
-                return (
-                    <PassengerInformation
-                        flightData={departFlight}
-                    />
-                );
-
-            case 3: // Contact information
-                return <ContactInformation />;
-
-            case 4: // Payment method
-                return <PaymentMethod />;
-
-            case 5: // Booking summary
-                return <BookingSummary />;
-
-            case 6: // Booking success or error
-                return (
-                    <BookingConfirmation
-                        bookingCode={bookingCode}
-                        isError={!submissionSuccess}
-                        errorMessage={submissionError}
-                    />
-                );
-
-            default:
-                return null;
-        }
-    };
-
-    // Render navigation buttons
-    const renderNavigationButtons = () => {
-        switch (currentStep) {
-            case 1: // Flight information
-                return (
-                    <div className="flex justify-end">
-                        <Button
-                            variant="primary"
-                            onClick={nextStep}
-                            disabled={isSubmitting}
-                        >
-                            Tiếp tục
-                        </Button>
-                    </div>
-                );
-
-            case 2: // Passenger information
-                return (
-                    <div className="flex justify-between">
-                        <Button
-                            variant="secondary"
-                            onClick={prevStep}
-                            disabled={isSubmitting}
-                        >
-                            Quay lại
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={() => {
-                                // Trigger form submit event if available
-                                const passengerInfoForm = document.querySelector('form[data-passenger-info-form]');
-                                if (passengerInfoForm) {
-                                    const submitEvent = new Event('submit', { bubbles: true });
-                                    passengerInfoForm.dispatchEvent(submitEvent);
-                                } else {
-                                    nextStep();
-                                }
-                            }}
-                            disabled={isSubmitting}
-                        >
-                            Tiếp tục
-                        </Button>
-                    </div>
-                );
-
-            case 3: // Contact information
-                return (
-                    <div className="flex justify-between">
-                        <Button
-                            variant="secondary"
-                            onClick={prevStep}
-                            disabled={isSubmitting}
-                        >
-                            Quay lại
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={() => {
-                                // Trigger form submit event if available
-                                const contactInfoForm = document.querySelector('form[data-contact-info-form]');
-                                if (contactInfoForm) {
-                                    const submitEvent = new Event('submit', { bubbles: true });
-                                    contactInfoForm.dispatchEvent(submitEvent);
-                                } else {
-                                    nextStep();
-                                }
-                            }}
-                            disabled={isSubmitting}
-                        >
-                            Tiếp tục
-                        </Button>
-                    </div>
-                );
-
-            case 4: // Payment method
-                return (
-                    <div className="flex justify-between">
-                        <Button
-                            variant="secondary"
-                            onClick={prevStep}
-                            disabled={isSubmitting}
-                        >
-                            Quay lại
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={nextStep}
-                            disabled={isSubmitting}
-                        >
-                            Tiếp tục
-                        </Button>
-                    </div>
-                );
-
-            case 5: // Booking summary
-                return (
-                    <div className="flex justify-between">
-                        <Button
-                            variant="secondary"
-                            onClick={prevStep}
-                            disabled={isSubmitting}
-                        >
-                            Quay lại
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={handleSubmit}
-                            disabled={isSubmitting}
-                            isLoading={isSubmitting}
-                            loadingText="Đang xử lý..."
-                        >
-                            Xác nhận đặt vé
-                        </Button>
-                    </div>
-                );
-
-            case 6: // Booking success or error
-                return (
-                    <div className="flex justify-end">
-                        <Button
-                            variant="primary"
-                            className={submissionSuccess ? "bg-green-600 hover:bg-green-700" : "bg-blue-600 hover:bg-blue-700"}
-                            onClick={() => {
-                                closeModal();
-                                onClose();
-                            }}
-                        >
-                            {submissionSuccess ? 'Hoàn thành' : 'Đóng'}
-                        </Button>
-                    </div>
-                );
-
-            default:
-                return null;
-        }
-    };
+    };    // Use the extracted StepContent component instead of inline rendering
+    const renderStepContent = () => (
+        <StepContent
+            currentStep={currentStep}
+            departFlight={departFlight}
+            returnFlight={returnFlight}
+            submissionSuccess={submissionSuccess}
+            submissionError={submissionError}
+            bookingCode={bookingCode}
+        />
+    );    // Use the extracted NavigationButtons component instead of inline rendering
+    const renderNavigationButtons = () => (
+        <NavigationButtons
+            currentStep={currentStep}
+            isSubmitting={isSubmitting}
+            submissionSuccess={submissionSuccess}
+            nextStep={nextStep}
+            prevStep={prevStep}
+            handleSubmit={handleSubmit}
+            closeModal={closeModal}
+            onClose={onClose}
+        />
+    );
 
     // Updated modal content with navigation
     const modalContentWithNavigation = (

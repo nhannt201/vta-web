@@ -91,15 +91,15 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
                         {isOutbound ? 'Chuyến đi' : 'Chuyến về'}
                     </div>
                 </div>
-            )}
-
-            {/* International Flight Badge */}
-            <div className="absolute top-0 right-0">
-                <div className="px-3 py-1 bg-purple-600 text-white text-xs font-medium rounded-bl-lg flex items-center">
-                    <GlobeAsiaAustraliaIcon className="h-3 w-3 mr-1" />
-                    Quốc tế
+            )}            {/* International Flight Badge - Hide when part of round-trip */}
+            {(showJourneyType) && (
+                <div className="absolute top-0 right-0">
+                    <div className="px-3 py-1 bg-purple-600 text-white text-xs font-medium rounded-bl-lg flex items-center">
+                        <GlobeAsiaAustraliaIcon className="h-3 w-3 mr-1" />
+                        Quốc tế
+                    </div>
                 </div>
-            </div>
+            )}
 
             <div className="flex flex-col md:flex-row items-stretch mt-8 md:mt-0">
                 {/* Airline info */}
@@ -304,41 +304,45 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
                             <CarbonEmissions durationFormat={formattedDuration} />
                         </div>
                     </div>
-                </div>
-
-                {/* Price & Buttons */}
-                <div className="flex flex-col md:flex-col items-start border-t md:border-t-0 md:border-l border-gray-200 pt-4 md:pt-0 md:pl-4 md:w-44">
-                    <div className="flex flex-col xs:flex-row w-full justify-between items-start xs:items-center">
-                        <div className="flex flex-col items-start md:items-center mb-3 xs:mb-0">
-                            <div className="text-xs text-gray-500 md:text-center">Giá vé</div>
-                            <div className="text-xl md:text-2xl font-bold text-blue-600">
-                                {priceFormat}
+                </div>                {/* Price & Buttons - Hide completely when part of round-trip */}
+                {(showJourneyType) ? (
+                    <div className="flex flex-col md:flex-col items-start border-t md:border-t-0 md:border-l border-gray-200 pt-4 md:pt-0 md:pl-4 md:w-44">
+                        <div className="flex flex-col xs:flex-row w-full justify-between items-start xs:items-center">
+                            <div className="flex flex-col items-start md:items-center mb-3 xs:mb-0">
+                                <div className="text-xs text-gray-500 md:text-center">Giá vé</div>
+                                <div className="text-xl md:text-2xl font-bold text-blue-600">
+                                    {priceFormat}
+                                </div>
+                                <div className="text-xs text-gray-500">{parentFlight.Currency}</div>
                             </div>
-                            <div className="text-xs text-gray-500">{parentFlight.Currency}</div>
-                        </div>
-                        <div className="flex flex-row xs:flex-row md:flex-col gap-2 w-full xs:w-auto md:w-full mt-2 xs:mt-0">
-                            {/* Nút Xem chi tiết */}
-                            {flightItem.ListSegment && flightItem.ListSegment.length > 0 && (
-                                <button
-                                    onClick={onOpenModal}
-                                    className="cursor-pointer bg-white text-blue-600 border border-blue-600 py-1.5 md:py-2 px-3 rounded-lg hover:bg-blue-50 text-xs md:text-sm font-medium flex-1 xs:flex-none flex items-center justify-center"
-                                >
-                                    Xem chi tiết
-                                </button>
-                            )}
 
-                            {/* Nút Chọn */}
-                            {onSelect && (
-                                <button
-                                    onClick={() => onSelect(parentFlight)}
-                                    className="cursor-pointer py-1.5 md:py-2 px-4 rounded-lg text-xs md:text-sm font-medium flex-1 xs:flex-none transition-colors duration-200 bg-blue-600 hover:bg-blue-700 text-white w-full"
-                                >
-                                    {isSelected ? 'Đã chọn' : 'Chọn'}
-                                </button>
-                            )}
+                            <div className="flex flex-row xs:flex-row md:flex-col gap-2 w-full xs:w-auto md:w-full mt-2 xs:mt-0">
+                                {/* Nút Xem chi tiết */}
+                                {onSelect && flightItem.ListSegment && flightItem.ListSegment.length > 0 && (
+                                    <button
+                                        onClick={onOpenModal}
+                                        className="cursor-pointer bg-white text-blue-600 border border-blue-600 py-1.5 md:py-2 px-3 rounded-lg hover:bg-blue-50 text-xs md:text-sm font-medium flex-1 xs:flex-none flex items-center justify-center"
+                                    >
+                                        Xem chi tiết
+                                    </button>
+                                )}
+
+                                {/* Nút Chọn */}
+                                {onSelect && (
+                                    <button
+                                        onClick={() => onSelect(parentFlight)}
+                                        className="cursor-pointer py-1.5 md:py-2 px-4 rounded-lg text-xs md:text-sm font-medium flex-1 xs:flex-none transition-colors duration-200 bg-blue-600 hover:bg-blue-700 text-white w-full"
+                                    >
+                                        {isSelected ? 'Đã chọn' : 'Chọn'}
+                                    </button>
+                                )}
+                            </div>
                         </div>
                     </div>
-                </div>
+                ) : (
+                    // Empty div to maintain layout spacing
+                    <div className="hidden md:block md:w-4"></div>
+                )}
             </div>
         </div>
     );
