@@ -74,7 +74,6 @@ const DomesticFlightDetails: React.FC<DomesticFlightDetailsProps> = ({
                         airlines={airlines}
                         geoCodeList={geoCodeList}
                         listAircraft={listAircraft}
-                        isInternational={false}
                     />
                 ))}
 
