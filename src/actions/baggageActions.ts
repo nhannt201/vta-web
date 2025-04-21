@@ -1,7 +1,7 @@
 'use server';
 
 import { FlightContent } from '@/types/flight';
-import { BaggageOption } from '@/components/templates/FlightSearchTemplate/FlightBookingModal/types';
+import { BaggageOption } from '@/types/bookingTypes';
 import { fetchBaggageOptions } from '@/services/baggageService';
 
 /**

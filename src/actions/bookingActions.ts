@@ -1,6 +1,6 @@
 'use server';
 
-import { BookingSubmission } from '@/components/templates/FlightSearchTemplate/FlightBookingModal/types';
+import { BookingSubmission } from '@/types/bookingTypes';
 import { 
   submitBooking as submitBookingService, 
   getBookingConfirmation as getBookingConfirmationService,

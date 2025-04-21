@@ -1,5 +1,5 @@
 import React from 'react';
-import { BaggageOption, BookingPassenger } from './types';
+import { BaggageOption, BookingPassenger } from '../../../../types/bookingTypes';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { BriefcaseIcon, ShoppingBagIcon } from '@heroicons/react/24/outline';
 

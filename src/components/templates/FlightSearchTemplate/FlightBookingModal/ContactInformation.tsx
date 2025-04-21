@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { ContactInfo } from './types';
+import { ContactInfo } from '../../../../types/bookingTypes';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import {
     TextField,

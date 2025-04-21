@@ -1,5 +1,5 @@
 import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
-import { BaggageOption } from '@/components/templates/FlightSearchTemplate/FlightBookingModal/types';
+import { BaggageOption } from '@/types/bookingTypes';
 
 interface FlightBaggageRequest {
   ProductKey: string;

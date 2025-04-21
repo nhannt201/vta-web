@@ -3,7 +3,7 @@ import React, { useEffect, useCallback, useMemo, useRef } from 'react';
 import { useForm, FormProvider, Controller } from 'react-hook-form';
 import { debounce } from 'lodash';
 import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
-import { BaggageOption, BookingPassenger } from './types';
+import { BaggageOption, BookingPassenger } from '../../../../types/bookingTypes';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import DateInput from '@/components/molecules/DateInput';
 import { TextField, SelectField, RadioField, commonIcons } from '@/components/molecules/FormFields';

@@ -4,8 +4,8 @@ import {
   DomesticFlightContent, 
   Flight
 } from '@/types/flight';
-import { isInternationalFlight } from '../../FlightSearchTemplate/utils/flightUtils';
-import { BookingFlightData, BookingPassenger } from './types';
+import { isInternationalFlight } from './flightUtils';
+import { BookingFlightData, BookingPassenger } from '@/types/bookingTypes';
 
 /**
  * Gets the start and end points from a flight

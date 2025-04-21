@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { PaymentMethodType } from './types';
+import { PaymentMethodType } from '../../../../types/bookingTypes';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { BuildingLibraryIcon, CreditCardIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 

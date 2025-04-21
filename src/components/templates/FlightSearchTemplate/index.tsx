@@ -68,7 +68,6 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
     const {
         data: datePrices,
         isLoading: isLoadingPrices,
-        // refetch: refetchPrices
     } = useFlightPrices({
         origin: initialSearchParams.origin,
         destination: initialSearchParams.destination,

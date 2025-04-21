@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import { Aircraft, Airline, FlightContent, GeoCode, Flight } from '@/types/flight';
-import { BaggageOption, BookingPassenger, ContactInfo, PaymentMethodType } from '@/components/templates/FlightSearchTemplate/FlightBookingModal/types';
+import { BaggageOption, BookingPassenger, ContactInfo, PaymentMethodType } from '@/types/bookingTypes';
 import { getBaggageOptions } from '@/actions/baggageActions';
 
 

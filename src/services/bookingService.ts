@@ -1,4 +1,4 @@
-import { BookingSubmission } from '@/components/templates/FlightSearchTemplate/FlightBookingModal/types';
+import { BookingSubmission } from '@/types/bookingTypes';
 
 export interface BookingResponse {
   Code: string;
