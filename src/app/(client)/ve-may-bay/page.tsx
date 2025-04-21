@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import FlightSearchTemplate from '@/components/templates/FlightSearchTemplate';
-import Loading from '@/app/loading';
+import Loading from '@/app/(client)/loading';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { parseISO } from 'date-fns';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
