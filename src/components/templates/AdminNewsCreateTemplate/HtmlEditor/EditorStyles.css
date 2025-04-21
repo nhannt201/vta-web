@@ -1,0 +1,118 @@
+/* Base editor styles */
+.html-editor-content {
+  font-family: 'Roboto', sans-serif;
+  line-height: 1.6;
+  color: #333;
+}
+
+/* Heading styles - works both inside and outside of lists */
+.html-editor-content h1,
+li h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: #111;
+}
+
+.html-editor-content h2,
+li h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: #222;
+}
+
+.html-editor-content h3,
+li h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.html-editor-content h4,
+li h4 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: #444;
+}
+
+.html-editor-content h5,
+li h5 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: #555;
+}
+
+.html-editor-content h6,
+li h6 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: #666;
+}
+
+/* Paragraph styles */
+.html-editor-content p,
+li p {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* List styles - ensure proper display */
+.html-editor-content ul,
+.html-editor-content ol {
+  padding-left: 2rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.html-editor-content ul {
+  list-style-type: disc;
+}
+
+.html-editor-content ol {
+  list-style-type: decimal;
+}
+
+.html-editor-content li {
+  margin-bottom: 0.25rem;
+}
+
+/* Blockquote styles */
+.html-editor-content blockquote,
+li blockquote {
+  border-left: 4px solid #e2e8f0;
+  padding-left: 1rem;
+  margin-left: 0;
+  margin-right: 0;
+  font-style: italic;
+  color: #4a5568;
+}
+
+/* Table styles */
+.html-editor-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.html-editor-content th,
+.html-editor-content td {
+  border: 1px solid #e2e8f0;
+  padding: 0.5rem;
+}
+
+.html-editor-content th {
+  background-color: #f7fafc;
+  font-weight: 600;
+}
