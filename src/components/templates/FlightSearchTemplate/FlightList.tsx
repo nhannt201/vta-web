@@ -12,7 +12,7 @@ import FlightBookingModal from './FlightBookingModal';
 import FlightDatePriceHeader from './FlightDatePriceHeader';
 import DomesticFlightList from './DomesticFlight/DomesticFlightList';
 import InternationalFlightList from './InternationalFlight/InternationalFlightList';
-import * as internationalFlightUtils from './utils/internationalFlightUtils';
+import { isInternationalFlight } from './utils/baseFlightUtils';
 
 interface DatePrice {
     date: string | null; // in DDMMYYYY format
@@ -67,8 +67,6 @@ const FlightList: React.FC<FlightListProps> = ({
         returnFlight: state.returnFlight,
 
     })));
-
-
 
     // Get initialization functions from the store
     const {
@@ -178,8 +176,8 @@ const FlightList: React.FC<FlightListProps> = ({
             : datePrices.filter(price => !price.isReturn);
 
     // Separate flights by type
-    const domesticFlights = flights.filter(flight => !internationalFlightUtils.isInternationalFlight(flight)) as DomesticFlightContent[];
-    const internationalFlights = flights.filter(flight => internationalFlightUtils.isInternationalFlight(flight)) as InternationalFlightContent[];
+    const domesticFlights = flights.filter(flight => !isInternationalFlight(flight)) as DomesticFlightContent[];
+    const internationalFlights = flights.filter(flight => isInternationalFlight(flight)) as InternationalFlightContent[];
 
     return (
         <div className="space-y-4">

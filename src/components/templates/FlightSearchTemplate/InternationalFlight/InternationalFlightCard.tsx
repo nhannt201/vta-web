@@ -10,8 +10,6 @@ import {
     Flight,
 } from '@/types/flight';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
-import * as internationalFlightUtils from '../utils/internationalFlightUtils';
-import CarbonEmissions from '@/components/atoms/CarbonEmissions';
 import {
     PaperAirplaneIcon,
     ClockIcon,
@@ -20,6 +18,8 @@ import {
     ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { formatDuration, getAirlineLogo, getAirlineName, getAirportDetails } from '../utils/baseFlightUtils';
+import { calculateFlightPrice } from '../utils/internationalFlightUtils';
 
 // Mở rộng interface Flight để bao gồm thêm các thuộc tính cần thiết từ InternationalFlightContent
 interface FlightCardProps {
@@ -41,7 +41,7 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
     showJourneyType = true,
     airlines,
     geoCodeList,
-    onOpenModal // Thêm prop mới
+    onOpenModal
 }) => {
     const urlSearchParams = useSearchParams();
     const { origin: originFromUrl, returnDate } = parseFlightSearchParams(urlSearchParams);
@@ -62,17 +62,17 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
     const flightNumber = flightItem.FlightNumber;
 
     // Get formatted info using the utils
-    const airlineName = internationalFlightUtils.getAirlineName(airlineCode, airlinesList);
-    const airlineLogo = internationalFlightUtils.getAirlineLogo(airlineCode, airlinesList);
-    const origin = internationalFlightUtils.getAirportDetails(startPoint, geoCodesList);
-    const destination = internationalFlightUtils.getAirportDetails(endPoint, geoCodesList);
+    const airlineName = getAirlineName(airlineCode, airlinesList);
+    const airlineLogo = getAirlineLogo(airlineCode, airlinesList);
+    const origin = getAirportDetails(startPoint, geoCodesList);
+    const destination = getAirportDetails(endPoint, geoCodesList);
 
     // Determine formatted duration
     const duration = flightItem.DurationFormat || String(flightItem.Duration) || '';
-    const formattedDuration = internationalFlightUtils.formatDuration(duration, flightItem.ListSegment);
+    const formattedDuration = formatDuration(duration, flightItem.ListSegment);
 
-    // Price information - lấy từ parentFlight (InternationalFlightContent)
-    const { priceFormat } = internationalFlightUtils.calculateFlightPrice(parentFlight);
+    // Price information - using the utility function from internationalFlightUtils
+    const { priceFormat } = calculateFlightPrice(parentFlight);
 
     // Determine journey type (outbound or return)
     const isOutbound = startPoint === originFromUrl;
@@ -202,10 +202,6 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
                                 )}
                             </div>
 
-                            {/* Carbon emissions */}
-                            <div className="flex justify-center mt-2">
-                                <CarbonEmissions durationFormat={formattedDuration} />
-                            </div>
 
                             {/* Flight type */}
                             <div className="flex justify-center mt-2">
@@ -299,10 +295,6 @@ const InternationalFlightCard: React.FC<FlightCardProps> = ({
                             )}
                         </div>
 
-                        {/* Carbon emissions for mobile */}
-                        <div className="flex justify-center mt-2">
-                            <CarbonEmissions durationFormat={formattedDuration} />
-                        </div>
                     </div>
                 </div>                {/* Price & Buttons - Hide completely when part of round-trip */}
                 {(showJourneyType) ? (

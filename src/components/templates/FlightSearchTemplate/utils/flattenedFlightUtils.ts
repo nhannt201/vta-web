@@ -4,6 +4,7 @@
 
 import { Flight, InternationalFlightContent, Airline } from "@/types/flight";
 import { FlightFilterValues } from "@/components/templates/FlightSearchTemplate";
+import { getAirlineName as baseGetAirlineName } from "./baseFlightUtils";
 
 // Định nghĩa kiểu dữ liệu cho cặp flightItem và parentFlight
 export interface FlattenedFlightItem {
@@ -198,6 +199,5 @@ export const applyFlattenedFilters = (
  * Get formatted airline name from code
  */
 export const getAirlineName = (code: string, airlines: Airline[]): string => {
-    const airline = airlines.find(a => a.Code === code);
-    return airline ? airline.Name : code;
+  return baseGetAirlineName(code, airlines);
 };

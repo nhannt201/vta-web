@@ -11,7 +11,7 @@ import NavigationButtons from './NavigationButtons';
 import { getFlightPoints, getListFlight, updateBaggageForRoundTrip } from '../utils/bookingUtils';
 import { BookingPassenger, BookingSubmission, ContactInfo } from '../../../../types/bookingTypes';
 import { Flight, FlightContent } from '@/types/flight';
-import { isInternationalFlight } from '../utils/internationalFlightUtils';
+import { isInternationalFlight } from '../utils/baseFlightUtils';
 
 // Define error response type for better error handling
 interface ErrorResponse {

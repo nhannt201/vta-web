@@ -5,14 +5,15 @@ import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { DomesticFlightContent, Airline, GeoCode } from '@/types/flight';
 import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
-import * as domesticFlightUtils from '../utils/domesticFlightUtils';
-import CarbonEmissions from '@/components/atoms/CarbonEmissions';
 import {
     PaperAirplaneIcon,
     ClockIcon,
     ArrowLongRightIcon,
     ArrowPathIcon,
 } from '@heroicons/react/24/outline';
+import { getAirlineLogo, getAirlineName, getAirportDetails, formatDuration } from '../utils/baseFlightUtils';
+import { getStopCount } from '../utils/domesticFlightUtils';
+
 
 interface DomesticFlightCardProps {
     flight: DomesticFlightContent;
@@ -51,18 +52,18 @@ const DomesticFlightCard: React.FC<DomesticFlightCardProps> = ({
         ListSegment: segments,
         Currency: currency
     } = flight;    // Get stop count using the domestic flight utils
-    const stopCount = domesticFlightUtils.getStopCount(flight);
+    const stopCount = getStopCount(flight);
 
     // Determine journey direction (outbound or return)
     const isOutbound = startPoint === originFromUrl;
     const showJourneyDirection = showJourneyType && returnDate && returnDate.trim() !== '';
 
     // Get airport and airline details using utility functions
-    const airlineName = domesticFlightUtils.getAirlineName(airline, airlines);
-    const airlineLogo = domesticFlightUtils.getAirlineLogo(airline, airlines);
-    const origin = domesticFlightUtils.getAirportDetails(startPoint, geoCodeList);
-    const destination = domesticFlightUtils.getAirportDetails(endPoint, geoCodeList);
-    const formattedDuration = domesticFlightUtils.formatDuration(duration, segments);
+    const airlineName = getAirlineName(airline, airlines);
+    const airlineLogo = getAirlineLogo(airline, airlines);
+    const origin = getAirportDetails(startPoint, geoCodeList);
+    const destination = getAirportDetails(endPoint, geoCodeList);
+    const formattedDuration = formatDuration(duration, segments);
 
     return (
         <div className={`bg-white rounded-xl p-5 shadow-md border ${isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-200'} hover:shadow-lg transition-shadow duration-300 relative overflow-hidden`}>
@@ -179,10 +180,6 @@ const DomesticFlightCard: React.FC<DomesticFlightCardProps> = ({
                                 )}
                             </div>
 
-                            {/* Carbon emissions */}
-                            <div className="flex justify-center mt-2">
-                                <CarbonEmissions durationFormat={formattedDuration} />
-                            </div>
 
                         </div>
 
@@ -265,10 +262,6 @@ const DomesticFlightCard: React.FC<DomesticFlightCardProps> = ({
                             )}
                         </div>
 
-                        {/* Carbon emissions for mobile */}
-                        <div className="flex justify-center mt-2">
-                            <CarbonEmissions durationFormat={formattedDuration} />
-                        </div>
                     </div>
                 </div>
 

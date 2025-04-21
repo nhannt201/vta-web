@@ -7,8 +7,8 @@ import { Airline } from '@/types/flight';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { useFlightFilterStore } from '@/store/useFlightFilterStore';
 import { useShallow } from 'zustand/shallow';
-import { getAirlineName } from './utils/flightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { getAirlineName } from './utils/baseFlightUtils';
 
 interface FlightFilterPanelProps {
     airlines: Airline[];    // Full airline info for displaying names

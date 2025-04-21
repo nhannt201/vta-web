@@ -8,6 +8,7 @@ import * as domesticFlightUtils from '../utils/domesticFlightUtils';
 import FlightSegmentPreview from './FlightSegmentPreview';
 
 import { Airline, Aircraft, GeoCode } from '@/types/flight';
+import { getAirportDetails } from '../utils/baseFlightUtils';
 
 interface DomesticFlightDetailsProps {
     flight: DomesticFlightContent;
@@ -50,7 +51,7 @@ const DomesticFlightDetails: React.FC<DomesticFlightDetailsProps> = ({
                 duration: layoverHours > 0
                     ? `${layoverHours}h ${remainingMinutes > 0 ? remainingMinutes + 'm' : ''}`
                     : `${remainingMinutes}m`,
-                city: domesticFlightUtils.getAirportDetails(currentSegment.EndPoint, geoCodeList).cityName
+                city: getAirportDetails(currentSegment.EndPoint, geoCodeList).cityName
             });
         }
 

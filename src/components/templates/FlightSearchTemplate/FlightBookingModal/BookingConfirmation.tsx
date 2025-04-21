@@ -17,12 +17,7 @@ import {
 import Button from '@/components/atoms/Button';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
-import {
-    getAirportDetails,
-    getAircraftDetails,
-    getAirlineName,
-    getAirlineLogo
-} from '@/components/templates/FlightSearchTemplate/utils/flightUtils';
+import { getAircraftDetails, getAirlineLogo, getAirlineName, getAirportDetails } from '../utils/baseFlightUtils';
 
 
 interface BookingConfirmationData {

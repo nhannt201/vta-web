@@ -4,7 +4,7 @@ import {
   DomesticFlightContent, 
   Flight
 } from '@/types/flight';
-import { isInternationalFlight } from './flightUtils';
+import { isInternationalFlight } from './baseFlightUtils';
 import { BookingFlightData, BookingPassenger } from '@/types/bookingTypes';
 
 /**

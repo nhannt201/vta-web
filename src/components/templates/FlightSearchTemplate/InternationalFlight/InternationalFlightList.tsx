@@ -17,8 +17,9 @@ import DesktopSegmentModal from './DesktopSegmentModal';
 import MobileSegmentModal from './MobileSegmentModal';
 import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import { SegmentModalProps } from './SegmentModalProps';
+import { formatDuration, getAirlineLogo, getAirlineName, getAirportDetails } from '../utils/baseFlightUtils';
 
-// Define modal data type outside of component to fix syntax error
+// Update the FlightModalData type to exactly match what's returned by utility functions
 type FlightModalData = {
     origin: {
         airportName: string;
@@ -114,55 +115,31 @@ const InternationalFlightList: React.FC<InternationalFlightListProps> = ({
         const flightNumber = flightItem.FlightNumber;
 
         // Get formatted info using the utils
-        const airlineName = internationalFlightUtils.getAirlineName(airlineCode, airlines);
-        const airlineLogo = internationalFlightUtils.getAirlineLogo(airlineCode, airlines);
-        const origin = internationalFlightUtils.getAirportDetails(startPoint, geoCodeList);
-        const destination = internationalFlightUtils.getAirportDetails(endPoint, geoCodeList);
+        const airlineName = getAirlineName(airlineCode, airlines);
+        const airlineLogo = getAirlineLogo(airlineCode, airlines) ?? '';
+        const origin = getAirportDetails(startPoint, geoCodeList);
+        const destination = getAirportDetails(endPoint, geoCodeList);
 
         // Determine formatted duration
         const duration = flightItem.DurationFormat || String(flightItem.Duration) || '';
-        const formattedDuration = internationalFlightUtils.formatDuration(duration, flightItem.ListSegment);
+        const formattedDuration = formatDuration(duration, flightItem.ListSegment);
 
-        // Create connection information for flights with stops
-        const createConnections = () => {
-            if (!flightItem.ListSegment || flightItem.ListSegment.length <= 1) return [];
+        // Create the connections using the utility function
+        const connections = internationalFlightUtils.createConnections(flightItem, geoCodeList);
 
-            const connections = [];
-            for (let i = 0; i < flightItem.ListSegment.length - 1; i++) {
-                const currentSegment = flightItem.ListSegment[i];
-                const nextSegment = flightItem.ListSegment[i + 1];
+        // Make sure connections is properly typed by using type assertion if needed
+        const typedConnections = connections as Array<{
+            airport: string;
+            city: string;
+            duration: string;
+            waitTime: string;
+        }>;
 
-                // Calculate layover time
-                const currentEnd = new Date(`${currentSegment.EndDate.split('-').reverse().join('-')}T${currentSegment.EndTime}:00`);
-                const nextStart = new Date(`${nextSegment.StartDate.split('-').reverse().join('-')}T${nextSegment.StartTime}:00`);
-
-                const layoverMinutes = (nextStart.getTime() - currentEnd.getTime()) / (1000 * 60);
-                const layoverHours = Math.floor(layoverMinutes / 60);
-                const remainingMinutes = Math.floor(layoverMinutes % 60);
-
-                const layoverDuration = layoverHours > 0
-                    ? `${layoverHours}h ${remainingMinutes > 0 ? remainingMinutes + 'm' : ''}`
-                    : `${remainingMinutes}m`;
-
-                const airportDetails = internationalFlightUtils.getAirportDetails(currentSegment.EndPoint, geoCodeList);
-
-                connections.push({
-                    airport: currentSegment.EndPoint,
-                    duration: layoverDuration,
-                    waitTime: layoverDuration,
-                    city: airportDetails.cityName
-                });
-            }
-
-            return connections;
-        };
-
-        const connections = createConnections();
         const stopCount = flightItem.ListSegment && flightItem.ListSegment.length > 1
             ? flightItem.ListSegment.length - 1
             : 0;
 
-        const modalData = {
+        const modalData: FlightModalData = {
             origin,
             destination,
             airlineName,
@@ -176,7 +153,7 @@ const InternationalFlightList: React.FC<InternationalFlightListProps> = ({
             endDate,
             startPoint,
             endPoint,
-            connections
+            connections: typedConnections // Use the typed connections
         };
 
         setSelectedFlightForModal({ flightItem, modalData });

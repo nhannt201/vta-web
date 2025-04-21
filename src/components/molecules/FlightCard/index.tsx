@@ -3,7 +3,7 @@ import React from 'react';
 import Image from 'next/image';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import Button from '../../atoms/Button';
-import { formatTime, formatDuration } from '@/utils/dateUtils';
+import { formatTime, formatDurationFromNumber } from '@/utils/dateUtils';
 import { formatCurrency } from '@/utils/formatCurrency';
 
 interface FlightCardProps {
@@ -71,7 +71,7 @@ const FlightCard: React.FC<FlightCardProps> = ({ flight, onSelect }) => {
           {/* Duration & Stops */}
           <div className="flex flex-col items-center px-3">
             <div className="text-xs text-gray-500 mb-1">
-              {formatDuration(flight.duration)}
+              {formatDurationFromNumber(flight.duration)}
             </div>
             <div className="relative w-24 md:w-32 h-px bg-gray-300">
               {flight.stops > 0 && (
@@ -84,7 +84,7 @@ const FlightCard: React.FC<FlightCardProps> = ({ flight, onSelect }) => {
             {flight.stops > 0 && flight.stopDetails && (
               <div className="text-xs text-gray-500">
                 {flight.stopDetails[0].airport} (
-                {formatDuration(flight.stopDetails[0].duration)})
+                {formatDurationFromNumber(flight.stopDetails[0].duration)})
               </div>
             )}
           </div>

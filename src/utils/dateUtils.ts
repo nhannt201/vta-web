@@ -135,7 +135,7 @@ export const formatTime = (
 /**
  * Calculate and format duration from minutes
  */
-export const formatDuration = (minutes: number): string => {
+export const formatDurationFromNumber = (minutes: number): string => {
   if (!minutes || minutes < 0) return '';
 
   const hours = Math.floor(minutes / 60);

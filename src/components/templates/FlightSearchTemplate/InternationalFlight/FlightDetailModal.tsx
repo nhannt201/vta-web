@@ -3,7 +3,8 @@ import { InternationalFlightContent, Airline, GeoCode } from '@/types/flight';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import InternationalFlightCard from './InternationalFlightCard';
-import * as internationalFlightUtils from '../utils/internationalFlightUtils';
+import { getAirlineName, getAirportDetails } from '../utils/baseFlightUtils';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 
 interface FlightDetailModalProps {
     isOpen: boolean;
@@ -24,25 +25,8 @@ const FlightDetailModal: React.FC<FlightDetailModalProps> = ({
     origin,
     destination
 }) => {
-    const [isDesktop, setIsDesktop] = useState(true);
 
-    // Check if device is desktop
-    useEffect(() => {
-        const checkIfDesktop = () => {
-            setIsDesktop(window.innerWidth > 1024);
-        };
-
-        // Check on initial load
-        checkIfDesktop();
-
-        // Add resize listener
-        window.addEventListener('resize', checkIfDesktop);
-
-        // Cleanup
-        return () => {
-            window.removeEventListener('resize', checkIfDesktop);
-        };
-    }, []);
+    const isMobileView = useFlightBookingStore(state => state.isMobileView);
 
     // Get outbound and return flights
     const outboundFlight = flight.ListFlight.find(f => f.StartPoint === origin);
@@ -53,15 +37,15 @@ const FlightDetailModal: React.FC<FlightDetailModalProps> = ({
     }
 
     // Get origin and destination details
-    const originDetails = internationalFlightUtils.getAirportDetails(origin, geoCodeList);
-    const destinationDetails = internationalFlightUtils.getAirportDetails(destination, geoCodeList);
+    const originDetails = getAirportDetails(origin, geoCodeList);
+    const destinationDetails = getAirportDetails(destination, geoCodeList);
 
     // Modal title
     const modalTitle = `Chi tiết chuyến bay khứ hồi: ${originDetails.cityName} - ${destinationDetails.cityName}`;
 
     // Get airline info
-    const airlineCode = flight.PlatingCarrier;
-    const airlineName = internationalFlightUtils.getAirlineName(airlineCode, airlines);
+    const airlineCode = flight.ListFlight[0].Airline || flight.PlatingCarrier;
+    const airlineName = getAirlineName(airlineCode, airlines);
 
     // Content for the modal
     const modalContent = (
@@ -130,7 +114,7 @@ const FlightDetailModal: React.FC<FlightDetailModalProps> = ({
         </div>
     );
 
-    return isDesktop ? (
+    return !isMobileView ? (
         <CenterModal
             isOpen={isOpen}
             onClose={onClose}

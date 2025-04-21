@@ -7,6 +7,7 @@ import { FlightSegment, GeoCode } from '@/types/flight';
 import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
+import { getAirportDetails, getCabinInfo } from '../utils/baseFlightUtils';
 
 interface FlightSegmentDetailsProps {
     segments: FlightSegment[];
@@ -86,8 +87,8 @@ const FlightSegmentDetails: React.FC<FlightSegmentDetailsProps> = ({
     return (
         <div className="flex flex-col space-y-4">
             {segments.map((segment, index) => {
-                const originDetails = internationalFlightUtils.getAirportDetails(segment.StartPoint, geoCodeList);
-                const destinationDetails = internationalFlightUtils.getAirportDetails(segment.EndPoint, geoCodeList);
+                const originDetails = getAirportDetails(segment.StartPoint, geoCodeList);
+                const destinationDetails = getAirportDetails(segment.EndPoint, geoCodeList);
                 const isLastSegment = index === segments.length - 1;
                 const connection = index < connections.length ? connections[index] : null;
 
@@ -186,7 +187,7 @@ const FlightSegmentDetails: React.FC<FlightSegmentDetailsProps> = ({
                                     {/* Flight class - mobile */}
                                     <div className="mb-3">
                                         <div className="text-xs text-center bg-blue-50 px-2 py-1 rounded-md text-blue-700 inline-block">
-                                            {internationalFlightUtils.getCabinInfo(segment.Cabin, segment.Class)}
+                                            {getCabinInfo(segment.Cabin, segment.Class)}
                                         </div>
                                     </div>
                                 </div>
@@ -207,7 +208,7 @@ const FlightSegmentDetails: React.FC<FlightSegmentDetailsProps> = ({
                                     {/* Flight class */}
                                     <div className="flex flex-col items-center">
                                         <div className="text-sm text-center max-w-[150px] bg-blue-50 px-2 py-1 rounded-md text-blue-700">
-                                            {internationalFlightUtils.getCabinInfo(segment.Cabin, segment.Class)}
+                                            {getCabinInfo(segment.Cabin, segment.Class)}
                                         </div>
                                     </div>
 

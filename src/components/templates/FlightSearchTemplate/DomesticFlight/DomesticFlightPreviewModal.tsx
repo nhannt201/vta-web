@@ -14,6 +14,7 @@ import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
 import DomesticFlightDetails from './DomesticFlightDetails';
 import { formatCurrency } from '@/utils/formatCurrency';
+import { formatDuration, getAirlineLogo, getAirlineName, getAirportDetails } from '../utils/baseFlightUtils';
 
 // Định nghĩa kiểu dữ liệu cho connecting flights
 interface ConnectingFlight {
@@ -52,7 +53,7 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
             const nextSegment = domFlight.ListSegment[i + 1];
 
             if (segment && nextSegment) {
-                const airport = domesticFlightUtils.getAirportDetails(segment.EndPoint, geoCodeList);
+                const airport = getAirportDetails(segment.EndPoint, geoCodeList);
 
                 // Thêm điểm dừng kết nối
                 connectingFlights.push({
@@ -69,7 +70,7 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
 
     // Wrap helper functions để truyền các tham số cần thiết
     const getFlightAirportDetails = (airportCode: string) => {
-        return domesticFlightUtils.getAirportDetails(airportCode, geoCodeList);
+        return getAirportDetails(airportCode, geoCodeList);
     };
 
     // Render the flight details content
@@ -81,11 +82,11 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                 <div className="flex flex-col md:flex-row items-start mb-4 pb-4 border-b border-gray-200">
                     <div className="flex items-start mb-2 md:mb-0 md:mr-4">
                         {/* Airline logo */}
-                        {domesticFlightUtils.getAirlineLogo(domFlight.Airline, airlines) ? (
+                        {getAirlineLogo(domFlight.Airline, airlines) ? (
                             <div className="mr-3 p-2 bg-gray-50 rounded-lg flex items-center justify-center">
                                 <Image
-                                    src={`https://plugin.datacom.vn/Resources/Images/Airline/${domesticFlightUtils.getAirlineLogo(domFlight.Airline, airlines)}`}
-                                    alt={domesticFlightUtils.getAirlineName(domFlight.Airline, airlines)}
+                                    src={`https://plugin.datacom.vn/Resources/Images/Airline/${getAirlineLogo(domFlight.Airline, airlines)}`}
+                                    alt={getAirlineName(domFlight.Airline, airlines)}
                                     width={32}
                                     height={32}
                                     style={{ height: '1rem', width: 'auto' }}
@@ -101,7 +102,7 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                         {/* Airline details */}
                         <div>
                             <div className="flex items-center flex-wrap gap-1">
-                                <h3 className="font-bold text-base md:text-lg">{domesticFlightUtils.getAirlineName(domFlight.Airline, airlines)}</h3>
+                                <h3 className="font-bold text-base md:text-lg">{getAirlineName(domFlight.Airline, airlines)}</h3>
 
                                 {domFlight.FlightNumber && (
                                     <span className="text-xs bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded-md">
@@ -114,7 +115,7 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                             <div className="flex items-center mt-1">
                                 <ClockIcon className="h-3.5 w-3.5 mr-1 text-blue-600 flex-shrink-0" />
                                 <span className="text-sm text-gray-700">
-                                    {domesticFlightUtils.formatDuration(
+                                    {formatDuration(
                                         domFlight.DurationFormat,
                                         domFlight.ListSegment
                                     )}
@@ -158,7 +159,7 @@ const FlightPreviewModal: React.FC<FlightPreviewModalProps> = ({
                                 <div className="bg-white px-3 py-1 rounded-full border border-blue-200 shadow-sm text-blue-700 text-xs flex items-center">
                                     <ClockIcon className="h-3 w-3 mr-1" />
                                     <span className="font-medium">
-                                        {domesticFlightUtils.formatDuration(
+                                        {formatDuration(
                                             domFlight.DurationFormat,
                                             domFlight.ListSegment
                                         )}

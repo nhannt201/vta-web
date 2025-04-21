@@ -8,11 +8,11 @@ import {
     ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 import { XMarkIcon } from '@heroicons/react/24/solid';
-import { getAirlineName, isInternationalFlight, getAirlineLogo } from '../utils/flightUtils';
+import { isInternationalFlight, getAirlineLogo, getAirlineName, getAirportDetails, formatDuration } from '../utils/baseFlightUtils';
+import * as domesticFlightUtils from '../utils/domesticFlightUtils';
+import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
-import * as internationalFlightUtils from '../utils/internationalFlightUtils';
-import * as domesticFlightUtils from '../utils/domesticFlightUtils';
 
 interface UnifiedFlightPreviewProps {
     flight: FlightContent;
@@ -42,22 +42,6 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
 
     // Get the selected flight item depending on flightType
     const selectedFlightItem = flightType === 'outbound' ? selectedDepartFlightItem : selectedReturnFlightItem;
-
-    // Helper function to get airport details - use different utils based on flight type
-    const getAirportDetails = (airportCode: string) => {
-        if (isInter) {
-            // Use internationalFlightUtils for international flights
-            return internationalFlightUtils.getAirportDetails(airportCode, geoCodeList);
-        } else {
-            // Use original implementation for domestic flights
-            const airportInfo = geoCodeList.find(geo => geo.AirportCode === airportCode);
-            return {
-                airportName: airportInfo?.AirportName || airportCode,
-                cityName: airportInfo?.CityName || airportCode,
-                countryName: airportInfo?.CountryName || ''
-            };
-        }
-    };
 
     // Define colors based on flight type
     const colors = {
@@ -109,10 +93,9 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                 };
             }
 
-            // For international flights, use the internationalFlightUtils.formatDuration function
-            // This matches how duration is formatted in the InternationalFlightCard component
+            // For international flights, use the internationalFlightUtils
             const duration = mainFlightItem.DurationFormat || String(mainFlightItem.Duration) || '';
-            const formattedDuration = internationalFlightUtils.formatDuration(
+            const formattedDuration = formatDuration(
                 duration,
                 mainFlightItem.ListSegment
             );
@@ -126,14 +109,14 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                 endTime: mainFlightItem.EndTime || interFlight.MinEndTime || '',
                 flightNumber: mainFlightItem.FlightNumber || '',
                 airlineCode: mainFlightItem.Airline || '',
-                duration: formattedDuration, // Use the correctly formatted duration
+                duration: formattedDuration,
                 mainFlightItem
             };
         } else {
             const domFlight = flight as DomesticFlightContent;
             const duration = domFlight.DurationFormat;
             const segments = domFlight.ListSegment || [];
-            const formattedDuration = domesticFlightUtils.formatDuration(duration, segments);
+            const formattedDuration = formatDuration(duration, segments);
             return {
                 startPoint: domFlight.StartPoint || '',
                 endPoint: domFlight.EndPoint || '',
@@ -143,7 +126,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                 endTime: domFlight.EndTime || '',
                 flightNumber: domFlight.FlightNumber || '',
                 airlineCode: domFlight.Airline || '',
-                duration: formattedDuration, // Use the correctly formatted duration
+                duration: formattedDuration,
                 mainFlightItem: null
             };
         }
@@ -153,34 +136,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
     const createConnections = (flightItem: Flight) => {
         if (!flightItem.ListSegment || flightItem.ListSegment.length <= 1) return [];
 
-        const connections = [];
-        for (let i = 0; i < flightItem.ListSegment.length - 1; i++) {
-            const currentSegment = flightItem.ListSegment[i];
-            const nextSegment = flightItem.ListSegment[i + 1];
-
-            // Calculate layover time
-            const currentEnd = new Date(`${currentSegment.EndDate.split('-').reverse().join('-')}T${currentSegment.EndTime}:00`);
-            const nextStart = new Date(`${nextSegment.StartDate.split('-').reverse().join('-')}T${nextSegment.StartTime}:00`);
-
-            const layoverMinutes = (nextStart.getTime() - currentEnd.getTime()) / (1000 * 60);
-            const layoverHours = Math.floor(layoverMinutes / 60);
-            const remainingMinutes = Math.floor(layoverMinutes % 60);
-
-            const layoverDuration = layoverHours > 0
-                ? `${layoverHours}h${remainingMinutes > 0 ? remainingMinutes + 'm' : ''}`
-                : `${remainingMinutes}m`;
-
-            const airportDetails = internationalFlightUtils.getAirportDetails(currentSegment.EndPoint, geoCodeList);
-
-            connections.push({
-                airport: currentSegment.EndPoint,
-                duration: layoverDuration,
-                waitTime: layoverDuration,
-                city: airportDetails.cityName
-            });
-        }
-
-        return connections;
+        return internationalFlightUtils.createConnections(flightItem, geoCodeList);
     };
 
     // Get stop count for visualizing the flight path
@@ -196,26 +152,15 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
             return 0;
         }
 
-        // For domestic, it's just segments - 1 (keep original logic)
-        const domFlight = flight as DomesticFlightContent;
-        return domFlight.ListSegment && domFlight.ListSegment.length > 1 ? domFlight.ListSegment.length - 1 : 0;
+        // For domestic flights, use the utility function
+        return domesticFlightUtils.getStopCount(flight as DomesticFlightContent);
     };
 
     // Get aircraft info from segments - only for international flights
     const getAircraftInfo = (flightItem: Flight | null) => {
         if (!flightItem || !flightItem.ListSegment || flightItem.ListSegment.length === 0) return null;
 
-        const firstSegment = flightItem.ListSegment[0];
-        if (!firstSegment.Plane) return null;
-
-        const aircraft = listAircraft.find(a => a.IATA === firstSegment.Plane);
-        if (!aircraft) return { code: firstSegment.Plane };
-
-        return {
-            code: firstSegment.Plane,
-            manufacturer: aircraft.Manufacturer,
-            model: aircraft.Model
-        };
+        return internationalFlightUtils.getAircraftInfo(flightItem, listAircraft);
     };
 
     const flightInfo = getFlightInfo();
@@ -332,7 +277,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                         <div className="text-xl font-bold text-blue-700">{flightInfo.startTime}</div>
                         <div className="text-xs text-gray-500">{flightInfo.startDate}</div>
                         <div className="font-medium text-sm mt-1">
-                            {getAirportDetails(flightInfo.startPoint).cityName}
+                            {getAirportDetails(flightInfo.startPoint, geoCodeList).cityName}
                         </div>
                         <div className="text-xs text-gray-600">{flightInfo.startPoint}</div>
                     </div>
@@ -426,7 +371,7 @@ const UnifiedFlightPreview: React.FC<UnifiedFlightPreviewProps> = ({
                         <div className="text-xl font-bold text-blue-700">{flightInfo.endTime}</div>
                         <div className="text-xs text-gray-500">{flightInfo.endDate}</div>
                         <div className="font-medium text-sm mt-1">
-                            {getAirportDetails(flightInfo.endPoint).cityName}
+                            {getAirportDetails(flightInfo.endPoint, geoCodeList).cityName}
                         </div>
                         <div className="text-xs text-gray-600">{flightInfo.endPoint}</div>
                     </div>

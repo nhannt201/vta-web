@@ -5,6 +5,8 @@ import { InternationalFlightContent, Airline, GeoCode } from '@/types/flight';
 import FlightDetailModal from './FlightDetailModal';
 import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { getAirlineLogo, getAirlineName, getAirportDetails } from '../utils/baseFlightUtils';
+import { calculateFlightPrice } from '../utils/internationalFlightUtils';
 
 interface InternationalRoundTripCardProps {
     flight: InternationalFlightContent;
@@ -34,19 +36,19 @@ const InternationalRoundTripCard: React.FC<InternationalRoundTripCardProps> = ({
     if (!outboundFlight || !returnFlight) {
         return null; // Don't render if we don't have both flights
     }    // Get formatted price
-    const { priceFormat } = internationalFlightUtils.calculateFlightPrice(flight);
+    const { priceFormat } = calculateFlightPrice(flight);
 
     // Get airline info - use Airline from the outbound flight (primary airline)
     const airlineCode = outboundFlight.Airline || flight.PlatingCarrier;
-    const airlineName = internationalFlightUtils.getAirlineName(airlineCode, airlines);
-    const airlineLogo = internationalFlightUtils.getAirlineLogo(airlineCode, airlines);
+    const airlineName = getAirlineName(airlineCode, airlines);
+    const airlineLogo = getAirlineLogo(airlineCode, airlines);
 
     // Get total duration
     const formattedDuration = flight.TotalDurationFormat || '';
 
     // Get origin and destination details
-    const originDetails = internationalFlightUtils.getAirportDetails(origin, geoCodeList);
-    const destinationDetails = internationalFlightUtils.getAirportDetails(destination, geoCodeList);
+    const originDetails = getAirportDetails(origin, geoCodeList);
+    const destinationDetails = getAirportDetails(destination, geoCodeList);
 
     // Calculate total stops
     const outboundStops = outboundFlight.ListSegment ? outboundFlight.ListSegment.length - 1 : 0;
