@@ -4,7 +4,6 @@ import React from 'react';
 import Image from 'next/image';
 import { PaperAirplaneIcon, ClockIcon, ArrowPathIcon, TicketIcon } from '@heroicons/react/24/outline';
 import { FlightSegment, GeoCode } from '@/types/flight';
-import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
 import { getAirportDetails, getCabinInfo } from '../utils/baseFlightUtils';

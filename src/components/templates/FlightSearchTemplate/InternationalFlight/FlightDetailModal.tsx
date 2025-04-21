@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { InternationalFlightContent, Airline, GeoCode } from '@/types/flight';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';

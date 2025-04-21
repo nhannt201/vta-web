@@ -6,6 +6,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { formatAbbreviatedCurrency } from '@/utils/formatCurrency';
 import { parseFlightSearchParams, createCompactFlightQuery } from '@/utils/flightParamsUtils';
+import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { useShallow } from 'zustand/shallow';
+import FlightDatePriceHeaderSkeleton from './FlightDatePriceHeaderSkeleton';
 
 interface FlightPriceData {
     date: string | null; // in DDMMYYYY format, can be null
@@ -18,6 +21,7 @@ interface FlightDatePriceHeaderProps {
     prices: FlightPriceData[];
     isReturn?: boolean; // Đánh dấu có phải đang hiển thị cho chuyến về không
     onDateSelected?: (date: Date, isReturn: boolean) => void; // Callback when a date is selected
+    isLoadingPrices?: boolean; // Optional loading state for each day
 }
 
 // Define a specific type for the visible days array items
@@ -35,7 +39,8 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
     selectedDate,
     prices,
     isReturn = false,
-    onDateSelected
+    onDateSelected,
+    isLoadingPrices = false
 }) => {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -49,22 +54,13 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         desktop: 7
     };
 
-    // Determine if we're on mobile
-    const [isMobile, setIsMobile] = useState(false);
+    const { isMobile, flightType } = useFlightBookingStore(useShallow(state => ({
+        isMobile: state.isMobileView,
+        flightType: state.flightType
+    })));
 
-    // Check for mobile view when component mounts
-    useEffect(() => {
-        const checkMobile = () => {
-            setIsMobile(window.innerWidth < 768);
-        };
 
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-
-        return () => {
-            window.removeEventListener('resize', checkMobile);
-        };
-    }, []);
+    const isInternationalFlightFlag = flightType === 'international'
 
     // Get number of visible days based on screen size
     const getVisibleCount = useCallback(() => {
@@ -199,7 +195,6 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
             const currentDate = addDays(initialDate, i);
             const dateStr = format(currentDate, 'ddMMyyyy');
             const priceData = prices.find(p => p.date === dateStr);
-            const hasData = !!priceData;
 
             // Kiểm tra xem ngày hiện tại có khớp với ngày được chọn hay không
             const isSelected = dateParamInDDMMYYYY
@@ -213,7 +208,7 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                 price: priceData?.price || 0,
                 priceFormatted: priceData?.priceFormat || '',
                 isSelected,
-                hasData
+                hasData: true // Always set hasData to true to make all dates selectable
             });
         }
 
@@ -245,14 +240,14 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
     const canNavigateToPrevDay = (): boolean => {
         const selectedIndex = visibleDays.findIndex(day => day.isSelected);
         if (selectedIndex <= 0) return false;
-        return visibleDays[selectedIndex - 1]?.hasData || false;
+        return true; // Always allow navigation to previous day
     };
 
     // Can navigate to next day?
     const canNavigateToNextDay = (): boolean => {
         const selectedIndex = visibleDays.findIndex(day => day.isSelected);
         if (selectedIndex === -1 || selectedIndex >= visibleDays.length - 1) return false;
-        return visibleDays[selectedIndex + 1]?.hasData || false;
+        return true; // Always allow navigation to next day
     };
 
     // Add function to navigate to specific days
@@ -265,13 +260,13 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         if (direction === 'next') {
             // Move to next day if possible
             newIndex = selectedIndex + 1;
-            // Check if next day exists and has data
-            if (newIndex >= visibleDays.length || !visibleDays[newIndex].hasData) return;
+            // Check if next day exists
+            if (newIndex >= visibleDays.length) return;
         } else {
             // Move to previous day if possible
             newIndex = selectedIndex - 1;
-            // Check if previous day exists and has data
-            if (newIndex < 0 || !visibleDays[newIndex].hasData) return;
+            // Check if previous day exists
+            if (newIndex < 0) return;
         }
 
         // Select the new day
@@ -365,48 +360,84 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
             const flightParams = parseFlightSearchParams(searchParams);
             const newDateStr = format(date, 'ddMMyyyy');
 
+            // Clear time components for accurate date comparison
+            const selectedDate = new Date(date);
+            selectedDate.setHours(0, 0, 0, 0);
+
             if (isReturn) {
+                // Nếu đang chọn ngày về
                 flightParams.returnDate = newDateStr;
+
+                // Đảm bảo ngày về >= ngày đi
+                if (flightParams.departDate) {
+                    const departDate = parse(flightParams.departDate, 'ddMMyyyy', new Date());
+                    departDate.setHours(0, 0, 0, 0);
+
+                    // Nếu ngày về nhỏ hơn ngày đi, điều chỉnh ngày về bằng ngày đi
+                    if (selectedDate.getTime() < departDate.getTime()) {
+                        flightParams.returnDate = format(departDate, 'ddMMyyyy');
+                    }
+                }
             } else {
+                // Nếu đang chọn ngày đi
                 flightParams.departDate = newDateStr;
+
+                // Đảm bảo ngày đi <= ngày về
+                if (flightParams.returnDate) {
+                    const returnDate = parse(flightParams.returnDate, 'ddMMyyyy', new Date());
+                    returnDate.setHours(0, 0, 0, 0);
+
+                    // Nếu ngày đi lớn hơn ngày về, điều chỉnh ngày về bằng ngày đi
+                    if (selectedDate.getTime() > returnDate.getTime()) {
+                        flightParams.returnDate = format(selectedDate, 'ddMMyyyy');
+                    }
+                }
             }
 
             const queryString = createCompactFlightQuery(flightParams);
-            router.replace(`/ve-may-bay?${queryString}`);
+            router.push(`/ve-may-bay?${queryString}`);
         }
     };
 
+    if (isLoadingPrices) {
+        return <FlightDatePriceHeaderSkeleton />;
+    }
+
+
+
     return (
         <div className="bg-blue-50 px-4 py-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-                <button
-                    onClick={handlePreviousDay}
-                    className={`p-2 rounded-full transition-colors ${canNavigateToPrevDay()
-                        ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
-                        : 'text-gray-300 cursor-not-allowed'
-                        }`}
-                    disabled={!canNavigateToPrevDay()}
-                    aria-label="Previous day"
-                >
-                    <ChevronLeftIcon className="h-5 w-5" />
-                </button>
+            {!isInternationalFlightFlag && (
+                <div className="flex items-center justify-between mb-2">
+                    <button
+                        onClick={handlePreviousDay}
+                        className={`p-2 rounded-full transition-colors ${canNavigateToPrevDay()
+                            ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
+                            : 'text-gray-300 cursor-not-allowed'
+                            }`}
+                        disabled={!canNavigateToPrevDay()}
+                        aria-label="Previous day"
+                    >
+                        <ChevronLeftIcon className="h-5 w-5" />
+                    </button>
 
-                <h3 className="text-sm font-medium text-blue-800">
-                    {isReturn ? 'Giá vé chuyến về' : 'Giá vé chuyến đi'}
-                </h3>
+                    <h3 className="text-sm font-medium text-blue-800">
+                        {isReturn ? 'Giá vé chuyến về' : 'Giá vé chuyến đi'}
+                    </h3>
 
-                <button
-                    onClick={handleNextDay}
-                    className={`p-2 rounded-full transition-colors ${canNavigateToNextDay()
-                        ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
-                        : 'text-gray-300 cursor-not-allowed'
-                        }`}
-                    disabled={!canNavigateToNextDay()}
-                    aria-label="Next day"
-                >
-                    <ChevronRightIcon className="h-5 w-5" />
-                </button>
-            </div>
+                    <button
+                        onClick={handleNextDay}
+                        className={`p-2 rounded-full transition-colors ${canNavigateToNextDay()
+                            ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
+                            : 'text-gray-300 cursor-not-allowed'
+                            }`}
+                        disabled={!canNavigateToNextDay()}
+                        aria-label="Next day"
+                    >
+                        <ChevronRightIcon className="h-5 w-5" />
+                    </button>
+                </div>
+            )}
 
             <div>
                 <div
@@ -427,23 +458,20 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
                                 ${isMobile ? 'flex-shrink-0 w-[calc(33.333%-0.5rem)]' : ''}
                                 ${day.isSelected
                                     ? 'bg-blue-600 text-white'
-                                    : day.hasData
-                                        ? 'bg-white hover:bg-blue-100'
-                                        : 'bg-gray-100 text-gray-500 cursor-not-allowed'
+                                    : 'bg-white hover:bg-blue-100'
                                 }
                             `}
-                            disabled={!day.hasData}
                         >
                             <span className="text-xs font-medium capitalize">{day.dayOfWeek}</span>
                             <span className={`text-sm ${day.isSelected ? 'font-semibold' : 'font-medium'}`}>
                                 {getDateLabel(day.date)}
                             </span>
-                            {day.hasData ? (
+                            {isInternationalFlightFlag ? <div /> : (
                                 <span className={`text-xs ${day.isSelected ? 'text-blue-200' : 'text-blue-600'}`}>
-                                    {formatPriceForDisplay(day.price, day.priceFormatted)}
+                                    {day.price > 0
+                                        ? formatPriceForDisplay(day.price, day.priceFormatted)
+                                        : '---'}
                                 </span>
-                            ) : (
-                                <span className="text-xs text-gray-400">--</span>
                             )}
                         </button>
                     ))}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
 
@@ -24,11 +24,13 @@ interface DatePrice {
 interface FlightListProps {
     flights: Array<DomesticFlightContent | InternationalFlightContent>;
     datePrices?: DatePrice[];
+    isLoadingPrices?: boolean;
 }
 
 const FlightList: React.FC<FlightListProps> = ({
     flights,
     datePrices = [],
+    isLoadingPrices = false,
 }) => {
     // Get URL search params for filtering
     const searchParamsObj = useSearchParams();
@@ -184,13 +186,13 @@ const FlightList: React.FC<FlightListProps> = ({
 
 
             {/* Flight date price header */}
-            <Suspense fallback={<div className="h-24 bg-gray-100 rounded-xl animate-pulse"></div>}>
-                <FlightDatePriceHeader
-                    selectedDate={currentDate}
-                    prices={filteredDatePrices}
-                    isReturn={hasReturnDate && activeTab === 1 || false}
-                />
-            </Suspense>            {/* For international round-trip flights, we show paired flights directly */}
+            <FlightDatePriceHeader
+                selectedDate={currentDate}
+                prices={filteredDatePrices}
+                isReturn={hasReturnDate && activeTab === 1 || false}
+                isLoadingPrices={isLoadingPrices}
+            />
+            {/* For international round-trip flights, we show paired flights directly */}
             {hasReturnDate && flightType === 'international' ? (
                 // International round-trip flights - use special display mode
                 <div className="space-y-6">

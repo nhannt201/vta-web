@@ -65,6 +65,10 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
         enabled: !!initialSearchParams.origin && !!initialSearchParams.destination // Only enable query when we have both origin and destination
     });
 
+    // Xác định loại chuyến bay từ API
+    const flightType = flightData?.FlightType || 'domestic';
+    const isInter = flightType === 'international';
+
     const {
         data: datePrices,
         isLoading: isLoadingPrices,
@@ -73,10 +77,9 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
         destination: initialSearchParams.destination,
         departDate: initialSearchParams.departDate,
         returnDate: initialSearchParams.returnDate,
+        enabled: !isLoadingFlights && flightData && !isInter
     });
 
-    // Xác định loại chuyến bay từ API
-    const flightType = flightData?.FlightType || 'domestic';
 
     // Tách riêng dữ liệu nội địa và quốc tế
     const domesticFlights = useMemo(() => {
@@ -89,12 +92,12 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
 
     // Lấy dữ liệu chuyến bay dựa trên loại
     const currentFlights = useMemo(() => {
-        if (flightType === 'international') {
+        if (isInter) {
             return internationalFlights;
         } else {
             return domesticFlights;
         }
-    }, [flightType, domesticFlights, internationalFlights]);
+    }, [isInter, domesticFlights, internationalFlights]);
 
     // Get filter state from the filter store
     const {
@@ -173,8 +176,6 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
         resetFilters();
     }, [initialSearchParams, resetFilters]);
 
-    // Calculate if we're still loading data
-    const isLoading = isLoadingFlights || isLoadingPrices;
 
     return (
         <div className="min-h-screen">
@@ -192,7 +193,7 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
                     {/* Filter sidebar - hidden on mobile */}
                     {!isMobileView && (
                         <div className="lg:w-1/4 mb-6 lg:mb-0">
-                            {isLoading ? (
+                            {isLoadingFlights ? (
                                 <FlightFilterPanelSkeleton />
                             ) : (
                                 <FlightFilterPanel
@@ -211,20 +212,19 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
                                     searchTerm={appliedSearchTerm}
                                     activeFilterCount={activeFilterCount}
                                     itemNoun="chuyến bay"
-                                    isLoading={isLoading}
+                                    isLoading={isLoadingFlights}
                                 />
                             </div>
                         </div>
 
-                        {isLoading ? (
+                        {isLoadingFlights ? (
                             <FlightListSkeleton />
                         ) : filteredFlights.length > 0 ? (
-                            <Suspense fallback={<FlightListSkeleton />}>
-                                <FlightList
-                                    flights={filteredFlights}
-                                    datePrices={datePrices || []}
-                                />
-                            </Suspense>
+                            <FlightList
+                                flights={filteredFlights}
+                                datePrices={datePrices || []}
+                                isLoadingPrices={isLoadingPrices}
+                            />
                         ) : (
                             <EmptyFlightResults onClick={resetFilters} />
                         )}

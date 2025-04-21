@@ -134,7 +134,7 @@ const SearchFlight: React.FC<SearchFlightProps> = ({
         const queryString = createCompactFlightQuery(flightParams);
 
         // Navigate to flight search results with compact query parameters
-        router.replace(`/ve-may-bay?${queryString}`);
+        router.push(`/ve-may-bay?${queryString}`);
     };
 
     // Find airport from code and convert to Airport type

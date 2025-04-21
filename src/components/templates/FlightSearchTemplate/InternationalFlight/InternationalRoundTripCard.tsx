@@ -3,7 +3,6 @@ import Image from 'next/image';
 import { PaperAirplaneIcon, ClockIcon, GlobeAsiaAustraliaIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { InternationalFlightContent, Airline, GeoCode } from '@/types/flight';
 import FlightDetailModal from './FlightDetailModal';
-import * as internationalFlightUtils from '../utils/internationalFlightUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { getAirlineLogo, getAirlineName, getAirportDetails } from '../utils/baseFlightUtils';
 import { calculateFlightPrice } from '../utils/internationalFlightUtils';
@@ -74,7 +73,7 @@ const InternationalRoundTripCard: React.FC<InternationalRoundTripCardProps> = ({
             <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200 hover:shadow-lg transition-shadow duration-300 relative">
                 {/* Round-trip Badge */}
                 <div className="absolute top-0 left-0">
-                    <div className="px-3 py-1 bg-purple-600 text-white text-xs font-medium rounded-br-lg flex items-center">
+                    <div className="px-3 py-1 bg-purple-600 text-white text-xs font-medium rounded-br-lg rounded-tl-lg flex items-center">
                         <GlobeAsiaAustraliaIcon className="h-3 w-3 mr-1" />
                         Khứ hồi quốc tế
                     </div>

@@ -25,6 +25,7 @@ export interface FlightPricesParams {
   destination: string;
   departDate: Date;
   returnDate?: Date;
+  enabled?: boolean;
 }
 
 /**
@@ -68,8 +69,10 @@ export const useFlightPrices = ({
   origin,
   destination,
   departDate,
-  returnDate
+  returnDate,
+  enabled = false
 }: FlightPricesParams) => {
+
   return useQuery({
     queryKey: ['flightPrices', origin, destination, departDate?.toISOString(), 
                returnDate ? returnDate.toISOString() : null],
@@ -79,6 +82,7 @@ export const useFlightPrices = ({
       departDate,
       returnDate
     ),
+    enabled,
     staleTime: 10 * 60 * 1000, // Cache 10 phút
     refetchOnWindowFocus: false,
   });
