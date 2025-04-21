@@ -97,20 +97,20 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
         } else {
             return domesticFlights;
         }
-    }, [isInter, domesticFlights, internationalFlights]);
-
-    // Get filter state from the filter store
+    }, [isInter, domesticFlights, internationalFlights]);    // Get filter state from the filter store
     const {
         filters,
         activeFilterCount,
         appliedSearchTerm,
         resetFilters,
+        isFilteringLoading,
     } = useFlightFilterStore(useShallow(state => ({
         filters: state.filters,
         maxPrice: state.maxPrice,
         activeFilterCount: state.activeFilterCount,
         appliedSearchTerm: state.appliedSearchTerm,
         resetFilters: state.resetFilters,
+        isFilteringLoading: state.isFilteringLoading,
     })));
 
     // Fix for Maximum update depth exceeded error
@@ -215,9 +215,7 @@ const FlightSearchTemplate: React.FC<{ initialSearchParams: FlightSearchParams }
                                     isLoading={isLoadingFlights}
                                 />
                             </div>
-                        </div>
-
-                        {isLoadingFlights ? (
+                        </div>                        {isLoadingFlights || isFilteringLoading ? (
                             <FlightListSkeleton />
                         ) : filteredFlights.length > 0 ? (
                             <FlightList

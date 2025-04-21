@@ -17,6 +17,7 @@ interface FlightFilterState {
   maxPrice: number;
   appliedSearchTerm: string;
   activeFilterCount: number;
+  isFilteringLoading: boolean; // Add loading state for filtering process
   
   // Filtered data
   filteredDomesticFlights: DomesticFlightContent[];
@@ -26,9 +27,7 @@ interface FlightFilterState {
   
   // Để tương thích ngược với code cũ
   filteredFlights: FlightContent[];
-  originalFlights: FlightContent[];
-  
-  // Actions
+  originalFlights: FlightContent[];  // Actions
   setFilters: (filters: FlightFilterValues) => void;
   updateAirlineFilters: (airlines: string[]) => void;
   updatePriceRange: (range: [number, number]) => void;
@@ -40,10 +39,9 @@ interface FlightFilterState {
   setAppliedSearchTerm: (term: string) => void;
   setPriceRange: (min: number, max: number) => void;
   calculateActiveFilterCount: () => void;
-  
-  // Data operations
   setFlights: (flights: FlightContent[]) => void;
   applyFilters: () => void;
+  setFilteringLoading: (isLoading: boolean) => void;
 }
 
 export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
@@ -60,6 +58,7 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
   maxPrice: 5000000,
   appliedSearchTerm: '',
   activeFilterCount: 0,
+  isFilteringLoading: false,
   
   // Initialize both types of flight data
   filteredDomesticFlights: [],
@@ -155,14 +154,23 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       filteredFlights: allFilteredFlights  // Cho tương thích ngược
     });
   },
+    // Set loading state
+  setFilteringLoading: (isLoading) => {
+    set({ isFilteringLoading: isLoading });
+  },
   
   // Actions
   setFilters: (filters) => {
     set({ filters });
     get().calculateActiveFilterCount();
-    get().applyFilters();
+    get().setFilteringLoading(true);
+    // Add a small delay to allow the loading state to render
+    setTimeout(() => {
+      get().applyFilters();
+      get().setFilteringLoading(false);
+    }, 200);
   },
-    updateAirlineFilters: (airlines) => {
+  updateAirlineFilters: (airlines) => {
     set((state) => ({
       filters: {
         ...state.filters,
@@ -170,7 +178,11 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       }
     }));
     get().calculateActiveFilterCount();
-    get().applyFilters();
+    get().setFilteringLoading(true);
+    setTimeout(() => {
+      get().applyFilters();
+      get().setFilteringLoading(false);
+    }, 200);
   },
   
   updatePriceRange: (range) => {
@@ -181,7 +193,11 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       }
     }));
     get().calculateActiveFilterCount();
-    get().applyFilters();
+    get().setFilteringLoading(true);
+    setTimeout(() => {
+      get().applyFilters();
+      get().setFilteringLoading(false);
+    }, 200);
   },
   
   updateDepartureTimeFilters: (times) => {
@@ -192,7 +208,11 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       }
     }));
     get().calculateActiveFilterCount();
-    get().applyFilters();
+    get().setFilteringLoading(true);
+    setTimeout(() => {
+      get().applyFilters();
+      get().setFilteringLoading(false);
+    }, 200);
   },
   
   updateArrivalTimeFilters: (times) => {
@@ -203,7 +223,11 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       }
     }));
     get().calculateActiveFilterCount();
-    get().applyFilters();
+    get().setFilteringLoading(true);
+    setTimeout(() => {
+      get().applyFilters();
+      get().setFilteringLoading(false);
+    }, 200);
   },
   
   updateDurationFilter: (duration) => {
@@ -214,7 +238,11 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       }
     }));
     get().calculateActiveFilterCount();
-    get().applyFilters();
+    get().setFilteringLoading(true);
+    setTimeout(() => {
+      get().applyFilters();
+      get().setFilteringLoading(false);
+    }, 200);
   },
   
   updateStopsFilter: (stops) => {
@@ -225,9 +253,13 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       }
     }));
     get().calculateActiveFilterCount();
-    get().applyFilters();
+    get().setFilteringLoading(true);
+    setTimeout(() => {
+      get().applyFilters();
+      get().setFilteringLoading(false);
+    }, 200);
   },
-    resetFilters: () => {
+  resetFilters: () => {
     const { minPrice, maxPrice } = get();
     set({
       filters: {
@@ -241,7 +273,11 @@ export const useFlightFilterStore = create<FlightFilterState>((set, get) => ({
       appliedSearchTerm: ''
     });
     get().calculateActiveFilterCount();
-    get().applyFilters();
+    get().setFilteringLoading(true);
+    setTimeout(() => {
+      get().applyFilters();
+      get().setFilteringLoading(false);
+    }, 200);
   },
   
   setAppliedSearchTerm: (term) => {
