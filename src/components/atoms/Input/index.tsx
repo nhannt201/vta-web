@@ -5,11 +5,12 @@ interface InputProps {
   name: string;
   type?: string;
   placeholder?: string;
-  value?: string;
+  value?: string | number;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   className?: string;
   required?: boolean;
   error?: string;
+  label?: string;
 }
 
 const Input = ({
@@ -22,6 +23,7 @@ const Input = ({
   className = '',
   required = false,
   error,
+  label,
 }: InputProps) => {
   const baseStyle =
     'w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition';
@@ -29,6 +31,12 @@ const Input = ({
 
   return (
     <div className="w-full">
+      {label && (
+        <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
+          {label}
+          {required && <span className="text-red-500 ml-1">*</span>}
+        </label>
+      )}
       <input
         id={id}
         name={name}

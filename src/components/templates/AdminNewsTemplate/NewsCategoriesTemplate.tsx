@@ -1,11 +1,11 @@
 'use client';
 import React, { useState, useEffect, useMemo } from 'react';
 import { newsItems } from '@/data/mock/news';
-import AdminCard from '@/components/molecules/AdminCard';
+import AdminListTemplate from '@/components/templates/AdminListTemplate';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import CategoryForm from '@/components/molecules/CategoryForm';
 import Button from '@/components/atoms/Button';
-import { PlusIcon, PencilIcon, TrashIcon, Cog6ToothIcon, ArrowUpIcon, ArrowDownIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, PencilIcon, TrashIcon, Cog6ToothIcon, ArrowUpIcon, ArrowDownIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 interface CategoryWithOrder {
     name: string;
@@ -97,21 +97,33 @@ const NewsCategoriesTemplate: React.FC = () => {
         if (index <= 0) return;
 
         const newCategories = [...categories];
-        const temp = newCategories[index];
-        newCategories[index] = { ...newCategories[index - 1], order: temp.order };
-        newCategories[index - 1] = { ...temp, order: newCategories[index - 1].order };
+        // Swap the items
+        [newCategories[index], newCategories[index - 1]] = [newCategories[index - 1], newCategories[index]];
+
+        // Update the order properties
+        newCategories[index].order = index;
+        newCategories[index - 1].order = index - 1;
 
         setCategories(newCategories);
     };
 
     // Handle move category down
     const handleMoveDown = (index: number) => {
-        if (index >= categories.length - 1) return;
+        if (index >= sortedCategories.length - 1) return;
 
         const newCategories = [...categories];
-        const temp = newCategories[index];
-        newCategories[index] = { ...newCategories[index + 1], order: temp.order };
-        newCategories[index + 1] = { ...temp, order: newCategories[index + 1].order };
+        // We need to find the actual indices in the unsorted array
+        const sortedIndex = sortedCategories.findIndex(cat => cat.name === newCategories[index].name);
+        const nextSortedIndex = sortedIndex + 1;
+
+        // Get the category to swap with
+        const nextCategory = sortedCategories[nextSortedIndex];
+        const nextCategoryIndex = newCategories.findIndex(cat => cat.name === nextCategory.name);
+
+        // Swap the order values
+        const tempOrder = newCategories[index].order;
+        newCategories[index].order = newCategories[nextCategoryIndex].order;
+        newCategories[nextCategoryIndex].order = tempOrder;
 
         setCategories(newCategories);
     };
@@ -128,147 +140,159 @@ const NewsCategoriesTemplate: React.FC = () => {
         return [...categories].sort((a, b) => a.order - b.order);
     }, [categories]);
 
-    return (
-        <div className="space-y-6">
-            <div className="flex justify-between items-center">
-                <h1 className="text-2xl font-bold text-gray-800">Quản lý danh mục tin tức</h1>                <div className="flex space-x-3">
-                    {isOrderEditMode ? (
-                        <>
-                            <Button
-                                variant="primary"
-                                onClick={handleSaveOrder}
-                                className="bg-green-600 hover:bg-green-700"
-                            >
-                                <div className="flex items-center">
-                                    <PlusIcon className="h-5 w-5 mr-2" />
-                                    <span>Lưu thứ tự</span>
-                                </div>
-                            </Button>
-                            <Button
-                                variant="outline"
-                                onClick={() => setIsOrderEditMode(false)}
-                            >
-                                <div className="flex items-center">
-                                    <PlusIcon className="h-5 w-5 mr-2" />
-                                    <span>Hủy</span>
-                                </div>
-                            </Button>
-                        </>
-                    ) : (
-                        <>
-                            <Button
-                                variant="primary"
-                                onClick={() => setIsAddModalOpen(true)}
-                            >
-                                <div className="flex items-center">
-                                    <PlusIcon className="h-5 w-5 mr-2" />
-                                    <span>Thêm danh mục</span>
-                                </div>
-                            </Button>
-                            <Button
-                                variant="outline"
-                                onClick={() => setIsOrderEditMode(true)}
-                            >
-                                <div className="flex items-center">
-                                    <Cog6ToothIcon className="h-5 w-5 mr-2" />
-                                    <span>Sắp xếp thứ tự</span>
-                                </div>
-                            </Button>
-                        </>
-                    )}
-                </div>
-            </div>
+    // Get the columns configuration for the table
+    const getColumns = () => {
+        if (isOrderEditMode) {
+            return [
+                {
+                    key: "order",
+                    header: "Thứ tự",
+                    renderCell: (category: CategoryWithOrder, index?: number) => (
+                        <div className="text-sm text-gray-500">{(index !== undefined ? index : 0) + 1}</div>
+                    )
+                },
+                {
+                    key: "name",
+                    header: "Tên danh mục",
+                    renderCell: (category: CategoryWithOrder) => (
+                        <span className="text-gray-900">{category.name}</span>
+                    )
+                },
+                {
+                    key: "count",
+                    header: "Số bài viết",
+                    renderCell: (category: CategoryWithOrder) => (
+                        <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                            {category.count}
+                        </span>
+                    )
+                },
+                {
+                    key: "actions",
+                    header: "Thao tác",
+                    renderCell: (category: CategoryWithOrder, index?: number) => {
+                        // Handle undefined index
+                        const categoryIndex = index !== undefined ? index : 0;
+                        return (
+                            <div className="flex justify-end space-x-2">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => handleMoveUp(categoryIndex)}
+                                    disabled={categoryIndex === 0}
+                                    className={`p-1 rounded-full ${categoryIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                >
+                                    <ArrowUpIcon className="h-5 w-5" />
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => handleMoveDown(categoryIndex)}
+                                    disabled={categoryIndex === sortedCategories.length - 1}
+                                    className={`p-1 rounded-full ${categoryIndex === sortedCategories.length - 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                >
+                                    <ArrowDownIcon className="h-5 w-5" />
+                                </Button>
+                            </div>
+                        );
+                    }
+                }
+            ];
+        }
 
-            {/* Categories list */}
-            <AdminCard
-                title="Danh sách danh mục"
-                description="Quản lý danh mục tin tức và thứ tự hiển thị"
-                noPadding
-            >
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Thứ tự
-                                </th>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Tên danh mục
-                                </th>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Số bài viết
-                                </th>
-                                <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Thao tác
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
-                            {sortedCategories.length > 0 ? (
-                                sortedCategories.map((category: CategoryWithOrder, index: number) => (
-                                    <tr key={category.name} className="hover:bg-gray-50">
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {index + 1}
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className="text-gray-900">{category.name}</span>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                                                {category.count}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">                                            {isOrderEditMode ? (
-                                            <div className="flex justify-end space-x-2">
-                                                <Button
-                                                    variant="outline"
-                                                    onClick={() => handleMoveUp(index)}
-                                                    disabled={index === 0}
-                                                    className={`p-1 rounded-full ${index === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                                >
-                                                    <ArrowUpIcon className="h-5 w-5" />
-                                                </Button>
-                                                <Button
-                                                    variant="outline"
-                                                    onClick={() => handleMoveDown(index)}
-                                                    disabled={index === sortedCategories.length - 1}
-                                                    className={`p-1 rounded-full ${index === sortedCategories.length - 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                                >
-                                                    <ArrowDownIcon className="h-5 w-5" />
-                                                </Button>
-                                            </div>
-                                        ) : (
-                                            <div className="flex justify-end space-x-2">
-                                                <Button
-                                                    variant="outline"
-                                                    onClick={() => handleEditCategory(category)}
-                                                    className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
-                                                >
-                                                    <PencilIcon className="h-5 w-5" />
-                                                </Button>
-                                                <Button
-                                                    variant="outline"
-                                                    onClick={() => handleDeleteCategory(category.name)}
-                                                    className="p-1 rounded-full text-red-600 hover:bg-red-50"
-                                                >
-                                                    <TrashIcon className="h-5 w-5" />
-                                                </Button>
-                                            </div>
-                                        )}
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={4} className="px-6 py-4 text-center text-sm text-gray-500">
-                                        Không có danh mục nào được tìm thấy
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </AdminCard>
+        return [
+            {
+                key: "order",
+                header: "Thứ tự",
+                renderCell: (_: CategoryWithOrder, index?: number) => (
+                    <div className="text-sm text-gray-500">{(index !== undefined ? index : 0) + 1}</div>
+                )
+            },
+            {
+                key: "name",
+                header: "Tên danh mục",
+                renderCell: (category: CategoryWithOrder) => (
+                    <span className="text-gray-900">{category.name}</span>
+                )
+            },
+            {
+                key: "count",
+                header: "Số bài viết",
+                renderCell: (category: CategoryWithOrder) => (
+                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                        {category.count}
+                    </span>
+                )
+            },
+            {
+                key: "actions",
+                header: "Thao tác",
+                renderCell: (category: CategoryWithOrder) => (
+                    <div className="flex justify-end space-x-2">
+                        <Button
+                            variant="outline"
+                            onClick={() => handleEditCategory(category)}
+                            className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
+                        >
+                            <PencilIcon className="h-5 w-5" />
+                        </Button>
+                        <Button
+                            variant="outline"
+                            onClick={() => handleDeleteCategory(category.name)}
+                            className="p-1 rounded-full text-red-600 hover:bg-red-50"
+                        >
+                            <TrashIcon className="h-5 w-5" />
+                        </Button>
+                    </div>
+                )
+            }
+        ];
+    };
+
+    return (
+        <>
+            <AdminListTemplate
+                title="Quản lý danh mục tin tức"
+                headerActions={
+                    isOrderEditMode ? [
+                        {
+                            label: "Lưu thứ tự",
+                            icon: <CheckIcon className="h-5 w-5" />,
+                            variant: "primary",
+                            onClick: handleSaveOrder,
+                        },
+                        {
+                            label: "Hủy",
+                            icon: <XMarkIcon className="h-5 w-5" />,
+                            variant: "outline",
+                            onClick: () => setIsOrderEditMode(false),
+                        }
+                    ] : [
+                        {
+                            label: "Thêm danh mục",
+                            icon: <PlusIcon className="h-5 w-5" />,
+                            variant: "primary",
+                            onClick: () => setIsAddModalOpen(true),
+                        },
+                        {
+                            label: "Sắp xếp thứ tự",
+                            icon: <Cog6ToothIcon className="h-5 w-5" />,
+                            variant: "outline",
+                            onClick: () => setIsOrderEditMode(true),
+                        }
+                    ]
+                }
+                filterOptions={[
+                    {
+                        id: "search",
+                        name: "search",
+                        label: "Tìm kiếm",
+                        type: "search",
+                        placeholder: "Tìm kiếm theo tên danh mục..."
+                    }
+                ]}
+                columns={getColumns()}
+                data={sortedCategories}
+                emptyMessage="Không có danh mục nào được tìm thấy"
+            />
 
             {/* Add Category Modal */}
             <CenterModal
@@ -304,7 +328,7 @@ const NewsCategoriesTemplate: React.FC = () => {
                     />
                 )}
             </CenterModal>
-        </div>
+        </>
     );
 };
 

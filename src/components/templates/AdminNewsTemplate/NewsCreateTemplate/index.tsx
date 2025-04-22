@@ -2,13 +2,14 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import NewsMetadataForm from './NewsMetadataForm';
-import TipTapEditor from './TipTapEditor';
-import { CheckIcon, EyeIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
+import TipTapEditor from '@/components/molecules/TipTapEditor';
+import AdminPageHeader from '@/components/molecules/AdminPageHeader';
+import { PencilSquareIcon, EyeIcon, CheckIcon } from '@heroicons/react/24/outline';
 import useAdminStore from '@/store/useAdminStore';
 import AdminCard from '@/components/molecules/AdminCard';
 import Button from '@/components/atoms/Button';
 
-const AdminNewsCreateTemplate: React.FC = () => {
+const NewsCreateTemplate: React.FC = () => {
     const router = useRouter();
     const { isAuthenticated } = useAdminStore();
     const [isSaving, setIsSaving] = useState(false);
@@ -122,58 +123,31 @@ const AdminNewsCreateTemplate: React.FC = () => {
     return (
         <div className="space-y-6">
             {/* Header section */}
-            <div className="flex justify-between items-center">
-                <h1 className="text-2xl font-bold text-gray-800">
-                    Tạo bài viết mới
-                </h1>
-
-                <div className="flex items-center space-x-3">
-                    <Button
-                        variant="outline"
-                        size="md"
-                        onClick={() => {
+            <AdminPageHeader
+                title="Tạo bài viết mới"
+                actionButtons={[
+                    {
+                        label: previewMode ? "Chỉnh sửa" : "Xem trước",
+                        icon: previewMode ? <PencilSquareIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />,
+                        variant: "outline",
+                        onClick: () => {
                             setPreviewMode(!previewMode);
                             setEditorKey(prev => prev + 1);
-                        }}
-                        className="bg-white"
-                    >
-                        {previewMode ? (
-                            <>
-                                <PencilSquareIcon className="h-4 w-4 mr-1" />
-                                Chỉnh sửa
-                            </>
-                        ) : (
-                            <>
-                                <EyeIcon className="h-4 w-4 mr-1" />
-                                Xem trước
-                            </>
-                        )}
-                    </Button>
-
-                    <Button
-                        variant="outline"
-                        size="md"
-                        onClick={() => handleSave('draft')}
-                        disabled={isSaving}
-                        isLoading={isSaving && newsData.status === 'draft'}
-                        loadingText="Đang lưu..."
-                    >
-                        Lưu nháp
-                    </Button>
-
-                    <Button
-                        variant="primary"
-                        size="md"
-                        onClick={() => handleSave('publish')}
-                        disabled={isSaving}
-                        isLoading={isSaving && newsData.status === 'publish'}
-                        loadingText="Đang xuất bản..."
-                    >
-                        <CheckIcon className="h-4 w-4 mr-1" />
-                        Xuất bản
-                    </Button>
-                </div>
-            </div>
+                        }
+                    },
+                    {
+                        label: "Lưu nháp",
+                        variant: "outline",
+                        onClick: () => handleSave('draft'),
+                    },
+                    {
+                        label: "Xuất bản",
+                        icon: <CheckIcon className="h-4 w-4" />,
+                        variant: "primary",
+                        onClick: () => handleSave('publish'),
+                    }
+                ]}
+            />
 
             {/* Main content area with editor and metadata */}
             <div className="flex gap-6">
@@ -205,4 +179,4 @@ const AdminNewsCreateTemplate: React.FC = () => {
     );
 };
 
-export default AdminNewsCreateTemplate;
+export default NewsCreateTemplate;

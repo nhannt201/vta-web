@@ -1,52 +1,59 @@
 'use client';
 import React, { useState, useEffect, useMemo } from 'react';
 import { newsItems } from '@/data/mock/news';
-import AdminCard from '@/components/molecules/AdminCard';
+import AdminListTemplate from '@/components/templates/AdminListTemplate';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import CategoryForm from '@/components/molecules/CategoryForm';
 import Button from '@/components/atoms/Button';
 import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 
-interface TagWithCount {
+interface Tag {
     name: string;
     count: number;
 }
 
 const NewsTagsTemplate: React.FC = () => {
     // State for tags
-    const [tags, setTags] = useState<TagWithCount[]>([]);
+    const [tags, setTags] = useState<Tag[]>([]);
 
     // Modal states
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [currentTag, setCurrentTag] = useState<TagWithCount | null>(null);
+    const [currentTag, setCurrentTag] = useState<Tag | null>(null);
 
-    // Get all unique tags across all news items
+    // Initialize tags from news items
     useEffect(() => {
-        const allTags: TagWithCount[] = [];
+        // Extract all tags from news items and count them
+        const tagCounts: Record<string, number> = {};
+
         newsItems.forEach(item => {
-            if (item.tags && Array.isArray(item.tags)) {
-                item.tags.forEach(tag => {
-                    const existingTag = allTags.find(t => t.name === tag);
-                    if (!existingTag) {
-                        allTags.push({
-                            name: tag,
-                            count: getTagCount(tag)
-                        });
+            if (item.tags) {
+                // Fix the type issue by properly checking the type of tags
+                const itemTags: string[] = typeof item.tags === 'string'
+                    ? (item.tags as string).split(',').map(tag => tag.trim())
+                    : Array.isArray(item.tags)
+                        ? item.tags.map(tag => tag.toString())
+                        : [];
+
+                itemTags.forEach(tag => {
+                    if (tag) {
+                        tagCounts[tag] = (tagCounts[tag] || 0) + 1;
                     }
                 });
             }
         });
-        setTags(allTags.sort((a, b) => a.name.localeCompare(b.name)));
+
+        // Convert to array of Tag objects
+        const tagArray: Tag[] = Object.entries(tagCounts).map(([name, count]) => ({
+            name,
+            count
+        })).sort((a, b) => a.name.localeCompare(b.name));
+
+        setTags(tagArray);
     }, []);
 
-    // Count articles using each tag
-    const getTagCount = (tagName: string): number => {
-        return newsItems.filter(item => item.tags && item.tags.includes(tagName)).length;
-    };
-
     // Open edit modal
-    const handleEditTag = (tag: TagWithCount) => {
+    const handleEditTag = (tag: Tag) => {
         setCurrentTag(tag);
         setIsEditModalOpen(true);
     };
@@ -69,7 +76,7 @@ const NewsTagsTemplate: React.FC = () => {
         }
 
         // In a real app, you would call an API to add the tag
-        const newTag: TagWithCount = {
+        const newTag: Tag = {
             name: data.name,
             count: 0
         };
@@ -97,85 +104,81 @@ const NewsTagsTemplate: React.FC = () => {
         alert(`Thẻ đã được cập nhật thành "${data.name}"`);
     };
 
-    return (
-        <div className="space-y-6">
-            <div className="flex justify-between items-center">
-                <h1 className="text-2xl font-bold text-gray-800">Quản lý thẻ tin tức</h1>                <div>
+    // Column configuration
+    const columns = [
+        {
+            key: "name",
+            header: "Tên thẻ",
+            renderCell: (tag: Tag) => (
+                <span className="text-gray-900">{tag.name}</span>
+            )
+        },
+        {
+            key: "count",
+            header: "Số bài viết",
+            renderCell: (tag: Tag) => (
+                <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                    {tag.count}
+                </span>
+            )
+        },
+        {
+            key: "actions",
+            header: "Thao tác",
+            renderCell: (tag: Tag) => (
+                <div className="flex justify-end space-x-2">
                     <Button
-                        variant="primary"
-                        onClick={() => setIsAddModalOpen(true)}
+                        variant="outline"
+                        onClick={() => handleEditTag(tag)}
+                        className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
                     >
-                        <div className="flex items-center">
-                            <PlusIcon className="h-5 w-5 mr-2" />
-                            <span>Thêm thẻ mới</span>
-                        </div>
+                        <PencilIcon className="h-5 w-5" />
+                    </Button>
+                    <Button
+                        variant="outline"
+                        onClick={() => handleDeleteTag(tag.name)}
+                        className="p-1 rounded-full text-red-600 hover:bg-red-50"
+                    >
+                        <TrashIcon className="h-5 w-5" />
                     </Button>
                 </div>
-            </div>
+            )
+        }
+    ];
 
-            {/* Tags list */}
-            <AdminCard
-                title="Danh sách thẻ"
-                description="Quản lý thẻ tin tức được sử dụng trong bài viết"
-                noPadding
-            >
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Tên thẻ
-                                </th>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Số bài viết
-                                </th>
-                                <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Thao tác
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
-                            {tags.length > 0 ? (
-                                tags.map((tag: TagWithCount) => (
-                                    <tr key={tag.name} className="hover:bg-gray-50">
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className="text-gray-900">{tag.name}</span>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                                                {tag.count}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">                                            <div className="flex justify-end space-x-2">
-                                            <Button
-                                                variant="outline"
-                                                onClick={() => handleEditTag(tag)}
-                                                className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
-                                            >
-                                                <PencilIcon className="h-5 w-5" />
-                                            </Button>
-                                            <Button
-                                                variant="outline"
-                                                onClick={() => handleDeleteTag(tag.name)}
-                                                className="p-1 rounded-full text-red-600 hover:bg-red-50"
-                                            >
-                                                <TrashIcon className="h-5 w-5" />
-                                            </Button>
-                                        </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={3} className="px-6 py-4 text-center text-sm text-gray-500">
-                                        Không có thẻ nào được tìm thấy
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </AdminCard>
+    return (
+        <>
+            <AdminListTemplate
+                title="Quản lý thẻ tin tức"
+                headerActions={[
+                    {
+                        label: "Thêm thẻ mới",
+                        icon: <PlusIcon className="h-5 w-5" />,
+                        variant: "primary",
+                        onClick: () => setIsAddModalOpen(true),
+                    }
+                ]}
+                filterOptions={[
+                    {
+                        id: "search",
+                        name: "search",
+                        label: "Tìm kiếm",
+                        type: "search",
+                        placeholder: "Tìm kiếm theo tên thẻ..."
+                    }
+                ]}
+                sortOptions={[
+                    { value: 'name-asc', label: 'Tên (A-Z)' },
+                    { value: 'name-desc', label: 'Tên (Z-A)' },
+                    { value: 'count-desc', label: 'Số bài viết (cao-thấp)' },
+                    { value: 'count-asc', label: 'Số bài viết (thấp-cao)' }
+                ]}
+                defaultSortOption="name-asc"
+                columns={columns}
+                data={tags}
+                emptyMessage="Không có thẻ nào được tìm thấy"
+                idField="name"
+            />
 
             {/* Add Tag Modal */}
             <CenterModal
@@ -187,6 +190,7 @@ const NewsTagsTemplate: React.FC = () => {
                 <CategoryForm
                     onSubmit={handleAddTag}
                     onCancel={() => setIsAddModalOpen(false)}
+                    label="Tên thẻ" // Change labelText to label
                 />
             </CenterModal>
 
@@ -208,10 +212,11 @@ const NewsTagsTemplate: React.FC = () => {
                             setIsEditModalOpen(false);
                             setCurrentTag(null);
                         }}
+                        label="Tên thẻ" // Change labelText to label
                     />
                 )}
             </CenterModal>
-        </div>
+        </>
     );
 };
 

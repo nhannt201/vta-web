@@ -3,9 +3,9 @@ import { motion } from 'framer-motion';
 
 interface ButtonProps {
   children: React.ReactNode;
-  variant?: 'primary' | 'secondary' | 'outline';
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'text';
   size?: 'small' | 'sm' | 'md' | 'lg';
-  onClick?: () => void;
+  onClick?: (e?: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;
   className?: string;
   href?: string;
   type?: 'button' | 'submit' | 'reset';
@@ -36,6 +36,10 @@ const Button = ({
       'bg-gray-200 text-gray-800 hover:bg-gray-300 border border-transparent',
     outline:
       'bg-transparent text-blue-600 border border-blue-600 hover:bg-blue-50',
+    danger:
+      'bg-red-600 text-white hover:bg-red-700 border border-transparent',
+    text:
+      'bg-transparent text-blue-600 hover:text-blue-800 border border-transparent',
   };
 
   const sizeStyles = {

@@ -1,71 +1,57 @@
 'use client';
-import React, { useState } from 'react';
+import React from 'react';
+import { useForm } from 'react-hook-form';
 import Input from '@/components/atoms/Input';
 import Button from '@/components/atoms/Button';
 
-interface CategoryFormProps {
-    initialData?: {
-        name: string;
-        order?: number;
-    };
-    onSubmit: (data: { name: string; order?: number }) => void;
+export interface CategoryFormProps {
+    initialData?: { name: string };
+    onSubmit: (data: { name: string }) => void;
     onCancel: () => void;
+    label?: string; // Add optional label prop
 }
 
 const CategoryForm: React.FC<CategoryFormProps> = ({
-    initialData,
+    initialData = { name: '' },
     onSubmit,
-    onCancel
+    onCancel,
+    label = 'Tên danh mục' // Default label if not provided
 }) => {
-    const [name, setName] = useState(initialData?.name || '');
-    const [error, setError] = useState('');
+    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+        defaultValues: initialData
+    });
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    return (
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div>
+                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                    {label}
+                </label>
+                <Input
+                    id="name"
+                    placeholder={`Nhập ${label.toLowerCase()}...`}
+                    {...register('name', { required: 'Trường này không được để trống' })}
+                    error={errors.name?.message}
+                />
+            </div>
 
-        if (!name.trim()) {
-            setError('Tên danh mục không được để trống');
-            return;
-        }
-
-        onSubmit({
-            name,
-            order: initialData?.order
-        });
-    };
-
-    return (<form onSubmit={handleSubmit} className="space-y-4 p-6">
-        <div>
-            <label htmlFor="category-name" className="block text-sm font-medium text-gray-700 mb-1">
-                Tên danh mục
-            </label>
-            <Input
-                id="category-name"
-                name="category-name"
-                placeholder="Nhập tên danh mục"
-                value={name}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setName(e.target.value);
-                    if (error) setError('');
-                }}
-                error={error}
-            />
-        </div>        <div className="flex justify-end space-x-3 pt-4">
-            <Button
-                type="button"
-                variant="outline"
-                onClick={onCancel}
-            >
-                Hủy
-            </Button>
-            <Button
-                type="submit"
-                variant="primary"
-            >
-                {initialData ? 'Cập nhật' : 'Thêm mới'}
-            </Button>
-        </div>
-    </form>
+            <div className="flex justify-end space-x-3">
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={onCancel}
+                >
+                    Hủy
+                </Button>
+                <Button
+                    type="submit"
+                    isLoading={isSubmitting}
+                    loadingText="Đang lưu..."
+                >
+                    Lưu
+                </Button>
+            </div>
+        </form>
     );
 };
 

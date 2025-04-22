@@ -1,7 +1,7 @@
 import React from 'react';
-import AdminNewsCreateTemplate from '@/components/templates/AdminNewsCreateTemplate';
+import NewsCreateTemplate from '@/components/templates/AdminNewsTemplate/NewsCreateTemplate';
 import AdminTemplate from '@/components/templates/AdminTemplate';
 
 export default function AdminNewsCreatePage() {
-    return <AdminTemplate><AdminNewsCreateTemplate /></AdminTemplate>;
+    return <AdminTemplate><NewsCreateTemplate /></AdminTemplate>;
 }
