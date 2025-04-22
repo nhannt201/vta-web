@@ -50,29 +50,18 @@ export default function AdminLayout({
 
     // Otherwise, render the admin dashboard layout with children
     return (
-        <html lang="vi">                <head>
-            <title>Vietnam Tickets Admin</title>
-            <meta name="viewport" content="width=device-width, initial-scale=1" />
-            {/* Add FontAwesome for icons */}
-            <link
-                rel="stylesheet"
-                href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-                integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
-                crossOrigin="anonymous"
-                referrerPolicy="no-referrer"
-            />
-        </head>
-            <body className={`antialiased ${inter.className}`}>
+        <html lang="vi">
+            <head>
+                <title>Vietnam Tickets Admin</title>
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+            </head>
+            <body className={`antialiased ${inter.className} suppressHydrationWarning`}>
                 <QueryProvider>
                     <div className="min-h-screen bg-gray-100">
                         {children}
                     </div>
                 </QueryProvider>
-                {/* FontAwesome Script */}
-                <Script
-                    src="https://kit.fontawesome.com/your-fontawesome-kit.js"
-                    crossOrigin="anonymous"
-                />
+
             </body>
         </html>
     );

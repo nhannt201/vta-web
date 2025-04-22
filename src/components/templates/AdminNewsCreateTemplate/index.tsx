@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import NewsMetadataForm from './NewsMetadataForm';
-import HtmlEditor from './HtmlEditor';
+import TipTapEditor from './TipTapEditor';
 import {
     ArrowLeftIcon,
     DocumentTextIcon,
@@ -17,6 +17,8 @@ const AdminNewsCreateTemplate: React.FC = () => {
     const [isSaving, setIsSaving] = useState(false);
     const [previewMode, setPreviewMode] = useState(false);
     const [htmlContent, setHtmlContent] = useState<string>('');
+    const [editorKey, setEditorKey] = useState<number>(0); // Add a key to force remounting the editor
+    const [savedData, setSavedData] = useState<any>(null); // State to store saved data
 
     // Form state for news metadata
     const [newsData, setNewsData] = useState({
@@ -40,9 +42,7 @@ const AdminNewsCreateTemplate: React.FC = () => {
             ...newsData,
             [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
         });
-    };
-
-    // Handle save
+    };    // Handle save
     const handleSave = async (status: 'draft' | 'publish' = 'draft') => {
         setIsSaving(true);
 
@@ -52,9 +52,16 @@ const AdminNewsCreateTemplate: React.FC = () => {
                 ...newsData,
                 status,
                 content: htmlContent,
+                savedAt: new Date().toISOString(),
             };
 
-            // Mock API call
+            // Store the data locally for potential restoration
+            setSavedData(finalData);
+
+            // Store in localStorage for persistence across page refreshes
+            localStorage.setItem('savedNewsData', JSON.stringify(finalData));
+
+            // Show what's being saved in console for debugging
             console.log('Saving news with data:', finalData);
 
             // Show success message
@@ -70,12 +77,44 @@ const AdminNewsCreateTemplate: React.FC = () => {
         } finally {
             setIsSaving(false);
         }
-    };
-
-    // Redirect if not authenticated
+    };    // Redirect if not authenticated and load saved data if available
     React.useEffect(() => {
         if (!isAuthenticated) {
             router.push('/admin/login');
+        } else {
+            // Try to load previously saved data
+            try {
+                const savedContent = localStorage.getItem('savedNewsData');
+                if (savedContent) {
+                    const parsedData = JSON.parse(savedContent);
+                    setSavedData(parsedData);
+
+                    // Restore content if available
+                    if (parsedData.content) {
+                        setHtmlContent(parsedData.content);
+                    }
+
+                    // Restore metadata if available
+                    if (parsedData.title || parsedData.excerpt) {
+                        setNewsData(prevData => ({
+                            ...prevData,
+                            title: parsedData.title || prevData.title,
+                            excerpt: parsedData.excerpt || prevData.excerpt,
+                            category: parsedData.category || prevData.category,
+                            tags: parsedData.tags || prevData.tags,
+                            isHot: parsedData.isHot || prevData.isHot,
+                            image: parsedData.image || prevData.image,
+                            author: parsedData.author || prevData.author,
+                            publishDate: parsedData.publishDate || prevData.publishDate,
+                            status: parsedData.status || prevData.status,
+                        }));
+                    }
+
+                    console.log('Restored saved content from:', parsedData.savedAt || 'unknown time');
+                }
+            } catch (error) {
+                console.error('Error restoring saved content:', error);
+            }
         }
     }, [isAuthenticated, router]);
 
@@ -101,18 +140,22 @@ const AdminNewsCreateTemplate: React.FC = () => {
                     </h1>
                 </div>
 
-                <div className="flex items-center space-x-3">
-                    <Select
-                        id="view-mode"
-                        name="view-mode"
-                        options={[
-                            { value: 'edit', label: 'Chế độ chỉnh sửa' },
-                            { value: 'preview', label: 'Xem trước' },
-                        ]}
-                        value={previewMode ? 'preview' : 'edit'}
-                        onChange={(e) => setPreviewMode(e.target.value === 'preview')}
-                        className="text-sm h-9 bg-gray-50"
-                    />
+                <div className="flex items-center space-x-3">                    <Select
+                    id="view-mode"
+                    name="view-mode"
+                    options={[
+                        { value: 'edit', label: 'Chế độ chỉnh sửa' },
+                        { value: 'preview', label: 'Xem trước' },
+                    ]}
+                    value={previewMode ? 'preview' : 'edit'}
+                    onChange={(e) => {
+                        const isPreview = e.target.value === 'preview';
+                        setPreviewMode(isPreview);
+                        // Increment key to force the editor to remount when toggling modes
+                        setEditorKey(prev => prev + 1);
+                    }}
+                    className="text-sm h-9 bg-gray-50"
+                />
 
                     <button
                         onClick={() => handleSave('draft')}
@@ -133,15 +176,14 @@ const AdminNewsCreateTemplate: React.FC = () => {
                 </div>
             </div>
 
-            <div className="flex flex-col lg:flex-row">
-                {/* Left column - HTML Editor */}
-                <div className={`${previewMode ? 'w-full' : 'lg:w-2/3'} p-4`}>
-                    <HtmlEditor
-                        initialContent=""
-                        onChange={setHtmlContent}
-                        previewMode={previewMode}
-                    />
-                </div>
+            <div className="flex flex-col lg:flex-row">            {/* Left column - HTML Editor */}                <div className={`${previewMode ? 'w-full' : 'lg:w-2/3'} p-4`}>
+                <TipTapEditor
+                    key={editorKey} // Add key to force remount when toggling modes
+                    initialContent={htmlContent}
+                    onChange={setHtmlContent}
+                    previewMode={previewMode}
+                />
+            </div>
 
                 {/* Right column - Metadata form */}
                 {!previewMode && (
