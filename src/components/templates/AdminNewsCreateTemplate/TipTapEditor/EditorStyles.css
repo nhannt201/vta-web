@@ -249,11 +249,6 @@
 }
 
 /* Preview Mode */
-.preview-mode .ProseMirror {
-  border: none;
-  box-shadow: none;
-  padding: 0;
-}
 
 /* For focusing elements when editing */
 .ProseMirror:focus-within {

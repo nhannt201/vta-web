@@ -105,7 +105,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
             )}
             <EditorContent
                 editor={editor}
-                className={`${previewMode ? 'preview-mode' : 'edit-mode'} overflow-y-auto max-h-[calc(100vh-200px)]`}
+                className={`${!previewMode && 'edit-mode'} overflow-y-auto max-h-[calc(100vh-200px)]`}
             />
         </div>
     );

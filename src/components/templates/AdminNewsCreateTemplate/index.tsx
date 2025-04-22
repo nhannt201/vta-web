@@ -3,13 +3,10 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import NewsMetadataForm from './NewsMetadataForm';
 import TipTapEditor from './TipTapEditor';
-import {
-    ArrowLeftIcon,
-    DocumentTextIcon,
-    CheckIcon,
-} from '@heroicons/react/24/outline';
-import Select from '@/components/atoms/Select';
+import { CheckIcon, EyeIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
 import useAdminStore from '@/store/useAdminStore';
+import AdminCard from '@/components/molecules/AdminCard';
+import Button from '@/components/atoms/Button';
 
 const AdminNewsCreateTemplate: React.FC = () => {
     const router = useRouter();
@@ -123,75 +120,84 @@ const AdminNewsCreateTemplate: React.FC = () => {
     }
 
     return (
-        <div className="bg-white shadow-sm rounded-lg">
-            {/* Header section with controls */}
-            <div className="border-b border-gray-200 p-4 flex justify-between items-center">
-                <div className="flex items-center">
-                    <button
-                        onClick={() => router.push('/admin/news')}
-                        className="mr-4 text-gray-500 hover:text-gray-700"
-                        aria-label="Back to news list"
+        <div className="space-y-6">
+            {/* Header section */}
+            <div className="flex justify-between items-center">
+                <h1 className="text-2xl font-bold text-gray-800">
+                    Tạo bài viết mới
+                </h1>
+
+                <div className="flex items-center space-x-3">
+                    <Button
+                        variant="outline"
+                        size="md"
+                        onClick={() => {
+                            setPreviewMode(!previewMode);
+                            setEditorKey(prev => prev + 1);
+                        }}
+                        className="bg-white"
                     >
-                        <ArrowLeftIcon className="h-5 w-5" />
-                    </button>
-                    <h1 className="text-xl font-semibold text-gray-800 flex items-center">
-                        <DocumentTextIcon className="h-6 w-6 mr-2 text-blue-600" />
-                        Tạo bài viết mới
-                    </h1>
-                </div>
+                        {previewMode ? (
+                            <>
+                                <PencilSquareIcon className="h-4 w-4 mr-1" />
+                                Chỉnh sửa
+                            </>
+                        ) : (
+                            <>
+                                <EyeIcon className="h-4 w-4 mr-1" />
+                                Xem trước
+                            </>
+                        )}
+                    </Button>
 
-                <div className="flex items-center space-x-3">                    <Select
-                    id="view-mode"
-                    name="view-mode"
-                    options={[
-                        { value: 'edit', label: 'Chế độ chỉnh sửa' },
-                        { value: 'preview', label: 'Xem trước' },
-                    ]}
-                    value={previewMode ? 'preview' : 'edit'}
-                    onChange={(e) => {
-                        const isPreview = e.target.value === 'preview';
-                        setPreviewMode(isPreview);
-                        // Increment key to force the editor to remount when toggling modes
-                        setEditorKey(prev => prev + 1);
-                    }}
-                    className="text-sm h-9 bg-gray-50"
-                />
-
-                    <button
+                    <Button
+                        variant="outline"
+                        size="md"
                         onClick={() => handleSave('draft')}
                         disabled={isSaving}
-                        className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 border border-gray-300 text-sm font-medium flex items-center disabled:opacity-50"
+                        isLoading={isSaving && newsData.status === 'draft'}
+                        loadingText="Đang lưu..."
                     >
-                        {isSaving ? 'Đang lưu...' : 'Lưu nháp'}
-                    </button>
+                        Lưu nháp
+                    </Button>
 
-                    <button
+                    <Button
+                        variant="primary"
+                        size="md"
                         onClick={() => handleSave('publish')}
                         disabled={isSaving}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-medium flex items-center disabled:opacity-50"
+                        isLoading={isSaving && newsData.status === 'publish'}
+                        loadingText="Đang xuất bản..."
                     >
                         <CheckIcon className="h-4 w-4 mr-1" />
-                        {isSaving ? 'Đang xuất bản...' : 'Xuất bản'}
-                    </button>
+                        Xuất bản
+                    </Button>
                 </div>
             </div>
 
-            <div className="flex flex-col lg:flex-row">            {/* Left column - HTML Editor */}                <div className={`${previewMode ? 'w-full' : 'lg:w-2/3'} p-4`}>
-                <TipTapEditor
-                    key={editorKey} // Add key to force remount when toggling modes
-                    initialContent={htmlContent}
-                    onChange={setHtmlContent}
-                    previewMode={previewMode}
-                />
-            </div>
-
-                {/* Right column - Metadata form */}
-                {!previewMode && (
-                    <div className="lg:w-1/3 border-l border-gray-200 p-4 bg-gray-50">
-                        <NewsMetadataForm
-                            newsData={newsData}
-                            onChange={handleMetadataChange}
+            {/* Main content area with editor and metadata */}
+            <div className="flex gap-6">
+                {/* Main editor area */}
+                <div className={`${previewMode ? 'w-full' : 'w-3/4'}`}>
+                    <AdminCard noPadding={true} className="bg-white">
+                        <TipTapEditor
+                            key={editorKey}
+                            initialContent={htmlContent}
+                            onChange={setHtmlContent}
+                            previewMode={previewMode}
                         />
+                    </AdminCard>
+                </div>
+
+                {/* Right sidebar - metadata form */}
+                {!previewMode && (
+                    <div className="w-1/4">
+                        <AdminCard title="Thông tin bài viết" className="bg-white">
+                            <NewsMetadataForm
+                                newsData={newsData}
+                                onChange={handleMetadataChange}
+                            />
+                        </AdminCard>
                     </div>
                 )}
             </div>
