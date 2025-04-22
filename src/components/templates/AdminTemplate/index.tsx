@@ -19,7 +19,11 @@ import {
     Copy,
     MessageSquare,
     User,
-    LogOut
+    LogOut,
+    Ticket,
+    Compass,
+    Building,
+    Tag
 } from 'lucide-react';
 
 // Create a custom hook for sidebar state
@@ -66,8 +70,87 @@ const menuItems: AdminMenuItem[] = [
         path: '/admin',
     },
     {
+        id: 'promotions',
+        title: 'Khuyến mãi',
+        icon: 'tag',
+        path: '/admin/promotions',
+        children: [
+            {
+                id: 'promotions-list',
+                title: 'Tất cả khuyến mãi',
+                path: '/admin/promotions',
+            },
+            {
+                id: 'promotions-create',
+                title: 'Thêm khuyến mãi',
+                path: '/admin/promotions/create',
+            },
+            {
+                id: 'promotions-categories',
+                title: 'Danh mục khuyến mãi',
+                path: '/admin/promotions/categories',
+            }
+        ],
+    },
+    {
+        id: 'tours',
+        title: 'Tour du lịch',
+        icon: 'compass',
+        path: '/admin/tours',
+        children: [
+            {
+                id: 'tours-list',
+                title: 'Tất cả tour',
+                path: '/admin/tours',
+            },
+            {
+                id: 'tours-create',
+                title: 'Thêm tour',
+                path: '/admin/tours/create',
+            },
+            {
+                id: 'tours-categories',
+                title: 'Danh mục tour',
+                path: '/admin/tours/categories',
+            },
+            {
+                id: 'tours-locations',
+                title: 'Địa điểm',
+                path: '/admin/tours/locations',
+            }
+        ],
+    },
+    {
+        id: 'hotels',
+        title: 'Khách sạn',
+        icon: 'building',
+        path: '/admin/hotels',
+        children: [
+            {
+                id: 'hotels-list',
+                title: 'Tất cả khách sạn',
+                path: '/admin/hotels',
+            },
+            {
+                id: 'hotels-create',
+                title: 'Thêm khách sạn',
+                path: '/admin/hotels/create',
+            },
+            {
+                id: 'hotels-categories',
+                title: 'Loại phòng',
+                path: '/admin/hotels/room-types',
+            },
+            {
+                id: 'hotels-amenities',
+                title: 'Tiện nghi',
+                path: '/admin/hotels/amenities',
+            }
+        ],
+    },
+    {
         id: 'news',
-        title: 'Bài viết',
+        title: 'Tin tức',
         icon: 'document',
         path: '/admin/news',
         children: [
@@ -132,6 +215,14 @@ const getIconComponent = (iconName: string | undefined) => {
             return <Copy size={18} />;
         case 'chat':
             return <MessageSquare size={18} />;
+        case 'tag':
+            return <Tag size={18} />;
+        case 'compass':
+            return <Compass size={18} />;
+        case 'building':
+            return <Building size={18} />;
+        case 'ticket':
+            return <Ticket size={18} />;
         default:
             return <FileText size={18} />;
     }
