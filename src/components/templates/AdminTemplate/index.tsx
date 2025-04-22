@@ -1,41 +1,103 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import useAdminStore from '@/store/useAdminStore';
 import { AdminMenuItem } from '@/types/admin';
+// Import Lucide icons
+import {
+    Home,
+    FileText,
+    Users,
+    Settings,
+    ChevronLeft,
+    ChevronRight,
+    ChevronDown,
+    ChevronUp,
+    Image as ImageIcon,
+    Copy,
+    MessageSquare,
+    User,
+    LogOut
+} from 'lucide-react';
 
-// Define admin menu items
+// Create a custom hook for sidebar state
+const useSidebarState = () => {
+    // Default to true, but we'll initialize from localStorage in useLayoutEffect
+    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [initialized, setInitialized] = useState(false);
+
+    // Use useLayoutEffect to prevent flickering
+    // This runs synchronously before browser paint
+    useLayoutEffect(() => {
+        try {
+            const savedState = localStorage.getItem('adminSidebarOpen');
+            if (savedState !== null) {
+                setSidebarOpen(savedState === 'true');
+            }
+        } catch (error) {
+            // Ignore any localStorage errors
+            console.warn('Failed to access localStorage:', error);
+        }
+        setInitialized(true);
+    }, []);
+
+    const toggleSidebar = () => {
+        const newState = !sidebarOpen;
+        setSidebarOpen(newState);
+
+        try {
+            localStorage.setItem('adminSidebarOpen', String(newState));
+        } catch (error) {
+            console.warn('Failed to save to localStorage:', error);
+        }
+    };
+
+    return { sidebarOpen, toggleSidebar, initialized };
+};
+
+// Define admin menu items with Lucide icon names
 const menuItems: AdminMenuItem[] = [
     {
         id: 'dashboard',
-        title: 'Tổng quan',
+        title: 'Trang quản trị',
         icon: 'home',
         path: '/admin',
     },
     {
         id: 'news',
-        title: 'Tin tức',
-        icon: 'newspaper',
-        path: '#',
+        title: 'Bài viết',
+        icon: 'document',
+        path: '/admin/news',
         children: [
             {
                 id: 'news-list',
-                title: 'Danh sách bài viết',
+                title: 'Tất cả bài viết',
                 path: '/admin/news',
             },
             {
+                id: 'news-create',
+                title: 'Thêm Bài Viết',
+                path: '/admin/news/create',
+            },
+            {
                 id: 'news-categories',
-                title: 'Danh mục tin tức',
+                title: 'Danh mục',
                 path: '/admin/news/categories',
             },
             {
                 id: 'news-tags',
-                title: 'Thẻ tin tức',
+                title: 'Thẻ',
                 path: '/admin/news/tags',
             }
         ],
+    },
+    {
+        id: 'media',
+        title: 'Media',
+        icon: 'photo',
+        path: '/admin/media',
     },
     {
         id: 'users',
@@ -46,10 +108,34 @@ const menuItems: AdminMenuItem[] = [
     {
         id: 'settings',
         title: 'Cài đặt',
-        icon: 'settings',
+        icon: 'cog',
         path: '/admin/settings',
     },
 ];
+
+// Helper function to get the correct Lucide icon component
+const getIconComponent = (iconName: string | undefined) => {
+    if (!iconName) return <FileText size={18} />;
+
+    switch (iconName) {
+        case 'home':
+            return <Home size={18} />;
+        case 'document':
+            return <FileText size={18} />;
+        case 'users':
+            return <Users size={18} />;
+        case 'cog':
+            return <Settings size={18} />;
+        case 'photo':
+            return <ImageIcon size={18} />;
+        case 'document-duplicate':
+            return <Copy size={18} />;
+        case 'chat':
+            return <MessageSquare size={18} />;
+        default:
+            return <FileText size={18} />;
+    }
+};
 
 interface AdminTemplateProps {
     children: React.ReactNode;
@@ -59,56 +145,23 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
     const pathname = usePathname();
     const router = useRouter();
     const { logout, user } = useAdminStore();
-    const [sidebarOpen, setSidebarOpen] = useState(true);
-    const [expandedMenus, setExpandedMenus] = useState<string[]>([]);
+    const { sidebarOpen, toggleSidebar, initialized } = useSidebarState();
+    const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
 
-    // Set initially expanded menus based on current path
+    // Listen for scroll to add shadow to header when scrolled
     useEffect(() => {
-        const initialExpandedMenus: string[] = [];
-
-        // Helper function to check and expand parent menus based on current path
-        const findAndExpandParentMenus = (items: AdminMenuItem[], parentId?: string) => {
-            items.forEach(item => {
-                // If this is the active item or contains the active path
-                if (item.path === pathname ||
-                    (item.children && pathname.startsWith(item.path) && item.path !== '#')) {
-                    if (parentId) {
-                        initialExpandedMenus.push(parentId);
-                    }
-                    if (item.children) {
-                        initialExpandedMenus.push(item.id);
-                    }
-                }
-
-                // Check children recursively
-                if (item.children) {
-                    findAndExpandParentMenus(item.children, item.id);
-                }
-            });
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 10);
         };
 
-        findAndExpandParentMenus(menuItems);
-        setExpandedMenus(initialExpandedMenus);
-    }, [pathname]);
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
-    const toggleSidebar = () => {
-        setSidebarOpen(!sidebarOpen);
-    };
-
-    const toggleExpandMenu = (menuId: string) => {
-        setExpandedMenus(prev =>
-            prev.includes(menuId)
-                ? prev.filter(id => id !== menuId)
-                : [...prev, menuId]
-        );
-    };
-
-    const handleLogout = () => {
-        logout();
-        router.push('/admin');
-    };    // Check if menu item is active
+    // Check if menu item is active
     const isMenuActive = (item: AdminMenuItem): boolean => {
-        // Check if current path matches this item's path
+        // Check if current path matches this item's path exactly
         if (item.path === pathname) {
             return true;
         }
@@ -128,69 +181,98 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
         }
 
         return false;
-    };    // Render menu items recursively to handle nested menus
+    };
+
+    // Determine whether a submenu should be shown
+    const shouldShowSubmenu = (item: AdminMenuItem): boolean => {
+        // Only show submenu if the item or one of its children is active
+        return isMenuActive(item);
+    };
+
+    const toggleUserDropdown = () => {
+        setUserDropdownOpen(!userDropdownOpen);
+    };
+
+    const handleLogout = () => {
+        logout();
+        router.push('/admin');
+    };
+
+    // Render menu items recursively to handle nested menus
     const renderMenuItems = (items: AdminMenuItem[], level = 0) => {
         return items.map((item) => {
             const isActive = isMenuActive(item);
             const hasChildren = item.children && item.children.length > 0;
-            const isExpanded = expandedMenus.includes(item.id);
+            const showSubmenu = hasChildren && sidebarOpen && shouldShowSubmenu(item);
 
-            return (
-                <div key={item.id} className={`mb-1`}>
-                    {/* Main menu item */}                    <div
-                        className={`flex items-center cursor-pointer ${sidebarOpen ? 'px-4' : 'px-2'} py-2 rounded-md ${isActive
-                            ? 'bg-gray-900 text-white'
-                            : level === 0
-                                ? 'text-gray-800 font-medium hover:bg-gray-100'
-                                : 'text-gray-700 hover:bg-gray-50'
-                            } ${level > 0 && sidebarOpen ? 'pl-' + (level * 4 + 4) : ''}`}
-                        onClick={() => {
-                            if (hasChildren) {
-                                toggleExpandMenu(item.id);
-                            } else if (item.path !== '#') {
-                                router.push(item.path);
-                            }
-                        }}
-                    >                        <div className="flex-1 flex items-center">
-                            {/* Icon placeholder with proper centering */}
-                            <div className={`${sidebarOpen ? 'w-5' : 'w-full'} flex items-center ${sidebarOpen ? 'justify-start' : 'justify-center'}`}>
-                                {item.icon ? (
-                                    <i className={`fa-solid fa-${item.icon}`}></i>
-                                ) : (
-                                    level > 0 && <i className="fa-solid fa-circle text-xs"></i>
-                                )}
-                            </div>
-                            {sidebarOpen && (
-                                <span className={`ml-3 truncate text-${level > 0 ? 'sm' : 'base'}`}>
-                                    {item.title}
-                                </span>
-                            )}
-                        </div>
-                        {hasChildren && sidebarOpen && (
-                            <span className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>
-                                <i className="fa-solid fa-chevron-down text-xs"></i>
-                            </span>
-                        )}
-                    </div>{/* Children submenu with animation */}
-                    {hasChildren && sidebarOpen && (
-                        <div
-                            className={`mt-1 space-y-1 overflow-hidden transition-all duration-200 ease-in-out ${isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-                                }`}
+            // For parent items (level 0)
+            if (level === 0) {
+                return (
+                    <div key={item.id} className="mb-0.5">
+                        {/* Main menu item with blue highlight when active */}
+                        <Link
+                            href={item.path}
+                            className={`block py-2 px-3 text-sm group ${isActive
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'}`}
                         >
-                            {item.children && renderMenuItems(item.children, level + 1)}
-                        </div>
-                    )}
-                </div>
+                            <div className="flex items-center">
+                                <div className="w-5 h-5 flex items-center justify-center">
+                                    {getIconComponent(item.icon)}
+                                </div>
+                                {sidebarOpen && <span className="ml-2">{item.title}</span>}
+                            </div>
+                        </Link>
+
+                        {/* Show children only if the item is active or a child is active */}
+                        {showSubmenu && (
+                            <div className="bg-gray-900">
+                                {item.children?.map(child => (
+                                    <Link
+                                        key={child.id}
+                                        href={child.path}
+                                        className={`block pl-5 pr-3 py-1.5 text-sm border-l-2 ${child.path === pathname
+                                            ? 'border-blue-500 bg-gray-700 text-white'
+                                            : 'border-transparent text-gray-300 hover:border-gray-400 hover:bg-gray-700 hover:text-white'}`}
+                                    >
+                                        {child.title}
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                );
+            }
+
+            // For any nested children beyond the first level
+            return (
+                <Link
+                    key={item.id}
+                    href={item.path}
+                    className={`block pl-8 pr-3 py-1.5 text-sm ${item.path === pathname
+                        ? 'bg-gray-700 text-white'
+                        : 'text-gray-300 hover:bg-gray-700 hover:text-white'}`}
+                >
+                    {item.title}
+                </Link>
             );
         });
     };
 
+    // Only render the UI once we've read the stored sidebar state
+    // This prevents layout shifts between server and client render
+    if (!initialized) {
+        return <div className="bg-gray-100 min-h-screen"></div>;
+    }
+
     return (
-        <div className="min-h-screen bg-gray-50 flex">
-            {/* Sidebar */}            <div
-                className={`bg-white shadow-md transition-all duration-300 ease-in-out z-20 ${sidebarOpen ? 'w-64' : 'w-16'}`}
-            >{/* Logo and toggle */}
-                <div className="h-16 flex items-center justify-between px-4 border-b bg-gray-900">
+        <div className="min-h-screen bg-gray-50">
+            {/* Fixed sidebar - removed transition class */}
+            <div
+                className={`fixed top-0 left-0 h-screen bg-gray-800 z-30 ${sidebarOpen ? 'w-48' : 'w-12'}`}
+            >
+                {/* Logo and toggle */}
+                <div className="h-10 flex items-center justify-between px-3 border-b border-gray-700 bg-gray-800">
                     {sidebarOpen && (
                         <Link href="/admin" className="flex items-center">
                             <Image
@@ -198,54 +280,94 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                                 alt="Logo"
                                 width={120}
                                 height={30}
-                                className="h-8 w-auto"
+                                className="h-7 w-auto"
                             />
                         </Link>
                     )}
                     <button
                         onClick={toggleSidebar}
-                        className="p-1 rounded-full text-white hover:bg-gray-800 flex items-center justify-center w-7 h-7"
+                        className="p-1 text-gray-400 hover:text-white flex items-center justify-center"
                     >
-                        <i className={`fas fa-${sidebarOpen ? 'chevron-left' : 'chevron-right'}`}></i>
+                        {sidebarOpen ? (
+                            <ChevronLeft size={16} />
+                        ) : (
+                            <ChevronRight size={16} />
+                        )}
                     </button>
                 </div>
 
                 {/* Menu items */}
-                <div className="p-4 overflow-y-auto h-[calc(100vh-4rem)]">
-                    {renderMenuItems(menuItems)}
+                <div className="overflow-y-auto h-[calc(100vh-2.5rem)]">
+                    <nav>
+                        {renderMenuItems(menuItems)}
+                    </nav>
                 </div>
             </div>
 
-            {/* Main content */}
-            <div className="flex-1 flex flex-col overflow-hidden">
-                {/* Top navbar */}
-                <header className="bg-gray-900 shadow-sm z-10 h-16 text-white">
-                    <div className="h-full px-4 flex items-center justify-between">
-                        <h1 className="text-xl font-semibold">
-                            Admin Dashboard
-                        </h1>
+            {/* Main content with left margin to account for sidebar - removed transition class */}
+            <div className={`${sidebarOpen ? 'ml-48' : 'ml-12'}`}>
+                {/* Fixed top navbar - removed transition class */}
+                <header className={`fixed top-0 right-0 left-0 ${sidebarOpen ? 'pl-48' : 'pl-12'} z-20 
+                    ${isScrolled ? 'shadow-md' : ''}`}>
+                    <div className="h-10 bg-white border-b border-gray-200 flex items-center justify-between px-4">
+                        <div className="flex items-center">
+                            <h1 className="text-base font-medium text-gray-800">
+                                Vietnam Tickets Admin
+                            </h1>
+                        </div>
 
-                        {/* User dropdown */}
-                        <div className="relative">
-                            <div className="flex items-center space-x-4">
-                                <span className="hidden md:block text-sm">{user?.name}</span>
-                                <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white cursor-pointer">
-                                    {user?.name?.charAt(0) || 'A'}
+                        {/* Right side elements */}
+                        <div className="flex items-center space-x-4">
+                            <a href="/" target="_blank" className="text-xs text-gray-600 hover:text-gray-900 flex items-center">
+                                <Home size={16} className="mr-1" />
+                                <span>Xem trang</span>
+                            </a>
+
+                            {/* User dropdown */}
+                            <div className="relative">
+                                <div
+                                    className="flex items-center space-x-2 cursor-pointer"
+                                    onClick={toggleUserDropdown}
+                                >
+                                    <div className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs">
+                                        {user?.name?.charAt(0) || 'A'}
+                                    </div>
+                                    <span className="hidden md:block text-xs text-gray-600">
+                                        {user?.name || 'Admin'}
+                                    </span>
+                                    {userDropdownOpen ? (
+                                        <ChevronUp size={12} className="text-gray-500" />
+                                    ) : (
+                                        <ChevronDown size={12} className="text-gray-500" />
+                                    )}
                                 </div>
 
-                                <button
-                                    onClick={handleLogout}
-                                    className="text-white hover:text-red-300"
-                                >
-                                    <i className="fas fa-sign-out-alt"></i>
-                                </button>
+                                {/* User dropdown menu */}
+                                {userDropdownOpen && (
+                                    <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
+                                        <div className="px-4 py-2 text-xs text-gray-700 border-b border-gray-100">
+                                            Đã đăng nhập với <strong>{user?.name || 'Admin'}</strong>
+                                        </div>
+                                        <a href="/admin/profile" className="block px-4 py-2 text-xs text-gray-700 hover:bg-gray-100">
+                                            <User size={12} className="inline mr-2" />
+                                            Hồ sơ
+                                        </a>
+                                        <button
+                                            onClick={handleLogout}
+                                            className="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100"
+                                        >
+                                            <LogOut size={12} className="inline mr-2" />
+                                            Đăng xuất
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
                 </header>
 
-                {/* Page content */}
-                <main className="flex-1 overflow-y-auto p-6 bg-gray-50">
+                {/* Page content with padding for header */}
+                <main className="pt-16 px-6 pb-6 bg-gray-50 min-h-screen">
                     {children}
                 </main>
             </div>
