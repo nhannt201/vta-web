@@ -2,10 +2,45 @@
 import React, { useState } from 'react';
 import { Save, Plus, X, RefreshCw, Calendar } from 'lucide-react';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
-import Button from '@/components/atoms/Button';
+
+// Define TypeScript interfaces for the form data structure
+interface Meal {
+    breakfast: boolean;
+    lunch: boolean;
+    dinner: boolean;
+}
+
+interface ItineraryDay {
+    day: number;
+    title: string;
+    description: string;
+    meals: Meal;
+    activities: string[];
+    accommodation: string;
+}
+
+interface TourFormData {
+    title: string;
+    location: string;
+    description: string;
+    starRating: number;
+    keywords: string;
+    slug: string;
+    tourType: string[];
+    transportationType: string[];
+    duration: {
+        days: number;
+        nights: number;
+    };
+    departureLocations: string[];
+    price: number;
+    discount: number;
+    tourCapacity: number;
+    itinerary: ItineraryDay[];
+}
 
 const TourCreateTemplate: React.FC = () => {
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<TourFormData>({
         title: '',
         location: '',
         description: '',
@@ -45,13 +80,24 @@ const TourCreateTemplate: React.FC = () => {
 
         if (name.includes('.')) {
             const [parent, child] = name.split('.');
-            setFormData(prev => ({
-                ...prev,
-                [parent]: {
-                    ...(prev as any)[parent],
-                    [child]: value
+            setFormData(prev => {
+                // Get the parent property and ensure it's treated as an object
+                const parentObj = prev[parent as keyof TourFormData];
+
+                // Only proceed if parentObj is an object
+                if (parentObj && typeof parentObj === 'object') {
+                    return {
+                        ...prev,
+                        [parent]: {
+                            ...parentObj,
+                            [child]: value
+                        }
+                    };
                 }
-            }));
+
+                // Return unchanged state if parent is not an object
+                return prev;
+            });
         } else {
             setFormData(prev => ({
                 ...prev,
@@ -128,7 +174,7 @@ const TourCreateTemplate: React.FC = () => {
         }));
     };
 
-    const handleItineraryChange = (index: number, field: string, value: any) => {
+    const handleItineraryChange = (index: number, field: string, value: string | boolean | string[]) => {
         setFormData(prev => ({
             ...prev,
             itinerary: prev.itinerary.map((day, i) =>
@@ -145,15 +191,6 @@ const TourCreateTemplate: React.FC = () => {
                     ...day,
                     meals: { ...day.meals, [meal]: checked }
                 } : day
-            )
-        }));
-    };
-
-    const handleActivityChange = (index: number, activities: string[]) => {
-        setFormData(prev => ({
-            ...prev,
-            itinerary: prev.itinerary.map((day, i) =>
-                i === index ? { ...day, activities } : day
             )
         }));
     };

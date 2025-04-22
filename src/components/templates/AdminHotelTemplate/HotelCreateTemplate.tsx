@@ -1,11 +1,27 @@
 'use client';
 import React, { useState } from 'react';
-import { ArrowLeft, Save, Plus, X, RefreshCw } from 'lucide-react';
-import Link from 'next/link';
+import { Save, RefreshCw } from 'lucide-react';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 
+// Define interface for form data structure
+interface HotelFormData {
+    title: string;
+    location: string;
+    description: string;
+    starHotel: number;
+    keywords: string;
+    slug: string;
+    priceRange: {
+        min: number;
+        max: number;
+    };
+    checkInTime: string;
+    checkOutTime: string;
+    amenities: string[];
+}
+
 const HotelCreateTemplate: React.FC = () => {
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<HotelFormData>({
         title: '',
         location: '',
         description: '',
@@ -28,13 +44,15 @@ const HotelCreateTemplate: React.FC = () => {
 
         if (name.includes('.')) {
             const [parent, child] = name.split('.');
-            setFormData(prev => ({
-                ...prev,
-                [parent]: {
-                    ...(prev as any)[parent],
-                    [child]: value
-                }
-            }));
+            if (parent === 'priceRange' && (child === 'min' || child === 'max')) {
+                setFormData(prev => ({
+                    ...prev,
+                    priceRange: {
+                        ...prev.priceRange,
+                        [child]: value
+                    }
+                }));
+            }
         } else {
             setFormData(prev => ({
                 ...prev,

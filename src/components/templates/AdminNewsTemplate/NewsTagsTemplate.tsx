@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { newsItems } from '@/data/mock/news';
 import AdminListTemplate from '@/components/templates/AdminListTemplate';
 import CenterModal from '@/components/atoms/Modal/CenterModal';

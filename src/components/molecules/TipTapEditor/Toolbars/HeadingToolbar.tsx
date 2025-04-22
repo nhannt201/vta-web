@@ -93,11 +93,6 @@ const HeadingToolbar: React.FC<HeadingToolbarProps> = ({
         },
     ];
 
-    const getActiveHeadingLabel = () => {
-        const active = headerOptions.find(option => option.value === activeHeading);
-        return active ? active.label : 'Văn bản thường';
-    };
-
     const getActiveHeadingIcon = () => {
         const active = headerOptions.find(option => option.value === activeHeading);
         return active ? active.icon : <Type size={18} />;

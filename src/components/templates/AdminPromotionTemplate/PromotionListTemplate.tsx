@@ -5,8 +5,26 @@ import { PlusIcon, CalendarIcon, TagIcon } from '@heroicons/react/24/outline';
 import AdminListTemplate from '@/components/templates/AdminListTemplate';
 import Button from '@/components/atoms/Button';
 
+// Define Promotion interface
+interface Promotion {
+    id: string;
+    title: string;
+    description: string;
+    discountPercent?: number | null;
+    discountAmount?: number | null;
+    code: string;
+    startDate: string;
+    endDate: string;
+    applicableFor: string[];
+    minOrderValue: number;
+    maxDiscount: number;
+    isActive: boolean;
+    createdAt: string;
+    status?: string;
+}
+
 // Mock promotions data
-const mockPromotionsData = [
+const mockPromotionsData: Promotion[] = [
     {
         id: 'promo-001',
         title: 'Ưu đãi mùa hè 2025',
@@ -74,7 +92,7 @@ function PromotionListTemplate() {
     };
 
     // Get promotion status
-    const getPromotionStatus = (promotion: any) => {
+    const getPromotionStatus = (promotion: Promotion) => {
         const now = new Date();
         const startDate = new Date(promotion.startDate);
         const endDate = new Date(promotion.endDate);
@@ -122,6 +140,7 @@ function PromotionListTemplate() {
         if (confirm('Bạn có chắc chắn muốn xóa khuyến mãi này?')) {
             // Here would be the API call to delete
             alert('Chức năng này sẽ được thêm sau!');
+            console.log('Delete promotion id: ', promoId);
         }
     };
 

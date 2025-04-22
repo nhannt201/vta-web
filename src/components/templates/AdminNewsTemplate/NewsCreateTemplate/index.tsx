@@ -7,7 +7,6 @@ import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import { PencilSquareIcon, EyeIcon, CheckIcon } from '@heroicons/react/24/outline';
 import useAdminStore from '@/store/useAdminStore';
 import AdminCard from '@/components/molecules/AdminCard';
-import Button from '@/components/atoms/Button';
 
 const NewsCreateTemplate: React.FC = () => {
     const router = useRouter();

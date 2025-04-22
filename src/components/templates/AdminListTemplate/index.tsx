@@ -5,7 +5,6 @@ import AdminFilterCard from '@/components/molecules/AdminFilterCard';
 import AdminCard from '@/components/molecules/AdminCard';
 import Input from '@/components/atoms/Input';
 import Select from '@/components/atoms/Select';
-import Button from '@/components/atoms/Button';
 
 // Type definitions
 export interface ActionButton {
@@ -31,10 +30,16 @@ export interface SortOption {
     label: string;
 }
 
-export interface TableColumn {
+// Define a base interface for data items
+export interface DataItem {
+    [key: string]: unknown;
+    id?: string | number;
+}
+
+export interface TableColumn<T extends DataItem> {
     key: string;
     header: string;
-    renderCell?: (item: any, index?: number) => ReactNode;
+    renderCell?: (item: T, index?: number) => ReactNode;
     width?: string;
 }
 
@@ -47,20 +52,20 @@ export interface TableAction {
     onClick?: (id: string | number) => void;
 }
 
-export interface AdminListTemplateProps {
+export interface AdminListTemplateProps<T extends DataItem> {
     title: string;
     headerActions?: ActionButton[];
     filterOptions?: FilterOption[];
     sortOptions?: SortOption[];
     defaultSortOption?: string;
-    columns: TableColumn[];
-    data: any[];
+    columns: TableColumn<T>[];
+    data: T[];
     tableActions?: TableAction[];
     idField?: string;
     emptyMessage?: string;
 }
 
-const AdminListTemplate: React.FC<AdminListTemplateProps> = ({
+function AdminListTemplate<T extends DataItem>({
     title,
     headerActions = [],
     filterOptions = [],
@@ -71,7 +76,7 @@ const AdminListTemplate: React.FC<AdminListTemplateProps> = ({
     tableActions = [],
     idField = 'id',
     emptyMessage = 'Không tìm thấy dữ liệu phù hợp'
-}) => {
+}: AdminListTemplateProps<T>) {
     // State for filters and sorting
     const [filters, setFilters] = useState<Record<string, string>>(() => {
         // Initialize with default values
@@ -126,14 +131,14 @@ const AdminListTemplate: React.FC<AdminListTemplateProps> = ({
         if (sortBy) {
             const [field, direction] = sortBy.split('-');
             result.sort((a, b) => {
-                let valueA = a[field];
-                let valueB = b[field];
+                let valueA = a[field] as string | number | Date | unknown[];
+                let valueB = b[field] as string | number | Date | unknown[];
 
                 // Handle date comparison
                 if (valueA instanceof Date && valueB instanceof Date) {
                     valueA = valueA.getTime();
                     valueB = valueB.getTime();
-                } else if (typeof valueA === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(valueA)) {
+                } else if (typeof valueA === 'string' && typeof valueB === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(valueA)) {
                     // Handle date strings in format DD/MM/YYYY
                     const partsA = valueA.split('/');
                     const partsB = valueB.split('/');
@@ -141,16 +146,62 @@ const AdminListTemplate: React.FC<AdminListTemplateProps> = ({
                     valueB = new Date(`${partsB[1]}/${partsB[0]}/${partsB[2]}`).getTime();
                 }
 
+                // Ensure we're comparing comparable types
+                if (typeof valueA === 'string' && typeof valueB === 'string') {
+                    return direction === 'asc'
+                        ? valueA.localeCompare(valueB)
+                        : valueB.localeCompare(valueA);
+                }
+
+                // Fallback to basic comparison (works for numbers)
                 if (direction === 'asc') {
-                    return valueA > valueB ? 1 : -1;
+                    return valueA > valueB ? 1 : valueA < valueB ? -1 : 0;
                 } else {
-                    return valueA < valueB ? 1 : -1;
+                    return valueA < valueB ? 1 : valueA > valueB ? -1 : 0;
                 }
             });
         }
 
         return result;
     }, [data, filters, sortBy, filterOptions]);
+
+    // Check if we need to add an actions column
+    const effectiveColumns = useMemo(() => {
+        if (tableActions.length === 0 || columns.some(col => col.key === 'actions')) {
+            return columns;
+        }
+
+        // Add actions column if tableActions are provided and no actions column exists
+        return [
+            ...columns,
+            {
+                key: 'actions',
+                header: 'Thao tác',
+                width: '150px',
+                renderCell: (item: T) => (
+                    <div className="flex justify-end space-x-2">
+                        {tableActions.map((action, idx) => {
+                            const itemId = item[idField as keyof T] as string | number;
+                            const handleClick = action.onClick
+                                ? () => action.onClick?.(itemId)
+                                : undefined;
+
+                            return (
+                                <button
+                                    key={idx}
+                                    onClick={handleClick}
+                                    className={`text-${action.color} hover:text-${action.hoverColor} p-1`}
+                                    title={action.label}
+                                >
+                                    {action.icon}
+                                </button>
+                            );
+                        })}
+                    </div>
+                )
+            }
+        ];
+    }, [columns, tableActions, idField]);
 
     return (
         <div className="space-y-6">
@@ -216,7 +267,7 @@ const AdminListTemplate: React.FC<AdminListTemplateProps> = ({
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">
                             <tr>
-                                {columns.map(column => (
+                                {effectiveColumns.map(column => (
                                     <th
                                         key={column.key}
                                         scope="col"
@@ -232,17 +283,17 @@ const AdminListTemplate: React.FC<AdminListTemplateProps> = ({
                         <tbody className="bg-white divide-y divide-gray-200">
                             {filteredData.length > 0 ? (
                                 filteredData.map((item, index) => (
-                                    <tr key={item[idField] || index} className="hover:bg-gray-50 transition-colors">
-                                        {columns.map(column => (
+                                    <tr key={String(item[idField] || index)} className="hover:bg-gray-50 transition-colors">
+                                        {effectiveColumns.map(column => (
                                             <td
-                                                key={`${item[idField]}-${column.key}`}
+                                                key={`${String(item[idField] || index)}-${column.key}`}
                                                 className={`px-6 py-4 whitespace-nowrap ${column.key === 'actions' ? 'text-right' : ''
                                                     }`}
                                             >
                                                 {column.renderCell ? (
                                                     column.renderCell(item, index)
                                                 ) : (
-                                                    <div className="text-sm text-gray-900">{item[column.key]}</div>
+                                                    <div className="text-sm text-gray-900">{String(item[column.key] || '')}</div>
                                                 )}
                                             </td>
                                         ))}
@@ -250,7 +301,7 @@ const AdminListTemplate: React.FC<AdminListTemplateProps> = ({
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={columns.length} className="px-6 py-4 text-center text-sm text-gray-500">
+                                    <td colSpan={effectiveColumns.length} className="px-6 py-4 text-center text-sm text-gray-500">
                                         {emptyMessage}
                                     </td>
                                 </tr>
@@ -261,6 +312,6 @@ const AdminListTemplate: React.FC<AdminListTemplateProps> = ({
             </AdminCard>
         </div>
     );
-};
+}
 
 export default AdminListTemplate;

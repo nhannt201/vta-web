@@ -1,8 +1,8 @@
 'use client';
 import React, { useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { NewsContentItem } from '@/types/content';
 import { newsItems } from '@/data/mock/news';
 import Button from '@/components/atoms/Button';
 import { ArrowLeftIcon, PencilIcon } from '@heroicons/react/24/outline';
@@ -116,11 +116,13 @@ const NewsViewTemplate: React.FC<NewsViewTemplateProps> = ({ newsId }) => {
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Tác giả</h3>
                                 <div className="mt-1 flex items-center">
-                                    <div className="flex-shrink-0 h-10 w-10">
-                                        <img
-                                            className="h-10 w-10 rounded-full"
+                                    <div className="flex-shrink-0 h-10 w-10 relative">
+                                        <Image
+                                            className="rounded-full object-cover"
                                             src={newsArticle.authorAvatar}
                                             alt={newsArticle.author}
+                                            fill
+                                            sizes="40px"
                                         />
                                     </div>
                                     <div className="ml-3">
@@ -187,11 +189,14 @@ const NewsViewTemplate: React.FC<NewsViewTemplateProps> = ({ newsId }) => {
                             {newsArticle.image && (
                                 <div>
                                     <h3 className="text-sm font-medium text-gray-500 mb-2">Hình ảnh đại diện</h3>
-                                    <div className="w-full h-64 rounded-lg overflow-hidden">
-                                        <img
+                                    <div className="w-full h-64 rounded-lg overflow-hidden relative">
+                                        <Image
                                             src={newsArticle.image}
                                             alt={newsArticle.title}
-                                            className="w-full h-full object-cover"
+                                            fill
+                                            priority
+                                            sizes="(max-width: 768px) 100vw, 50vw"
+                                            className="object-cover"
                                         />
                                     </div>
                                 </div>

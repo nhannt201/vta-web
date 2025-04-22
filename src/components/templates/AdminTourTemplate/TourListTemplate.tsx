@@ -19,6 +19,7 @@ function TourListTemplate() {
         if (confirm('Bạn có chắc chắn muốn xóa tour này?')) {
             // Here would be the API call to delete
             alert('Chức năng này sẽ được thêm sau!');
+            console.log('Delete tour id', tourId)
         }
     };
 

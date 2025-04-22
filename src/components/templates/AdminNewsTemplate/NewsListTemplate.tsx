@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import Image from 'next/image';
 import { newsItems } from '@/data/mock/news';
 import AdminListTemplate from '@/components/templates/AdminListTemplate';
 import { PlusIcon, PencilIcon, TrashIcon, EyeIcon } from '@heroicons/react/24/outline';
@@ -22,6 +23,7 @@ const NewsListTemplate: React.FC = () => {
         if (confirm('Bạn có chắc chắn muốn xóa bài viết này?')) {
             // Here would be an API call to delete the news
             alert('Chức năng này sẽ được thêm sau!');
+            console.log('Delete news id: ', newsId)
         }
     };
 
@@ -71,11 +73,13 @@ const NewsListTemplate: React.FC = () => {
                         <div className="flex items-center">
                             <div className="flex-shrink-0 h-10 w-10 mr-4">
                                 {news.image && (
-                                    <div className="h-10 w-10 rounded-md overflow-hidden">
-                                        <img
+                                    <div className="h-10 w-10 rounded-md overflow-hidden relative">
+                                        <Image
                                             src={news.image}
                                             alt={news.title}
-                                            className="h-full w-full object-cover"
+                                            fill
+                                            sizes="40px"
+                                            style={{ objectFit: 'cover' }}
                                         />
                                     </div>
                                 )}

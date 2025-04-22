@@ -22,14 +22,14 @@ interface EditorToolbarProps {
 const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
     const [activeHeading, setActiveHeading] = useState<string>('paragraph');
     const [showTableMenu, setShowTableMenu] = useState<boolean>(false);
-    const [textSelected, setTextSelected] = useState<boolean>(false);
     const tableMenuRef = useRef<HTMLDivElement>(null);
     const [tableMenuPosition, setTableMenuPosition] = useState({ top: 0, left: 0 });
 
-    if (!editor) return null;
-
     // Setup table context menu
     useEffect(() => {
+        // Early return if editor is not available
+        if (!editor) return;
+
         // Handle right-click on table to show context menu
         const handleContextMenu = (e: MouseEvent) => {
             // Check if right-click target is inside a table
@@ -50,30 +50,19 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
             setShowTableMenu(false);
         };
 
-        // Check for text selection
-        const handleSelectionChange = () => {
-            const { view } = editor;
-            if (view && !view.state.selection.empty) {
-                setTextSelected(true);
-            } else {
-                setTextSelected(false);
-            }
-        };
-
         // Add event listeners
         document.addEventListener('contextmenu', handleContextMenu);
         document.addEventListener('click', handleClick);
-        editor.on('selectionUpdate', handleSelectionChange);
-        editor.on('focus', handleSelectionChange);
 
         return () => {
             // Clean up
             document.removeEventListener('contextmenu', handleContextMenu);
             document.removeEventListener('click', handleClick);
-            editor.off('selectionUpdate', handleSelectionChange);
-            editor.off('focus', handleSelectionChange);
         };
     }, [editor]);
+
+    // Return null if editor is not available (moved after all hooks)
+    if (!editor) return null;
 
     return (
         <>

@@ -35,6 +35,7 @@ function HotelListTemplate() {
         if (confirm('Bạn có chắc chắn muốn xóa khách sạn này?')) {
             // Here would be the API call to delete
             alert('Chức năng này sẽ được thêm sau!');
+            console.log('HotelId', hotelId)
         }
     };
 

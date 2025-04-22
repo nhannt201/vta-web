@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, ReactNode, forwardRef } from 'react';
+import React, { useState, useRef, useEffect, ReactNode, forwardRef, useCallback } from 'react';
 
 interface PopoverProps {
     children: ReactNode;
@@ -38,14 +38,15 @@ export const Popover: React.FC<PopoverProps> = ({
     const isControlled = controlledOpen !== undefined;
     const open = isControlled ? controlledOpen : uncontrolledOpen;
 
-    const setOpen = (newOpen: boolean) => {
+    // Wrap setOpen in useCallback to avoid dependency array issues
+    const setOpen = useCallback((newOpen: boolean) => {
         if (!isControlled) {
             setUncontrolledOpen(newOpen);
         }
         if (onOpenChange) {
             onOpenChange(newOpen);
         }
-    };
+    }, [isControlled, onOpenChange]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -73,7 +74,7 @@ export const Popover: React.FC<PopoverProps> = ({
             document.removeEventListener('mousedown', handleClickOutside);
             document.removeEventListener('keydown', handleEscape);
         };
-    }, [open, setOpen]);
+    }, [open, setOpen, triggerRef]);
 
     const contextValue = {
         open,
@@ -105,9 +106,22 @@ export const PopoverTrigger: React.FC<PopoverTriggerProps> = ({
     const handleClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         setOpen(!open);
-    }; if (asChild && React.isValidElement(children)) {
-        // Type assertion to allow ref forwarding
-        const childWithRef = children as React.ReactElement<any, any>;
+    };
+
+    if (asChild && React.isValidElement(children)) {
+        // Create a more specific type for the child element that includes JSX attributes
+        type ElementProps = {
+            ref?: React.Ref<HTMLDivElement>;
+            onClick?: (e: React.MouseEvent) => void;
+            className?: string;
+        };
+
+        // Type the child with the props we know it might have
+        const childWithRef = React.Children.only(children) as React.ReactElement<ElementProps>;
+
+        // Get the ref from the React element internal structure
+        // Using type assertion to access the internal ref property
+        const originalRef = (childWithRef as unknown as { ref?: React.Ref<HTMLDivElement> }).ref;
 
         // Type-safe cloneElement approach
         return React.cloneElement(
@@ -119,12 +133,11 @@ export const PopoverTrigger: React.FC<PopoverTriggerProps> = ({
                     triggerRef.current = node;
 
                     // Handle original ref if it exists
-                    const originalRef = (childWithRef as any).ref;
                     if (originalRef) {
                         if (typeof originalRef === 'function') {
                             originalRef(node);
-                        } else if (originalRef.current !== undefined) {
-                            originalRef.current = node;
+                        } else if ('current' in originalRef) {
+                            (originalRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
                         }
                     }
                 },
@@ -133,12 +146,12 @@ export const PopoverTrigger: React.FC<PopoverTriggerProps> = ({
                     handleClick(e);
 
                     // Call original onClick if it exists
-                    const originalOnClick = (children as any).props?.onClick;
+                    const originalOnClick = childWithRef.props?.onClick;
                     if (originalOnClick && typeof originalOnClick === 'function') {
                         originalOnClick(e);
                     }
                 },
-                className: `${(children as any).props?.className || ''} ${className}`.trim(),
+                className: `${childWithRef.props?.className || ''} ${className}`.trim(),
             }
         );
     }
@@ -246,20 +259,9 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(({
 
             setPosition({ top, left });
         }
-    }, [open, align, sideOffset, side]); if (!open || !mounted) return null;
+    }, [open, align, sideOffset, side, triggerRef]); // Added triggerRef to dependencies
 
-    // Define animation classes that work with standard Tailwind
-    const getAnimationClass = () => {
-        const baseClasses = 'transition-opacity duration-150 ease-in-out opacity-100';
-
-        switch (side) {
-            case 'top': return `${baseClasses} animate-fade-in-down`;
-            case 'right': return `${baseClasses} animate-fade-in-left`;
-            case 'bottom': return `${baseClasses} animate-fade-in-up`;
-            case 'left': return `${baseClasses} animate-fade-in-right`;
-            default: return `${baseClasses} animate-fade-in-up`;
-        }
-    };
+    if (!open || !mounted) return null;
 
     return (
         <div
