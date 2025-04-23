@@ -3,8 +3,7 @@
 import strapiClient from '@/services/api/strapiClient';
 import { MediaFile } from '@/types/media';
 
- const STRAPI_API_URL = process.env.STRAPI_API_URL || 'http://localhost:1337/api';
-
+const STRAPI_API_URL = process.env.STRAPI_API_URL || 'http://localhost:1337/api';
 
 export interface MediaPagination {
   page: number;
@@ -20,45 +19,72 @@ export interface MediaResponse {
   };
 }
 
-// Get all media files with optional search
-export async function getMediaFiles(search?: string | null, page = 1, pageSize = 20) {
+// Get media files with type filter and optional search
+export async function getFilteredMediaFiles(
+  mediaType: 'image' | 'video' | 'all' = 'all',
+  search?: string | null, 
+  page = 1, 
+  pageSize = 20
+) {
   try {
+    // Prepare filters for Strapi query
+    const queryParams: any = {
+      sort: ['createdAt:desc'],
+    };
     
-    // Lấy tất cả file không cần tham số
-    const allFiles = await strapiClient.files.find();
-    
-    // Lọc dữ liệu theo search nếu có
-    let filteredFiles = allFiles as unknown as MediaFile[];
-    if (search) {
-      filteredFiles = filteredFiles.filter(file => 
-        file.name.toLowerCase().includes(search.toLowerCase())
-      );
+    // Add mime type filter based on mediaType
+    if (mediaType !== 'all') {
+      queryParams.filters = {
+        mime: { $contains: mediaType },
+      };
     }
     
-    // Tính toán phân trang
-    const startIndex = (page - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    const paginatedFiles = filteredFiles.slice(startIndex, endIndex);
+    // Add search filter if provided
+    if (search) {
+      if (!queryParams.filters) {
+        queryParams.filters = {};
+      }
+      // Use $or operator to search across multiple fields
+      queryParams.filters.$or = [
+        { name: { $containsi: search } },
+        { alternativeText: { $containsi: search } },
+        { caption: { $containsi: search } }
+      ];
+    }
     
-    // Create response in expected format for backwards compatibility with UI components
+    // Fetch files with filters
+    const allFiles = await strapiClient.files.find(queryParams) as unknown as MediaFile[];
+    
+    // Paginate results
+    const total = allFiles.length;
+    const pageCount = Math.ceil(total / pageSize);
+    const start = (page - 1) * pageSize;
+    const end = start + pageSize;
+    const paginatedFiles = allFiles.slice(start, end);
+    
+    // Create response object
     const response: MediaResponse = {
       data: paginatedFiles,
       meta: {
         pagination: {
-          page: page,
-          pageSize: pageSize,
-          pageCount: Math.ceil(filteredFiles.length / pageSize),
-          total: filteredFiles.length
+          page,
+          pageSize,
+          pageCount,
+          total
         }
       }
     };
     
-    console.log('Media files pagination:', response.meta.pagination);
     return response;
   } catch (error) {
     console.error('Error getting media files:', error);
     throw error;
   }
+}
+
+// Legacy function for backward compatibility
+export async function getMediaFiles(search?: string | null, page = 1, pageSize = 20) {
+  return getFilteredMediaFiles('all', search, page, pageSize);
 }
 
 // Update a media file

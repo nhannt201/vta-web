@@ -198,9 +198,11 @@ export async function getFilesFromVirtualFolder(folderId: string | null, page = 
 
       if (search) {
         queryParams.filters = {
-          name: {
-            $containsi: search,
-          },
+          $or: [
+            { name: { $containsi: search } },
+            { alternativeText: { $containsi: search } },
+            { caption: { $containsi: search } }
+          ]
         };
       }
       
@@ -232,10 +234,13 @@ export async function getFilesFromVirtualFolder(folderId: string | null, page = 
       const folderRes = await getVirtualFolder(folderId);
       let mediaFiles = folderRes.data.media_files || [];
       
-      // Nếu có tìm kiếm, lọc theo tên file
+      // Nếu có tìm kiếm, lọc theo tên file, caption và alternativeText
       if (search) {
+        const searchLower = search.toLowerCase();
         mediaFiles = mediaFiles.filter(file => 
-          file.name.toLowerCase().includes(search.toLowerCase())
+          file.name.toLowerCase().includes(searchLower) || 
+          (file.caption && file.caption.toLowerCase().includes(searchLower)) ||
+          (file.alternativeText && file.alternativeText.toLowerCase().includes(searchLower))
         );
       }
       

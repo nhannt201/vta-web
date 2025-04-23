@@ -1,6 +1,6 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
-import { EditorContent, useEditor } from '@tiptap/react';
+import React, { useState, useRef } from 'react';
+import { EditorContent, useEditor, Extension } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Heading from '@tiptap/extension-heading';
 import Underline from '@tiptap/extension-underline';
@@ -15,9 +15,18 @@ import TableRow from '@tiptap/extension-table-row';
 import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
 import MediaImage from './extensions/MediaImage';
+import MediaVideo from './extensions/MediaVideo';
 import EditorToolbar from './EditorToolbar';
-import ImageToolbar from './Toolbars/ImageToolbar'; // Import ImageToolbar
 import './EditorStyles.css';
+
+// Custom extension to add delete buttons to nodes
+const NodeControls = Extension.create({
+    name: 'nodeControls',
+
+    addProseMirrorPlugins() {
+        return [];
+    },
+});
 
 interface TipTapEditorProps {
     initialContent: string;
@@ -47,9 +56,12 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
         return initialContent;
     };
 
-    // State for image editing
+    // State for media editing
     const [editImageData, setEditImageData] = useState<{ mediaId?: number; format?: string } | null>(null);
-    const editorRef = useRef<HTMLDivElement>(null); const editor = useEditor({
+    const [editVideoData, setEditVideoData] = useState<{ src?: string; width?: number; height?: number } | null>(null);
+    const editorRef = useRef<HTMLDivElement>(null);
+
+    const editor = useEditor({
         extensions: [
             StarterKit,
             Heading.configure({ levels: [1, 2, 3, 4, 5, 6] }),
@@ -63,8 +75,13 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
                 HTMLAttributes: { class: 'text-blue-600 underline' },
             }),
             MediaImage.configure({
-                allowBase64: false,
                 HTMLAttributes: { class: 'mx-auto my-2 rounded-md max-w-full' },
+            }),
+            MediaVideo.configure({
+                HTMLAttributes: {
+                    controlsList: 'nodownload',
+                    class: 'mx-auto my-2 max-w-full',
+                },
             }),
             Table.configure({
                 resizable: true,
@@ -81,65 +98,59 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
                 placeholder: 'Bắt đầu viết bài viết của bạn ở đây...',
                 emptyEditorClass: 'is-editor-empty',
             }),
-        ], content: parseInitialContent(),
+            NodeControls,
+        ],
+        content: parseInitialContent(),
         onUpdate: ({ editor }) => {
             const html = editor.getHTML();
             const json = editor.getJSON();
             onChange(saveAsJson ? JSON.stringify(json) : html);
         },
-        editable: !previewMode, // Set the editor to read-only when in preview mode
+        editable: !previewMode,
         editorProps: {
             attributes: {
                 class: 'w-full focus:outline-none p-4 min-h-[400px]',
             },
-            // Simplified click handler - just handle basic selection
-            handleClick(view, pos, event) {
-                // Let the default handler work
-                return false;
-            },
         },
-        immediatelyRender: true,
+        immediatelyRender: true, // Ensure everything renders right away
     });
 
+    // Debug content when switching modes
+    // useEffect(() => {
+    //     if (editor && previewMode) {
+    //         console.log('Preview mode content:', editor.getJSON());
+    //     }
+    // }, [editor, previewMode]);
 
-    useEffect(() => {
-        if (!editor || !editorRef.current) return;
+    // Add a click handler to the editor content to detect clicks on delete buttons
+    const handleEditorClick = (e: React.MouseEvent) => {
+        if (!editor || previewMode) return;
 
-        const editorElement = editorRef.current;
+        // Check if we clicked on a delete button
+        const target = e.target as HTMLElement;
+        if (target.closest('.node-delete-btn')) {
+            e.preventDefault();
+            e.stopPropagation();
 
-        // Handler for double-click to open editor
-        const handleDblClick = (event: MouseEvent) => {
-            // Skip processing if in preview mode
-            if (previewMode) return;
+            // Find the closest node element
+            const nodeEl = target.closest('p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, table');
+            if (nodeEl) {
+                // Get ProseMirror position and delete the node
+                const pos = editor.view.posAtDOM(nodeEl, 0);
+                if (pos !== null) {
+                    const { tr } = editor.state;
+                    const $pos = editor.state.doc.resolve(pos);
+                    const node = editor.state.doc.nodeAt($pos.pos);
 
-            const target = event.target as HTMLElement;
-
-            if (target.tagName === 'IMG') {
-                // Get media data for editing
-                const mediaId = target.getAttribute('data-media-id');
-                const format = target.getAttribute('data-format') || 'original';
-
-                if (mediaId) {
-                    // Mark this image as selected for visual feedback
-                    const images = editor.view.dom.querySelectorAll('img');
-                    images.forEach(img => img.classList.remove('ProseMirror-selectednode'));
-                    target.classList.add('ProseMirror-selectednode');
-
-                    setEditImageData({
-                        mediaId: parseInt(mediaId),
-                        format
-                    });
+                    if (node) {
+                        const from = $pos.pos;
+                        const to = from + node.nodeSize;
+                        editor.view.dispatch(tr.delete(from, to));
+                    }
                 }
             }
-        };
-
-        // Add event listener
-        editorElement.addEventListener('dblclick', handleDblClick);
-
-        return () => {
-            editorElement.removeEventListener('dblclick', handleDblClick);
-        };
-    }, [editor]);
+        }
+    };
 
     if (!editor) {
         return null;
@@ -150,23 +161,17 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
             {!previewMode && (
                 <EditorToolbar
                     editor={editor}
+                    editImageData={editImageData}
+                    editVideoData={editVideoData}
                 />
             )}
 
-            <div ref={editorRef}>
-                <EditorContent editor={editor} className={previewMode ? 'preview-mode' : ''} />
+            <div ref={editorRef} onClick={handleEditorClick}>
+                <EditorContent
+                    editor={editor}
+                    className={`${previewMode ? 'preview-mode' : 'edit-mode'}`}
+                />
             </div>
-
-            {/* ImageToolbar will handle the MediaSelector */}
-            {editImageData && (
-                <div style={{ display: 'none' }}>
-                    <ImageToolbar
-                        editor={editor}
-                        editMode={true}
-                        editImageData={editImageData}
-                    />
-                </div>
-            )}
         </div>
     );
 };

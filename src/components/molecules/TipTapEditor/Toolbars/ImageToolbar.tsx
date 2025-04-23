@@ -1,75 +1,104 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+
+import React, { useState } from 'react';
 import { Editor } from '@tiptap/react';
 import { ImageIcon } from 'lucide-react';
-import MediaSelector from '../MediaSelector';
+import MediaSelector from './MediaSelector';
+import Button from '@/components/atoms/Button';
 
 interface ImageToolbarProps {
     editor: Editor;
     editMode?: boolean;
-    editImageData?: { mediaId?: number; format?: string } | null;
+    editImageData?: {
+        mediaId?: number;
+        format?: string;
+        availableFormats?: Record<string, any> | null;
+        pos?: number;
+        caption?: string;
+        alt?: string;
+        alignment?: string;
+        isFigure?: boolean;
+    } | null;
 }
 
 const ImageToolbar: React.FC<ImageToolbarProps> = ({
     editor,
     editMode = false,
-    editImageData = null
+    editImageData = null,
 }) => {
-    const [isMediaSelectorOpen, setIsMediaSelectorOpen] = useState(false);
-    const [localEditData, setLocalEditData] = useState<{ mediaId?: number; format?: string } | null>(null);
+    const [showMediaSelector, setShowMediaSelector] = useState<boolean>(false);
 
-    // Open MediaSelector when there's image data to edit from parent
-    useEffect(() => {
-        if (editImageData) {
-            // When in edit mode, select the image node in the editor
-            if (editMode && editImageData.mediaId) {
-                // Find and select the image by data-media-id
-                const imageToEdit = editor.view.dom.querySelector(`img[data-media-id="${editImageData.mediaId}"]`) as HTMLElement;
-                if (imageToEdit) {
-                    // Clear existing selections
-                    const selectedNodes = editor.view.dom.querySelectorAll('.ProseMirror-selectednode');
-                    selectedNodes.forEach(node => node.classList.remove('ProseMirror-selectednode'));
+    // Check if an image or media image is selected or active
+    const isImageActive = () => {
+        return (
+            editor.isActive('image') ||
+            editor.isActive('mediaImage') ||
+            editor.isActive({ 'data-media-type': 'image' })
+        );
+    };
 
-                    // Mark this image as selected
-                    imageToEdit.classList.add('ProseMirror-selectednode');
-                }
-            }
+    const handleImageSelect = (imageUrl: string, metadata: any) => {
+        if (editMode && editImageData?.pos !== undefined) {
+            editor.chain().focus().setNodeSelection(editImageData.pos).run();
 
-            setLocalEditData(editImageData);
-            setIsMediaSelectorOpen(true);
+            // Use the mediaImage extension
+            editor.chain().focus().deleteSelection().setMediaImage({
+                src: imageUrl,
+                alt: metadata.alt || metadata.alternativeText || metadata.name,
+                title: metadata.caption || metadata.name,
+                width: metadata.width,
+                height: metadata.height,
+                mediaId: metadata.id,
+                caption: metadata.caption || '',
+                alignment: metadata.alignment || 'center',
+                format: metadata.selectedFormat || 'original'
+            }).run();
+        } else {
+            // Insert a new mediaImage
+            editor.chain().focus().setMediaImage({
+                src: imageUrl,
+                alt: metadata.alt || metadata.alternativeText || metadata.name,
+                title: metadata.caption || metadata.name,
+                width: metadata.width,
+                height: metadata.height,
+                mediaId: metadata.id,
+                caption: metadata.caption || '',
+                alignment: metadata.alignment || 'center',
+                format: metadata.selectedFormat || 'original'
+            }).run();
         }
-    }, [editImageData, editor, editMode]);
 
-    // Handle closing the media selector
-    const handleCloseMediaSelector = () => {
-        setIsMediaSelectorOpen(false);
-        setLocalEditData(null);
-
-        // Clean up any selected nodes
-        const selectedNodes = editor.view.dom.querySelectorAll('.ProseMirror-selectednode');
-        selectedNodes.forEach(node => node.classList.remove('ProseMirror-selectednode'));
+        setShowMediaSelector(false);
     };
 
     return (
         <>
-            <button
-                className="toolbar-btn"
-                title="Chèn hình ảnh từ thư viện"
-                type="button"
-                onClick={() => setIsMediaSelectorOpen(true)}
+            <Button
+                variant="text"
+                size="small"
+                className={`toolbar-btn ${isImageActive() ? 'active' : ''}`}
+                onClick={() => setShowMediaSelector(true)}
             >
-                <ImageIcon size={18} />
-            </button>
+                <span className="flex items-center">
+                    <ImageIcon size={18} />
+                    <span className="sr-only">{editMode ? "Thay đổi hình ảnh" : "Chèn hình ảnh"}</span>
+                </span>
+            </Button>
 
-            {/* Media Selector Modal */}
-            <MediaSelector
-                editor={editor}
-                isOpen={isMediaSelectorOpen}
-                onClose={handleCloseMediaSelector}
-                editMode={!!localEditData}
-                initialMediaId={localEditData?.mediaId}
-                initialFormat={localEditData?.format}
-            />
+            {showMediaSelector && (
+                <MediaSelector
+                    onSelect={handleImageSelect}
+                    onClose={() => setShowMediaSelector(false)}
+                    mediaType="image"
+                    isOpen={true}
+                    editMode={editMode}
+                    initialMediaId={editImageData?.mediaId}
+                    initialFormat={editImageData?.format}
+                    initialCaption={editImageData?.caption}
+                    initialAltText={editImageData?.alt}
+                    initialAlignment={editImageData?.alignment}
+                />
+            )}
         </>
     );
 };

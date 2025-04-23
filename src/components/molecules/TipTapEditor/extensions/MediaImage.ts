@@ -1,29 +1,73 @@
 'use client';
-import { Extension } from '@tiptap/core';
-import Image from '@tiptap/extension-image';
+import { Node, mergeAttributes } from '@tiptap/core';
+import { ReactNodeViewRenderer } from '@tiptap/react';
+import MediaImageView from '../views/MediaImageView';
 
-// Extend the default Image extension with custom attributes for media library
-const MediaImage = Image.extend({
+export interface MediaImageOptions {
+  HTMLAttributes: Record<string, any>;
+}
+
+declare module '@tiptap/core' {
+  interface Commands<ReturnType> {
+    mediaImage: {
+      /**
+       * Add a media image with caption support
+       */
+      setMediaImage: (options: { 
+        src: string; 
+        alt?: string; 
+        title?: string;
+        width?: number | string;
+        height?: number | string;
+        mediaId?: number;
+        caption?: string;
+        alignment?: 'left' | 'center' | 'right';
+        format?: string;
+      }) => ReturnType;
+    }
+  }
+}
+
+export const MediaImage = Node.create<MediaImageOptions>({
   name: 'mediaImage',
-  addAttributes() {
-    const parentAttributes = this.parent?.() || {};
-    
+  
+  group: 'block',
+  
+  content: 'inline*',
+  
+  draggable: true,
+  
+  isolating: true,
+  
+  addOptions() {
     return {
-      ...parentAttributes,
+      HTMLAttributes: {
+        class: 'media-container media-image-container',
+      },
+    };
+  },
+  
+  addAttributes() {
+    return {
       src: {
         default: null,
+        parseHTML: element => element.querySelector('img')?.getAttribute('src'),
       },
       alt: {
         default: null,
+        parseHTML: element => element.querySelector('img')?.getAttribute('alt'),
       },
       title: {
         default: null,
+        parseHTML: element => element.querySelector('img')?.getAttribute('title'),
       },
       width: {
         default: null,
+        parseHTML: element => element.querySelector('img')?.getAttribute('width'),
       },
       height: {
         default: null,
+        parseHTML: element => element.querySelector('img')?.getAttribute('height'),
       },
       mediaId: {
         default: null,
@@ -40,75 +84,96 @@ const MediaImage = Image.extend({
       format: {
         default: 'original',
         renderHTML: attributes => {
-          if (!attributes.format || attributes.format === 'original') {
-            return {};
-          }
           return {
-            'data-format': attributes.format,
+            'data-format': attributes.format || 'original',
           };
         },
         parseHTML: element => element.getAttribute('data-format') || 'original',
       },
-      class: {
-        default: 'mx-auto my-2 rounded-md max-w-full',
+      alignment: {
+        default: 'center',
+        renderHTML: attributes => {
+          return {
+            'data-alignment': attributes.alignment,
+            class: `media-align-${attributes.alignment}`,
+          };
+        },
+        parseHTML: element => element.getAttribute('data-alignment') || 'center',
       },
     };
   },
-  // Make images selectable by clicking on them
-  addNodeView() {
-    return ({ node, getPos, editor }) => {
-      const dom = document.createElement('img');
-      
-      Object.entries(node.attrs).forEach(([key, value]) => {
-        if (value && key !== 'mediaId' && key !== 'format') {
-          dom.setAttribute(key, value.toString());
-        }
-      });
-      
-      // Add data attributes for mediaId and format
-      if (node.attrs.mediaId) {
-        dom.setAttribute('data-media-id', node.attrs.mediaId);
-      }
-      if (node.attrs.format) {
-        dom.setAttribute('data-format', node.attrs.format);
-      }
-
-      // Add double-click handler
-      dom.addEventListener('dblclick', () => {
-        // Custom double-click event that can be captured by the editor
-        const event = new CustomEvent('tiptap:image:dblclick', {
-          bubbles: true,
-          detail: {
-            mediaId: node.attrs.mediaId,
-            format: node.attrs.format || 'original'
-          }
-        });
-        dom.dispatchEvent(event);
-      });
-      
-      return {
-        dom,
-        update: (updatedNode) => {
-          if (updatedNode.type.name !== 'mediaImage') return false;
-          
-          // Update attributes when the node changes
-          Object.entries(updatedNode.attrs).forEach(([key, value]) => {
-            if (value && key !== 'mediaId' && key !== 'format') {
-              dom.setAttribute(key, value.toString());
-            }
-          });
-          
-          if (updatedNode.attrs.mediaId) {
-            dom.setAttribute('data-media-id', updatedNode.attrs.mediaId);
-          }
-          if (updatedNode.attrs.format) {
-            dom.setAttribute('data-format', updatedNode.attrs.format);
-          }
-          
-          return true;
-        }
-      };
+  
+  parseHTML() {
+    return [
+      {
+        tag: 'figure.media-image-container',
+        contentElement: 'figcaption',
+      },
+    ];
+  },
+  
+  renderHTML({ HTMLAttributes }) {
+    const { src, alt, title, width, height, alignment, mediaId, format, ...rest } = HTMLAttributes;
+    
+    const imgAttributes = {
+      src,
+      alt: alt || '',
+      title: title || '',
+      width,
+      height,
+      class: 'media-image',
+      draggable: false,
+      contenteditable: false,
     };
+    
+    const figureAttributes = mergeAttributes(
+      this.options.HTMLAttributes,
+      {
+        'data-alignment': alignment,
+        'data-media-id': mediaId,
+        'data-format': format,
+        class: `media-container media-image-container media-align-${alignment || 'center'}`,
+      },
+      rest
+    );
+    
+    // This follows the structure from the Figure example
+    return [
+      'figure', 
+      figureAttributes,
+      ['img', imgAttributes],
+      ['figcaption', { class: 'media-caption' }, 0], // 0 is a placeholder for content
+    ];
+  },
+  
+  addCommands() {
+    return {
+      setMediaImage: options => ({ chain }) => {
+        const { caption, ...attrs } = options;
+        
+        return chain()
+          .insertContent({
+            type: this.name,
+            attrs,
+            content: caption ? [{ type: 'text', text: caption }] : [],
+          })
+          // Set cursor at end of caption field if caption exists
+          .command(({ tr, commands }) => {
+            if (caption) {
+              const { doc, selection } = tr;
+              const position = tr.selection.anchor;
+              
+              return commands.setTextSelection(position);
+            }
+            return true;
+          })
+          .run();
+      },
+    };
+  },
+  
+  addNodeView() {
+    return ReactNodeViewRenderer(MediaImageView);
   },
 });
 
