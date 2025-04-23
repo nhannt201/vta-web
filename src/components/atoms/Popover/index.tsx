@@ -201,65 +201,81 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(({
         setMounted(true);
     }, []);
 
+    // Add state to track if popover has been positioned
+    const [isPositioned, setIsPositioned] = useState(false);
+
     useEffect(() => {
-        // Now we can use triggerRef directly from the context
-        // No need to redefine it here
+        // Fix initial positioning issue - only show content after calculating position
         if (open && triggerRef.current && combinedRef.current) {
-            const triggerRect = triggerRef.current.getBoundingClientRect();
-            const contentRect = combinedRef.current.getBoundingClientRect();
+            const calculatePosition = () => {
+                // Add null checks to prevent TypeScript errors
+                if (!triggerRef.current || !combinedRef.current) return;
 
-            let top = 0;
-            let left = 0;
+                const triggerRect = triggerRef.current.getBoundingClientRect();
+                const contentRect = combinedRef.current.getBoundingClientRect();
 
-            // Vertical positioning
-            if (side === 'bottom') {
-                top = triggerRect.bottom + sideOffset;
-            } else if (side === 'top') {
-                top = triggerRect.top - contentRect.height - sideOffset;
-            } else if (side === 'left' || side === 'right') {
-                top = triggerRect.top + (triggerRect.height - contentRect.height) / 2;
-            }
+                let top = 0;
+                let left = 0;
 
-            // Horizontal positioning
-            if (side === 'right') {
-                left = triggerRect.right + sideOffset;
-            } else if (side === 'left') {
-                left = triggerRect.left - contentRect.width - sideOffset;
-            } else {
-                // For top and bottom sides, handle alignment
-                if (align === 'start') {
-                    left = triggerRect.left;
-                } else if (align === 'end') {
-                    left = triggerRect.right - contentRect.width;
-                } else {
-                    // center
-                    left = triggerRect.left + (triggerRect.width - contentRect.width) / 2;
+                // Vertical positioning
+                if (side === 'bottom') {
+                    top = triggerRect.bottom + sideOffset;
+                } else if (side === 'top') {
+                    top = triggerRect.top - contentRect.height - sideOffset;
+                } else if (side === 'left' || side === 'right') {
+                    top = triggerRect.top + (triggerRect.height - contentRect.height) / 2;
                 }
-            }
 
-            // Ensure the popover stays within the viewport
-            const rightEdge = left + contentRect.width;
-            const bottomEdge = top + contentRect.height;
+                // Horizontal positioning
+                if (side === 'right') {
+                    left = triggerRect.right + sideOffset;
+                } else if (side === 'left') {
+                    left = triggerRect.left - contentRect.width - sideOffset;
+                } else {
+                    // For top and bottom sides, handle alignment
+                    if (align === 'start') {
+                        left = triggerRect.left;
+                    } else if (align === 'end') {
+                        left = triggerRect.right - contentRect.width;
+                    } else {
+                        // center
+                        left = triggerRect.left + (triggerRect.width - contentRect.width) / 2;
+                    }
+                }
 
-            if (rightEdge > window.innerWidth) {
-                left = window.innerWidth - contentRect.width - 10;
-            }
+                // Ensure the popover stays within the viewport
+                const rightEdge = left + contentRect.width;
+                const bottomEdge = top + contentRect.height;
 
-            if (left < 10) {
-                left = 10;
-            }
+                if (rightEdge > window.innerWidth) {
+                    left = window.innerWidth - contentRect.width - 10;
+                }
 
-            if (bottomEdge > window.innerHeight) {
-                top = window.innerHeight - contentRect.height - 10;
-            }
+                if (left < 10) {
+                    left = 10;
+                }
 
-            if (top < 10) {
-                top = 10;
-            }
+                if (bottomEdge > window.innerHeight) {
+                    top = window.innerHeight - contentRect.height - 10;
+                }
 
-            setPosition({ top, left });
+                if (top < 10) {
+                    top = 10;
+                } setPosition({ top, left });
+
+                // Mark as positioned after setting position
+                requestAnimationFrame(() => {
+                    setIsPositioned(true);
+                });
+            };
+
+            // Reset positioning state when opening
+            setIsPositioned(false);
+
+            // Use requestAnimationFrame to ensure DOM has updated before measuring
+            requestAnimationFrame(calculatePosition);
         }
-    }, [open, align, sideOffset, side, triggerRef]); // Added triggerRef to dependencies
+    }, [open, align, sideOffset, side]);
 
     if (!open || !mounted) return null;
 
@@ -271,6 +287,8 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(({
                 top: `${position.top}px`,
                 left: `${position.left}px`,
                 zIndex: 50,
+                opacity: isPositioned ? 1 : 0,
+                transition: 'opacity 0.15s ease',
             }}
             className={`
                 bg-white rounded-md border border-gray-200 shadow-md outline-none
