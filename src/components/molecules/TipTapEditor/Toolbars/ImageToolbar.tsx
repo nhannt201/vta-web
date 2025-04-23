@@ -1,54 +1,76 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Editor } from '@tiptap/react';
 import { ImageIcon } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/atoms/Popover';
+import MediaSelector from '../MediaSelector';
 
 interface ImageToolbarProps {
     editor: Editor;
+    editMode?: boolean;
+    editImageData?: { mediaId?: number; format?: string } | null;
 }
 
-const ImageToolbar: React.FC<ImageToolbarProps> = ({ editor }) => {
-    const [imageUrl, setImageUrl] = useState<string>('');
+const ImageToolbar: React.FC<ImageToolbarProps> = ({
+    editor,
+    editMode = false,
+    editImageData = null
+}) => {
+    const [isMediaSelectorOpen, setIsMediaSelectorOpen] = useState(false);
+    const [localEditData, setLocalEditData] = useState<{ mediaId?: number; format?: string } | null>(null);
 
-    const addImage = () => {
-        if (imageUrl) {
-            editor.chain().focus().setImage({ src: imageUrl }).run();
-            setImageUrl('');
+    // Open MediaSelector when there's image data to edit from parent
+    useEffect(() => {
+        if (editImageData) {
+            // When in edit mode, select the image node in the editor
+            if (editMode && editImageData.mediaId) {
+                // Find and select the image by data-media-id
+                const imageToEdit = editor.view.dom.querySelector(`img[data-media-id="${editImageData.mediaId}"]`) as HTMLElement;
+                if (imageToEdit) {
+                    // Clear existing selections
+                    const selectedNodes = editor.view.dom.querySelectorAll('.ProseMirror-selectednode');
+                    selectedNodes.forEach(node => node.classList.remove('ProseMirror-selectednode'));
+
+                    // Mark this image as selected
+                    imageToEdit.classList.add('ProseMirror-selectednode');
+                }
+            }
+
+            setLocalEditData(editImageData);
+            setIsMediaSelectorOpen(true);
         }
+    }, [editImageData, editor, editMode]);
+
+    // Handle closing the media selector
+    const handleCloseMediaSelector = () => {
+        setIsMediaSelectorOpen(false);
+        setLocalEditData(null);
+
+        // Clean up any selected nodes
+        const selectedNodes = editor.view.dom.querySelectorAll('.ProseMirror-selectednode');
+        selectedNodes.forEach(node => node.classList.remove('ProseMirror-selectednode'));
     };
 
     return (
-        <Popover>
-            <PopoverTrigger asChild>
-                <button
-                    className="toolbar-btn"
-                    title="Chèn hình ảnh"
-                    type="button"
-                >
-                    <ImageIcon size={18} />
-                </button>
-            </PopoverTrigger>
-            <PopoverContent className="w-80 p-2">
-                <div className="flex flex-col gap-2">
-                    <input
-                        type="text"
-                        placeholder="https://example.com/image.jpg"
-                        className="w-full p-2 border border-gray-300 rounded-md"
-                        value={imageUrl}
-                        onChange={(e) => setImageUrl(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && addImage()}
-                    />
-                    <button
-                        className="px-2 py-1 bg-blue-500 text-white rounded-md text-sm"
-                        onClick={addImage}
-                        type="button"
-                    >
-                        Chèn hình ảnh
-                    </button>
-                </div>
-            </PopoverContent>
-        </Popover>
+        <>
+            <button
+                className="toolbar-btn"
+                title="Chèn hình ảnh từ thư viện"
+                type="button"
+                onClick={() => setIsMediaSelectorOpen(true)}
+            >
+                <ImageIcon size={18} />
+            </button>
+
+            {/* Media Selector Modal */}
+            <MediaSelector
+                editor={editor}
+                isOpen={isMediaSelectorOpen}
+                onClose={handleCloseMediaSelector}
+                editMode={!!localEditData}
+                initialMediaId={localEditData?.mediaId}
+                initialFormat={localEditData?.format}
+            />
+        </>
     );
 };
 

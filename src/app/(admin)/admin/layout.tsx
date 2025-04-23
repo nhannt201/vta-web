@@ -6,7 +6,7 @@ import useAdminStore from '@/store/useAdminStore';
 import LoginTemplate from '@/components/templates/AdminTemplate/LoginTemplate';
 import '@/styles/globals.css';
 import { QueryProvider } from '@/components/providers/QueryProvider';
-import Script from 'next/script';
+
 
 // Load Inter font
 const inter = Inter({ subsets: ['latin'] });
@@ -38,11 +38,7 @@ export default function AdminLayout({
                     <QueryProvider>
                         <LoginTemplate />
                     </QueryProvider>
-                    {/* FontAwesome Script */}
-                    <Script
-                        src="https://kit.fontawesome.com/your-fontawesome-kit.js"
-                        crossOrigin="anonymous"
-                    />
+
                 </body>
             </html>
         );

@@ -134,8 +134,6 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
                 {/* Image toolbar */}
                 <ImageToolbar editor={editor} />
 
-
-
                 {/* Table toolbar */}
                 <TableToolbar
                     editor={editor}

@@ -13,6 +13,7 @@ interface Format {
 }
 
 interface Formats {
+  large?: Format;
   small?: Format;
   medium?: Format;
   thumbnail?: Format;

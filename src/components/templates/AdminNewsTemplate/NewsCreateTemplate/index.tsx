@@ -39,7 +39,9 @@ const NewsCreateTemplate: React.FC = () => {
             ...newsData,
             [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
         });
-    };    // Handle save
+    };
+
+    // Handle save
     const handleSave = async (status: 'draft' | 'publish' = 'draft') => {
         setIsSaving(true);
 
@@ -56,10 +58,10 @@ const NewsCreateTemplate: React.FC = () => {
             setSavedData(finalData);
 
             // Store in localStorage for persistence across page refreshes
-            localStorage.setItem('savedNewsData', JSON.stringify(finalData));
+            // localStorage.setItem('savedNewsData', JSON.stringify(finalData));
 
             // Show what's being saved in console for debugging
-            console.log('Saving news with data:', finalData);
+            console.log('Saving news with data:', JSON.stringify(finalData));
 
             // Show success message
             alert(status === 'publish' ? 'Bài viết đã được xuất bản!' : 'Bài viết đã được lưu nháp!');
@@ -74,7 +76,9 @@ const NewsCreateTemplate: React.FC = () => {
         } finally {
             setIsSaving(false);
         }
-    };    // Redirect if not authenticated and load saved data if available
+    };
+
+    // Redirect if not authenticated and load saved data if available
     React.useEffect(() => {
         if (!isAuthenticated) {
             router.push('/admin/login');
@@ -158,6 +162,7 @@ const NewsCreateTemplate: React.FC = () => {
                             initialContent={htmlContent}
                             onChange={setHtmlContent}
                             previewMode={previewMode}
+                            saveAsJson={false}
                         />
                     </AdminCard>
                 </div>
