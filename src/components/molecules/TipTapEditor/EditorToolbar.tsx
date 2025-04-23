@@ -16,14 +16,12 @@ import {
 
 interface EditorToolbarProps {
     editor: Editor;
-    editImageData?: { mediaId?: number; format?: string } | null;
-    editVideoData?: { src?: string; width?: number; height?: number; mediaId?: number } | null;
+
 }
 
 const EditorToolbar: React.FC<EditorToolbarProps> = ({
     editor,
-    editImageData = null,
-    editVideoData = null
+
 }) => {
     const [activeHeading, setActiveHeading] = useState<string>('paragraph');
     const [showTableMenu, setShowTableMenu] = useState<boolean>(false);
@@ -59,13 +57,12 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
                 <LinkToolbar editor={editor} />
                 <ImageToolbar
                     editor={editor}
-                    editMode={!!editImageData}
-                    editImageData={editImageData}
+                    editMode={false}
+
                 />
                 <VideoToolbar
                     editor={editor}
-                    editMode={!!editVideoData}
-                    editVideoData={editVideoData}
+                    editMode={false}
                 />
                 <TableToolbar
                     editor={editor}

@@ -57,8 +57,6 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
     };
 
     // State for media editing
-    const [editImageData, setEditImageData] = useState<{ mediaId?: number; format?: string } | null>(null);
-    const [editVideoData, setEditVideoData] = useState<{ src?: string; width?: number; height?: number } | null>(null);
     const editorRef = useRef<HTMLDivElement>(null);
 
     const editor = useEditor({
@@ -161,8 +159,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
             {!previewMode && (
                 <EditorToolbar
                     editor={editor}
-                    editImageData={editImageData}
-                    editVideoData={editVideoData}
+
                 />
             )}
 

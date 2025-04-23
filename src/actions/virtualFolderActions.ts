@@ -188,9 +188,12 @@ export async function getFilesFromVirtualFolder(folderId: string | null, page = 
       const queryParams: {
         sort?: string[];
         filters?: {
-          name?: {
-            $containsi?: string;
-          };
+          name?: { $containsi?: string };
+          $or?: Array<{
+            name?: { $containsi: string };
+            alternativeText?: { $containsi: string };
+            caption?: { $containsi: string };
+          }>;
         }
       } = {
         sort: ['createdAt:desc']
