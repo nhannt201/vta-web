@@ -157,9 +157,9 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
         onClick={handleDropdownClick}
       >
         {/* Search Type Tabs */}
-        {/* <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-4 sm:mb-5"> */}
-        {/* Flight Tab */}
-        {/* <button
+        <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-4 sm:mb-5">
+          {/* Flight Tab */}
+          <button
             className={getTabClass('flight')}
             onClick={() => handleTabChange('flight')}
           >
@@ -173,10 +173,10 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
                 w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
               ></div>
             )}
-          </button> */}
+          </button>
 
-        {/* Hotel Tab */}
-        {/* <button
+          {/* Hotel Tab */}
+          {/* <button
             className={getTabClass('hotel')}
             onClick={() => handleTabChange('hotel')}
           >
@@ -192,8 +192,8 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
             )}
           </button> */}
 
-        {/* Tour Tab */}
-        {/* <button
+          {/* Tour Tab */}
+          {/* <button
             className={getTabClass('tour')}
             onClick={() => handleTabChange('tour')}
           >
@@ -208,18 +208,9 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
               ></div>
             )}
           </button> */}
-        {/* </div> */}
-
-
-        {/* Header Promo */}
-        <div className="bg-gradient-to-r from-blue-100 via-blue-50 to-white rounded-lg px-5 py-4 mb-6">
-          <h2 className="text-xl sm:text-2xl font-bold text-blue-800">
-            Tìm vé máy bay
-          </h2>
-          <p className="text-gray-600 mt-1">
-            Đặt vé với giá tốt nhất
-          </p>
         </div>
+
+
 
         {/* Tab Content with Simple Fade Animation */}
         <div className="relative">
