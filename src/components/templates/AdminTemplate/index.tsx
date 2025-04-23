@@ -69,85 +69,85 @@ const menuItems: AdminMenuItem[] = [
         icon: 'home',
         path: '/admin',
     },
-    {
-        id: 'promotions',
-        title: 'Khuyến mãi',
-        icon: 'tag',
-        path: '/admin/promotions',
-        children: [
-            {
-                id: 'promotions-list',
-                title: 'Tất cả khuyến mãi',
-                path: '/admin/promotions',
-            },
-            {
-                id: 'promotions-create',
-                title: 'Thêm khuyến mãi',
-                path: '/admin/promotions/create',
-            },
-            {
-                id: 'promotions-categories',
-                title: 'Danh mục khuyến mãi',
-                path: '/admin/promotions/categories',
-            }
-        ],
-    },
-    {
-        id: 'tours',
-        title: 'Tour du lịch',
-        icon: 'compass',
-        path: '/admin/tours',
-        children: [
-            {
-                id: 'tours-list',
-                title: 'Tất cả tour',
-                path: '/admin/tours',
-            },
-            {
-                id: 'tours-create',
-                title: 'Thêm tour',
-                path: '/admin/tours/create',
-            },
-            {
-                id: 'tours-categories',
-                title: 'Danh mục tour',
-                path: '/admin/tours/categories',
-            },
-            {
-                id: 'tours-locations',
-                title: 'Địa điểm',
-                path: '/admin/tours/locations',
-            }
-        ],
-    },
-    {
-        id: 'hotels',
-        title: 'Khách sạn',
-        icon: 'building',
-        path: '/admin/hotels',
-        children: [
-            {
-                id: 'hotels-list',
-                title: 'Tất cả khách sạn',
-                path: '/admin/hotels',
-            },
-            {
-                id: 'hotels-create',
-                title: 'Thêm khách sạn',
-                path: '/admin/hotels/create',
-            },
-            {
-                id: 'hotels-categories',
-                title: 'Loại phòng',
-                path: '/admin/hotels/room-types',
-            },
-            {
-                id: 'hotels-amenities',
-                title: 'Tiện nghi',
-                path: '/admin/hotels/amenities',
-            }
-        ],
-    },
+    // {
+    //     id: 'promotions',
+    //     title: 'Khuyến mãi',
+    //     icon: 'tag',
+    //     path: '/admin/promotions',
+    //     children: [
+    //         {
+    //             id: 'promotions-list',
+    //             title: 'Tất cả khuyến mãi',
+    //             path: '/admin/promotions',
+    //         },
+    //         {
+    //             id: 'promotions-create',
+    //             title: 'Thêm khuyến mãi',
+    //             path: '/admin/promotions/create',
+    //         },
+    //         {
+    //             id: 'promotions-categories',
+    //             title: 'Danh mục khuyến mãi',
+    //             path: '/admin/promotions/categories',
+    //         }
+    //     ],
+    // },
+    // {
+    //     id: 'tours',
+    //     title: 'Tour du lịch',
+    //     icon: 'compass',
+    //     path: '/admin/tours',
+    //     children: [
+    //         {
+    //             id: 'tours-list',
+    //             title: 'Tất cả tour',
+    //             path: '/admin/tours',
+    //         },
+    //         {
+    //             id: 'tours-create',
+    //             title: 'Thêm tour',
+    //             path: '/admin/tours/create',
+    //         },
+    //         {
+    //             id: 'tours-categories',
+    //             title: 'Danh mục tour',
+    //             path: '/admin/tours/categories',
+    //         },
+    //         {
+    //             id: 'tours-locations',
+    //             title: 'Địa điểm',
+    //             path: '/admin/tours/locations',
+    //         }
+    //     ],
+    // },
+    // {
+    //     id: 'hotels',
+    //     title: 'Khách sạn',
+    //     icon: 'building',
+    //     path: '/admin/hotels',
+    //     children: [
+    //         {
+    //             id: 'hotels-list',
+    //             title: 'Tất cả khách sạn',
+    //             path: '/admin/hotels',
+    //         },
+    //         {
+    //             id: 'hotels-create',
+    //             title: 'Thêm khách sạn',
+    //             path: '/admin/hotels/create',
+    //         },
+    //         {
+    //             id: 'hotels-categories',
+    //             title: 'Loại phòng',
+    //             path: '/admin/hotels/room-types',
+    //         },
+    //         {
+    //             id: 'hotels-amenities',
+    //             title: 'Tiện nghi',
+    //             path: '/admin/hotels/amenities',
+    //         }
+    //     ],
+    // },
     {
         id: 'news',
         title: 'Tin tức',
@@ -182,18 +182,18 @@ const menuItems: AdminMenuItem[] = [
         icon: 'photo',
         path: '/admin/media',
     },
-    {
-        id: 'users',
-        title: 'Người dùng',
-        icon: 'users',
-        path: '/admin/users',
-    },
-    {
-        id: 'settings',
-        title: 'Cài đặt',
-        icon: 'cog',
-        path: '/admin/settings',
-    },
+    // {
+    //     id: 'users',
+    //     title: 'Người dùng',
+    //     icon: 'users',
+    //     path: '/admin/users',
+    // },
+    // {
+    //     id: 'settings',
+    //     title: 'Cài đặt',
+    //     icon: 'cog',
+    //     path: '/admin/settings',
+    // },
 ];
 
 // Helper function to get the correct Lucide icon component

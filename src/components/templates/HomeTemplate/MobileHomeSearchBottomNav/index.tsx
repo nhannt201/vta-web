@@ -96,7 +96,7 @@ const MobileHomeSearchBottomNav: React.FC = () => {
           {!isExtremelySmallScreen && <span>Vé máy bay</span>}
         </button>
 
-        <button
+        {/* <button
           onClick={() => setActiveModal('hotel')}
           className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
         >
@@ -110,7 +110,7 @@ const MobileHomeSearchBottomNav: React.FC = () => {
         >
           <GlobeAsiaAustraliaIcon className="h-5 w-5 mb-1" />
           {!isExtremelySmallScreen && <span>Tour du lịch</span>}
-        </button>
+        </button> */}
 
         <button
           onClick={handleContactClick}

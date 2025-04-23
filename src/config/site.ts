@@ -240,21 +240,21 @@ export const mainNavItems: NavItem[] = [
     href: '/ve-may-bay',
     type: 'flight',
   },
-  {
-    title: 'Khách sạn',
-    href: '/khach-san',
-    type: 'hotel',
-  },
-  {
-    title: 'Tour du lịch',
-    href: '/tour-du-lich',
-    type: 'tour',
-  },
-  {
-    title: 'Khuyến mãi',
-    href: '/khuyen-mai',
-    type: 'promotion',
-  },
+  // {
+  //   title: 'Khách sạn',
+  //   href: '/khach-san',
+  //   type: 'hotel',
+  // },
+  // {
+  //   title: 'Tour du lịch',
+  //   href: '/tour-du-lich',
+  //   type: 'tour',
+  // },
+  // {
+  //   title: 'Khuyến mãi',
+  //   href: '/khuyen-mai',
+  //   type: 'promotion',
+  // },
   {
     title: 'Tin tức',
     href: '/tin-tuc',
