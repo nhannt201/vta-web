@@ -36,7 +36,7 @@ const FolderTree: React.FC<FolderTreeProps> = ({
     useEffect(() => {
         if (selectedFolderId) {
             let currentFolder = folders.find(f => f.documentId === selectedFolderId);
-            const newExpandedState = { ...expandedFolders };
+            const newExpandedState = expandedFolders;
 
             while (currentFolder?.parent) {
                 const parentId = currentFolder.parent.id;
@@ -46,7 +46,7 @@ const FolderTree: React.FC<FolderTreeProps> = ({
 
             setExpandedFolders(newExpandedState);
         }
-    }, [selectedFolderId, folders, expandedFolders]);
+    }, [selectedFolderId, folders]);
 
     const toggleFolder = (folderId: number, event: React.MouseEvent) => {
         event.stopPropagation();

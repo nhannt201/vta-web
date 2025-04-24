@@ -317,21 +317,19 @@ function AdminMediaTemplate() {
                         {/* Media content - only shown when not loading and there are files */}
                         {!loading && mediaFiles.length > 0 && (
                             <>
-                                {viewType === 'grid' ? (
-                                    <MediaGrid
-                                        media={mediaFiles}
-                                        onSelect={handleMediaSelect}
-                                        onDelete={handleMediaDelete}
-                                        onRename={(id, name) => handleMediaUpdate(id, { name })}
-                                        onMove={handleMoveFile}
-                                        pagination={pagination}
-                                        onPageChange={handlePageChange}
-                                        currentPage={pagination.page}
-                                        // Selection related props
-                                        selectionMode={isSelectionMode}
-                                        selectedIds={selectedMediaIds}
-                                        onToggleSelect={toggleItemSelection}
-                                    />
+                                {viewType === 'grid' ? (<MediaGrid
+                                    media={mediaFiles}
+                                    onSelect={handleMediaSelect}
+                                    onDelete={handleMediaDelete}
+                                    onRename={(id, name) => handleMediaUpdate(id, { name })}
+                                    onMove={handleMoveFile}
+                                    pagination={pagination}
+                                    onPageChange={handlePageChange}
+                                    // Selection related props
+                                    selectionMode={isSelectionMode}
+                                    selectedIds={selectedMediaIds}
+                                    onToggleSelect={toggleItemSelection}
+                                />
                                 ) : (
                                     <div>
                                         <MediaList
@@ -403,12 +401,7 @@ function AdminMediaTemplate() {
                 <MediaPreviewModal
                     media={selectedMedia}
                     onClose={() => setPreviewOpen(false)}
-                    onDelete={() => handleMediaDelete(selectedMedia.id)}
                     onUpdate={(fields) => handleMediaUpdate(selectedMedia.id, fields)}
-                    onMove={() => {
-                        setFileToMove(selectedMedia.id);
-                        setMoveFileModalOpen(true);
-                    }}
                 />
             )}
 

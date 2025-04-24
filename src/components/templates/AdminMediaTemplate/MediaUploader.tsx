@@ -12,6 +12,7 @@ interface MediaUploaderProps {
     onClose?: () => void;
     onUploadComplete: () => void;
     currentFolderId?: string | null;
+    selectedFolderId?: string | null;
     folders: MediaVirtualFolder[];
 }
 
@@ -22,6 +23,7 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
     onClose,
     onUploadComplete,
     currentFolderId = null,
+    selectedFolderId = null,
     folders = [],
 }) => {
     const [files, setFiles] = useState<File[]>([]);
@@ -30,7 +32,10 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
     const [uploadStatus, setUploadStatus] = useState<Record<string, 'idle' | 'uploading' | 'success' | 'error'>>({});
     const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
     const [selectedFolderForUpload, setSelectedFolderForUpload] = useState<string>(
-        currentFolderId === null ? 'null' : currentFolderId
+        // Prioritize selectedFolderId if provided, fall back to currentFolderId
+        selectedFolderId === null
+            ? (currentFolderId === null ? 'null' : currentFolderId)
+            : selectedFolderId
     );
     const [fileRejections, setFileRejections] = useState<string[]>([]);
 
@@ -163,18 +168,22 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
                 const uploadResponse = await uploadMediaFile(formData);
 
                 // Clear the mock progress interval
-                cleanup();
-
-                // If upload successful and folder selected, add to folder
-                if (uploadResponse && uploadResponse.length > 0 && selectedFolderForUpload !== 'null') {
+                cleanup();                // If upload successful, add file to the selected folder or remove from all folders if 'null'
+                if (uploadResponse && uploadResponse.length > 0) {
                     const uploadedFileId = uploadResponse[0].id;
 
-                    // Find the corresponding numeric ID for the selected folder (by documentId)
-                    const folder = folders.find(f => f.documentId === selectedFolderForUpload);
-                    if (folder) {
-                        await addFileToVirtualFolder(uploadedFileId, folder.documentId);
-                    } else {
-                        console.error('Selected folder not found:', selectedFolderForUpload);
+                    // Add to selected folder (or remove from all folders if 'null')
+                    try {
+                        if (selectedFolderForUpload === 'null') {
+                            // Remove from all folders (place in root)
+                            await addFileToVirtualFolder(uploadedFileId, null);
+                        } else {
+                            // Add to the selected folder
+                            await addFileToVirtualFolder(uploadedFileId, selectedFolderForUpload);
+                        }
+                    } catch (error) {
+                        console.error('Error associating file with folder:', error);
+                        // File is uploaded but folder association failed - we could show a warning here
                     }
                 }
 

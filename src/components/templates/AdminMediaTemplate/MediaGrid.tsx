@@ -21,7 +21,6 @@ interface MediaGridProps {
         total: number;
     };
     onPageChange: (page: number) => void;
-    // currentPage: number;
     // Selection related props
     selectionMode: boolean;
     selectedIds: number[];

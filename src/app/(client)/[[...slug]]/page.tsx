@@ -45,15 +45,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
 }
 
-export async function generateStaticParams() {
-    // Thêm trang chủ vào danh sách
-    return [
-        { slug: [] }, // Trang chủ
-        ...mockData.map((item: ContentItem) => ({
-            slug: item.slug,
-        })),
-    ];
-}
+// export async function generateStaticParams() {
+//     // Thêm trang chủ vào danh sách
+//     return [
+//         { slug: [] }, // Trang chủ
+//         ...mockData.map((item: ContentItem) => ({
+//             slug: item.slug,
+//         })),
+//     ];
+// }
 
 export default async function Page({ params }: Props) {
     const { slug } = await params;
