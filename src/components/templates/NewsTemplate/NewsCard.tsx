@@ -2,7 +2,6 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CalendarIcon, FireIcon } from '@heroicons/react/24/outline';
-import { getCategoryBgColor } from '@/config/site';
 import { NewsItem } from '@/types/news';
 import { formatDate } from '@/utils/dateUtils';
 
@@ -15,9 +14,7 @@ export const NewsCategoryBadge: React.FC<NewsCategoryBadgeProps> = ({
 }) => {
   return (
     <span
-      className={`${getCategoryBgColor(
-        category,
-      )} text-white px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10px] xs:text-xs sm:text-sm font-medium rounded-md shadow-sm`}
+      className="bg-blue-600 text-white px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10px] xs:text-xs sm:text-sm font-medium rounded-md shadow-sm"
     >
       {category}
     </span>

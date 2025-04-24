@@ -81,87 +81,69 @@ export interface CategoryColorMap {
   gradient: string;
 }
 
-// Shared category color mapping for the entire site
-export const categoryColors: Record<string, CategoryColorMap> = {
-  'Tin hot': {
+// Predefined color palette for dynamic assignment
+export const colorPalette = [
+  {
+    name: 'red',
     background: 'bg-red-600',
     text: 'text-red-600',
     gradient: 'from-red-500 to-red-600',
   },
-  'Du lịch': {
+  {
+    name: 'blue',
+    background: 'bg-blue-600',
+    text: 'text-blue-600',
+    gradient: 'from-blue-500 to-blue-600',
+  },
+  {
+    name: 'green',
     background: 'bg-green-600',
     text: 'text-green-600',
     gradient: 'from-green-500 to-green-600',
   },
-  'Khuyến mãi': {
+  {
+    name: 'purple',
     background: 'bg-purple-600',
     text: 'text-purple-600',
     gradient: 'from-purple-500 to-purple-600',
   },
-  'Điểm đến': {
-    background: 'bg-blue-600',
-    text: 'text-blue-600',
-    gradient: 'from-blue-500 to-blue-600',
-  },
-  'Khách sạn': {
+  {
+    name: 'orange',
     background: 'bg-orange-600',
     text: 'text-orange-600',
     gradient: 'from-orange-500 to-orange-600',
   },
-  'Vé máy bay': {
+  {
+    name: 'yellow',
     background: 'bg-yellow-600',
     text: 'text-yellow-600',
     gradient: 'from-yellow-500 to-yellow-600',
   },
-  Tour: {
+  {
+    name: 'teal',
     background: 'bg-teal-600',
     text: 'text-teal-600',
     gradient: 'from-teal-500 to-teal-600',
   },
-  'Văn hóa': {
+  {
+    name: 'pink',
     background: 'bg-pink-600',
     text: 'text-pink-600',
     gradient: 'from-pink-500 to-pink-600',
   },
-  'Tin tức': {
-    background: 'bg-blue-600',
-    text: 'text-blue-600',
-    gradient: 'from-blue-500 to-blue-600',
-  },
-  'Ẩm thực': {
+  {
+    name: 'indigo',
     background: 'bg-indigo-600',
     text: 'text-indigo-600',
     gradient: 'from-indigo-500 to-indigo-600',
   },
-  'Hướng dẫn': {
-    background: 'bg-purple-600',
-    text: 'text-purple-600',
-    gradient: 'from-purple-500 to-purple-600',
-  },
-  'Cẩm nang': {
+  {
+    name: 'cyan',
     background: 'bg-cyan-600',
     text: 'text-cyan-600',
     gradient: 'from-cyan-500 to-cyan-600',
   },
-  'Xu hướng': {
-    background: 'bg-pink-600',
-    text: 'text-pink-600',
-    gradient: 'from-pink-500 to-pink-600',
-  },
-};
-
-// Helper functions to get category colors
-export const getCategoryBgColor = (category: string): string => {
-  return categoryColors[category]?.background || 'bg-blue-600';
-};
-
-export const getCategoryTextColor = (category: string): string => {
-  return categoryColors[category]?.text || 'text-blue-600';
-};
-
-export const getCategoryGradient = (category: string): string => {
-  return categoryColors[category]?.gradient || 'from-blue-500 to-blue-600';
-};
+];
 
 // Define global accommodation types
 export const accommodationTypes: AccommodationType[] = [

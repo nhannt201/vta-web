@@ -2,7 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { FireIcon, CalendarIcon, EyeIcon } from '@heroicons/react/24/outline';
+import { FireIcon, CalendarIcon } from '@heroicons/react/24/outline';
 import { NewsCategoryBadge } from './NewsCard';
 import { NewsItem } from '@/types/news';
 import { formatDate } from '@/utils/dateUtils';

@@ -9,7 +9,6 @@ import {
 } from '@heroicons/react/24/outline';
 import NewsCard from './NewsCard';
 import { NewsCategoryBadge } from './NewsCard';
-import { getCategoryBgColor, getCategoryGradient } from '@/config/site';
 import { Category, NewsItem } from '@/types/news';
 import { formatDate } from '@/utils/dateUtils';
 
@@ -34,11 +33,11 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center relative pb-2">
           <span
-            className={`inline-block w-5 h-5 sm:w-6 sm:h-6 ${getCategoryBgColor(category.name)} rounded-full mr-3`}
+            className="inline-block w-5 h-5 sm:w-6 sm:h-6 bg-blue-600 rounded-full mr-3"
           ></span>
           {category.name}
           <motion.div
-            className={`absolute bottom-0 left-0 h-1 bg-gradient-to-r ${getCategoryGradient(category.name)} rounded-full`}
+            className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full"
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
             transition={{ duration: 0.5 }}

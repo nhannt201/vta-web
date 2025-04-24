@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FireIcon } from '@heroicons/react/24/outline';
-import { getCategoryBgColor } from '@/config/site';
 
 interface HorizontalCategoryNavProps {
   categories: string[];
@@ -25,7 +24,9 @@ const HorizontalCategoryNav: React.FC<HorizontalCategoryNavProps> = ({
               onClick={() => onCategoryClick(category)}
               whileTap={{ scale: 0.95 }}
               className={`cursor-pointer flex items-center whitespace-nowrap px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 flex-shrink-0 ${activeCategory === category
-                ? `${getCategoryBgColor(category)} text-white`
+                ? category === 'Tin hot'
+                  ? 'bg-red-600 text-white'
+                  : 'bg-blue-600 text-white'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
             >
