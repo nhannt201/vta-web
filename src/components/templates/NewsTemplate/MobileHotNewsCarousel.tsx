@@ -6,14 +6,14 @@ import {
   FireIcon,
   ChevronRightIcon,
   ChevronLeftIcon,
-  EyeIcon,
   ArrowRightIcon,
   CalendarIcon,
 } from '@heroicons/react/24/outline';
-import { NewsContentItem } from '@/types/content';
+import { NewsItem } from '@/types/news';
+import { formatDate } from '@/utils/dateUtils';
 
 interface MobileHotNewsCarouselProps {
-  hotNews: NewsContentItem[];
+  hotNews: NewsItem[];
 }
 
 const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
@@ -117,7 +117,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
             <div key={news.id} className="w-full flex-shrink-0 relative">
               <div className="relative h-60 sm:h-64 w-full">
                 <Image
-                  src={news.image}
+                  src={news.image?.url || '/images/placeholder.jpg'}
                   alt={news.title}
                   fill
                   className="object-cover"
@@ -139,15 +139,19 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
                 <div className="absolute bottom-0 left-0 p-3 sm:p-4 w-full">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-white/90 text-xs mb-1.5 sm:mb-2">
                     <div className="bg-blue-600 px-1.5 py-0.5 rounded-md">
-                      {news.category}
+                      {news.category?.name || 'Tin tức'}
                     </div>
-                    <div className="flex items-center">
+                    {/* <div className="flex items-center">
                       <EyeIcon className="h-2.5 w-2.5 mr-0.5" />
-                      <span>{news.viewCount?.toLocaleString()}</span>
-                    </div>
+                      <span>
+                        {news.documentId && viewCounts[news.documentId] !== undefined
+                          ? viewCounts[news.documentId]
+                          : 0}
+                      </span>
+                    </div> */}
                     <div className="flex items-center">
                       <CalendarIcon className="h-2.5 w-2.5 mr-0.5" />
-                      <span>{news.date}</span>
+                      <span>{formatDate(news.publishedAt || news.updatedAt)}</span>
                     </div>
                   </div>
 
@@ -161,7 +165,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
                     </p>
 
                     <Link
-                      href={`/${news.slug.join('/')}`}
+                      href={`/tin-tuc/${news.slug}`}
                       className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-medium hover:bg-white/30 transition-colors"
                     >
                       Đọc tiếp
@@ -171,6 +175,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
                 </div>
               </div>
             </div>
+
           ))}
         </div>
 
@@ -182,10 +187,9 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
               onClick={() => goToSlide(index)}
               className={`
                 transition-all rounded-sm
-                ${
-                  activeIndex === index
-                    ? 'w-5 h-1 bg-white'
-                    : 'w-1.5 h-1 bg-white/40 hover:bg-white/60'
+                ${activeIndex === index
+                  ? 'w-5 h-1 bg-white'
+                  : 'w-1.5 h-1 bg-white/40 hover:bg-white/60'
                 }
               `}
               aria-label={`Go to slide ${index + 1}`}

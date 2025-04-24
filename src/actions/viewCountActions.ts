@@ -10,10 +10,11 @@ const viewCountsCollection = strapiClient.collection('news-view-counts');
  * Increment view count for a news article
  */
 export async function incrementNewsViewCount(articleId: string): Promise<{ data: NewsViewCount } | null> {
-  try {    // Check if a view count record exists for this article
+  try {    
+    // Check if a view count record exists for this article
     const existingRecord = await viewCountsCollection.find({
       filters: {
-        article: { id: { $eq: articleId } }
+        news_article: { documentId: { $eq: articleId } }
       }
     }) as unknown as NewsViewCountResponse;
     
@@ -26,9 +27,10 @@ export async function incrementNewsViewCount(articleId: string): Promise<{ data:
       });
       
       return response as unknown as { data: NewsViewCount };
-    } else {      // If no record exists, create a new one with count = 1
+    } else {      
+      // If no record exists, create a new one with count = 1
       const response = await viewCountsCollection.create({
-        article: articleId,
+        news_article: articleId,
         count: 1
       });
       
@@ -45,12 +47,13 @@ export async function incrementNewsViewCount(articleId: string): Promise<{ data:
  * Get view count for a news article
  */
 export async function getNewsViewCount(articleId: string): Promise<number> {
-  try {    const response = await viewCountsCollection.find({
+  try {    
+    const response = await viewCountsCollection.find({
       filters: {
-        article: { id: { $eq: articleId } }
+        news_article: { documentId: articleId }
       }
     }) as unknown as NewsViewCountResponse;
-    
+    console.log('View count response:', response);
     if (response && response.data && response.data.length > 0) {
       return response.data[0].count || 0;
     }

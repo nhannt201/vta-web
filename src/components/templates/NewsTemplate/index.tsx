@@ -1,29 +1,30 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { NewsContentItem } from '@/types/content';
 import MainLayout from '@/components/layouts/MainLayout';
-import { newsItems } from '@/data/mock/news';
 import EmailSubscription from './EmailSubscription';
 import NewsByCategorySection from './NewsByCategorySection';
 import PageHeader from './PageHeader';
+import HorizontalCategoryNav from './HorizontalCategoryNav';
+import useModalStore from '@/store/useModalStore';
 import MobileHotNewsCarousel from './MobileHotNewsCarousel';
 import MobileHotNewsCompactRow from './MobileHotNewsCompactRow';
-import useModalStore from '@/store/useModalStore';
-import MobileNewsBottomNav from '@/components/templates/NewsTemplate/MobileNewsBottomNav';
-import HorizontalCategoryNav from './HorizontalCategoryNav';
+import MobileNewsBottomNav from './MobileNewsBottomNav';
 import ModernHotNewsSection from './ModernHotNewsSection';
+import { NewsHomePageData } from '@/types/news';
 
-const NewsTemplate: React.FC = () => {
+interface NewsTemplateProps {
+  newsData: NewsHomePageData;
+}
+
+const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
   const [activeCategory, setActiveCategory] = useState('Tin hot');
   const [isMobileView, setIsMobileView] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
 
-  // Filter hot news articles
-  const hotNews = newsItems
-    .filter(item => item.isHot === true)
-    .sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+  // Extract data from newsData
+  const { categories, hotNews } = newsData;
 
   // Check for mobile/tablet view and manage FixedActionButtons visibility
   useEffect(() => {
@@ -54,17 +55,8 @@ const NewsTemplate: React.FC = () => {
     };
   }, [setButtonsPosition]);
 
-  // Group news by category
-  const newsByCategory: Record<string, NewsContentItem[]> = {};
-  newsItems.forEach(item => {
-    if (!newsByCategory[item.category]) {
-      newsByCategory[item.category] = [];
-    }
-    newsByCategory[item.category].push(item);
-  });
-
-  // All unique categories
-  const allCategories = ['Tin hot', ...Object.keys(newsByCategory)];
+  // All category names
+  const allCategoryNames = ['Tin hot', ...categories.map(cat => cat.category.name)];
 
   // Scroll to category section when clicking on navigation
   const scrollToCategory = (category: string) => {
@@ -116,7 +108,7 @@ const NewsTemplate: React.FC = () => {
 
       {/* Horizontal category navigation - sticky below header and hidden on mobile*/}
       <HorizontalCategoryNav
-        categories={allCategories}
+        categories={allCategoryNames}
         activeCategory={activeCategory}
         onCategoryClick={category => {
           setActiveCategory(category);
@@ -149,16 +141,16 @@ const NewsTemplate: React.FC = () => {
         </div>
 
         {/* News Sections By Category */}
-        {Object.entries(newsByCategory).map(([category, news]) => (
+        {categories.map(({ category, articles }) => (
           <div
-            key={category}
+            key={category.id}
             ref={(el: HTMLDivElement | null) => {
-              categoryRefs.current[category] = el;
+              categoryRefs.current[category.name] = el;
             }}
             className="scroll-mt-24"
-            id={`category-${category}`}
+            id={`category-${category.slug}`}
           >
-            <NewsByCategorySection category={category} news={news} />
+            <NewsByCategorySection category={category} news={articles} />
           </div>
         ))}
       </div>
@@ -166,7 +158,7 @@ const NewsTemplate: React.FC = () => {
       {/* Mobile Bottom Navigation */}
       {isTablet && (
         <MobileNewsBottomNav
-          categories={Object.keys(newsByCategory)}
+          categories={allCategoryNames.slice(1)}
           activeCategory={activeCategory}
           onCategoryChange={category => {
             setActiveCategory(category);

@@ -143,3 +143,14 @@ export interface NewsUpdateRequest {
   location?: string;
   slug?: string;
 }
+
+// News homepage data structure
+export interface CategoryWithNews {
+  category: Category;
+  articles: NewsItem[];
+}
+
+export interface NewsHomePageData {
+  categories: CategoryWithNews[];
+  hotNews: NewsItem[];
+}

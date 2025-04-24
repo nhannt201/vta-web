@@ -1,9 +1,10 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CalendarIcon, FireIcon, EyeIcon } from '@heroicons/react/24/outline';
-import { NewsContentItem } from '@/types/content';
+import { CalendarIcon, FireIcon } from '@heroicons/react/24/outline';
 import { getCategoryBgColor } from '@/config/site';
+import { NewsItem } from '@/types/news';
+import { formatDate } from '@/utils/dateUtils';
 
 interface NewsCategoryBadgeProps {
   category: string;
@@ -24,18 +25,19 @@ export const NewsCategoryBadge: React.FC<NewsCategoryBadgeProps> = ({
 };
 
 interface NewsCardProps {
-  news: NewsContentItem;
+  news: NewsItem;
   isCompact?: boolean;
 }
 
 const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
   // Responsive adjustments for text and layout
-
   const responsiveTitleClass = isCompact
     ? 'text-sm sm:text-base font-medium'
     : 'text-base sm:text-lg font-bold';
 
-  const linkUrl = `/${news.slug.join('/')}`;
+  const linkUrl = `/tin-tuc/${news.slug}`;
+  const formattedDate = formatDate(news.publishedAt || news.updatedAt);
+  const categoryName = news.category?.name || 'Tin tức';
 
   // Compact version of card
   if (isCompact) {
@@ -44,14 +46,14 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
         <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md h-full flex flex-col group">
           <div className="relative aspect-[16/10]">
             <Image
-              src={news.image}
+              src={news.image?.url || '/images/placeholder.jpg'}
               alt={news.title}
               fill
               className="object-cover"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
             <div className="absolute top-0 left-0 w-full p-2 flex justify-between">
-              <NewsCategoryBadge category={news.category} />
+              <NewsCategoryBadge category={categoryName} />
 
               {news.isHot && (
                 <div className="bg-red-600 text-white px-1.5 py-0.5 rounded-sm text-[9px] font-medium flex items-center gap-0.5">
@@ -70,11 +72,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
             </h4>
 
             <div className="flex items-center justify-between text-gray-500 text-[9px] xs:text-xs gap-1 mt-auto pt-2 border-t border-gray-100">
-              <span>{news.date}</span>
-              <div className="flex items-center">
-                <EyeIcon className="h-3 w-3 mr-0.5" />
-                <span>{news.viewCount?.toLocaleString()}</span>
-              </div>
+              <span>{formattedDate}</span>
             </div>
           </div>
         </div>
@@ -82,13 +80,13 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
     );
   }
 
-  // Full version of card with content clearly separated from image
+  // Full version of card
   return (
     <Link href={linkUrl} className="block h-full">
       <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300 flex flex-col h-full group">
         <div className="relative aspect-[16/9] lg:aspect-[16/10]">
           <Image
-            src={news.image}
+            src={news.image?.url || '/images/placeholder.jpg'}
             alt={news.title}
             fill
             className="object-cover"
@@ -107,7 +105,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
           </div>
 
           <div className="absolute bottom-3 left-3">
-            <NewsCategoryBadge category={news.category} />
+            <NewsCategoryBadge category={categoryName} />
           </div>
         </div>
 
@@ -123,12 +121,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
           <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-500">
             <div className="flex items-center gap-1">
               <CalendarIcon className="h-3.5 w-3.5" />
-              <span>{news.date}</span>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <EyeIcon className="h-3.5 w-3.5" />
-              <span>{news.viewCount?.toLocaleString()}</span>
+              <span>{formattedDate}</span>
             </div>
           </div>
         </div>

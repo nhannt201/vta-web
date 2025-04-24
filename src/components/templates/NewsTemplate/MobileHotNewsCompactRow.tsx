@@ -2,10 +2,11 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { FireIcon } from '@heroicons/react/24/outline';
-import { NewsContentItem } from '@/types/content';
+import { NewsItem } from '@/types/news';
+import { formatDate } from '@/utils/dateUtils';
 
 interface MobileHotNewsCompactRowProps {
-  hotNews: NewsContentItem[];
+  hotNews: NewsItem[];
   startIndex?: number;
 }
 
@@ -29,11 +30,11 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
       <div className="flex gap-3 overflow-x-auto pb-1 hide-scrollbar snap-x snap-mandatory">
         {displayNews.map(news => (
           <div key={news.id} className="flex-shrink-0 w-40 snap-start">
-            <Link href={`/${news.slug.join('/')}`} className="block">
+            <Link href={`/tin-tuc/${news.slug}`} className="block">
               <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md h-full">
                 <div className="relative h-24">
                   <Image
-                    src={news.image}
+                    src={news.image?.url || '/images/placeholder.jpg'}
                     alt={news.title}
                     fill
                     sizes="160px"
@@ -49,7 +50,7 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
                   <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-1">
                     <div className="flex items-center gap-1 text-white/90 text-[9px]">
                       <span className="bg-blue-600 px-1 py-0.5 rounded-sm">
-                        {news.category}
+                        {news.category?.name || 'Tin tức'}
                       </span>
                     </div>
                   </div>

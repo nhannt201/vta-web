@@ -35,37 +35,44 @@ export const calculateNights = (
 };
 
 /**
- * Format ngày theo định dạng dd/MM/yyyy
- * @param date Ngày cần định dạng (string hoặc Date)
- * @returns Chuỗi ngày đã được định dạng
+ * Format a date string to a user-friendly format
+ * @param dateString ISO date string
+ * @returns Formatted date string (e.g., "01/01/2023")
  */
-export const formatDate = (dateString: string): string => {
-  if (!dateString) return '';
-
-  const date = new Date(dateString);
-  return format(date, 'dd/MM/yyyy', { locale: vi });
-};
-
-/**
- * Format ngày với định dạng tùy chỉnh
- * @param date Ngày cần định dạng
- * @param formatStr Chuỗi định dạng
- * @returns Chuỗi ngày đã được định dạng
- */
-export const formatDateCustom = (
-  date: string | Date,
-  formatStr: string,
-): string => {
-  if (!date) return '';
-
+export function formatDate(dateString: string): string {
   try {
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
-    return format(dateObj, formatStr, { locale: vi });
+    const date = new Date(dateString);
+    return date.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
   } catch (error) {
     console.error('Error formatting date:', error);
-    return '';
+    return dateString;
   }
-};
+}
+
+/**
+ * Format a date with time
+ * @param dateString ISO date string
+ * @returns Formatted date and time string (e.g., "01/01/2023 14:30")
+ */
+export function formatDateTime(dateString: string): string {
+  try {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch (error) {
+    console.error('Error formatting date time:', error);
+    return dateString;
+  }
+}
 
 /**
  * Kiểm tra xem một ngày có hợp lệ không

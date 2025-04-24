@@ -5,17 +5,17 @@ import { motion } from 'framer-motion';
 import {
   ArrowRightIcon,
   FireIcon,
-  EyeIcon,
   CalendarIcon,
 } from '@heroicons/react/24/outline';
-import { NewsContentItem } from '@/types/content';
 import NewsCard from './NewsCard';
 import { NewsCategoryBadge } from './NewsCard';
 import { getCategoryBgColor, getCategoryGradient } from '@/config/site';
+import { Category, NewsItem } from '@/types/news';
+import { formatDate } from '@/utils/dateUtils';
 
 interface NewsByCategorySectionProps {
-  category: string;
-  news: NewsContentItem[];
+  category: Category;
+  news: NewsItem[];
 }
 
 const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
@@ -34,18 +34,18 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center relative pb-2">
           <span
-            className={`inline-block w-5 h-5 sm:w-6 sm:h-6 ${getCategoryBgColor(category)} rounded-full mr-3`}
+            className={`inline-block w-5 h-5 sm:w-6 sm:h-6 ${getCategoryBgColor(category.name)} rounded-full mr-3`}
           ></span>
-          {category}
+          {category.name}
           <motion.div
-            className={`absolute bottom-0 left-0 h-1 bg-gradient-to-r ${getCategoryGradient(category)} rounded-full`}
+            className={`absolute bottom-0 left-0 h-1 bg-gradient-to-r ${getCategoryGradient(category.name)} rounded-full`}
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
             transition={{ duration: 0.5 }}
           />
         </h2>
         <Link
-          href={`/tim-kiem?q=${encodeURIComponent(category)}`}
+          href={`/tin-tuc/danh-muc/${category.slug}`}
           className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm font-medium"
         >
           <span className="hidden xs:inline">Xem tất cả</span>
@@ -58,13 +58,13 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
         {/* Featured article - 5 columns on large screens */}
         <div className="lg:col-span-5 relative">
           <Link
-            href={`/${featuredArticle.slug.join('/')}`}
+            href={`/tin-tuc/${featuredArticle.slug}`}
             className="block h-full"
           >
             <div className="bg-white rounded-xl shadow-sm overflow-hidden h-full border border-gray-100 flex flex-col group">
               <div className="relative h-64 sm:h-72 md:h-80 lg:h-96">
                 <Image
-                  src={featuredArticle.image}
+                  src={featuredArticle.image?.url || '/images/placeholder.jpg'}
                   alt={featuredArticle.title}
                   fill
                   className="object-cover"
@@ -81,10 +81,10 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
 
                 <div className="absolute bottom-3 left-3">
                   <div className="flex items-center text-white/90 text-xs gap-3">
-                    <NewsCategoryBadge category={featuredArticle.category} />
+                    <NewsCategoryBadge category={featuredArticle.category?.name || 'Tin tức'} />
                     <div className="flex items-center gap-1">
                       <CalendarIcon className="h-3.5 w-3.5" />
-                      <span>{featuredArticle.date}</span>
+                      <span>{formatDate(featuredArticle.publishedAt || featuredArticle.updatedAt)}</span>
                     </div>
                   </div>
                 </div>
@@ -98,15 +98,6 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
                 <p className="text-sm text-gray-600 mb-3 line-clamp-3 flex-grow">
                   {featuredArticle.excerpt}
                 </p>
-
-                <div className="flex justify-between items-center mt-auto pt-2 border-t border-gray-100">
-                  <div className="flex items-center text-gray-500 text-xs">
-                    <EyeIcon className="h-3.5 w-3.5 mr-1" />
-                    <span>
-                      {featuredArticle.viewCount?.toLocaleString()} lượt xem
-                    </span>
-                  </div>
-                </div>
               </div>
             </div>
           </Link>

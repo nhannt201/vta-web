@@ -6,9 +6,12 @@ import {
   NewsResponse, 
   SingleNewsResponse,
   NewsCreateRequest,
-  NewsUpdateRequest
+  NewsUpdateRequest,
+  NewsHomePageData,
+  CategoryWithNews
 } from '@/types/news';
 import { createSlug, createPagination } from '@/utils/strapiUtils';
+import { getCategories } from './categoryActions';
 
 // Create collection instance
 const newsCollection = strapiClient.collection('news-articles');
@@ -219,31 +222,6 @@ export async function getNewsArticleById(
 }
 
 /**
- * Get a news article by slug
- */
-export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResponse> {
-  try {
-    const response = await newsCollection.find({
-      filters: {
-        slug: { $eq: slug }
-      },
-      populate: ['category', 'tags', 'image', 'relatedNews']
-    }) as NewsResponse;
-    
-    if (response && response.data && response.data.length > 0) {
-      return {
-        data: response.data[0]
-      } as SingleNewsResponse;
-    }
-    
-    throw new Error(`News article with slug ${slug} not found`);
-  } catch (error) {
-    console.error(`Error getting news article with slug ${slug}:`, error);
-    throw error;
-  }
-}
-
-/**
  * Get hot news articles
  */
 export async function getHotNewsArticles(limit = 5): Promise<NewsResponse> {
@@ -274,7 +252,7 @@ export async function getNewsByCategory(categoryId: string, page = 1, pageSize =
     const response = await newsCollection.find({
       filters: {
         category: {
-          id: { $eq: categoryId }
+          documentId: { $eq: categoryId }
         }
       },
       sort: ['publishedAt:desc'],
@@ -308,6 +286,31 @@ export async function getNewsByTag(tagId: string, page = 1, pageSize = 10): Prom
     return response;
   } catch (error) {
     console.error(`Error getting news articles for tag ${tagId}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Get a news article by slug
+ */
+export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResponse> {
+  try {
+    const response = await newsCollection.find({
+      filters: {
+        slug: { $eq: slug }
+      },
+      populate: ['category', 'tags', 'image', 'relatedNews']
+    }) as NewsResponse;
+    
+    if (response && response.data && response.data.length > 0) {
+      return {
+        data: response.data[0]
+      } as SingleNewsResponse;
+    }
+    
+    throw new Error(`News article with slug ${slug} not found`);
+  } catch (error) {
+    console.error(`Error getting news article with slug ${slug}:`, error);
     throw error;
   }
 }
@@ -441,6 +444,42 @@ export async function deleteNewsArticle(id: string): Promise<{ data: NewsItem }>
     return response as unknown as { data: NewsItem };
   } catch (error) {
     console.error(`Error deleting news article ${id}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Get all news data for the homepage
+ * Returns categories with their latest news and hot news
+ */
+export async function getNewsHomepageData(articlesPerCategory = 8, hotNewsLimit = 5): Promise<NewsHomePageData> {
+  try {
+    // Step 1: Get all categories
+    const categoriesResponse = await getCategories();
+    const categories = categoriesResponse.data;
+
+    // Step 2: Get hot news
+    const hotNewsResponse = await getHotNewsArticles(hotNewsLimit);
+    const hotNews = hotNewsResponse.data;
+
+    // Step 3: For each category, get the latest news
+    const categoriesWithNews: CategoryWithNews[] = await Promise.all(
+      categories.map(async (category) => {
+        const newsResponse = await getNewsByCategory(category.documentId.toString(), 1, articlesPerCategory);
+        return {
+          category,
+          articles: newsResponse.data
+        };
+      })
+    );
+
+    // Step 4: Combine everything into the response structure
+    return {
+      categories: categoriesWithNews,
+      hotNews
+    };
+  } catch (error) {
+    console.error('Error getting news homepage data:', error);
     throw error;
   }
 }

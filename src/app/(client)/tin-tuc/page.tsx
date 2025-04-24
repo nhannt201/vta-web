@@ -1,6 +1,7 @@
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import NewsTemplate from '@/components/templates/NewsTemplate';
 import { Metadata } from 'next';
+import { getNewsHomepageData } from '@/actions/newsActions';
 
 export const metadata: Metadata = {
     title: 'Tin tức du lịch',
@@ -8,6 +9,9 @@ export const metadata: Metadata = {
     keywords: 'tin tức, du lịch, Vietnam Tickets'
 };
 
-export default function NewsPage() {
-    return <LayoutWrapper><NewsTemplate /></LayoutWrapper>;
+export default async function NewsPage() {
+    // Fetch all news data for homepage
+    const newsData = await getNewsHomepageData(8, 5);
+
+    return <LayoutWrapper><NewsTemplate newsData={newsData} /></LayoutWrapper>;
 }
