@@ -15,7 +15,7 @@ const NewsListTemplate: React.FC = () => {
     // State for news articles - update type to use the adapter type
     const [newsArticles, setNewsArticles] = useState<NewsItemWithIndex[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
+    // const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
@@ -26,7 +26,6 @@ const NewsListTemplate: React.FC = () => {
             try {
                 // Simple API call without any additional filtering or sorting logic
                 const response = await getNewsArticles(
-                    searchTerm || null,
                     currentPage,
                     10
                 );
@@ -49,7 +48,7 @@ const NewsListTemplate: React.FC = () => {
         };
 
         fetchNewsArticles();
-    }, [searchTerm, currentPage]);
+    }, [currentPage]);
 
     // Format date for display
     const formatDate = (dateString: string) => {
@@ -76,10 +75,10 @@ const NewsListTemplate: React.FC = () => {
     };
 
     // Handle search
-    const handleSearch = (value: string) => {
-        setSearchTerm(value);
-        setCurrentPage(1); // Reset to first page when searching
-    };
+    // const handleSearch = (value: string) => {
+    //     setSearchTerm(value);
+    //     setCurrentPage(1); // Reset to first page when searching
+    // };
 
     // Handle pagination
     const handlePageChange = (page: number) => {
@@ -180,17 +179,17 @@ const NewsListTemplate: React.FC = () => {
                     variant: "primary"
                 }
             ]}
-            filterOptions={[
-                {
-                    id: "search",
-                    name: "search",
-                    label: "Tìm kiếm",
-                    type: "search",
-                    placeholder: "Tìm kiếm theo tiêu đề, nội dung...",
-                    value: searchTerm,
-                    onChange: (e) => handleSearch(e.target.value)
-                }
-            ]}
+            // filterOptions={[
+            //     {
+            //         id: "search",
+            //         name: "search",
+            //         label: "Tìm kiếm",
+            //         type: "search",
+            //         placeholder: "Tìm kiếm theo tiêu đề, nội dung...",
+            //         value: searchTerm,
+            //         onChange: (e) => handleSearch(e.target.value)
+            //     }
+            // ]}
             columns={columns}
             data={newsArticles}
             isLoading={isLoading}
