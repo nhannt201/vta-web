@@ -30,7 +30,7 @@ const NodeControls = Extension.create({
 
 interface TipTapEditorProps {
     initialContent: string;
-    onChange: (content: string) => void;
+    onChange?: (content: string) => void;
     previewMode?: boolean;
     saveAsJson?: boolean;
 }
@@ -100,9 +100,12 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
         ],
         content: parseInitialContent(),
         onUpdate: ({ editor }) => {
-            const html = editor.getHTML();
-            const json = editor.getJSON();
-            onChange(saveAsJson ? JSON.stringify(json) : html);
+
+            if (onChange) {
+                const html = editor.getHTML();
+                const json = editor.getJSON();
+                onChange(saveAsJson ? JSON.stringify(json) : html);
+            }
         },
         editable: !previewMode,
         editorProps: {
@@ -112,13 +115,6 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
         },
         immediatelyRender: true, // Ensure everything renders right away
     });
-
-    // Debug content when switching modes
-    // useEffect(() => {
-    //     if (editor && previewMode) {
-    //         console.log('Preview mode content:', editor.getJSON());
-    //     }
-    // }, [editor, previewMode]);
 
     // Add a click handler to the editor content to detect clicks on delete buttons
     const handleEditorClick = (e: React.MouseEvent) => {
@@ -155,7 +151,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
     }
 
     return (
-        <div className="tiptap-editor-container">
+        <div className={previewMode ? '' : 'tiptap-editor-container'}>
             {!previewMode && (
                 <EditorToolbar
                     editor={editor}
