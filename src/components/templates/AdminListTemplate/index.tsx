@@ -23,6 +23,8 @@ export interface FilterOption {
     placeholder?: string;
     options?: Array<{ value: string; label: string }>;
     defaultValue?: string;
+    value?: string;
+    onChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
 }
 
 export interface SortOption {
@@ -30,39 +32,46 @@ export interface SortOption {
     label: string;
 }
 
-// Define a base interface for data items
 export interface DataItem {
     [key: string]: unknown;
     id?: string | number;
 }
 
-export interface TableColumn<T extends DataItem> {
+export interface TableColumn<T> {
     key: string;
     header: string;
     renderCell?: (item: T, index?: number) => ReactNode;
     width?: string;
 }
 
-export interface TableAction {
+export interface TableAction<T> {
     icon: ReactNode;
     label: string;
     color: string;
     hoverColor: string;
-    href?: (id: string | number) => string;
-    onClick?: (id: string | number) => void;
+    href?: (item: T) => string;
+    onClick?: (item: T) => void;
 }
 
-export interface AdminListTemplateProps<T extends DataItem> {
+export interface AdminListTemplateProps<T> {
     title: string;
     headerActions?: ActionButton[];
     filterOptions?: FilterOption[];
     sortOptions?: SortOption[];
     defaultSortOption?: string;
+    onSortChange?: (sortOption: string) => void;
     columns: TableColumn<T>[];
     data: T[];
-    tableActions?: TableAction[];
-    idField?: string;
+    tableActions?: TableAction<T>[];
+    idField?: keyof T;
     emptyMessage?: string;
+    isLoading?: boolean;
+    pagination?: {
+        currentPage: number;
+        totalPages: number;
+        onPageChange: (page: number) => void;
+    }
+
 }
 
 function AdminListTemplate<T extends DataItem>({
@@ -181,9 +190,8 @@ function AdminListTemplate<T extends DataItem>({
                 renderCell: (item: T) => (
                     <div className="flex justify-end space-x-2">
                         {tableActions.map((action, idx) => {
-                            const itemId = item[idField as keyof T] as string | number;
                             const handleClick = action.onClick
-                                ? () => action.onClick?.(itemId)
+                                ? () => action.onClick?.(item)
                                 : undefined;
 
                             return (
@@ -201,7 +209,7 @@ function AdminListTemplate<T extends DataItem>({
                 )
             }
         ];
-    }, [columns, tableActions, idField]);
+    }, [columns, tableActions]);
 
     return (
         <div className="space-y-6">

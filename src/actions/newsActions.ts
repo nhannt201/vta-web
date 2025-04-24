@@ -1,0 +1,446 @@
+'use server';
+
+import strapiClient from '@/services/api/strapiClient';
+import { 
+  NewsItem, 
+  NewsResponse, 
+  SingleNewsResponse,
+  NewsCreateRequest,
+  NewsUpdateRequest
+} from '@/types/news';
+import { createSlug, createPagination } from '@/utils/strapiUtils';
+
+// Create collection instance
+const newsCollection = strapiClient.collection('news-articles');
+
+/**
+ * Validate a slug for uniqueness
+ */
+export async function validateNewsSlug(slug: string, currentId?: string): Promise<boolean> {
+  try {
+    const filters: Record<string, object> = {
+      slug: { $eq: slug }
+    };
+    
+    // Exclude current article if updating
+    if (currentId) {
+      filters.id = { $ne: currentId };
+    }
+    
+    const response = await newsCollection.find({
+      filters,
+      fields: ['id'],
+      pagination: { limit: 1 }
+    }) as NewsResponse;
+    
+    // Return true if slug is available (no articles found with that slug)
+    return response.data.length === 0;
+  } catch (error) {
+    console.error(`Error validating slug ${slug}:`, error);
+    return false;
+  }
+}
+
+/**
+ * Generate a unique slug from title
+ */
+export async function generateUniqueSlug(title: string, currentId?: string): Promise<string> {
+  try {
+    // Create base slug from title
+    const baseSlug = createSlug(title);
+    
+    // Check if slug is unique
+    let isUnique = await validateNewsSlug(baseSlug, currentId);
+    let counter = 0;
+    let uniqueSlug = baseSlug;
+    
+    // If not unique, append counter until unique
+    while (!isUnique) {
+      counter++;
+      uniqueSlug = `${baseSlug}-${counter}`;
+      isUnique = await validateNewsSlug(uniqueSlug, currentId);
+    }
+    
+    return uniqueSlug;
+  } catch (error) {
+    console.error(`Error generating unique slug for title ${title}:`, error);
+    // Fallback to a timestamp slug if all else fails
+    return `news-${Date.now()}`;
+  }
+}
+
+/**
+ * Get all news articles with pagination and optional search/filters
+ * This function fetches both draft and published articles
+ */
+export async function getNewsArticles(
+  page = 1, 
+  pageSize = 10
+): Promise<NewsResponse> {
+  try {
+    // Prepare base query parameters
+    const baseQueryParams: Record<string, unknown> = {
+      sort: ['updatedAt:desc'], // Sort by updatedAt to get the most recent versions
+      populate: ['category', 'tags', 'image'],
+      ...createPagination(page, pageSize)
+    };
+    
+    // Fetch all articles without status filter to get both draft and published
+    const publishedResponse = await newsCollection.find({
+      ...baseQueryParams,
+      status: 'published'
+    }) as NewsResponse;
+    
+    const draftResponse = await newsCollection.find({
+      ...baseQueryParams,
+      status: 'draft'
+    }) as NewsResponse;
+    
+    // Combine both responses
+    const publishedArticles = publishedResponse?.data || [];
+    const draftArticles = draftResponse?.data || [];
+    
+    // Group articles by documentId
+    const articlesByDocumentId = new Map<string, NewsItem[]>();
+    
+    // Process published articles
+    for (const article of publishedArticles) {
+      if (!articlesByDocumentId.has(article.documentId)) {
+        articlesByDocumentId.set(article.documentId, []);
+      }
+      articlesByDocumentId.get(article.documentId)!.push(article);
+    }
+    
+    // Process draft articles
+    for (const article of draftArticles) {
+      if (!articlesByDocumentId.has(article.documentId)) {
+        articlesByDocumentId.set(article.documentId, []);
+      }
+      articlesByDocumentId.get(article.documentId)!.push(article);
+    }
+    
+    // Apply the selection logic for each documentId group
+    const finalArticles: NewsItem[] = [];
+    
+    for (const [, articles] of articlesByDocumentId) {
+      if (articles.length === 1) {
+        // If only one version exists, add it
+        finalArticles.push(articles[0]);
+      } else {
+        // Multiple versions exist, apply comparison logic
+        // Find the article with the published status (if any)
+        const publishedArticle = articles.find(a => a.publishedAt !== null);
+        // Find the draft article (if any)
+        const draftArticle = articles.find(a => a.publishedAt === null);
+        
+        if (publishedArticle && draftArticle) {
+          // Both published and draft versions exist
+          const publishedDate = new Date(publishedArticle.publishedAt!);
+          const updatedDate = new Date(draftArticle.updatedAt);
+          
+          if (updatedDate > publishedDate) {
+            // If draft's updatedAt is greater than publishedAt, keep the draft
+            finalArticles.push(draftArticle);
+          } else {
+            // Otherwise, keep the published version
+            finalArticles.push(publishedArticle);
+          }
+        } else {
+          // If there are multiple articles but they're all the same status,
+          // just take the one with the most recent updatedAt
+          articles.sort((a, b) => 
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+          );
+          finalArticles.push(articles[0]);
+        }
+      }
+    }
+    
+    // Sort by updatedAt (newest first)
+    finalArticles.sort((a, b) => 
+      new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    );
+    
+    // Paginate results manually since we've combined results from two queries
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    const paginatedArticles = finalArticles.slice(startIndex, endIndex);
+    
+    // Create a merged response
+    const response: NewsResponse = {
+      data: paginatedArticles,
+      meta: {
+        pagination: {
+          page,
+          pageSize,
+          total: finalArticles.length,
+          pageCount: Math.ceil(finalArticles.length / pageSize)
+        }
+      }
+    };
+    
+    return response;
+  } catch (error) {
+    console.error('Error getting news articles:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get a single news article by ID
+ */
+export async function getNewsArticleById(
+  id: string,
+  statusOptions: { status: 'draft' | 'published' } = { status: 'draft' }
+): Promise<SingleNewsResponse> {
+  try {
+    // Prepare the query options
+    const queryOptions: Record<string, string> = {
+      status: statusOptions.status === 'draft' ? 'draft' : 'published'
+    };
+
+    // Always include these relations
+    const response = await newsCollection.findOne(id, {
+      populate: ['category', 'tags', 'image'],
+      ...queryOptions
+    });
+    
+    if (response && response.data) {
+      return {
+        data: response.data
+      } as SingleNewsResponse;
+    }
+    
+    throw new Error(`News article with ID ${id} not found`);
+  } catch (error) {
+    console.error(`Error getting news article ${id}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Get a news article by slug
+ */
+export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResponse> {
+  try {
+    const response = await newsCollection.find({
+      filters: {
+        slug: { $eq: slug }
+      },
+      populate: ['category', 'tags', 'image', 'relatedNews']
+    }) as NewsResponse;
+    
+    if (response && response.data && response.data.length > 0) {
+      return {
+        data: response.data[0]
+      } as SingleNewsResponse;
+    }
+    
+    throw new Error(`News article with slug ${slug} not found`);
+  } catch (error) {
+    console.error(`Error getting news article with slug ${slug}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Get hot news articles
+ */
+export async function getHotNewsArticles(limit = 5): Promise<NewsResponse> {
+  try {
+    const response = await newsCollection.find({
+      filters: {
+        isHot: { $eq: true }
+      },
+      sort: ['publishedAt:desc'],
+      populate: ['category', 'tags', 'image'],
+      pagination: {
+        limit
+      }
+    }) as NewsResponse;
+    
+    return response;
+  } catch (error) {
+    console.error('Error getting hot news articles:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get news articles by category
+ */
+export async function getNewsByCategory(categoryId: string, page = 1, pageSize = 10): Promise<NewsResponse> {
+  try {
+    const response = await newsCollection.find({
+      filters: {
+        category: {
+          id: { $eq: categoryId }
+        }
+      },
+      sort: ['publishedAt:desc'],
+      populate: ['category', 'tags', 'image'],
+      ...createPagination(page, pageSize)
+    }) as NewsResponse;
+    
+    return response;
+  } catch (error) {
+    console.error(`Error getting news articles for category ${categoryId}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Get news articles by tag
+ */
+export async function getNewsByTag(tagId: string, page = 1, pageSize = 10): Promise<NewsResponse> {
+  try {
+    const response = await newsCollection.find({
+      filters: {
+        tags: {
+          id: { $eq: tagId }
+        }
+      },
+      sort: ['publishedAt:desc'],
+      populate: ['category', 'tags', 'image'],
+      ...createPagination(page, pageSize)
+    }) as NewsResponse;
+    
+    return response;
+  } catch (error) {
+    console.error(`Error getting news articles for tag ${tagId}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Create a new news article
+ */
+export async function createNewsArticle(
+  data: NewsCreateRequest, 
+  statusOptions: { status: 'draft' | 'published' } = { status: 'draft' }
+): Promise<{ data: NewsItem }> {
+  try {
+    // Create object with all the received fields
+    const newsData: Record<string, string | number | boolean | string[] | null> = {
+      title: data.title,
+      excerpt: data.excerpt,
+      content: data.content,
+      isHot: data.isHot || false,
+      location: data.location || ''
+    };
+
+    // Set slug (if provided)
+    if (data.slug) {
+      newsData.slug = data.slug;
+    }
+    
+    // Add relations
+    if (data.categoryId) {
+      newsData.category = data.categoryId;
+    }
+    
+    if (data.tagIds && data.tagIds.length > 0) {
+      newsData.tags = data.tagIds;
+    }
+    
+    if (data.imageId) {
+      newsData.image = data.imageId;
+    }
+    
+    // Submit to Strapi with proper status
+    const response = await newsCollection.create(newsData, statusOptions);
+    return response as unknown as { data: NewsItem };
+  } catch (error) {
+    console.error('Error creating news article:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update an existing news article
+ */
+export async function updateNewsArticle(
+  id: string,
+  data: NewsUpdateRequest,
+  statusOptions: { status: 'draft' | 'published' } = { status: 'draft' }
+): Promise<{ data: NewsItem }> {
+  try {
+    // Create object with all the received fields
+    const newsData: Record<string, string | number | boolean | string[] | null | undefined> = {};
+    
+    // Add basic fields if they exist
+    if (data.title !== undefined) newsData.title = data.title;
+    if (data.excerpt !== undefined) newsData.excerpt = data.excerpt;
+    if (data.content !== undefined) newsData.content = data.content;
+    if (data.isHot !== undefined) newsData.isHot = data.isHot;
+    if (data.location !== undefined) newsData.location = data.location;
+    if (data.slug !== undefined) newsData.slug = data.slug;
+    
+    // Add relations
+    if (data.categoryId !== undefined) {
+      newsData.category = data.categoryId;
+    }
+    
+    if (data.tagIds !== undefined) {
+      newsData.tags = data.tagIds;
+    }
+    
+    if (data.imageId !== undefined) {
+      newsData.image = data.imageId;
+    }
+    
+    // Submit to Strapi with proper status
+    const response = await newsCollection.update(id, newsData, statusOptions);
+    return response as unknown as { data: NewsItem };
+  } catch (error) {
+    console.error(`Error updating news article ${id}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Publish an existing draft article
+ */
+export async function publishDraftArticle(id: string): Promise<{ data: NewsItem }> {
+  try {
+    const response = await newsCollection.update(
+      id,
+      {}, // No content updates
+      { status: 'published' } // Update to use the correct format
+    );
+    return response as unknown as { data: NewsItem };
+  } catch (error) {
+    console.error(`Error publishing draft article ${id}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Unpublish an article (revert to draft)
+ */
+export async function unpublishArticle(id: string): Promise<{ data: NewsItem }> {
+  try {
+    const response = await newsCollection.update(
+      id,
+      {}, // No content updates
+      { status: 'draft' } // Update to use the correct format
+    );
+    return response as unknown as { data: NewsItem };
+  } catch (error) {
+    console.error(`Error unpublishing article ${id}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Delete a news article
+ */
+export async function deleteNewsArticle(id: string): Promise<{ data: NewsItem }> {
+  try {
+    const response = await newsCollection.delete(id);
+    return response as unknown as { data: NewsItem };
+  } catch (error) {
+    console.error(`Error deleting news article ${id}:`, error);
+    throw error;
+  }
+}

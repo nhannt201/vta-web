@@ -3,7 +3,7 @@ import { ReactNodeViewRenderer } from '@tiptap/react';
 import MediaVideoView from '../views/MediaVideoView';
 
 export interface MediaVideoOptions {
-  HTMLAttributes: Record<string, any>;
+  HTMLAttributes: Record<string, unknown>;
 }
 
 declare module '@tiptap/core' {
@@ -145,7 +145,6 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
           // Set cursor at end of caption field if caption exists
           .command(({ tr, commands }) => {
             if (caption) {
-              const { doc, selection } = tr;
               const position = tr.selection.anchor;
               
               return commands.setTextSelection(position);

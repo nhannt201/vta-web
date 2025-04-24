@@ -10,7 +10,8 @@ interface ButtonProps {
   href?: string;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
-  isLoading?: boolean;
+  loading?: boolean; // Keep the new "loading" property
+  isLoading?: boolean; // Add back the old "isLoading" property for backward compatibility
   loadingText?: string;
 }
 
@@ -23,9 +24,13 @@ const Button = ({
   href,
   type = 'button',
   disabled = false,
-  isLoading = false,
+  loading = false,
+  isLoading = false, // Add back the old property with default value
   loadingText,
 }: ButtonProps) => {
+  // Use either loading prop or isLoading prop (prioritize loading)
+  const isLoadingState = loading || isLoading;
+
   const baseStyle =
     'rounded-full inline-flex items-center justify-center font-medium transition-colors';
 
@@ -67,10 +72,10 @@ const Button = ({
   const content = (
     <motion.span
       className="flex items-center gap-2"
-      whileTap={!disabled && !isLoading ? { scale: 0.98 } : {}}
+      whileTap={!disabled && !isLoadingState ? { scale: 0.98 } : {}}
     >
-      {isLoading && <LoadingSpinner />}
-      {isLoading && loadingText ? loadingText : children}
+      {isLoadingState && <LoadingSpinner />}
+      {isLoadingState && loadingText ? loadingText : children}
     </motion.span>
   );
 
@@ -87,7 +92,7 @@ const Button = ({
       type={type}
       onClick={onClick}
       className={buttonStyle}
-      disabled={disabled || isLoading}
+      disabled={disabled || isLoadingState}
     >
       {content}
     </button>

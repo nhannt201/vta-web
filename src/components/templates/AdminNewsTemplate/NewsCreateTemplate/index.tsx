@@ -1,12 +1,20 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
 import NewsMetadataForm from './NewsMetadataForm';
 import TipTapEditor from '@/components/molecules/TipTapEditor';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import { PencilSquareIcon, EyeIcon, CheckIcon } from '@heroicons/react/24/outline';
 import useAdminStore from '@/store/useAdminStore';
 import AdminCard from '@/components/molecules/AdminCard';
+import { createNewsArticle, generateUniqueSlug } from '@/actions/newsActions';
+
+// Define a type for custom onChange events
+interface CustomChangeEvent {
+    name: string;
+    value: string | boolean | string[];
+}
 
 const NewsCreateTemplate: React.FC = () => {
     const router = useRouter();
@@ -14,108 +22,175 @@ const NewsCreateTemplate: React.FC = () => {
     const [isSaving, setIsSaving] = useState(false);
     const [previewMode, setPreviewMode] = useState(false);
     const [htmlContent, setHtmlContent] = useState<string>('');
-    const [editorKey, setEditorKey] = useState<number>(0); // Add a key to force remounting the editor
-    const [savedData, setSavedData] = useState<any>(null); // State to store saved data
+    const [editorKey, setEditorKey] = useState<number>(0);
+    const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+    const initialRender = useRef(true);
+    const [currentAction, setCurrentAction] = useState<'draft' | 'publish' | null>(null);
 
     // Form state for news metadata
     const [newsData, setNewsData] = useState({
         title: '',
         excerpt: '',
-        category: '',
-        tags: '',
+        categoryId: '',
+        tagIds: [] as string[],
         isHot: false,
         image: '',
-        author: '',
-        publishDate: '',
-        status: 'draft',
+        imageId: '',
+        slug: '',
+        status: 'draft' // Add status property with default value
     });
 
     // Handle metadata form changes
     const handleMetadataChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> |
+            CustomChangeEvent,
     ) => {
-        const { name, value, type } = e.target as HTMLInputElement;
-        setNewsData({
-            ...newsData,
-            [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
-        });
+        // Mark that we have unsaved changes
+        setHasUnsavedChanges(true);
+
+        // Handle custom onChange events (e.g., from ImageSelector or tag selection)
+        if ('name' in e && 'value' in e) {
+            setNewsData(prev => ({
+                ...prev,
+                [e.name]: e.value
+            }));
+            return;
+        }
+
+        const target = e.target as HTMLInputElement;
+        const { name, value, type, checked } = target;
+
+        setNewsData(prev => ({
+            ...prev,
+            [name]: type === 'checkbox' ? checked : value
+        }));
+
+        // If title changes, auto-generate slug
+        if (name === 'title' && value && !newsData.slug) {
+            generateSlug(value);
+        }
+    };
+
+    // Handle content changes
+    const handleContentChange = (content: string) => {
+        setHtmlContent(content);
+        setHasUnsavedChanges(true);
+    };
+
+    // Generate slug from title
+    const generateSlug = async (title: string) => {
+        try {
+            const generatedSlug = await generateUniqueSlug(title);
+            setNewsData(prev => ({
+                ...prev,
+                slug: generatedSlug
+            }));
+        } catch (error) {
+            console.error('Error generating slug:', error);
+        }
     };
 
     // Handle save
     const handleSave = async (status: 'draft' | 'publish' = 'draft') => {
         setIsSaving(true);
+        setCurrentAction(status);
 
         try {
-            // Update status based on parameter
-            const finalData = {
-                ...newsData,
-                status,
+            // Validate required fields
+            if (!newsData.title) {
+                toast.error('Vui lòng nhập tiêu đề bài viết');
+                setIsSaving(false);
+                return;
+            }
+
+            if (!newsData.categoryId) {
+                toast.error('Vui lòng chọn danh mục');
+                setIsSaving(false);
+                return;
+            }
+
+            if (!htmlContent) {
+                toast.error('Vui lòng nhập nội dung bài viết');
+                setIsSaving(false);
+                return;
+            }
+
+            // Prepare data for API
+            const articleData = {
+                title: newsData.title,
+                excerpt: newsData.excerpt,
                 content: htmlContent,
-                savedAt: new Date().toISOString(),
+                categoryId: newsData.categoryId,
+                tagIds: newsData.tagIds.length > 0 ? newsData.tagIds : undefined,
+                imageId: newsData.imageId ? newsData.imageId : undefined,
+                isHot: newsData.isHot,
+                slug: newsData.slug || undefined,
             };
 
-            // Store the data locally for potential restoration
-            setSavedData(finalData);
+            // Update newsData status based on the action
+            setNewsData(prev => ({
+                ...prev,
+                status: status === 'publish' ? 'published' : 'draft'
+            }));
 
-            // Store in localStorage for persistence across page refreshes
-            // localStorage.setItem('savedNewsData', JSON.stringify(finalData));
+            // Send to Strapi with appropriate publishing status
+            const statusParam = {
+                status: status === 'publish' ? 'published' as const : 'draft' as const
+            };
+            const response = await createNewsArticle(articleData, statusParam);
+            if (response) {
+                // Show success message
+                toast.success(status === 'publish'
+                    ? 'Bài viết đã được xuất bản!'
+                    : 'Bài viết đã được lưu nháp!');
 
-            // Show what's being saved in console for debugging
-            console.log('Saving news with data:', JSON.stringify(finalData));
+                // Clear the unsaved changes flag
+                setHasUnsavedChanges(false);
 
-            // Show success message
-            alert(status === 'publish' ? 'Bài viết đã được xuất bản!' : 'Bài viết đã được lưu nháp!');
-
-            // Redirect to news list
-            if (status === 'publish') {
-                router.push('/admin/news');
+                // Redirect based on action status
+                if (status === 'publish') {
+                    router.push('/admin/news');
+                } else if (status === 'draft' && response.data && response.data.documentId) {
+                    // For drafts, redirect to the edit page with the ID
+                    router.push(`/admin/news/edit/${response.data.documentId}`);
+                }
             }
         } catch (error) {
             console.error('Error saving news:', error);
-            alert('Có lỗi xảy ra khi lưu bài viết. Vui lòng thử lại.');
+            toast.error('Có lỗi xảy ra khi lưu bài viết. Vui lòng thử lại.');
         } finally {
             setIsSaving(false);
+            setCurrentAction(null);
         }
     };
 
-    // Redirect if not authenticated and load saved data if available
-    React.useEffect(() => {
+    // Add warning when trying to close or navigate away with unsaved changes
+    useEffect(() => {
+        const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+            if (hasUnsavedChanges) {
+                // Standard way of showing a confirmation dialog before closing tab
+                e.preventDefault();
+                e.returnValue = ''; // Chrome requires returnValue to be set
+                return ''; // This text is usually ignored by most browsers, which show their own message
+            }
+        };
+
+        // Skip setting up the handler on initial render
+        if (initialRender.current) {
+            initialRender.current = false;
+            return;
+        }
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, [hasUnsavedChanges]);
+
+    // Redirect if not authenticated
+    useEffect(() => {
         if (!isAuthenticated) {
             router.push('/admin/login');
-        } else {
-            // Try to load previously saved data
-            try {
-                const savedContent = localStorage.getItem('savedNewsData');
-                if (savedContent) {
-                    const parsedData = JSON.parse(savedContent);
-                    setSavedData(parsedData);
-
-                    // Restore content if available
-                    if (parsedData.content) {
-                        setHtmlContent(parsedData.content);
-                    }
-
-                    // Restore metadata if available
-                    if (parsedData.title || parsedData.excerpt) {
-                        setNewsData(prevData => ({
-                            ...prevData,
-                            title: parsedData.title || prevData.title,
-                            excerpt: parsedData.excerpt || prevData.excerpt,
-                            category: parsedData.category || prevData.category,
-                            tags: parsedData.tags || prevData.tags,
-                            isHot: parsedData.isHot || prevData.isHot,
-                            image: parsedData.image || prevData.image,
-                            author: parsedData.author || prevData.author,
-                            publishDate: parsedData.publishDate || prevData.publishDate,
-                            status: parsedData.status || prevData.status,
-                        }));
-                    }
-
-                    console.log('Restored saved content from:', parsedData.savedAt || 'unknown time');
-                }
-            } catch (error) {
-                console.error('Error restoring saved content:', error);
-            }
         }
     }, [isAuthenticated, router]);
 
@@ -142,12 +217,14 @@ const NewsCreateTemplate: React.FC = () => {
                         label: "Lưu nháp",
                         variant: "outline",
                         onClick: () => handleSave('draft'),
+                        loading: isSaving && currentAction === 'draft',
                     },
                     {
                         label: "Xuất bản",
                         icon: <CheckIcon className="h-4 w-4" />,
                         variant: "primary",
                         onClick: () => handleSave('publish'),
+                        loading: isSaving && currentAction === 'publish',
                     }
                 ]}
             />
@@ -160,7 +237,7 @@ const NewsCreateTemplate: React.FC = () => {
                         <TipTapEditor
                             key={editorKey}
                             initialContent={htmlContent}
-                            onChange={setHtmlContent}
+                            onChange={handleContentChange}
                             previewMode={previewMode}
                             saveAsJson={false}
                         />
@@ -179,6 +256,13 @@ const NewsCreateTemplate: React.FC = () => {
                     </div>
                 )}
             </div>
+
+            {/* Unsaved changes indicator */}
+            {hasUnsavedChanges && (
+                <div className="fixed bottom-4 right-4 bg-amber-100 border border-amber-300 text-amber-700 px-4 py-2 rounded-md shadow-md">
+                    <p className="text-sm font-medium">Bạn có thay đổi chưa được lưu</p>
+                </div>
+            )}
         </div>
     );
 };

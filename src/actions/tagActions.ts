@@ -1,0 +1,101 @@
+'use server';
+
+import strapiClient from '@/services/api/strapiClient';
+import { Tag, TagResponse } from '@/types/news';
+import { createSlug, createPagination } from '@/utils/strapiUtils';
+import { API } from '@strapi/client';
+
+// Create collection instance
+const tagsCollection = strapiClient.collection('tags');
+
+/**
+ * Get all tags with pagination and search
+ */
+export async function getTags(search?: string | null, page = 1, pageSize = 30): Promise<TagResponse> {  try {
+    const queryParams: API.BaseQueryParams = {
+      sort: ['name:asc'],
+      ...createPagination(page, pageSize)
+    };
+    
+    if (search) {
+      queryParams.filters = {
+        name: { $containsi: search }
+      };
+    }
+    
+    // Use as unknown as pattern for safe type conversion
+    const response = await tagsCollection.find(queryParams);
+    return response as unknown as TagResponse;
+  } catch (error) {
+    console.error('Error getting tags:', error);
+    throw error;
+  }
+}
+
+/**
+ * Create a new tag
+ */
+export async function createTag(name: string): Promise<{ data: Tag }> {
+  try {
+    // Generate a slug from the name
+    const slug = createSlug(name);
+    
+    const tagData = {
+      name,
+      slug
+    };
+    
+    const response = await tagsCollection.create(tagData);
+    return response as unknown as { data: Tag };
+  } catch (error) {
+    console.error(`Error creating tag ${name}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Update a tag
+ */
+export async function updateTag(id: string, name: string): Promise<{ data: Tag }> {
+  try {
+    // Generate a slug from the name
+    const slug = createSlug(name);
+    
+    const tagData = {
+      name,
+      slug
+    };
+    
+    const response = await tagsCollection.update(id, tagData);
+    return response as unknown as { data: Tag };
+  } catch (error) {
+    console.error(`Error updating tag ${id}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Delete a tag
+ */
+export async function deleteTag(id: string): Promise<{ data: Tag }> {
+  try {
+    const response = await tagsCollection.delete(id);
+    return response as unknown as { data: Tag };
+  } catch (error) {
+    console.error(`Error deleting tag ${id}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Get a tag by ID
+ */
+export async function getTagById(id: string): Promise<{ data: Tag }> {
+  try {
+    const response = await tagsCollection.findOne(id);
+    return response as unknown as { data: Tag };
+  } catch (error) {
+    console.error(`Error getting tag ${id}:`, error);
+    throw error;
+  }
+}

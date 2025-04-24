@@ -5,6 +5,7 @@ import { Image as ImageIcon, Video } from 'lucide-react';
 import MediaItemActionMenu from './MediaItemActionMenu';
 import { formatFileSize, isSupportedMediaType, getFileTypeFromMime } from '@/utils/mediaUtils';
 import SelectableMediaItem from './SelectableMediaItem';
+import Image from 'next/image';
 
 interface MediaListProps {
     media: MediaFile[];
@@ -67,11 +68,15 @@ const MediaList: React.FC<MediaListProps> = ({
                                 className="w-20 h-20 flex-shrink-0 flex items-center justify-center cursor-pointer relative mr-3"
                             >
                                 {item.mime.startsWith('image/') ? (
-                                    <img
-                                        src={item.url}
-                                        alt={item.name}
-                                        className="max-h-full max-w-full object-contain"
-                                    />
+                                    <div className="relative w-full h-full">
+                                        <Image
+                                            src={item.url}
+                                            alt={item.name}
+                                            className="object-contain"
+                                            fill
+                                            sizes="(max-width: 768px) 80px, 80px"
+                                        />
+                                    </div>
                                 ) : item.mime.startsWith('video/') ? (
                                     <div className="w-full h-full flex items-center justify-center relative bg-gray-100">
                                         {/* Play button overlay - matching MediaGrid style */}

@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Download, Video, Save } from 'lucide-react';
+import { Download, Save } from 'lucide-react';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import Button from '@/components/atoms/Button';
 import Input from '@/components/atoms/Input';
@@ -11,17 +11,14 @@ import { formatFileSize, formatDate, getMediaUrl, getFileTypeFromMime } from '@/
 interface MediaPreviewModalProps {
     media: MediaFile;
     onClose: () => void;
-    onDelete: () => void;
     onUpdate: (fields: { name?: string; alternativeText?: string; caption?: string }) => void;
-    onMove: () => void;
 }
 
 const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
     media,
     onClose,
-    onDelete,
     onUpdate,
-    onMove
+
 }) => {
     // Initialize state
     const [name, setName] = useState(media.name);
@@ -35,16 +32,6 @@ const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
 
     const handleDownload = () => {
         window.open(getMediaUrl(media.hash, media.ext), '_blank');
-    };
-
-    const getFileIcon = () => {
-        if (mediaType === 'image') {
-            return null; // No icon needed for images as we show the image
-        } else if (mediaType === 'video') {
-            return <Video className="w-20 h-20 text-purple-500" />;
-        } else {
-            return null; // We only support images and videos
-        }
     };
 
     const handleSave = async () => {

@@ -2,26 +2,29 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { XMarkIcon, MagnifyingGlassIcon, VideoCameraIcon, FolderIcon } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon, VideoCameraIcon, FolderIcon, ArrowUpTrayIcon } from '@heroicons/react/24/outline';
 import { getFilteredMediaFiles } from '@/actions/mediaActions';
 import { getVirtualFolders, getFilesFromVirtualFolder } from '@/actions/virtualFolderActions';
 import { MediaFile } from '@/types/media';
 import Select from '@/components/atoms/Select';
 import Input from '@/components/atoms/Input';
 import Button from '@/components/atoms/Button';
+import CenterModal from '@/components/atoms/Modal/CenterModal';
+import MediaUploader from '@/components/templates/AdminMediaTemplate/MediaUploader';
+import { MediaVirtualFolder } from '@/types/folder';
 
 interface MediaSelectorProps {
-    onSelect: (url: string, metadata?: any) => void;
+    onSelect: (url: string, metadata?: unknown) => void;
     onClose: () => void;
     mediaType?: 'image' | 'video' | 'all';
     isOpen?: boolean;
     editMode?: boolean;
     initialMediaId?: number;
     initialFormat?: string;
-    // Add these missing props
     initialCaption?: string;
     initialAltText?: string;
     initialAlignment?: string;
+    autoSelectThumbnail?: boolean;
 }
 
 const MediaSelector: React.FC<MediaSelectorProps> = ({
@@ -31,10 +34,10 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
     editMode = false,
     initialMediaId,
     initialFormat = 'original',
-    // Initialize the new props with defaults
     initialCaption = '',
     initialAltText = '',
-    initialAlignment = 'center'
+    initialAlignment = 'center',
+    autoSelectThumbnail = false
 }) => {
     const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
     const [loading, setLoading] = useState(true);
@@ -46,6 +49,8 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
     const [selectedFile, setSelectedFile] = useState<MediaFile | null>(null);
     const [selectedFormat, setSelectedFormat] = useState<string>(initialFormat || 'original');
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const [showUploader, setShowUploader] = useState(false);
+    const [virtualFolders, setVirtualFolders] = useState<MediaVirtualFolder[]>([]);
 
     // Add these new state variables
     const [caption, setCaption] = useState<string>(initialCaption);
@@ -69,6 +74,8 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         const loadFolders = async () => {
             try {
                 const response = await getVirtualFolders();
+                setVirtualFolders(response.data);
+
                 const folderOptions = [
                     { value: '', label: `Tất cả ${mediaTypeLabel}` },
                     ...response.data.map(folder => ({
@@ -187,6 +194,41 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         setCaption(mediaFile.caption || '');
         setAltText(mediaFile.alternativeText || '');
         updatePreviewUrl(mediaFile, 'original');
+
+        // Auto-select thumbnail for images if requested
+        if (autoSelectThumbnail && mediaFile.mime.startsWith('image/')) {
+            autoConfirmWithThumbnail(mediaFile);
+        }
+    };
+
+    // New function to auto-confirm with thumbnail 
+    const autoConfirmWithThumbnail = (mediaFile: MediaFile) => {
+        if (!mediaFile) return;
+
+        // For images, prefer thumbnail format if available
+        const formats = mediaFile.formats || {};
+        let selectedUrl = mediaFile.url;
+        let selectedWidth = mediaFile.width || 0;
+        let selectedHeight = mediaFile.height || 0;
+
+        // Use thumbnail format if available
+        if (formats && formats.thumbnail) {
+            selectedUrl = formats.thumbnail.url;
+            selectedWidth = formats.thumbnail.width;
+            selectedHeight = formats.thumbnail.height;
+        }
+
+        // Create metadata with thumbnail information
+        const metadata = {
+            ...mediaFile,
+            url: selectedUrl,
+            width: selectedWidth,
+            height: selectedHeight,
+            selectedFormat: 'thumbnail',
+            id: mediaFile.id
+        };
+
+        onSelect(selectedUrl, metadata);
     };
 
     const handleFormatChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -204,10 +246,24 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         setPreviewUrl(null);
     };
 
+    const handleUploaderComplete = () => {
+        setShowUploader(false);
+        // Refresh the media files
+        setCurrentPage(1);
+        setLoading(true);
+        getFilteredMediaFiles(mediaType, searchTerm || undefined, 1, 12).then(response => {
+            setMediaFiles(response.data);
+            setTotalPages(response.meta.pagination.pageCount);
+            setLoading(false);
+        }).catch(error => {
+            console.error('Error reloading media files:', error);
+            setLoading(false);
+        });
+    };
+
     // Update the isVideo function to be more explicit and add logging
     const isVideo = (file: MediaFile) => {
         const isVideoFile = file.mime.startsWith('video/');
-        console.log(`File ${file.name} is video: ${isVideoFile}`, file.mime);
         return isVideoFile;
     };
 
@@ -279,7 +335,7 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         // For videos
         if (isVideo(selectedFile)) {
             let width = 640;
-            let height = 360; // Fix: Added 'let' declaration for height
+            let height = 360;
 
             // Parse selected format for videos (format contains widthxheight)
             if (selectedFormat && selectedFormat.includes('x')) {
@@ -298,8 +354,8 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
                 caption,
                 alt: altText,
                 alignment,
-                id: selectedFile.id, // Ensure ID is included for the toolbar handlers
-                mime: selectedFile.mime // Explicitly include mime type for verification
+                id: selectedFile.id,
+                mime: selectedFile.mime
             };
 
             // Use the Figure node type if caption is present
@@ -343,13 +399,6 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         };
 
         onSelect(selectedUrl, metadata);
-    };
-
-    // Update title based on media type
-    const getTitle = () => {
-        if (mediaType === 'image') return editMode ? 'Chỉnh sửa hình ảnh' : 'Chọn hình ảnh';
-        if (mediaType === 'video') return editMode ? 'Chỉnh sửa video' : 'Chọn video';
-        return editMode ? 'Chỉnh sửa tệp phương tiện' : 'Chọn tệp phương tiện';
     };
 
     // Render file based on media type
@@ -401,7 +450,7 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         try {
             const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
             return text.replace(regex, '<mark>$1</mark>');
-        } catch (e) {
+        } catch {
             return text;
         }
     };
@@ -462,235 +511,245 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         }
 
         return (
-            <img
-                src={previewUrl}
-                alt={selectedFile?.name || ''}
-                className="max-w-full max-h-[200px] object-contain mx-auto"
-            />
+            <div className="relative w-full h-[200px] flex justify-center">
+                <Image
+                    src={previewUrl}
+                    alt={selectedFile?.name || ''}
+                    className="object-contain"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 300px"
+                />
+            </div>
         );
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" data-mediatype={mediaType}>
-            <div className="bg-white rounded-lg max-w-4xl w-full h-[80vh] flex flex-col">
-                {/* Header */}
-                <div className="flex justify-between items-center p-4 border-b">
-                    <h2 className="font-bold text-lg">
-                        {getTitle()}
-                    </h2>
-                    <button
-                        onClick={onClose}
-                        className="p-1 hover:bg-gray-100 rounded-full"
-                    >
-                        <XMarkIcon className="h-6 w-6" />
-                    </button>
-                </div>
-
-                {/* Search and filter */}
-                <div className="p-4 border-b">
-                    <div className="flex gap-4 items-center">
-                        <div className="w-1/3">
-                            <Select
-                                id="folder-select"
-                                name="folder"
-                                options={folders}
-                                value={selectedFolder}
-                                onChange={handleFolderChange}
-                                placeholder={`Chọn thư mục ${mediaTypeLabel}`}
+        <div className="flex flex-col h-[600px]" data-mediatype={mediaType}>
+            {/* Search and filter */}
+            <div className="p-4 border-b border-gray-100">
+                <div className="flex gap-4 items-center">
+                    <div className="w-1/3">
+                        <Select
+                            id="folder-select"
+                            name="folder"
+                            options={folders}
+                            value={selectedFolder}
+                            onChange={handleFolderChange}
+                            placeholder={`Chọn thư mục ${mediaTypeLabel}`}
+                        />
+                    </div>
+                    <form onSubmit={handleSearch} className="flex-1 flex">
+                        <div className="flex-1 mr-2">
+                            <Input
+                                id="search-media"
+                                name="search"
+                                placeholder={getSearchPlaceholder()}
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="pl-10"
                             />
+                            <div className="relative">
+                                <MagnifyingGlassIcon className="absolute -top-8 left-3 transform h-5 w-5 text-gray-400" />
+                            </div>
                         </div>
-                        <form onSubmit={handleSearch} className="flex-1 flex">
-                            <div className="flex-1 mr-2">
-                                <Input
-                                    id="search-media"
-                                    name="search"
-                                    placeholder={getSearchPlaceholder()}
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="pl-10"
-                                />
-                                <div className="relative">
-                                    <MagnifyingGlassIcon className="absolute -top-8 left-3 transform h-5 w-5 text-gray-400" />
-                                </div>
-                            </div>
-                            <Button
-                                type="submit"
-                                variant="primary"
-                            >
-                                Tìm kiếm
-                            </Button>
-                        </form>
-                    </div>
-                </div>
+                        <Button
+                            type="submit"
+                            variant="primary"
+                        >
+                            Tìm kiếm
+                        </Button>
+                    </form>
 
-                {/* Main content - Split into two columns when a file is selected */}
-                <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
-                    {/* Media grid */}
-                    <div className={`${selectedFile ? 'md:w-1/2 lg:w-2/3' : 'w-full'} overflow-y-auto p-4`}>
-                        {loading ? (
-                            <div className="flex justify-center items-center h-full">
-                                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-                            </div>
-                        ) : mediaFiles.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                                {mediaType === 'video' ? (
-                                    <VideoCameraIcon className="h-16 w-16 mb-4" />
-                                ) : (
-                                    <FolderIcon className="h-16 w-16 mb-4" />
-                                )}
-                                <p>Không tìm thấy {mediaTypeLabel} nào</p>
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                                {mediaFiles.map((file) => (
-                                    <div
-                                        key={file.id}
-                                        className={`relative aspect-square border rounded-lg overflow-hidden cursor-pointer hover:border-blue-500 group ${selectedFile?.id === file.id ? 'ring-2 ring-blue-500' : ''}`}
-                                        onClick={() => handleSelectMedia(file)}
-                                    >
-                                        {renderFileIcon(file)}
-                                        {renderFileDetails(file)}
-                                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                            <span className="bg-white px-3 py-1 rounded-full text-sm">Chọn</span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Pagination */}
-                        {totalPages > 1 && (
-                            <div className="mt-4 flex justify-center">
-                                <div className="flex gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="small"
-                                        onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                                        disabled={currentPage === 1}
-                                    >
-                                        Trước
-                                    </Button>
-                                    <span className="px-3 py-1 flex items-center">
-                                        Trang {currentPage} / {totalPages}
-                                    </span>
-                                    <Button
-                                        variant="outline"
-                                        size="small"
-                                        onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                                        disabled={currentPage === totalPages}
-                                    >
-                                        Sau
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Preview and details panel */}
-                    {selectedFile && (
-                        <div className="md:w-1/2 lg:w-1/3 p-4 border-t md:border-t-0 md:border-l bg-gray-50 flex flex-col overflow-y-auto">
-                            <h3 className="font-medium text-lg mb-3">Chi tiết {mediaTypeLabel}</h3>
-
-                            {/* File information */}
-                            <div className="mb-4">
-                                <p className="font-medium text-sm truncate mb-1" title={selectedFile.name}>
-                                    {selectedFile.name}
-                                </p>
-                                <p className="text-sm text-gray-500">
-                                    {selectedFile.width && selectedFile.height ?
-                                        `${selectedFile.width}x${selectedFile.height} • ` :
-                                        ''}
-                                    {(selectedFile.size / 1024).toFixed(2)} KB
-                                </p>
-                            </div>
-
-                            {/* Format selector - different for images and videos */}
-                            <div className="mb-4">
-                                <Select
-                                    id="format-select"
-                                    name="format"
-                                    label={isVideo(selectedFile) ? "Kích thước video" : "Kích thước hình ảnh"}
-                                    options={isVideo(selectedFile) ? getVideoSizeOptions() : getFormatOptions()}
-                                    value={selectedFormat}
-                                    onChange={(e) => setSelectedFormat(e.target.value)}
-                                />
-                            </div>
-
-                            {/* Alt text field */}
-                            <div className="mb-4">
-                                <Input
-                                    id="alt-text"
-                                    name="alt-text"
-                                    label="Văn bản thay thế (Alt)"
-                                    placeholder="Mô tả nội dung hình ảnh/video"
-                                    value={altText}
-                                    onChange={(e) => setAltText(e.target.value)}
-                                />
-                            </div>
-
-                            {/* Caption field */}
-                            <div className="mb-4">
-                                <Input
-                                    id="caption"
-                                    name="caption"
-                                    label="Chú thích (Caption)"
-                                    placeholder="Thêm chú thích hiển thị bên dưới hình ảnh/video"
-                                    value={caption}
-                                    onChange={(e) => setCaption(e.target.value)}
-                                />
-                            </div>
-
-                            {/* Alignment selector */}
-                            <div className="mb-4">
-                                <Select
-                                    id="alignment-select"
-                                    name="alignment"
-                                    label="Căn chỉnh"
-                                    options={[
-                                        { value: 'left', label: 'Căn trái' },
-                                        { value: 'center', label: 'Căn giữa' },
-                                        { value: 'right', label: 'Căn phải' },
-                                    ]}
-                                    value={alignment}
-                                    onChange={(e) => setAlignment(e.target.value)}
-                                />
-                            </div>
-
-                            {/* Preview with the updated renderPreview function */}
-                            <div className="flex-1 border rounded bg-white p-2 mb-4 flex items-center justify-center min-h-[200px]">
-                                {renderPreview()}
-                            </div>
-
-                            {/* Action button */}
-                            <Button
-                                variant="primary"
-                                onClick={handleConfirmSelection}
-                                className="w-full mt-auto"
-                            >
-                                {editMode ?
-                                    `Cập nhật ${mediaTypeLabel}` :
-                                    `Chèn ${mediaTypeLabel}`}
-                            </Button>
-                        </div>
-                    )}
-                </div>
-
-                {/* Footer */}
-                <div className="p-4 border-t flex justify-between">
+                    {/* Upload button */}
                     <Button
-                        variant="outline"
-                        onClick={onClose}
+                        variant="secondary"
+                        onClick={() => setShowUploader(true)}
                     >
-                        Hủy
+                        <ArrowUpTrayIcon className="h-5 w-5 mr-2" />
+                        Tải lên
                     </Button>
-
-                    {!selectedFile && (
-                        <div className="text-sm text-gray-500 italic">
-                            Vui lòng chọn một {mediaTypeLabel} để tiếp tục
-                        </div>
-                    )}
                 </div>
             </div>
+
+            {/* Main content - Split into two columns when a file is selected */}
+            <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
+                {/* Media grid */}
+                <div className={`${selectedFile && !autoSelectThumbnail ? 'md:w-1/2 lg:w-2/3' : 'w-full'} overflow-y-auto p-4`}>
+                    {loading ? (
+                        <div className="flex justify-center items-center h-full">
+                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                        </div>
+                    ) : mediaFiles.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                            {mediaType === 'video' ? (
+                                <VideoCameraIcon className="h-16 w-16 mb-4" />
+                            ) : (
+                                <FolderIcon className="h-16 w-16 mb-4" />
+                            )}
+                            <p>Không tìm thấy {mediaTypeLabel} nào</p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                            {mediaFiles.map((file) => (
+                                <div
+                                    key={file.id}
+                                    className={`relative aspect-square border rounded-lg overflow-hidden cursor-pointer hover:border-blue-500 group ${selectedFile?.id === file.id ? 'ring-2 ring-blue-500' : ''}`}
+                                    onClick={() => handleSelectMedia(file)}
+                                >
+                                    {renderFileIcon(file)}
+                                    {renderFileDetails(file)}
+                                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                        <span className="bg-white px-3 py-1 rounded-full text-sm">Chọn</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="mt-4 flex justify-center">
+                            <div className="flex gap-2">
+                                <Button
+                                    variant="outline"
+                                    size="small"
+                                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                                    disabled={currentPage === 1}
+                                >
+                                    Trước
+                                </Button>
+                                <span className="px-3 py-1 flex items-center">
+                                    Trang {currentPage} / {totalPages}
+                                </span>
+                                <Button
+                                    variant="outline"
+                                    size="small"
+                                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                                    disabled={currentPage === totalPages}
+                                >
+                                    Sau
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Preview and details panel - Only show if not in auto-select mode */}
+                {selectedFile && !autoSelectThumbnail && (
+                    <div className="md:w-1/2 lg:w-1/3 p-4 border-t md:border-t-0 md:border-l border-gray-100 bg-gray-50 flex flex-col overflow-y-auto">
+                        <h3 className="font-medium text-lg mb-3">Chi tiết {mediaTypeLabel}</h3>
+
+                        {/* File information */}
+                        <div className="mb-4">
+                            <p className="font-medium text-sm truncate mb-1" title={selectedFile.name}>
+                                {selectedFile.name}
+                            </p>
+                            <p className="text-sm text-gray-500">
+                                {selectedFile.width && selectedFile.height ?
+                                    `${selectedFile.width}x${selectedFile.height} • ` :
+                                    ''}
+                                {(selectedFile.size / 1024).toFixed(2)} KB
+                            </p>
+                        </div>
+
+                        {/* Format selector - different for images and videos */}
+                        <div className="mb-4">
+                            <Select
+                                id="format-select"
+                                name="format"
+                                label={isVideo(selectedFile) ? "Kích thước video" : "Kích thước hình ảnh"}
+                                options={isVideo(selectedFile) ? getVideoSizeOptions() : getFormatOptions()}
+                                value={selectedFormat}
+                                onChange={handleFormatChange}
+                            />
+                        </div>
+
+                        {/* Alt text field */}
+                        <div className="mb-4">
+                            <Input
+                                id="alt-text"
+                                name="alt-text"
+                                label="Văn bản thay thế (Alt)"
+                                placeholder="Mô tả nội dung hình ảnh/video"
+                                value={altText}
+                                onChange={(e) => setAltText(e.target.value)}
+                            />
+                        </div>
+
+                        {/* Caption field */}
+                        <div className="mb-4">
+                            <Input
+                                id="caption"
+                                name="caption"
+                                label="Chú thích (Caption)"
+                                placeholder="Thêm chú thích hiển thị bên dưới hình ảnh/video"
+                                value={caption}
+                                onChange={(e) => setCaption(e.target.value)}
+                            />
+                        </div>
+
+                        {/* Alignment selector */}
+                        <div className="mb-4">
+                            <Select
+                                id="alignment-select"
+                                name="alignment"
+                                label="Căn chỉnh"
+                                options={[
+                                    { value: 'left', label: 'Căn trái' },
+                                    { value: 'center', label: 'Căn giữa' },
+                                    { value: 'right', label: 'Căn phải' },
+                                ]}
+                                value={alignment}
+                                onChange={(e) => setAlignment(e.target.value)}
+                            />
+                        </div>
+
+                        {/* Preview with the updated renderPreview function */}
+                        <div className="flex-1 border border-gray-100 rounded bg-white p-2 mb-4 flex items-center justify-center min-h-[200px]">
+                            {renderPreview()}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Footer - Fixed at bottom */}
+            <div className="p-4 border-t border-gray-100 bg-white mt-auto flex justify-between">
+                <Button
+                    variant="outline"
+                    onClick={onClose}
+                >
+                    Hủy
+                </Button>
+
+                {!selectedFile ? (
+                    <div className="text-sm text-gray-500 italic flex items-center">
+                        Vui lòng chọn một {mediaTypeLabel} để tiếp tục
+                    </div>
+                ) : (
+                    <Button
+                        variant="primary"
+                        onClick={handleConfirmSelection}
+                    >
+                        {editMode ? `Cập nhật ${mediaTypeLabel}` : `Chèn ${mediaTypeLabel}`}
+                    </Button>
+                )}
+            </div>
+
+            {/* Media uploader modal */}
+            <CenterModal
+                isOpen={showUploader}
+                onClose={() => setShowUploader(false)}
+                title="Tải lên phương tiện mới"
+                width="large"
+            >
+                <MediaUploader
+                    onClose={() => setShowUploader(false)}
+                    onUploadComplete={handleUploaderComplete}
+                    folders={virtualFolders}
+                    // selectedFolderId={selectedFolder || null}
+                    currentFolderId={selectedFolder || null}
+                />
+            </CenterModal>
         </div>
     );
 };

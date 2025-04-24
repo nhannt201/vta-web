@@ -5,6 +5,10 @@ import { Editor } from '@tiptap/react';
 import { VideoIcon } from 'lucide-react';
 import MediaSelector from './MediaSelector';
 import Button from '@/components/atoms/Button';
+import CenterModal from '@/components/atoms/Modal/CenterModal';
+
+// Define allowed alignment values as a type
+type MediaAlignment = 'center' | 'left' | 'right';
 
 interface VideoToolbarProps {
     editor: Editor;
@@ -17,9 +21,20 @@ interface VideoToolbarProps {
         pos?: number;
         caption?: string;
         alt?: string;
-        alignment?: string;
+        alignment?: MediaAlignment;
         isFigure?: boolean;
     } | null;
+}
+
+// Define the interface for video metadata
+interface VideoMetadata {
+    id: number;
+    width?: number;
+    height?: number;
+    caption?: string;
+    alignment?: MediaAlignment;
+    alt?: string;
+    name?: string;
 }
 
 const VideoToolbar: React.FC<VideoToolbarProps> = ({
@@ -38,7 +53,7 @@ const VideoToolbar: React.FC<VideoToolbarProps> = ({
         );
     };
 
-    const handleVideoSelect = (videoUrl: string, metadata: any) => {
+    const handleVideoSelect = (videoUrl: string, metadata: VideoMetadata) => {
         if (editMode && editVideoData?.pos !== undefined) {
             editor.chain().focus().setNodeSelection(editVideoData.pos).run();
 
@@ -49,7 +64,7 @@ const VideoToolbar: React.FC<VideoToolbarProps> = ({
                 height: metadata.height || 360,
                 mediaId: metadata.id,
                 caption: metadata.caption || '',
-                alignment: metadata.alignment || 'center',
+                alignment: (metadata.alignment as MediaAlignment) || 'center',
                 alt: metadata.alt || metadata.name
             }).run();
         } else {
@@ -60,7 +75,7 @@ const VideoToolbar: React.FC<VideoToolbarProps> = ({
                 height: metadata.height || 360,
                 mediaId: metadata.id,
                 caption: metadata.caption || '',
-                alignment: metadata.alignment || 'center',
+                alignment: (metadata.alignment as MediaAlignment) || 'center',
                 alt: metadata.alt || metadata.name
             }).run();
         }
@@ -82,19 +97,26 @@ const VideoToolbar: React.FC<VideoToolbarProps> = ({
                 </span>
             </Button>
 
-            {showMediaSelector && (
+            {/* Use CenterModal for media selection */}
+            <CenterModal
+                isOpen={showMediaSelector}
+                onClose={() => setShowMediaSelector(false)}
+                title={editMode ? "Thay đổi video" : "Chèn video"}
+                width="large"
+                contentClassName="max-h-[90vh]"
+            >
                 <MediaSelector
                     onSelect={handleVideoSelect}
                     onClose={() => setShowMediaSelector(false)}
                     mediaType="video"
-                    isOpen={true}
+                    isOpen={showMediaSelector}
                     editMode={editMode}
                     initialMediaId={editVideoData?.mediaId}
                     initialCaption={editVideoData?.caption}
                     initialAltText={editVideoData?.alt}
                     initialAlignment={editVideoData?.alignment}
                 />
-            )}
+            </CenterModal>
         </>
     );
 };

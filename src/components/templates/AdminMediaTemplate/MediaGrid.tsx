@@ -6,6 +6,7 @@ import Button from '@/components/atoms/Button';
 import MediaItemActionMenu from './MediaItemActionMenu';
 import { formatFileSize, isSupportedMediaType, getFileTypeFromMime } from '@/utils/mediaUtils';
 import SelectableMediaItem from './SelectableMediaItem';
+import Image from 'next/image';
 
 interface MediaGridProps {
     media: MediaFile[];
@@ -20,7 +21,7 @@ interface MediaGridProps {
         total: number;
     };
     onPageChange: (page: number) => void;
-    currentPage: number;
+    // currentPage: number;
     // Selection related props
     selectionMode: boolean;
     selectedIds: number[];
@@ -35,7 +36,7 @@ const MediaGrid: React.FC<MediaGridProps> = ({
     onRename,
     pagination,
     onPageChange,
-    currentPage,
+    // currentPage,
     // Selection related props
     selectionMode,
     selectedIds,
@@ -83,11 +84,15 @@ const MediaGrid: React.FC<MediaGridProps> = ({
                                         className="aspect-video flex items-center justify-center p-2 cursor-pointer relative"
                                     >
                                         {item.mime.startsWith('image/') ? (
-                                            <img
-                                                src={item.url}
-                                                alt={item.name}
-                                                className="max-h-full max-w-full object-contain"
-                                            />
+                                            <div className="relative w-full h-full">
+                                                <Image
+                                                    src={item.url}
+                                                    alt={item.name}
+                                                    className="object-contain"
+                                                    fill
+                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                                                />
+                                            </div>
                                         ) : item.mime.startsWith('video/') ? (
                                             <div className="w-full h-full relative">
                                                 {/* Play button overlay */}

@@ -2,6 +2,7 @@
 
 import strapiClient from '@/services/api/strapiClient';
 import { MediaFile } from '@/types/media';
+import { API } from '@strapi/client';
 
 const STRAPI_API_URL = process.env.STRAPI_API_URL || 'http://localhost:1337/api';
 
@@ -28,7 +29,7 @@ export async function getFilteredMediaFiles(
 ) {
   try {
     // Prepare filters for Strapi query
-    const queryParams: any = {
+    const queryParams: API.BaseQueryParams = {
       sort: ['createdAt:desc'],
     };
     

@@ -5,6 +5,23 @@ import { Editor } from '@tiptap/react';
 import { ImageIcon } from 'lucide-react';
 import MediaSelector from './MediaSelector';
 import Button from '@/components/atoms/Button';
+import CenterModal from '@/components/atoms/Modal/CenterModal';
+
+// Define allowed alignment values as a type
+type MediaAlignment = 'center' | 'left' | 'right';
+
+// Define the interface for image metadata
+interface ImageMetadata {
+    id: number;
+    width?: number;
+    height?: number;
+    alt?: string;
+    alternativeText?: string;
+    name?: string;
+    caption?: string;
+    alignment?: MediaAlignment;
+    selectedFormat?: string;
+}
 
 interface ImageToolbarProps {
     editor: Editor;
@@ -12,7 +29,7 @@ interface ImageToolbarProps {
     editImageData?: {
         mediaId?: number;
         format?: string;
-        availableFormats?: Record<string, any> | null;
+        availableFormats?: Record<string, unknown> | null;
         pos?: number;
         caption?: string;
         alt?: string;
@@ -37,7 +54,7 @@ const ImageToolbar: React.FC<ImageToolbarProps> = ({
         );
     };
 
-    const handleImageSelect = (imageUrl: string, metadata: any) => {
+    const handleImageSelect = (imageUrl: string, metadata: ImageMetadata) => {
         if (editMode && editImageData?.pos !== undefined) {
             editor.chain().focus().setNodeSelection(editImageData.pos).run();
 
@@ -85,12 +102,19 @@ const ImageToolbar: React.FC<ImageToolbarProps> = ({
                 </span>
             </Button>
 
-            {showMediaSelector && (
+            {/* Use CenterModal for media selection */}
+            <CenterModal
+                isOpen={showMediaSelector}
+                onClose={() => setShowMediaSelector(false)}
+                title={editMode ? "Thay đổi hình ảnh" : "Chèn hình ảnh"}
+                width="large"
+                contentClassName="max-h-[90vh]"
+            >
                 <MediaSelector
                     onSelect={handleImageSelect}
                     onClose={() => setShowMediaSelector(false)}
                     mediaType="image"
-                    isOpen={true}
+                    isOpen={showMediaSelector}
                     editMode={editMode}
                     initialMediaId={editImageData?.mediaId}
                     initialFormat={editImageData?.format}
@@ -98,7 +122,7 @@ const ImageToolbar: React.FC<ImageToolbarProps> = ({
                     initialAltText={editImageData?.alt}
                     initialAlignment={editImageData?.alignment}
                 />
-            )}
+            </CenterModal>
         </>
     );
 };

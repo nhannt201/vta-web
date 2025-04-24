@@ -2,8 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   PaperAirplaneIcon,
-  BuildingOfficeIcon,
-  GlobeAsiaAustraliaIcon,
   PhoneIcon,
   ArrowPathRoundedSquareIcon,
   ArrowLongRightIcon,

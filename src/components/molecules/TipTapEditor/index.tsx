@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import { EditorContent, useEditor, Extension } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Heading from '@tiptap/extension-heading';
@@ -49,7 +49,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
             if (initialContent.trim().startsWith('{')) {
                 return JSON.parse(initialContent);
             }
-        } catch (e) {
+        } catch {
             console.log('Content is not valid JSON, using as HTML');
         }
 

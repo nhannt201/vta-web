@@ -10,6 +10,7 @@ interface AdminPageHeaderProps {
         href?: string;
         onClick?: (() => void) | ((e?: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement> | undefined) => void);
         variant?: 'primary' | 'secondary' | 'outline' | 'text' | 'danger';
+        loading?: boolean; // Add loading property to the interface
     }[];
 }
 
@@ -25,6 +26,7 @@ const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({ title, actionButtons 
                         className="inline-flex items-center"
                         href={button.href}
                         onClick={button.onClick}
+                        loading={button.loading} // Pass loading prop to Button component
                     >
                         <div className="flex items-center">
                             {button.icon && <div className="mr-2">{button.icon}</div>}

@@ -25,7 +25,7 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
 }) => {
     const [activeHeading, setActiveHeading] = useState<string>('paragraph');
     const [showTableMenu, setShowTableMenu] = useState<boolean>(false);
-    const [tableMenuPosition, setTableMenuPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+    // const [tableMenuPosition, setTableMenuPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
     const tableMenuRef = useRef<HTMLDivElement>(null);
 
     if (!editor) {
@@ -68,7 +68,7 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
                     editor={editor}
                     showTableMenu={showTableMenu}
                     setShowTableMenu={setShowTableMenu}
-                    tableMenuPosition={tableMenuPosition}
+                    tableMenuPosition={{ top: 0, left: 0 }}
                     tableMenuRef={tableMenuRef}
                 />
             </div>

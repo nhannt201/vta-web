@@ -1,13 +1,17 @@
 'use client';
-import React, { useState, useEffect, useMemo } from 'react';
-import { newsItems } from '@/data/mock/news';
-import AdminListTemplate from '@/components/templates/AdminListTemplate';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import AdminListTemplate, { DataItem } from '@/components/templates/AdminListTemplate';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
-import CategoryForm from '@/components/molecules/CategoryForm';
+import NewsCategoryForm from './NewsCategoryForm';
 import Button from '@/components/atoms/Button';
 import { PlusIcon, PencilIcon, TrashIcon, Cog6ToothIcon, ArrowUpIcon, ArrowDownIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { getCategories, createCategory, updateCategory, deleteCategory, updateCategoryOrder } from '@/actions/categoryActions';
+import { toast } from 'react-hot-toast';
+import debounce from 'lodash/debounce';
 
-interface CategoryWithOrder {
+// Interface for our working data model that combines Category with additional UI properties
+interface CategoryWithOrder extends DataItem {
+    documentId: string;
     name: string;
     count: number;
     order: number;
@@ -16,95 +20,147 @@ interface CategoryWithOrder {
 const NewsCategoriesTemplate: React.FC = () => {
     // State for categories with order
     const [categories, setCategories] = useState<CategoryWithOrder[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
     // Modal states
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [currentCategory, setCurrentCategory] = useState<CategoryWithOrder | null>(null);
-    const [isOrderEditMode, setIsOrderEditMode] = useState(false);
+    const [isOrderEditMode, setIsOrderEditMode] = useState(false);    // State for search
+    const [searchKeyword, setSearchKeyword] = useState<string>('');
 
-    // Count articles per category
-    const getCategoryCount = (categoryName: string): number => {
-        return newsItems.filter(item => item.category === categoryName).length;
-    };
+    // Tạo hàm fetchCategories với useCallback để sử dụng với debounce
+    const fetchCategories = useCallback(async () => {
+        setIsLoading(true);
+        try {
+            // Only pass search param if it's not empty
+            const searchParam = searchKeyword.trim() !== '' ? searchKeyword : null;
+            const response = await getCategories(searchParam);
+            if (response && response.data) {
+                // Transform API response to our internal format
+                const categoriesWithOrder = response.data.map((cat) => ({
+                    documentId: cat.documentId,
+                    id: cat.documentId, // For AdminListTemplate compatibility
+                    name: cat.name,
+                    count: 0, // We could fetch this in a real implementation
+                    order: cat.order,
+                    slug: cat.slug
+                }));
+                setCategories(categoriesWithOrder);
+            }
+        } catch (error) {
+            console.error('Error fetching categories:', error);
+            toast.error('Không thể tải danh mục. Vui lòng thử lại sau.');
+        } finally {
+            setIsLoading(false);
+        }
+    }, [searchKeyword]);
 
-    // Initialize categories from news items with order
+    // Tạo debounced version của fetchCategories
+    const debouncedFetchCategories = useMemo(
+        () => debounce(fetchCategories, 300),
+        [fetchCategories]
+    );
+
+    // Fetch categories from API
     useEffect(() => {
-        const uniqueCategories = Array.from(new Set(newsItems.map(item => item.category)));
-        const categoriesWithOrder = uniqueCategories.map((name, index) => ({
-            name,
-            count: getCategoryCount(name),
-            order: index
-        }));
-        setCategories(categoriesWithOrder);
-    }, []);
+        debouncedFetchCategories();
 
-    // Open edit modal
+        // Clean up function to cancel debounced call khi component unmounts hoặc searchKeyword thay đổi
+        return () => {
+            debouncedFetchCategories.cancel();
+        };
+    }, [searchKeyword, debouncedFetchCategories]);// Open edit modal
     const handleEditCategory = (category: CategoryWithOrder) => {
         setCurrentCategory(category);
         setIsEditModalOpen(true);
     };
 
     // Handle category delete
-    const handleDeleteCategory = (categoryName: string) => {
-        if (confirm(`Bạn có chắc chắn muốn xóa danh mục "${categoryName}"?`)) {
-            // In a real app, you would call an API to delete the category
-            setCategories(prev => prev.filter(cat => cat.name !== categoryName));
-            alert(`Danh mục "${categoryName}" đã được xóa khỏi cơ sở dữ liệu`);
+    const handleDeleteCategory = async (categoryId: string) => {
+        if (confirm(`Bạn có chắc chắn muốn xóa danh mục này?`)) {
+            try {
+                await deleteCategory(categoryId);
+                // Update the local state
+                setCategories(prev => prev.filter(cat => cat.documentId !== categoryId));
+                toast.success('Đã xóa danh mục thành công!');
+            } catch (error) {
+                console.error('Error deleting category:', error);
+                toast.error('Không thể xóa danh mục. Vui lòng thử lại sau.');
+            }
         }
     };
 
     // Handle add new category
-    const handleAddCategory = (data: { name: string }) => {
-        // Check if category already exists
-        if (categories.some(cat => cat.name === data.name)) {
-            alert(`Danh mục "${data.name}" đã tồn tại`);
-            return;
+    const handleAddCategory = async (data: { name: string }) => {
+        try {
+            // Check if category already exists
+            if (categories.some(cat => cat.name.toLowerCase() === data.name.toLowerCase())) {
+                toast.error(`Danh mục "${data.name}" đã tồn tại`);
+                return;
+            }
+
+            // Create new category
+            const response = await createCategory(data.name);
+            if (response && response.data) {
+                // Add new category to the list with our UI properties
+                const newCategory: CategoryWithOrder = {
+                    documentId: response.data.documentId,
+                    id: response.data.documentId,
+                    name: response.data.name,
+                    count: 0,
+                    order: response.data.order,
+                    slug: response.data.slug
+                };
+
+                setCategories(prev => [...prev, newCategory]);
+                setIsAddModalOpen(false);
+                toast.success(`Đã thêm danh mục "${data.name}" thành công!`);
+            }
+        } catch (error) {
+            console.error('Error creating category:', error);
+            toast.error('Không thể tạo danh mục mới. Vui lòng thử lại sau.');
         }
-
-        // In a real app, you would call an API to add the category
-        const newCategory: CategoryWithOrder = {
-            name: data.name,
-            count: 0,
-            order: categories.length
-        };
-
-        setCategories(prev => [...prev, newCategory]);
-        setIsAddModalOpen(false);
-        alert(`Danh mục "${data.name}" đã được thêm vào cơ sở dữ liệu`);
     };
 
     // Handle update category
-    const handleUpdateCategory = (data: { name: string }) => {
+    const handleUpdateCategory = async (data: { name: string }) => {
         if (!currentCategory) return;
 
-        // In a real app, you would call an API to update the category
-        setCategories(prev =>
-            prev.map(cat =>
-                cat.name === currentCategory.name
-                    ? { ...cat, name: data.name }
-                    : cat
-            )
-        );
-
-        setIsEditModalOpen(false);
-        setCurrentCategory(null);
-        alert(`Danh mục đã được cập nhật thành "${data.name}"`);
-    };
-
-    // Handle move category up
+        try {
+            const response = await updateCategory(currentCategory.documentId, { name: data.name });
+            if (response && response.data) {
+                // Update the local state with the updated category
+                setCategories(prev =>
+                    prev.map(cat =>
+                        cat.documentId === currentCategory.documentId
+                            ? {
+                                ...cat,
+                                name: response.data.name,
+                                slug: response.data.slug
+                            }
+                            : cat
+                    )
+                );
+                setIsEditModalOpen(false);
+                setCurrentCategory(null);
+                toast.success(`Đã cập nhật danh mục thành công!`);
+            }
+        } catch (error) {
+            console.error('Error updating category:', error);
+            toast.error('Không thể cập nhật danh mục. Vui lòng thử lại sau.');
+        }
+    };    // Handle move category up
     const handleMoveUp = (index: number) => {
         if (index <= 0) return;
 
         const newCategories = [...categories];
-        // Swap the items
-        [newCategories[index], newCategories[index - 1]] = [newCategories[index - 1], newCategories[index]];
+        // Swap the order values
+        const temp = newCategories[index].order;
+        newCategories[index].order = newCategories[index - 1].order;
+        newCategories[index - 1].order = temp;
 
-        // Update the order properties
-        newCategories[index].order = index;
-        newCategories[index - 1].order = index - 1;
-
-        setCategories(newCategories);
+        setCategories([...newCategories]);
     };
 
     // Handle move category down
@@ -112,30 +168,40 @@ const NewsCategoriesTemplate: React.FC = () => {
         if (index >= sortedCategories.length - 1) return;
 
         const newCategories = [...categories];
-        // We need to find the actual indices in the unsorted array
-        const sortedIndex = sortedCategories.findIndex(cat => cat.name === newCategories[index].name);
-        const nextSortedIndex = sortedIndex + 1;
+        // Find the actual indices in the unsorted array
+        const currentId = sortedCategories[index].documentId;
+        const nextId = sortedCategories[index + 1].documentId;
 
-        // Get the category to swap with
-        const nextCategory = sortedCategories[nextSortedIndex];
-        const nextCategoryIndex = newCategories.findIndex(cat => cat.name === nextCategory.name);
+        const currentIndex = newCategories.findIndex(cat => cat.documentId === currentId);
+        const nextIndex = newCategories.findIndex(cat => cat.documentId === nextId);
 
         // Swap the order values
-        const tempOrder = newCategories[index].order;
-        newCategories[index].order = newCategories[nextCategoryIndex].order;
-        newCategories[nextCategoryIndex].order = tempOrder;
+        const temp = newCategories[currentIndex].order;
+        newCategories[currentIndex].order = newCategories[nextIndex].order;
+        newCategories[nextIndex].order = temp;
 
-        setCategories(newCategories);
+        setCategories([...newCategories]);
     };
 
     // Save order changes
-    const handleSaveOrder = () => {
-        // In a real app, you would call an API to save the new order
-        alert('Thứ tự danh mục đã được lưu thành công');
-        setIsOrderEditMode(false);
-    };
+    const handleSaveOrder = async () => {
+        try {
+            // Prepare the data for the API
+            const orderUpdates = categories.map(cat => ({
+                id: cat.documentId,
+                order: cat.order
+            }));
 
-    // Sorted categories by order
+            // Call the API to update the orders
+            await updateCategoryOrder(orderUpdates);
+
+            toast.success('Thứ tự danh mục đã được lưu thành công');
+            setIsOrderEditMode(false);
+        } catch (error) {
+            console.error('Error saving category order:', error);
+            toast.error('Không thể lưu thứ tự danh mục. Vui lòng thử lại sau.');
+        }
+    };    // Sorted categories by order
     const sortedCategories = useMemo(() => {
         return [...categories].sort((a, b) => a.order - b.order);
     }, [categories]);
@@ -143,36 +209,50 @@ const NewsCategoriesTemplate: React.FC = () => {
     // Get the columns configuration for the table
     const getColumns = () => {
         if (isOrderEditMode) {
+            // Order edit mode columns
             return [
                 {
                     key: "order",
                     header: "Thứ tự",
-                    renderCell: (category: CategoryWithOrder, index?: number) => (
-                        <div className="text-sm text-gray-500">{(index !== undefined ? index : 0) + 1}</div>
-                    )
+                    renderCell: (item: DataItem, index?: number) => {
+                        // Safe cast since we know this is our category
+
+                        return (
+                            <div className="text-sm text-gray-500">
+                                {(index !== undefined ? index : 0) + 1}
+                            </div>
+                        );
+                    }
                 },
                 {
                     key: "name",
                     header: "Tên danh mục",
-                    renderCell: (category: CategoryWithOrder) => (
-                        <span className="text-gray-900">{category.name}</span>
-                    )
+                    renderCell: (item: DataItem) => {
+                        const category = item as unknown as CategoryWithOrder;
+                        return (
+                            <span className="text-gray-900">{category.name}</span>
+                        );
+                    }
                 },
                 {
                     key: "count",
                     header: "Số bài viết",
-                    renderCell: (category: CategoryWithOrder) => (
-                        <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                            {category.count}
-                        </span>
-                    )
+                    renderCell: (item: DataItem) => {
+                        const category = item as unknown as CategoryWithOrder;
+                        return (
+                            <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                {category.count}
+                            </span>
+                        );
+                    }
                 },
                 {
                     key: "actions",
                     header: "Thao tác",
-                    renderCell: (category: CategoryWithOrder, index?: number) => {
+                    renderCell: (item: DataItem, index?: number) => {
                         // Handle undefined index
                         const categoryIndex = index !== undefined ? index : 0;
+
                         return (
                             <div className="flex justify-end space-x-2">
                                 <Button
@@ -196,55 +276,46 @@ const NewsCategoriesTemplate: React.FC = () => {
                     }
                 }
             ];
+        } else {
+            // Normal mode columns
+            return [
+                {
+                    key: "name",
+                    header: "Tên danh mục",
+                    renderCell: (item: DataItem) => {
+                        const category = item as CategoryWithOrder;
+                        return (
+                            <span className="text-gray-900">{category.name}</span>
+                        );
+                    }
+                },
+                {
+                    key: "actions",
+                    header: "Thao tác",
+                    renderCell: (item: DataItem) => {
+                        const category = item as CategoryWithOrder;
+                        return (
+                            <div className="flex justify-end space-x-2">
+                                <button
+                                    className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
+                                    onClick={() => handleEditCategory(category)}
+                                    title="Chỉnh sửa"
+                                >
+                                    <PencilIcon className="h-5 w-5" />
+                                </button>
+                                <button
+                                    className="p-1 rounded-full text-red-600 hover:bg-red-50"
+                                    onClick={() => handleDeleteCategory(category.documentId)}
+                                    title="Xóa"
+                                >
+                                    <TrashIcon className="h-5 w-5" />
+                                </button>
+                            </div>
+                        );
+                    }
+                }
+            ];
         }
-
-        return [
-            {
-                key: "order",
-                header: "Thứ tự",
-                renderCell: (_: CategoryWithOrder, index?: number) => (
-                    <div className="text-sm text-gray-500">{(index !== undefined ? index : 0) + 1}</div>
-                )
-            },
-            {
-                key: "name",
-                header: "Tên danh mục",
-                renderCell: (category: CategoryWithOrder) => (
-                    <span className="text-gray-900">{category.name}</span>
-                )
-            },
-            {
-                key: "count",
-                header: "Số bài viết",
-                renderCell: (category: CategoryWithOrder) => (
-                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                        {category.count}
-                    </span>
-                )
-            },
-            {
-                key: "actions",
-                header: "Thao tác",
-                renderCell: (category: CategoryWithOrder) => (
-                    <div className="flex justify-end space-x-2">
-                        <Button
-                            variant="outline"
-                            onClick={() => handleEditCategory(category)}
-                            className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
-                        >
-                            <PencilIcon className="h-5 w-5" />
-                        </Button>
-                        <Button
-                            variant="outline"
-                            onClick={() => handleDeleteCategory(category.name)}
-                            className="p-1 rounded-full text-red-600 hover:bg-red-50"
-                        >
-                            <TrashIcon className="h-5 w-5" />
-                        </Button>
-                    </div>
-                )
-            }
-        ];
     };
 
     return (
@@ -278,33 +349,35 @@ const NewsCategoriesTemplate: React.FC = () => {
                             variant: "outline",
                             onClick: () => setIsOrderEditMode(true),
                         }
-                    ]
-                }
+                    ]}
                 filterOptions={[
                     {
                         id: "search",
                         name: "search",
                         label: "Tìm kiếm",
                         type: "search",
-                        placeholder: "Tìm kiếm theo tên danh mục..."
-                    }
-                ]}
+                        placeholder: "Tìm kiếm theo tên danh mục...",
+                        onChange: (e) => setSearchKeyword(e.target.value)
+                    }]}
                 columns={getColumns()}
-                data={sortedCategories}
-                emptyMessage="Không có danh mục nào được tìm thấy"
+                data={isLoading ? [] : sortedCategories as unknown as DataItem[]}
+                emptyMessage={isLoading ? "Đang tải danh mục..." : "Không có danh mục nào được tìm thấy"}
+                idField="documentId"
             />
-
             {/* Add Category Modal */}
             <CenterModal
                 isOpen={isAddModalOpen}
                 onClose={() => setIsAddModalOpen(false)}
                 title="Thêm danh mục mới"
                 width="small"
-            >
-                <CategoryForm
-                    onSubmit={handleAddCategory}
-                    onCancel={() => setIsAddModalOpen(false)}
-                />
+            >                <div className="p-6">
+                    <NewsCategoryForm
+                        onSubmit={handleAddCategory}
+                        onCancel={() => setIsAddModalOpen(false)}
+                        existingCategories={categories}
+                        isEdit={false}
+                    />
+                </div>
             </CenterModal>
 
             {/* Edit Category Modal */}
@@ -316,17 +389,20 @@ const NewsCategoriesTemplate: React.FC = () => {
                 }}
                 title="Chỉnh sửa danh mục"
                 width="small"
-            >
-                {currentCategory && (
-                    <CategoryForm
-                        initialData={{ name: currentCategory.name }}
-                        onSubmit={handleUpdateCategory}
-                        onCancel={() => {
-                            setIsEditModalOpen(false);
-                            setCurrentCategory(null);
-                        }}
-                    />
-                )}
+            >                <div className="p-6">
+                    {currentCategory && (
+                        <NewsCategoryForm
+                            initialData={{ name: currentCategory.name }}
+                            onSubmit={handleUpdateCategory}
+                            onCancel={() => {
+                                setIsEditModalOpen(false);
+                                setCurrentCategory(null);
+                            }}
+                            existingCategories={categories}
+                            isEdit={true}
+                        />
+                    )}
+                </div>
             </CenterModal>
         </>
     );

@@ -296,7 +296,7 @@ const useMediaStore = create<MediaStoreState>((set, get) => ({
     try {
       set({ loading: true });
       // Handle parentId conversion if needed
-      const response = await createVirtualFolder(name,parentId);
+      await createVirtualFolder(name,parentId);
       get().loadFolders();
     } catch (error) {
       console.error('Error creating folder:', error);

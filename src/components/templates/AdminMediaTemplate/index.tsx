@@ -10,7 +10,7 @@ import FolderTree from './FolderTree';
 import CenterModal from '@/components/atoms/Modal/CenterModal';
 import Button from '@/components/atoms/Button';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
-import { Upload, Loader, FolderIcon, Check, X, Trash2, FolderOutput } from 'lucide-react';
+import { Upload, Loader, FolderIcon } from 'lucide-react';
 import { MediaFile } from '@/types/media';
 import MediaSelectionToolbar from './MediaSelectionToolbar';
 import BulkDeleteModal from './BulkDeleteModal';

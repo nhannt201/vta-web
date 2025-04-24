@@ -1,5 +1,6 @@
 import React from 'react';
 import { NodeViewContent, NodeViewProps, NodeViewWrapper } from '@tiptap/react';
+import Image from 'next/image';
 
 const MediaImageView: React.FC<NodeViewProps> = ({
     node,
@@ -22,17 +23,24 @@ const MediaImageView: React.FC<NodeViewProps> = ({
             data-preview-mode={!isEditable ? 'true' : 'false'}
         >
             {src && (
-                <img
-                    src={src}
-                    alt={alt || ''}
-                    title={title || ''}
-                    width={width}
-                    height={height}
-                    style={mediaStyle}
-                    className="media-image"
-                    contentEditable={false}
-                    draggable={false}
-                />
+                <div style={{
+                    ...mediaStyle,
+                    position: 'relative',
+                    width: width ? `${width}px` : '100%',
+                    height: height ? `${height}px` : 'auto',
+                    maxWidth: '100%'
+                }}>
+                    <Image
+                        src={src}
+                        alt={alt || ''}
+                        title={title || ''}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        style={{ objectFit: 'contain' }}
+                        className="media-image"
+                        draggable={false}
+                    />
+                </div>
             )}
 
             <NodeViewContent

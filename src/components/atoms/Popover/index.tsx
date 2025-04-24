@@ -275,7 +275,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(({
             // Use requestAnimationFrame to ensure DOM has updated before measuring
             requestAnimationFrame(calculatePosition);
         }
-    }, [open, align, sideOffset, side]);
+    }, [open, align, sideOffset, side, triggerRef, combinedRef]);
 
     if (!open || !mounted) return null;
 

@@ -242,7 +242,9 @@ const FolderMoveContent: React.FC<FolderMoveModalProps> = ({
                         className="w-5 flex justify-center"
                         onClick={(e) => {
                             e.stopPropagation();
-                            hasChildren && toggleFolder(folder.id);
+                            if (hasChildren) {
+                                toggleFolder(folder.id)
+                            }
                         }}
                     >
                         {hasChildren && (

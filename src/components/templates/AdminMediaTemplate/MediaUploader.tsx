@@ -6,14 +6,13 @@ import { addFileToVirtualFolder } from '@/actions/virtualFolderActions';
 import { MediaVirtualFolder } from '@/types/folder';
 import Button from '@/components/atoms/Button';
 import Select from '@/components/atoms/Select';
-import { Upload, X, Check, Loader2, AlertTriangle, FileVideo, Image } from 'lucide-react';
+import { Upload, X, Check, Loader2, AlertTriangle, FileVideo, Image as ImageIcon } from 'lucide-react';
 
 interface MediaUploaderProps {
     onClose?: () => void;
     onUploadComplete: () => void;
     currentFolderId?: string | null;
     folders: MediaVirtualFolder[];
-    selectedFolderId: string | null;
 }
 
 // Maximum file size: 50MB in bytes
@@ -24,7 +23,6 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
     onUploadComplete,
     currentFolderId = null,
     folders = [],
-    selectedFolderId = null,
 }) => {
     const [files, setFiles] = useState<File[]>([]);
     const [uploading, setUploading] = useState(false);
@@ -121,7 +119,7 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
 
     const getFileIcon = (mimeType: string) => {
         if (mimeType.startsWith('image/')) {
-            return <Image className="h-5 w-5 text-blue-500 mr-2" />;
+            return <ImageIcon className="h-5 w-5 text-blue-500 mr-2" />;
         } else if (mimeType.startsWith('video/')) {
             return <FileVideo className="h-5 w-5 text-purple-500 mr-2" />;
         }
