@@ -31,15 +31,16 @@ interface Airport {
 
 interface FlightSearchFormProps {
   showTripType?: boolean;
+  tripType: 'roundtrip' | 'oneway';
 }
 
 const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
   showTripType = false,
+  tripType = 'roundtrip',
 }) => {
   const router = useRouter();
 
-  // Local state management instead of using SearchFormContext
-  const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
+  // Local state management
   const [origin, setOrigin] = useState<string>('');
   const [destination, setDestination] = useState<string>('');
   const [departDate, setDepartDate] = useState<Date>(new Date());
@@ -105,7 +106,9 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
     if (end) {
       setReturnDate(end);
     }
-  };  // Form submit handler
+  };
+
+  // Form submit handler
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
 
@@ -182,7 +185,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
 
   return (
     <form onSubmit={handleSearch} className="flex flex-col space-y-4">
-      {/* Trip Type Selection - only if needed */}
+      {/* Trip Type Selection - only if needed and controlled locally */}
       {showTripType && (
         <div>
           <div className="flex space-x-3 sm:space-x-4">
@@ -192,7 +195,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                 name="tripType"
                 value="roundtrip"
                 checked={tripType === 'roundtrip'}
-                onChange={() => setTripType('roundtrip')}
+                readOnly // Since it's controlled by parent now
                 className="form-radio h-3 w-3 sm:h-4 sm:w-4 text-blue-600"
               />
               <span className="ml-1 sm:ml-2 text-xs sm:text-sm">Khứ hồi</span>
@@ -203,7 +206,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
                 name="tripType"
                 value="oneway"
                 checked={tripType === 'oneway'}
-                onChange={() => setTripType('oneway')}
+                readOnly // Since it's controlled by parent now
                 className="form-radio h-3 w-3 sm:h-4 sm:w-4 text-blue-600"
               />
               <span className="ml-1 sm:ml-2 text-xs sm:text-sm">Một chiều</span>

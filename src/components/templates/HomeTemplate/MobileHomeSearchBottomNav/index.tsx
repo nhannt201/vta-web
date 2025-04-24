@@ -5,6 +5,8 @@ import {
   BuildingOfficeIcon,
   GlobeAsiaAustraliaIcon,
   PhoneIcon,
+  ArrowPathRoundedSquareIcon,
+  ArrowLongRightIcon,
 } from '@heroicons/react/24/outline';
 import { motion } from 'framer-motion'; // Import motion from framer-motion
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
@@ -19,6 +21,8 @@ const MobileHomeSearchBottomNav: React.FC = () => {
   >(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isExtremelySmallScreen, setIsExtremelySmallScreen] = useState(false);
+  // Add state for trip type
+  const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
 
   const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
   const setModalOpen = useModalStore(state => state.setModalOpen);
@@ -67,6 +71,22 @@ const MobileHomeSearchBottomNav: React.FC = () => {
   // Handle contact button click - show the fixed buttons menu
   const handleContactClick = () => {
     useModalStore.getState().openContactMenu();
+  };
+
+  // Handle tab changes for trip type
+  const handleTripTypeChange = (type: 'roundtrip' | 'oneway') => {
+    if (type !== tripType) {
+      setTripType(type);
+    }
+  };
+
+  // Generate tab button class based on active state
+  const getTabClass = (type: 'roundtrip' | 'oneway') => {
+    return `cursor-pointer relative py-1.5 px-2 sm:px-4 font-medium text-xs rounded-xl transition-all duration-200 flex-1 
+      ${tripType === type
+        ? `bg-blue-600 text-white shadow-md`
+        : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
+      }`;
   };
 
   // Don't render if not visible (mobile screens)
@@ -129,7 +149,44 @@ const MobileHomeSearchBottomNav: React.FC = () => {
         height="auto"
       >
         <div className="p-5 pt-2">
-          <FlightSearchForm showTripType />
+          {/* Trip Type Tabs */}
+          <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-4">
+            {/* Roundtrip Tab */}
+            <button
+              className={getTabClass('roundtrip')}
+              onClick={() => handleTripTypeChange('roundtrip')}
+            >
+              <div className="flex items-center justify-center">
+                <ArrowPathRoundedSquareIcon className="h-3.5 w-3.5 mr-1.5" />
+                Khứ hồi
+              </div>
+              {tripType !== 'roundtrip' && (
+                <div
+                  className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                  w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
+                ></div>
+              )}
+            </button>
+
+            {/* One-way Tab */}
+            <button
+              className={getTabClass('oneway')}
+              onClick={() => handleTripTypeChange('oneway')}
+            >
+              <div className="flex items-center justify-center">
+                <ArrowLongRightIcon className="h-3.5 w-3.5 mr-1.5" />
+                Một chiều
+              </div>
+              {tripType !== 'oneway' && (
+                <div
+                  className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                  w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
+                ></div>
+              )}
+            </button>
+          </div>
+
+          <FlightSearchForm tripType={tripType} />
         </div>
       </SlideUpModal>
 

@@ -2,35 +2,25 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  PaperAirplaneIcon,
-  BuildingOfficeIcon,
-  GlobeAsiaAustraliaIcon,
+  ArrowPathRoundedSquareIcon,
+  ArrowLongRightIcon,
 } from '@heroicons/react/24/outline';
 import FlyingMask from '../../molecules/FlyingMask';
 
 import FlightSearchForm from './FlightSearchForm';
-// import HotelSearchForm from './HotelSearchForm';
-// import TourSearchForm from './TourSearchForm';
 
-interface SearchFormProps {
-  showTripType?: boolean;
-}
 
 // Main SearchForm component that serves as a container for the form variants
-const SearchForm = ({ showTripType = false }: SearchFormProps) => {
-  const [searchType, setSearchType] = useState<'flight' | 'hotel' | 'tour'>(
-    'flight',
-  );
+const SearchForm = () => {
+  const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
   const [isDesktop, setIsDesktop] = useState(false);
   const [isShortScreen, setIsShortScreen] = useState(false);
 
   // Use useMemo to prevent unnecessary re-rendering of form components
   const flightForm = useMemo(
-    () => <FlightSearchForm showTripType={showTripType} />,
-    [showTripType],
+    () => <FlightSearchForm tripType={tripType} />,
+    [tripType],
   );
-  // const hotelForm = useMemo(() => <HotelSearchForm />, []);
-  // const tourForm = useMemo(() => <TourSearchForm />, []);
 
   // Check if the screen is desktop-sized and if height is too short
   useEffect(() => {
@@ -55,16 +45,16 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
   };
 
   // Handle tab changes
-  const handleTabChange = (type: 'flight' | 'hotel' | 'tour') => {
-    if (type !== searchType) {
-      setSearchType(type);
+  const handleTabChange = (type: 'roundtrip' | 'oneway') => {
+    if (type !== tripType) {
+      setTripType(type);
     }
   };
 
   // Generate tab button class based on active state
-  const getTabClass = (type: 'flight' | 'hotel' | 'tour') => {
+  const getTabClass = (type: 'roundtrip' | 'oneway') => {
     return `cursor-pointer relative py-1.5 sm:py-2 px-2 sm:px-4 md:px-5 font-medium text-[10px] sm:text-xs rounded-xl transition-all duration-200 flex-1 
-      ${searchType === type
+      ${tripType === type
         ? `bg-blue-600 text-white shadow-md`
         : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
       }`;
@@ -149,17 +139,10 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
         </>
       )}
 
-      <motion.div
-        className="bg-white rounded-xl shadow-xl p-3 sm:p-4 md:p-6 w-full max-w-5xl mx-auto relative z-[20]"
-        initial={{ y: 50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
-        onClick={handleDropdownClick}
-      >
-        {/* Search Type Tabs */}
-        <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-4 sm:mb-5">
-          {/* Flight Tab */}
-          <button
+      {/* Search Type Tabs */}
+      {/* <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-4 sm:mb-5"> */}
+      {/* Flight Tab */}
+      {/* <button
             className={getTabClass('flight')}
             onClick={() => handleTabChange('flight')}
           >
@@ -173,10 +156,10 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
                 w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
               ></div>
             )}
-          </button>
+          </button> */}
 
-          {/* Hotel Tab */}
-          {/* <button
+      {/* Hotel Tab */}
+      {/* <button
             className={getTabClass('hotel')}
             onClick={() => handleTabChange('hotel')}
           >
@@ -192,8 +175,8 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
             )}
           </button> */}
 
-          {/* Tour Tab */}
-          {/* <button
+      {/* Tour Tab */}
+      {/* <button
             className={getTabClass('tour')}
             onClick={() => handleTabChange('tour')}
           >
@@ -208,24 +191,66 @@ const SearchForm = ({ showTripType = false }: SearchFormProps) => {
               ></div>
             )}
           </button> */}
+      {/* </div> */}
+
+
+
+      <motion.div
+        className="bg-white rounded-xl shadow-xl p-3 sm:p-4 md:p-6 w-full max-w-5xl mx-auto relative z-[20]"
+        initial={{ y: 50, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.2, duration: 0.5 }}
+        onClick={handleDropdownClick}
+      >
+        {/* Trip Type Tabs */}
+        <div className="flex flex-wrap bg-gray-100 p-1 rounded-2xl mb-4 sm:mb-5">
+          {/* Roundtrip Tab */}
+          <button
+            className={getTabClass('roundtrip')}
+            onClick={() => handleTabChange('roundtrip')}
+          >
+            <div className="flex items-center justify-center">
+              <ArrowPathRoundedSquareIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
+              Khứ hồi
+            </div>
+            {tripType !== 'roundtrip' && (
+              <div
+                className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
+              ></div>
+            )}
+          </button>
+
+          {/* One-way Tab */}
+          <button
+            className={getTabClass('oneway')}
+            onClick={() => handleTabChange('oneway')}
+          >
+            <div className="flex items-center justify-center">
+              <ArrowLongRightIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
+              Một chiều
+            </div>
+            {tripType !== 'oneway' && (
+              <div
+                className="absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-blue-400 
+                w-0 group-hover:w-1/3 opacity-0 group-hover:opacity-100 transition-all duration-200"
+              ></div>
+            )}
+          </button>
         </div>
-
-
 
         {/* Tab Content with Simple Fade Animation */}
         <div className="relative">
           <AnimatePresence mode="wait">
             <motion.div
-              key={searchType}
+              key={tripType}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
               className="w-full"
             >
-              {searchType === 'flight' && flightForm}
-              {/* {searchType === 'hotel' && hotelForm}
-              {searchType === 'tour' && tourForm} */}
+              {flightForm}
             </motion.div>
           </AnimatePresence>
         </div>
