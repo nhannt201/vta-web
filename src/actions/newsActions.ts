@@ -299,7 +299,7 @@ export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResp
       filters: {
         slug: { $eq: slug }
       },
-      populate: ['category', 'tags', 'image', 'relatedNews']
+      populate: ['category', 'tags', 'image']
     }) as NewsResponse;
     
     if (response && response.data && response.data.length > 0) {

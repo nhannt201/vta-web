@@ -1,38 +1,42 @@
 'use client';
 import React from 'react';
 import Image from 'next/image';
-import { NewsContentItem } from '@/types/content';
+import { UserCircleIcon } from '@heroicons/react/24/solid';
+import { NewsItem } from '@/types/news';
+import { formatDate } from '@/utils/dateUtils';
 
 interface AuthorInfoProps {
-  article: NewsContentItem;
+  article: NewsItem;
 }
 
 const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
+  // Use fixed author info for now, would come from article.author in the future
+  const authorName = "Vietnam Tickets";
+  const authorImage = "/images/logo-icon.png";
+
+  // Format the publication date
+  const formattedDate = article.publishedAt
+    ? formatDate(new Date(article.publishedAt))
+    : 'Chưa xuất bản';
+
   return (
-    <div className="mt-6 md:mt-8 pt-6 border-t border-gray-100">
-      <div className="flex items-start gap-4">
-        <div className="relative h-16 w-16 rounded-full overflow-hidden flex-shrink-0">
+    <div className="flex items-center py-4 border-t border-b border-gray-100 my-6 md:my-8">
+      <div className="flex-shrink-0 mr-3">
+        {authorImage ? (
           <Image
-            src={article.authorAvatar || 'https://via.placeholder.com/80'}
-            alt={article.author}
-            fill
-            className="object-cover"
-            sizes="64px"
+            src={authorImage}
+            alt={authorName}
+            width={40}
+            height={40}
+            className="rounded-full object-cover"
           />
-        </div>
-        <div>
-          <h4 className="font-semibold text-gray-900 mb-1">{article.author}</h4>
-          {article.authorPosition && (
-            <p className="text-sm text-gray-600 mb-2">
-              {article.authorPosition}
-            </p>
-          )}
-          <p className="text-sm text-gray-700">
-            Chuyên gia du lịch với hơn 5 năm kinh nghiệm khám phá các điểm đến
-            hấp dẫn tại Việt Nam. Luôn tìm kiếm những trải nghiệm độc đáo và
-            chia sẻ kiến thức du lịch hữu ích.
-          </p>
-        </div>
+        ) : (
+          <UserCircleIcon className="h-10 w-10 text-gray-400" />
+        )}
+      </div>
+      <div>
+        <div className="font-medium text-gray-900">{authorName}</div>
+        <div className="text-sm text-gray-500">Đăng ngày {formattedDate}</div>
       </div>
     </div>
   );

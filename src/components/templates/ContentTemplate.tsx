@@ -1,33 +1,29 @@
 'use client';
 import React from 'react';
-import { ContentItem, HotelContent, TourContent } from '@/types/content';
+import { NewsItem } from '@/types/news';
 import NewsDetailTemplate from './NewsDetailTemplate';
 
 interface ContentTemplateProps {
-  content: ContentItem;
+  newsItem: NewsItem;
 }
 
-const ContentTemplate: React.FC<ContentTemplateProps> = ({ content }) => {
+const ContentTemplate: React.FC<ContentTemplateProps> = ({ newsItem }) => {
+  return <NewsDetailTemplate article={newsItem} />;
 
-  return <NewsDetailTemplate />; // content={content as NewsContentItem}
-
-  // Handle different content types
-  // switch (content.contentType) {
+  // Future content type handling can be added here
+  // switch (contentType) {
   // case 'hotel':
-  //   return <HotelDetailPage content={content as HotelContent} />;
+  //   return <HotelDetailPage content={hotelContent} />;
   // case 'tour':
-  //   return <TourDetailPage content={content as TourContent} />;
-  // case 'news':
-  // Cast to NewsContentItem to access newsItem
-  //     return <NewsDetailTemplate />; // content={content as NewsContentItem}
-  //   default:
-  //     return (
-  //       <div className="container mx-auto px-4 py-8 text-center">
-  //         <h1 className="text-2xl text-gray-800">
-  //           Không tìm thấy template phù hợp
-  //         </h1>
-  //       </div>
-  //     );
+  //   return <TourDetailPage content={tourContent} />;
+  // default:
+  //   return (
+  //     <div className="container mx-auto px-4 py-8 text-center">
+  //       <h1 className="text-2xl text-gray-800">
+  //         Không tìm thấy template phù hợp
+  //       </h1>
+  //     </div>
+  //   );
   // }
 };
 

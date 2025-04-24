@@ -1,21 +1,26 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
 import MainLayout from '@/components/layouts/MainLayout';
-import { newsItems } from '@/data/mock/news';
-import { getAdjacentArticles } from '@/utils/article';
-import RelatedArticlesSidebar from './RelatedArticlesSidebar';
-import RelatedToursSection from './RelatedToursSection';
+import { NewsItem } from '@/types/news';
+// import RelatedArticlesSidebar from './RelatedArticlesSidebar';
+// import RelatedToursSection from './RelatedToursSection';
 import ArticleHeader from './ArticleHeader';
 import ArticleContent from './ArticleContent';
-import ArticleFooter from './ArticleFooter';
+// import ArticleFooter from './ArticleFooter';
 import BookingCTA from './BookingCTA';
 import MobileNewsDetailBottomNav from '@/components/templates/NewsDetailTemplate/MobileNewsDetailBottomNav';
 import useModalStore from '@/store/useModalStore';
 
-const NewsDetailTemplate: React.FC = () => {
-  // For demo purposes, we're using the first news item
-  const article = newsItems[0];
-  const { prevArticle, nextArticle } = getAdjacentArticles(article.id);
+interface NewsDetailTemplateProps {
+  article: NewsItem;
+}
+
+const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article }) => {
+  // For related articles, we'd need a proper implementation, but for now we'll comment this
+  // const { prevArticle, nextArticle } = getAdjacentArticles(article.id);
+  const prevArticle = null; // Placeholder until we implement related articles
+  const nextArticle = null; // Placeholder until we implement related articles
+
   const contentInitialized = useRef(false);
   const articleContentRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -104,26 +109,26 @@ const NewsDetailTemplate: React.FC = () => {
                   />
 
                   {/* Booking CTA in middle of article */}
-                  <div className="my-5 md:my-8">
+                  {/* <div className="my-5 md:my-8">
                     <BookingCTA
                       title="Đặt vé cho chuyến đi tiếp theo của bạn"
                       subtitle="Khám phá ngay những điểm đến tuyệt vời được đề cập trong bài viết"
                     />
-                  </div>
+                  </div> */}
 
                   {/* Related Tours Section */}
-                  <RelatedToursSection
+                  {/* <RelatedToursSection
                     location={article.location || 'Việt Nam'}
-                    tags={article.tags}
-                  />
+                    tags={article.tags ? article.tags.map(tag => tag.name) : []}
+                  /> */}
 
                   {/* Article footer with author info */}
-                  <ArticleFooter
+                  {/* <ArticleFooter
                     article={article}
                     prevArticle={prevArticle}
                     nextArticle={nextArticle}
                     showAuthor={true}
-                  />
+                  /> */}
                 </div>
               </div>
             </div>
@@ -151,7 +156,9 @@ const NewsDetailTemplate: React.FC = () => {
                     subtitle="Tìm vé tham quan, tour du lịch và vé máy bay giá tốt"
                     compact={true}
                   />
-                  <RelatedArticlesSidebar articles={newsItems.slice(1, 4)} />
+                  {/* We would need to implement fetching related articles */}
+                  {/* <RelatedArticlesSidebar articles={relatedArticles} /> */}
+                  {/* <RelatedArticlesSidebar articles={[]} /> */}
                 </div>
               </div>
             </div>

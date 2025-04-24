@@ -51,7 +51,7 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
         {/* Featured Article - adjusted for tablet layout */}
         <div className="sm:col-span-2 md:col-span-8 lg:col-span-7 relative h-full">
           <Link
-            href={`/tin-tuc/${featuredArticle.slug}`}
+            href={`/${featuredArticle.slug}`}
             className="block h-full"
           >
             <div className="relative h-full rounded-xl shadow-md overflow-hidden bg-white flex flex-col group">
@@ -108,7 +108,7 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
             {secondaryArticles.slice(0, 4).map(article => (
               <Link
                 key={article.id}
-                href={`/tin-tuc/${article.slug}`}
+                href={`/${article.slug}`}
                 className="block h-full md:col-span-2 lg:col-span-1"
               >
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col h-full group">

@@ -43,21 +43,21 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
             transition={{ duration: 0.5 }}
           />
         </h2>
-        <Link
+        {/* <Link
           href={`/tin-tuc/danh-muc/${category.slug}`}
           className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm font-medium"
         >
           <span className="hidden xs:inline">Xem tất cả</span>
           <span className="xs:hidden">Xem thêm</span>
           <ArrowRightIcon className="h-3.5 w-3.5" />
-        </Link>
+        </Link> */}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
         {/* Featured article - 5 columns on large screens */}
         <div className="lg:col-span-5 relative">
           <Link
-            href={`/tin-tuc/${featuredArticle.slug}`}
+            href={`/${featuredArticle.slug}`}
             className="block h-full"
           >
             <div className="bg-white rounded-xl shadow-sm overflow-hidden h-full border border-gray-100 flex flex-col group">

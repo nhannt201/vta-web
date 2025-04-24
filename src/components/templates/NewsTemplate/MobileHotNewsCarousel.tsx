@@ -165,7 +165,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
                     </p>
 
                     <Link
-                      href={`/tin-tuc/${news.slug}`}
+                      href={`/${news.slug}`}
                       className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-medium hover:bg-white/30 transition-colors"
                     >
                       Đọc tiếp

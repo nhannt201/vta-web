@@ -30,7 +30,7 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
       <div className="flex gap-3 overflow-x-auto pb-1 hide-scrollbar snap-x snap-mandatory">
         {displayNews.map(news => (
           <div key={news.id} className="flex-shrink-0 w-40 snap-start">
-            <Link href={`/tin-tuc/${news.slug}`} className="block">
+            <Link href={`/${news.slug}`} className="block">
               <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md h-full">
                 <div className="relative h-24">
                   <Image
