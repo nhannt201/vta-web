@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { Suspense } from 'react';
 import AppLoading from '../loading';
-import { getNewsArticleBySlug } from '@/actions/newsActions';
+import { getNewsArticleBySlug, getNewsHomepageData } from '@/actions/newsActions';
 
 type Props = {
     params: Promise<{
@@ -130,7 +130,9 @@ export default async function Page({ params }: Props) {
 
     // If no slug or empty slug, show homepage
     if (!slug || slug.length === 0) {
-        return <HomePageTemplate />;
+        // Tải dữ liệu tin tức cho trang chủ
+        const newsData = await getNewsHomepageData(4, 8);
+        return <HomePageTemplate newsData={newsData} />;
     }
 
     // Convert slug array to string path

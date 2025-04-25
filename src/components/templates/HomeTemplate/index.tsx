@@ -15,8 +15,13 @@ import Newsletter from '../../organisms/Newsletter';
 import MainLayout from '../../layouts/MainLayout';
 import MobileHomeSearchBottomNav from './MobileHomeSearchBottomNav';
 import useModalStore from '@/store/useModalStore';
+import { NewsHomePageData } from '@/types/news';
 
-const HomeTemplate: React.FC = () => {
+interface HomeTemplateProps {
+  newsData?: NewsHomePageData;
+}
+
+const HomeTemplate: React.FC<HomeTemplateProps> = ({ newsData }) => {
   const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
 
   // Check if we're on mobile view and set button position accordingly
@@ -47,7 +52,7 @@ const HomeTemplate: React.FC = () => {
       <FeaturedStaysSection />
       <ExploreStaysSection />
       <Testimonials />
-      <NewsSection />
+      <NewsSection newsData={newsData} />
       <Newsletter />
       <ContactSection />
       <PartnersSections />

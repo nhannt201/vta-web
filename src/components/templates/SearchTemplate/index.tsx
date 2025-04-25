@@ -90,7 +90,7 @@ const SearchTemplate = ({ query }: { query: string }) => {
     try {
       const date = new Date(dateString);
       return formatDistanceToNow(date, { addSuffix: true, locale: vi });
-    } catch (error) {
+    } catch {
       return 'Ngày không hợp lệ';
     }
   };

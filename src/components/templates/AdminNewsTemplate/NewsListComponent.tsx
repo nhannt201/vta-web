@@ -1,9 +1,7 @@
 'use client';
 import React from 'react';
-import Image from 'next/image';
 import AdminCard from '@/components/molecules/AdminCard';
 import { NewsItem } from '@/types/news';
-import { format } from 'date-fns';
 
 // Type for news items with index
 type NewsItemWithIndex = NewsItem & { [key: string]: unknown };
