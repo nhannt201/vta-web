@@ -39,6 +39,7 @@ export interface MediaFile {
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
+  useFigure?: boolean;
 }
 
 

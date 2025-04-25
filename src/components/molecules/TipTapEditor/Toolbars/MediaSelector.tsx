@@ -14,7 +14,7 @@ import MediaUploader from '@/components/templates/AdminMediaTemplate/MediaUpload
 import { MediaVirtualFolder } from '@/types/folder';
 
 interface MediaSelectorProps {
-    onSelect: (url: string, metadata?: unknown) => void;
+    onSelect: (url: string, metadata?: MediaFile) => void;
     onClose: () => void;
     mediaType?: 'image' | 'video' | 'all';
     isOpen?: boolean;
@@ -746,7 +746,7 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
                     onClose={() => setShowUploader(false)}
                     onUploadComplete={handleUploaderComplete}
                     folders={virtualFolders}
-                    // selectedFolderId={selectedFolder || null}
+                    selectedFolderId={selectedFolder || null}
                     currentFolderId={selectedFolder || null}
                 />
             </CenterModal>
