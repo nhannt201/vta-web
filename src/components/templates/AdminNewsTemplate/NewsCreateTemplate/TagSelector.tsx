@@ -1,8 +1,7 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { XCircleIcon, PlusIcon, TagIcon } from '@heroicons/react/24/outline';
 import debounce from 'lodash/debounce';
 import { getTags, createTag } from '@/actions/tagActions';
-
 
 interface TagSelectorProps {
     selectedTags: string[];
@@ -33,37 +32,94 @@ const TagSelector: React.FC<TagSelectorProps> = ({
     const [selectedTagEntities, setSelectedTagEntities] = useState<TagOption[]>([]);
     const [inputError, setInputError] = useState<string | undefined>(undefined);
 
-    // Fetch selected tags on component mount
+    // Use useRef to store the debounced function so it doesn't get recreated
+    const debouncedSearchRef = useRef<ReturnType<typeof debounce> | null>(null);
+
+    // Initialize the debounced search function once
+    useEffect(() => {
+        debouncedSearchRef.current = debounce(async (searchTerm: string) => {
+            if (!searchTerm || searchTerm.length < 2) {
+                setSearchResults([]);
+                setInputError(undefined);
+                return;
+            }
+
+            setIsLoading(true);
+            try {
+                const response = await getTags(searchTerm, 1, 10);
+                if (response?.data) {
+                    const options = response.data.map(tag => ({
+                        value: tag.documentId,
+                        label: tag.name
+                    }));
+
+                    setSearchResults(options);
+
+                    // Add new options to the existing options list
+                    setTagOptions(prev => {
+                        const existingIds = new Set(prev.map(t => t.value));
+                        const newOptions = options.filter(opt => !existingIds.has(opt.value));
+                        return [...prev, ...newOptions];
+                    });
+                }
+            } catch (error) {
+                console.error('Error searching tags:', error);
+                setInputError('Không thể tìm kiếm tags. Vui lòng thử lại sau.');
+            } finally {
+                setIsLoading(false);
+            }
+        }, 500);
+
+        // Clean up the debounced function on component unmount
+        return () => {
+            debouncedSearchRef.current?.cancel();
+        };
+    }, []);
+
+    // Fetch and populate selected tags data
     useEffect(() => {
         const fetchSelectedTags = async () => {
-            if (selectedTags.length === 0) {
+            if (!selectedTags.length) {
                 setSelectedTagEntities([]);
                 return;
             }
 
+            // Check if we already have the tags in our options
+            const knownTags = selectedTags
+                .map(id => tagOptions.find(tag => tag.value === id))
+                .filter(Boolean) as TagOption[];
+
+            // If we have all tags in our options, no need to fetch
+            if (knownTags.length === selectedTags.length) {
+                setSelectedTagEntities(knownTags);
+                return;
+            }
+
+            // For unknown tags, fetch them
             try {
-                const promises = selectedTags.map(async (tagId) => {
-                    // Look for the tag in our existing options first
-                    const existingTag = tagOptions.find(tag => tag.value === tagId);
-                    if (existingTag) return existingTag;
+                const unknownTagIds = selectedTags.filter(
+                    id => !tagOptions.some(tag => tag.value === id)
+                );
 
-                    // If not found, fetch specific tag details
-                    try {
-                        const response = await getTags(null, 1, 100);
-                        const foundTag = response?.data.find(tag => tag.documentId === tagId);
-                        if (foundTag) {
-                            return { value: foundTag.documentId, label: foundTag.name };
-                        }
-                        return null;
-                    } catch (error) {
-                        console.error('Error fetching specific tag:', error);
-                        return null;
+                if (unknownTagIds.length > 0) {
+                    const response = await getTags(null, 1, 100);
+                    if (response?.data) {
+                        const fetchedTags = response.data
+                            .filter(tag => unknownTagIds.includes(tag.documentId))
+                            .map(tag => ({
+                                value: tag.documentId,
+                                label: tag.name
+                            }));
+
+                        // Add new tags to options
+                        setTagOptions(prev => [...prev, ...fetchedTags]);
+
+                        // Update selected entities
+                        setSelectedTagEntities([...knownTags, ...fetchedTags]);
                     }
-                });
-
-                const results = await Promise.all(promises);
-                const validResults = results.filter(tag => tag !== null) as TagOption[];
-                setSelectedTagEntities(validResults);
+                } else {
+                    setSelectedTagEntities(knownTags);
+                }
             } catch (error) {
                 console.error('Error fetching selected tags:', error);
             }
@@ -72,86 +128,33 @@ const TagSelector: React.FC<TagSelectorProps> = ({
         fetchSelectedTags();
     }, [selectedTags, tagOptions]);
 
-    // Create the debounced function outside useCallback
-    const performSearch = debounce(async (searchTerm: string, setters: {
-        setSearchResults: React.Dispatch<React.SetStateAction<TagOption[]>>,
-        setInputError: React.Dispatch<React.SetStateAction<string | undefined>>,
-        setIsLoading: React.Dispatch<React.SetStateAction<boolean>>,
-        setTagOptions: React.Dispatch<React.SetStateAction<TagOption[]>>
-    }) => {
-        const { setSearchResults, setInputError, setIsLoading, setTagOptions } = setters;
+    // Handle input change
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setSearchInput(value);
 
-        if (!searchTerm || searchTerm.length < 2) {
-            setSearchResults([]);
-            setInputError(undefined);
-            return;
-        }
-
-        setIsLoading(true);
-        try {
-            const response = await getTags(searchTerm, 1, 10);
-            if (response?.data) {
-                const options = response.data.map(tag => ({
-                    value: tag.documentId,
-                    label: tag.name
-                }));
-                setSearchResults(options);
-                setTagOptions(prev => {
-                    // Merge with existing options, avoiding duplicates
-                    const existingIds = new Set(prev.map(t => t.value));
-                    const newOptions = options.filter(opt => !existingIds.has(opt.value));
-                    return [...prev, ...newOptions];
-                });
-                setInputError(undefined);
-            }
-        } catch (error) {
-            console.error('Error searching tags:', error);
-            setInputError('Không thể tìm kiếm tags. Vui lòng thử lại sau.');
-        } finally {
-            setIsLoading(false);
-        }
-    }, 300);
-
-    // Debounced search function to avoid too many API calls
-    const debouncedSearch = useCallback((searchTerm: string) => {
-        performSearch(searchTerm, {
-            setSearchResults,
-            setInputError,
-            setIsLoading,
-            setTagOptions
-        });
-    }, [performSearch, setSearchResults, setInputError, setIsLoading, setTagOptions]);
-
-    // Clean up the debounced function on component unmount
-    useEffect(() => {
-        return () => {
-            performSearch.cancel();
-        };
-    }, [performSearch]);
-
-    useEffect(() => {
-        debouncedSearch(searchInput);
-
-        // If search input is empty, close dropdown
-        if (!searchInput) {
-            setDropdownOpen(false);
-        } else if (searchInput.length >= 2) {
+        if (value.length >= 2) {
+            debouncedSearchRef.current?.(value);
             setDropdownOpen(true);
+        } else {
+            setDropdownOpen(false);
+            setSearchResults([]);
         }
-    }, [searchInput, debouncedSearch]);
+    };
 
-    // Handle new tag creation
+    // Handle tag creation
     const handleCreateTag = async () => {
-        if (!searchInput.trim()) {
+        const trimmedInput = searchInput.trim();
+        if (!trimmedInput) {
             setInputError('Vui lòng nhập tên tag');
             return;
         }
 
         setIsCreatingTag(true);
         try {
-            // Check if tag already exists
+            // Check if tag already exists in current search results
             const existingTag = searchResults.find(
-                tag => tag.label.toLowerCase() === searchInput.toLowerCase()
+                tag => tag.label.toLowerCase() === trimmedInput.toLowerCase()
             );
 
             if (existingTag) {
@@ -161,20 +164,18 @@ const TagSelector: React.FC<TagSelectorProps> = ({
                 }
             } else {
                 // Create new tag
-                const response = await createTag(searchInput.trim());
+                const response = await createTag(trimmedInput);
                 if (response?.data) {
                     const newTag = {
                         value: response.data.documentId,
                         label: response.data.name
                     };
 
-                    // Add to options and select it
                     setTagOptions(prev => [...prev, newTag]);
                     handleTagSelect(newTag.value);
                 }
             }
 
-            // Clear search input and errors
             setSearchInput('');
             setInputError(undefined);
             setDropdownOpen(false);
@@ -188,37 +189,34 @@ const TagSelector: React.FC<TagSelectorProps> = ({
 
     // Handle tag selection
     const handleTagSelect = (tagId: string) => {
-        const newSelection = selectedTags.includes(tagId)
-            ? selectedTags // Don't change if already selected
-            : [...selectedTags, tagId]; // Add if not selected
-
-        onChange(newSelection);
+        if (!selectedTags.includes(tagId)) {
+            onChange([...selectedTags, tagId]);
+        }
     };
 
     // Handle tag removal
     const handleTagRemove = (tagId: string) => {
-        const newSelection = selectedTags.filter(id => id !== tagId);
-        onChange(newSelection);
+        onChange(selectedTags.filter(id => id !== tagId));
     };
 
-    // Handle input key events
+    // Handle keyboard events
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            handleCreateTag();
-        } else if (e.key === 'Escape') {
-            setDropdownOpen(false);
-        } else if (e.key === ',' || e.key === ';') {
-            e.preventDefault();
-            if (searchInput.trim()) {
+        switch (e.key) {
+            case 'Enter':
+                e.preventDefault();
                 handleCreateTag();
-            }
+                break;
+            case 'Escape':
+                setDropdownOpen(false);
+                break;
+            case ',':
+            case ';':
+                e.preventDefault();
+                if (searchInput.trim()) {
+                    handleCreateTag();
+                }
+                break;
         }
-    };
-
-    // Handle input change
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSearchInput(e.target.value);
     };
 
     return (
@@ -255,7 +253,7 @@ const TagSelector: React.FC<TagSelectorProps> = ({
                 )}
             </div>
 
-            {/* Search input and add button - Stacked layout */}
+            {/* Search input and add button */}
             <div className="relative">
                 <div className="flex flex-col gap-2">
                     <div className="relative w-full">
