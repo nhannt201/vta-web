@@ -1,13 +1,12 @@
 'use client';
 import React, { useRef } from 'react';
-import { EditorContent, useEditor, Extension } from '@tiptap/react';
+import { EditorContent, useEditor, Extension, mergeAttributes } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
 import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
 import Highlight from '@tiptap/extension-highlight';
-import Placeholder from '@tiptap/extension-placeholder';
 import Link from '@tiptap/extension-link';
 import Table from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
@@ -18,6 +17,7 @@ import MediaVideo from './extensions/MediaVideo';
 import CustomHeading from './extensions/CustomHeading';
 import EditorToolbar from './EditorToolbar';
 import './TipTapCustomStyles.css';
+import CustomTableCell from './extensions/CustomTableCell';
 
 // Custom extension to add delete buttons to nodes
 const NodeControls = Extension.create({
@@ -27,6 +27,7 @@ const NodeControls = Extension.create({
         return [];
     },
 });
+
 
 interface TipTapEditorProps {
     initialContent: string;
@@ -99,19 +100,11 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
                 resizable: true,
                 HTMLAttributes: { class: 'table-auto border-collapse w-full my-4' },
             }),
-            TableRow, TableCell.configure({
-                HTMLAttributes: { class: 'border border-gray-300 p-2 relative group' },
-            }),
+            TableRow,
             TableHeader.configure({
                 HTMLAttributes: { class: 'border border-gray-300 bg-gray-100 p-2 font-bold' },
             }),
-            TableHeader.configure({
-                HTMLAttributes: { class: 'border border-gray-300 bg-gray-100 p-2 font-bold' },
-            }),
-            // Placeholder.configure({
-            //     placeholder: 'Bắt đầu viết bài viết của bạn ở đây...',
-            //     emptyEditorClass: 'is-editor-empty',
-            // }),
+            CustomTableCell,
             NodeControls,
         ],
         content: parseInitialContent(),
@@ -132,36 +125,6 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
         immediatelyRender: false, // Ensure everything renders right away
     });
 
-    // Add a click handler to the editor content to detect clicks on delete buttons
-    const handleEditorClick = (e: React.MouseEvent) => {
-        if (!editor || previewMode) return;
-
-        // Check if we clicked on a delete button
-        const target = e.target as HTMLElement;
-        if (target.closest('.node-delete-btn')) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            // Find the closest node element
-            const nodeEl = target.closest('p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, table');
-            if (nodeEl) {
-                // Get ProseMirror position and delete the node
-                const pos = editor.view.posAtDOM(nodeEl, 0);
-                if (pos !== null) {
-                    const { tr } = editor.state;
-                    const $pos = editor.state.doc.resolve(pos);
-                    const node = editor.state.doc.nodeAt($pos.pos);
-
-                    if (node) {
-                        const from = $pos.pos;
-                        const to = from + node.nodeSize;
-                        editor.view.dispatch(tr.delete(from, to));
-                    }
-                }
-            }
-        }
-    };
-
     if (!editor) {
         return null;
     } return (
@@ -172,7 +135,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
                 />
             )}
 
-            <div ref={editorRef} onClick={handleEditorClick}>
+            <div ref={editorRef}>
                 <EditorContent
                     editor={editor}
                     className={`${previewMode ? '' : ''}`}
