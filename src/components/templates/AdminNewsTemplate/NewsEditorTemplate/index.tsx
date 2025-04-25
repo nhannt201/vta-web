@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import NewsMetadataForm from '../NewsCreateTemplate/NewsMetadataForm';
@@ -35,6 +35,23 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
     const [currentAction, setCurrentAction] = useState<'draft' | 'publish'>('draft');
     const [notFound, setNotFound] = useState(false);
 
+    // Add form validation state
+    const [metadataIsValid, setMetadataIsValid] = useState(false);
+    const [contentIsValid, setContentIsValid] = useState(false);
+    const [formErrors, setFormErrors] = useState({
+        title: false,
+        excerpt: false,
+        categoryId: false,
+        imageId: false,
+        slug: false,
+        content: false
+    });
+
+    // Check if form is valid - simplified approach
+    const isFormValid = useMemo(() => {
+        return metadataIsValid && contentIsValid;
+    }, [metadataIsValid, contentIsValid]);
+
     // Form state for news metadata
     const [newsData, setNewsData] = useState({
         title: '',
@@ -46,12 +63,14 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
         imageId: '',
         slug: '',
         status: 'draft'
-    });    // Fetch article data on component mount
+    });
+
+    // Fetch article data on component mount
     useEffect(() => {
         const fetchArticle = async () => {
             try {
                 setLoading(true);
-                console.log('Fetching article with ID:', articleId);
+
                 // Không chỉ định status để lấy bài viết bất kể trạng thái
                 const response = await getNewsArticleById(articleId, { status: 'draft' });
 
@@ -75,7 +94,18 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                 });
 
                 // Set editor content
-                setHtmlContent(article.content || '');
+                const content = article.content || '';
+                setHtmlContent(content);
+
+                // Initialize content validation state
+                const isContentValid = content.trim() !== '' && content !== '<p></p>';
+                setContentIsValid(isContentValid);
+
+                // Also update formErrors for showing error message below editor
+                setFormErrors(prev => ({
+                    ...prev,
+                    content: !isContentValid
+                }));
 
             } catch (error) {
                 console.error('Error fetching article:', error);
@@ -93,6 +123,11 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
             setLoading(false);
         }
     }, [articleId]);
+
+    // Callback to receive validation state from metadata form
+    const handleMetadataValidationChange = (isValid: boolean) => {
+        setMetadataIsValid(isValid);
+    };
 
     // Handle metadata form changes
     const handleMetadataChange = (
@@ -120,12 +155,21 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
         }));
     };
 
-    // Handle content changes
+    // Handle content changes with validation
     const handleContentChange = (content: string) => {
         setHtmlContent(content);
         setHasUnsavedChanges(true);
-    };
 
+        // Simple content validation
+        const isContentValid = content.trim() !== '' && content !== '<p></p>';
+        setContentIsValid(isContentValid);
+
+        // Also update formErrors for showing error message below editor
+        setFormErrors(prev => ({
+            ...prev,
+            content: !isContentValid
+        }));
+    };
 
     // Handle save
     const handleSave = async (status: 'draft' | 'publish' = 'draft') => {
@@ -175,6 +219,11 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                 status: status === 'publish' ? 'published' as const : 'draft' as const
             };
 
+            // Show saving notification
+            const toastId = toast.loading(status === 'publish'
+                ? 'Đang cập nhật và xuất bản bài viết...'
+                : 'Đang cập nhật và lưu nháp...');
+
             // Call the update API instead of create
             const response = await updateNewsArticle(articleId, articleData, statusParam);
 
@@ -182,7 +231,8 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                 // Show success message
                 toast.success(status === 'publish'
                     ? 'Bài viết đã được cập nhật và xuất bản!'
-                    : 'Bài viết đã được cập nhật và lưu nháp!');
+                    : 'Bài viết đã được cập nhật và lưu nháp!',
+                    { id: toastId });
 
                 // Clear the unsaved changes flag
                 setHasUnsavedChanges(false);
@@ -270,6 +320,7 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                         variant: "outline",
                         onClick: () => handleSave('draft'),
                         loading: isSaving && currentAction === 'draft',
+                        disabled: !isFormValid || isSaving,
                     },
                     {
                         label: "Xuất bản",
@@ -277,6 +328,7 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                         variant: "primary",
                         onClick: () => handleSave('publish'),
                         loading: isSaving && currentAction === 'publish',
+                        disabled: !isFormValid || isSaving,
                     }
                 ]}
             />
@@ -293,6 +345,11 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                             previewMode={previewMode}
                             saveAsJson={false}
                         />
+                        {formErrors.content && !previewMode && (
+                            <div className="px-4 py-2 bg-red-50 text-red-700 text-sm">
+                                Vui lòng nhập nội dung bài viết
+                            </div>
+                        )}
                     </AdminCard>
                 </div>
 
@@ -303,11 +360,31 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                             <NewsMetadataForm
                                 newsData={newsData}
                                 onChange={handleMetadataChange}
+                                onValidationChange={handleMetadataValidationChange}
                             />
                         </AdminCard>
                     </div>
                 )}
             </div>
+
+            {/* Simple validation error message */}
+            {!isFormValid && !previewMode && (
+                <div className="fixed bottom-4 right-4 bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded-md shadow-md">
+                    <p className="text-sm font-medium">
+                        Vui lòng điền đầy đủ thông tin trước khi lưu bài viết
+                    </p>
+                </div>
+            )}
+
+            {/* Unsaved changes indicator */}
+            {hasUnsavedChanges && isFormValid && (
+                <div
+                    className="fixed bottom-4 right-4 bg-amber-100 border border-amber-300 text-amber-700 px-4 py-2 rounded-md shadow-md cursor-pointer"
+                    onClick={() => toast.success('Hãy nhấn "Lưu nháp" hoặc "Xuất bản" để lưu thay đổi của bạn')}
+                >
+                    <p className="text-sm font-medium">Bạn có thay đổi chưa được lưu</p>
+                </div>
+            )}
         </div>
     );
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { FireIcon } from '@heroicons/react/24/outline';
 import Select from '@/components/atoms/Select';
 import ImageSelector from '@/components/molecules/ImageSelector/ImageSelector';
@@ -40,12 +40,14 @@ interface NewsMetadataFormProps {
             CustomChangeEvent
     ) => void;
     onTagsSelect?: (tagIds: string[]) => void;
+    onValidationChange?: (isValid: boolean) => void;
 }
 
 const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
     newsData,
     onChange,
     onTagsSelect,
+    onValidationChange,
 }) => {
     // State for categories and tags
     const [categories, setCategories] = useState<Array<{ value: string; label: string }>>([]);
@@ -81,28 +83,98 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
         fetchData();
     }, []);
 
-    // Create debounced slug validator
-    const validateSlug =
-        debounce(async (slug: string) => {
-            if (!slug) {
+    // Immediately update validation state when component mounts
+    useEffect(() => {
+        const isFormValid =
+            newsData.title.trim() !== '' &&
+            newsData.excerpt.trim() !== '' &&
+            newsData.categoryId !== '' &&
+            newsData.imageId !== '' &&
+            newsData.slug !== '' &&
+            !slugErrorMessage;
+
+        if (onValidationChange) {
+            onValidationChange(isFormValid);
+        }
+    }, [newsData, slugErrorMessage, onValidationChange]);
+
+    // Create a validation state updater function with logging
+    const updateValidationState = useCallback(() => {
+        const isFormValid =
+            newsData.title.trim() !== '' &&
+            newsData.excerpt.trim() !== '' &&
+            newsData.categoryId !== '' &&
+            newsData.imageId !== '' &&
+            newsData.slug !== '' &&
+            !slugErrorMessage;
+
+        if (onValidationChange) {
+            onValidationChange(isFormValid);
+        }
+    }, [
+        newsData.title,
+        newsData.excerpt,
+        newsData.categoryId,
+        newsData.imageId,
+        newsData.slug,
+        slugErrorMessage,
+        onValidationChange
+    ]);
+
+    // Create a better debounced validation function with a longer delay for typing fields
+    const debouncedValidationUpdate = useCallback(
+        debounce(() => {
+            updateValidationState();
+        }, 800), // Increase debounce time for better typing experience
+        [updateValidationState]
+    );
+
+    // Separate debouncer for title/content typing with even longer delay
+    const debouncedTypingValidation = useCallback(
+        debounce(() => {
+            updateValidationState();
+        }, 1200), // Even longer delay for typing fields
+        [updateValidationState]
+    );
+
+    // Run validation check when data changes
+    useEffect(() => {
+        debouncedValidationUpdate();
+        return () => {
+            debouncedValidationUpdate.cancel();
+        };
+    }, [
+        newsData.title,
+        newsData.excerpt,
+        newsData.categoryId,
+        newsData.imageId,
+        newsData.slug,
+        slugErrorMessage,
+        debouncedValidationUpdate
+    ]);
+
+    // Create debounced slug validator with improved error reporting
+    const validateSlug = debounce(async (slug: string) => {
+        if (!slug) {
+            setSlugErrorMessage(null);
+            updateValidationState();
+            return;
+        }
+
+        try {
+            const isValid = await validateNewsSlug(slug);
+            if (!isValid) {
+                setSlugErrorMessage('Slug này đã tồn tại, vui lòng chọn slug khác');
+            } else {
                 setSlugErrorMessage(null);
-                return;
             }
-
-            try {
-                const isValid = await validateNewsSlug(slug);
-                if (!isValid) {
-                    setSlugErrorMessage('Slug này đã tồn tại, vui lòng chọn slug khác');
-                } else {
-                    setSlugErrorMessage(null);
-                }
-            } catch (error) {
-                console.error('Error validating slug:', error);
-                setSlugErrorMessage('Không thể kiểm tra slug. Vui lòng thử lại sau.');
-            }
-        }, 500)
-
-
+            updateValidationState();
+        } catch (error) {
+            console.error('Error validating slug:', error);
+            setSlugErrorMessage('Không thể kiểm tra slug. Vui lòng thử lại sau.');
+            updateValidationState();
+        }
+    }, 500);
 
     // Debounced slug generation from title
     const updateSlugFromTitle = debounce((title: string) => {
@@ -121,41 +193,28 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
             // Validate the new slug
             validateSlug(newSlug);
         }
-    }, 1000)
+    }, 1000);
 
-    //    // Handle image selection
-    const handleImageSelect = (url: string, metadata: MediaFile) => {
-        if (!metadata || !metadata.id) return;
-
-        // Use the URL and ID from metadata
-        onChange({
-            name: 'image',
-            value: url
-        });
-
-        onChange({
-            name: 'imageId',
-            value: metadata.id.toString()
-        });
-
-        // Force update the form with both changes at once
-        console.log("Image selected:", { url, imageId: metadata.id.toString() });
-    };
-
-    // Handle title change with delayed automatic slug generation
+    // Handle title change with improved validation - optimized to prevent lag
     const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newTitle = e.target.value;
+
+        // Just update the value immediately without triggering validation
         onChange(e);
         setTitleLength(newTitle.length);
 
-        // Set title changed flag for debounced slug update
+        // Only handle slug update when needed
         if (!isSlugManuallyEdited) {
             setTitleChanged(true);
+            // Using the debounced function for slug generation
             updateSlugFromTitle(newTitle);
         }
+
+        // Use the longer debounce for typing validation
+        debouncedTypingValidation();
     };
 
-    // Handle slug change with validation
+    // Handle slug change with improved validation
     const handleSlugChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setIsSlugManuallyEdited(true);
 
@@ -163,20 +222,26 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
         const inputValue = e.target.value;
 
         // Allow direct hyphen input but clean up other characters
-        const sanitizedSlug = createSlug(inputValue)
+        const sanitizedSlug = createSlug(inputValue);
         onChange({
             name: 'slug',
-            value: createSlug(sanitizedSlug)
+            value: sanitizedSlug
         });
 
         // Validate the new slug
         validateSlug(sanitizedSlug);
+
+        // Use debounced validation update
+        debouncedValidationUpdate();
     };
 
-    // Handle excerpt change with length validation
+    // Handle excerpt change with improved validation
     const handleExcerptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         onChange(e);
         setExcerptLength(e.target.value.length);
+
+        // Use debounced validation update
+        debouncedValidationUpdate();
     };
 
     // Handle tag selection changes
@@ -193,6 +258,25 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
             name: 'tagIds',
             value: tagIds
         });
+    };
+
+    // Handle image selection with validation update
+    const handleImageSelect = (url: string, metadata: MediaFile) => {
+        if (!metadata || !metadata.id) return;
+
+        // Use the URL and ID from metadata
+        onChange({
+            name: 'image',
+            value: url
+        });
+
+        onChange({
+            name: 'imageId',
+            value: metadata.id.toString()
+        });
+
+        // Use debounced validation update
+        debouncedValidationUpdate();
     };
 
     return (
@@ -214,11 +298,11 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
                             onChange={handleTitleChange}
                             required
                             maxLength={SEO_TITLE_MAX_LENGTH}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={`w-full px-3 py-2 border ${!newsData.title.trim() ? 'border-red-300' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
                             placeholder="Nhập tiêu đề bài viết"
                         />
-                        <p className={`mt-1 text-xs ${titleLength > SEO_TITLE_MAX_LENGTH * 0.9 ? 'text-orange-500' : 'text-gray-500'}`}>
-                            {titleLength}/{SEO_TITLE_MAX_LENGTH} ký tự - Tiêu đề tốt nhất dưới {SEO_TITLE_MAX_LENGTH} ký tự để tối ưu SEO
+                        <p className={`mt-1 text-xs ${titleLength > SEO_TITLE_MAX_LENGTH * 0.9 ? 'text-orange-500' : !newsData.title.trim() ? 'text-red-500' : 'text-gray-500'}`}>
+                            {!newsData.title.trim() ? 'Tiêu đề là bắt buộc' : `${titleLength}/${SEO_TITLE_MAX_LENGTH} ký tự - Tiêu đề tốt nhất dưới ${SEO_TITLE_MAX_LENGTH} ký tự để tối ưu SEO`}
                         </p>
                     </div>
 
@@ -235,11 +319,13 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
                             onChange={handleSlugChange}
                             required
                             maxLength={SLUG_MAX_LENGTH}
-                            className={`w-full px-3 py-2 border ${slugErrorMessage ? 'border-red-500' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                            className={`w-full px-3 py-2 border ${slugErrorMessage ? 'border-red-500' : !newsData.slug ? 'border-red-300' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
                             placeholder="Slug URL sẽ được tạo tự động từ tiêu đề"
                         />
                         {slugErrorMessage ? (
                             <p className="mt-1 text-xs text-red-500">{slugErrorMessage}</p>
+                        ) : !newsData.slug ? (
+                            <p className="mt-1 text-xs text-red-500">Slug là bắt buộc</p>
                         ) : (
                             <p className="mt-1 text-xs text-gray-500">
                                 URL thân thiện cho bài viết. {isSlugManuallyEdited ? 'Đã chỉnh sửa thủ công.' : titleChanged ? 'Đang cập nhật...' : 'Tự động tạo từ tiêu đề.'}
@@ -260,11 +346,11 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
                             required
                             rows={3}
                             maxLength={SEO_EXCERPT_MAX_LENGTH}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={`w-full px-3 py-2 border ${!newsData.excerpt.trim() ? 'border-red-300' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
                             placeholder="Nhập tóm tắt nội dung bài viết"
                         />
-                        <p className={`mt-1 text-xs ${excerptLength > SEO_EXCERPT_MAX_LENGTH * 0.9 ? 'text-orange-500' : 'text-gray-500'}`}>
-                            {excerptLength}/{SEO_EXCERPT_MAX_LENGTH} ký tự - Mô tả tốt nhất dưới {SEO_EXCERPT_MAX_LENGTH} ký tự để tối ưu SEO
+                        <p className={`mt-1 text-xs ${excerptLength > SEO_EXCERPT_MAX_LENGTH * 0.9 ? 'text-orange-500' : !newsData.excerpt.trim() ? 'text-red-500' : 'text-gray-500'}`}>
+                            {!newsData.excerpt.trim() ? 'Tóm tắt là bắt buộc' : `${excerptLength}/${SEO_EXCERPT_MAX_LENGTH} ký tự - Mô tả tốt nhất dưới ${SEO_EXCERPT_MAX_LENGTH} ký tự để tối ưu SEO`}
                         </p>
                     </div>
 
@@ -278,7 +364,11 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
                             onChange={onChange}
                             options={categories}
                             required
+                            className={!newsData.categoryId ? 'border-red-300' : ''}
                         />
+                        {!newsData.categoryId && (
+                            <p className="mt-1 text-xs text-red-500">Vui lòng chọn danh mục</p>
+                        )}
                     </div>
 
                     {/* Tags - Using custom TagSelector component */}
@@ -312,9 +402,8 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
                         onImageSelect={handleImageSelect}
                         required={true}
                         label="Ảnh đại diện"
+                        errorMessage={!newsData.imageId ? "Vui lòng chọn ảnh đại diện" : undefined}
                     />
-
-
                 </>
             )}
         </div>

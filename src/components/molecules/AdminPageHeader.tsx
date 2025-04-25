@@ -10,7 +10,8 @@ interface AdminPageHeaderProps {
         href?: string;
         onClick?: (() => void) | ((e?: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement> | undefined) => void);
         variant?: 'primary' | 'secondary' | 'outline' | 'text' | 'danger';
-        loading?: boolean; // Add loading property to the interface
+        loading?: boolean;
+        disabled?: boolean; // Control whether button is enabled or disabled
     }[];
 }
 
@@ -25,8 +26,13 @@ const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({ title, actionButtons 
                         variant={button.variant || 'primary'}
                         className="inline-flex items-center"
                         href={button.href}
-                        onClick={button.onClick}
-                        loading={button.loading} // Pass loading prop to Button component
+                        onClick={() => {
+                            if (button.onClick) {
+                                button.onClick();
+                            }
+                        }}
+                        loading={button.loading}
+                        disabled={button.disabled} // Pass the disabled state to the Button
                     >
                         <div className="flex items-center">
                             {button.icon && <div className="mr-2">{button.icon}</div>}

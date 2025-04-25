@@ -14,6 +14,7 @@ interface ImageSelectorProps {
     thumbnailHeight?: number;
     required?: boolean;
     label?: string;
+    errorMessage?: string; // Add errorMessage prop
 }
 
 const ImageSelector: React.FC<ImageSelectorProps> = ({
@@ -22,9 +23,12 @@ const ImageSelector: React.FC<ImageSelectorProps> = ({
     onImageSelect,
     thumbnailHeight = 150,
     required = false,
-    label = 'Ảnh đại diện'
+    label = 'Ảnh đại diện',
+    errorMessage // Add errorMessage to props destructuring
 }) => {
-    const [isMediaSelectorOpen, setIsMediaSelectorOpen] = useState(false); const handleSelectImage = (url: string, metadata?: MediaFile) => {
+    const [isMediaSelectorOpen, setIsMediaSelectorOpen] = useState(false);
+
+    const handleSelectImage = (url: string, metadata?: MediaFile) => {
         if (metadata && metadata.id) {
             // Always use thumbnail format if available
             let selectedUrl = url;
@@ -50,7 +54,7 @@ const ImageSelector: React.FC<ImageSelectorProps> = ({
             </label>
             <div className="mt-1 flex flex-col items-center">
                 <div
-                    className="border border-gray-300 rounded-md p-2 w-full cursor-pointer hover:border-blue-500 transition-colors"
+                    className={`border ${errorMessage ? 'border-red-300' : 'border-gray-300'} rounded-md p-2 w-full cursor-pointer hover:border-blue-500 transition-colors`}
                     onClick={() => setIsMediaSelectorOpen(true)}
                 >
                     {imageUrl ? (
@@ -65,14 +69,19 @@ const ImageSelector: React.FC<ImageSelectorProps> = ({
                         </div>
                     ) : (
                         <div
-                            className="flex items-center justify-center border-2 border-dashed border-gray-300 rounded-md"
+                            className={`flex items-center justify-center border-2 border-dashed ${errorMessage ? 'border-red-300 bg-red-50' : 'border-gray-300'} rounded-md`}
                             style={{ height: `${thumbnailHeight}px` }}
                         >
-                            <PhotoIcon className="h-12 w-12 text-gray-400" />
-                            <span className="ml-2 text-gray-500">Nhấn để chọn ảnh thu nhỏ</span>
+                            <PhotoIcon className={`h-12 w-12 ${errorMessage ? 'text-red-400' : 'text-gray-400'}`} />
+                            <span className={`ml-2 ${errorMessage ? 'text-red-500' : 'text-gray-500'}`}>Nhấn để chọn ảnh thu nhỏ</span>
                         </div>
                     )}
                 </div>
+
+                {/* Display error message if provided */}
+                {errorMessage && (
+                    <p className="mt-1 text-xs text-red-500 w-full">{errorMessage}</p>
+                )}
             </div>
 
             {/* Use CenterModal for media selection */}

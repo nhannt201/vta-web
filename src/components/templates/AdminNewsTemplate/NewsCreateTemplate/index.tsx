@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import NewsMetadataForm from './NewsMetadataForm';
@@ -40,6 +40,31 @@ const NewsCreateTemplate: React.FC = () => {
         status: 'draft' // Add status property with default value
     });
 
+    // Add form validation state
+    const [formErrors, setFormErrors] = useState({
+        title: false,
+        excerpt: false,
+        categoryId: false,
+        imageId: false,
+        slug: false,
+        content: false
+    });
+
+    // Simplified form validation state
+    const [metadataIsValid, setMetadataIsValid] = useState(false);
+    const [contentIsValid, setContentIsValid] = useState(false);
+
+    // Check if form is valid - simplified approach
+    const isFormValid = useMemo(() => {
+        return metadataIsValid && contentIsValid;
+    }, [metadataIsValid, contentIsValid]);
+
+    // Callback to receive validation state from metadata form
+    const handleMetadataValidationChange = (isValid: boolean) => {
+        setMetadataIsValid(isValid);
+    };
+
+
     // Handle metadata form changes
     const handleMetadataChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> |
@@ -50,20 +75,41 @@ const NewsCreateTemplate: React.FC = () => {
 
         // Handle custom onChange events (e.g., from ImageSelector or tag selection)
         if ('name' in e && 'value' in e) {
+            const { name, value } = e;
+
             setNewsData(prev => ({
                 ...prev,
-                [e.name]: e.value
+                [name]: value
             }));
+
+            // Update form errors based on field validation
+            if (name === 'title' || name === 'excerpt' || name === 'categoryId' || name === 'imageId' || name === 'slug') {
+                setFormErrors(prev => ({
+                    ...prev,
+                    [name]: value === '' || (typeof value === 'string' && value.trim() === '')
+                }));
+            }
+
             return;
         }
 
         const target = e.target as HTMLInputElement;
         const { name, value, type, checked } = target;
 
+        const newValue = type === 'checkbox' ? checked : value;
+
         setNewsData(prev => ({
             ...prev,
-            [name]: type === 'checkbox' ? checked : value
+            [name]: newValue
         }));
+
+        // Update form errors for normal inputs
+        if (name === 'title' || name === 'excerpt' || name === 'categoryId' || name === 'slug') {
+            setFormErrors(prev => ({
+                ...prev,
+                [name]: value === '' || value.trim() === ''
+            }));
+        }
 
         // If title changes, auto-generate slug
         if (name === 'title' && value && !newsData.slug) {
@@ -71,10 +117,20 @@ const NewsCreateTemplate: React.FC = () => {
         }
     };
 
-    // Handle content changes
+    // Handle content changes with validation
     const handleContentChange = (content: string) => {
         setHtmlContent(content);
         setHasUnsavedChanges(true);
+
+        // Simple content validation
+        const isContentValid = content.trim() !== '' && content !== '<p></p>';
+        setContentIsValid(isContentValid);
+
+        // Also update formErrors for showing error message below editor
+        setFormErrors(prev => ({
+            ...prev,
+            content: !isContentValid
+        }));
     };
 
     // Generate slug from title
@@ -96,35 +152,60 @@ const NewsCreateTemplate: React.FC = () => {
         setCurrentAction(status);
 
         try {
-            // Validate required fields
-            if (!newsData.title) {
+            // Enhanced validation with specific error messages
+            if (!newsData.title.trim()) {
                 toast.error('Vui lòng nhập tiêu đề bài viết');
                 setIsSaving(false);
+                setCurrentAction(null);
+                return;
+            }
+
+            if (!newsData.slug || newsData.slug.trim() === '') {
+                toast.error('Vui lòng nhập slug cho bài viết');
+                setIsSaving(false);
+                setCurrentAction(null);
+                return;
+            }
+
+            if (!newsData.excerpt.trim()) {
+                toast.error('Vui lòng nhập tóm tắt bài viết');
+                setIsSaving(false);
+                setCurrentAction(null);
                 return;
             }
 
             if (!newsData.categoryId) {
-                toast.error('Vui lòng chọn danh mục');
+                toast.error('Vui lòng chọn danh mục cho bài viết');
                 setIsSaving(false);
+                setCurrentAction(null);
                 return;
             }
 
-            if (!htmlContent) {
+            if (!newsData.imageId) {
+                toast.error('Vui lòng chọn ảnh đại diện cho bài viết');
+                setIsSaving(false);
+                setCurrentAction(null);
+                return;
+            }
+
+            // Validate content
+            if (!htmlContent.trim() || htmlContent === '<p></p>') {
                 toast.error('Vui lòng nhập nội dung bài viết');
                 setIsSaving(false);
+                setCurrentAction(null);
                 return;
             }
 
             // Prepare data for API
             const articleData = {
-                title: newsData.title,
-                excerpt: newsData.excerpt,
+                title: newsData.title.trim(),
+                excerpt: newsData.excerpt.trim(),
                 content: htmlContent,
                 categoryId: newsData.categoryId,
                 tagIds: newsData.tagIds.length > 0 ? newsData.tagIds : undefined,
                 imageId: newsData.imageId ? newsData.imageId : undefined,
                 isHot: newsData.isHot,
-                slug: newsData.slug || undefined,
+                slug: newsData.slug.trim() || undefined,
             };
 
             // Update newsData status based on the action
@@ -137,12 +218,19 @@ const NewsCreateTemplate: React.FC = () => {
             const statusParam = {
                 status: status === 'publish' ? 'published' as const : 'draft' as const
             };
+
+            // Show saving notification
+            const toastId = toast.loading(status === 'publish'
+                ? 'Đang xuất bản bài viết...'
+                : 'Đang lưu bản nháp...');
+
             const response = await createNewsArticle(articleData, statusParam);
             if (response) {
-                // Show success message
+                // Update the loading toast with success message
                 toast.success(status === 'publish'
-                    ? 'Bài viết đã được xuất bản!'
-                    : 'Bài viết đã được lưu nháp!');
+                    ? 'Bài viết đã được xuất bản thành công!'
+                    : 'Bài viết đã được lưu nháp thành công!',
+                    { id: toastId });
 
                 // Clear the unsaved changes flag
                 setHasUnsavedChanges(false);
@@ -170,8 +258,7 @@ const NewsCreateTemplate: React.FC = () => {
             if (hasUnsavedChanges) {
                 // Standard way of showing a confirmation dialog before closing tab
                 e.preventDefault();
-                e.returnValue = ''; // Chrome requires returnValue to be set
-                return ''; // This text is usually ignored by most browsers, which show their own message
+                return; // This text is usually ignored by most browsers, which show their own message
             }
         };
 
@@ -198,6 +285,14 @@ const NewsCreateTemplate: React.FC = () => {
         return null;
     }
 
+    // Update validation for slug error notifications
+    const handleSlugErrorUpdate = (hasError: boolean) => {
+        setFormErrors(prev => ({
+            ...prev,
+            slugError: hasError
+        }));
+    };
+
     return (
         <div className="space-y-6">
             {/* Header section */}
@@ -218,6 +313,7 @@ const NewsCreateTemplate: React.FC = () => {
                         variant: "outline",
                         onClick: () => handleSave('draft'),
                         loading: isSaving && currentAction === 'draft',
+                        disabled: !isFormValid || isSaving,
                     },
                     {
                         label: "Xuất bản",
@@ -225,6 +321,7 @@ const NewsCreateTemplate: React.FC = () => {
                         variant: "primary",
                         onClick: () => handleSave('publish'),
                         loading: isSaving && currentAction === 'publish',
+                        disabled: !isFormValid || isSaving,
                     }
                 ]}
             />
@@ -241,6 +338,11 @@ const NewsCreateTemplate: React.FC = () => {
                             previewMode={previewMode}
                             saveAsJson={false}
                         />
+                        {formErrors.content && !previewMode && (
+                            <div className="px-4 py-2 bg-red-50 text-red-700 text-sm">
+                                Vui lòng nhập nội dung bài viết
+                            </div>
+                        )}
                     </AdminCard>
                 </div>
 
@@ -251,18 +353,32 @@ const NewsCreateTemplate: React.FC = () => {
                             <NewsMetadataForm
                                 newsData={newsData}
                                 onChange={handleMetadataChange}
+                                onValidationChange={handleMetadataValidationChange}
                             />
                         </AdminCard>
                     </div>
                 )}
             </div>
 
+            {/* Simple validation error message */}
+            {!isFormValid && !previewMode && (
+                <div className="fixed bottom-4 right-4 bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded-md shadow-md">
+                    <p className="text-sm font-medium">
+                        Vui lòng điền đầy đủ thông tin trước khi lưu bài viết
+                    </p>
+                </div>
+            )}
+
             {/* Unsaved changes indicator */}
-            {hasUnsavedChanges && (
-                <div className="fixed bottom-4 right-4 bg-amber-100 border border-amber-300 text-amber-700 px-4 py-2 rounded-md shadow-md">
+            {hasUnsavedChanges && isFormValid && (
+                <div
+                    className="fixed bottom-4 right-4 bg-amber-100 border border-amber-300 text-amber-700 px-4 py-2 rounded-md shadow-md cursor-pointer"
+                    onClick={() => toast.success('Hãy nhấn "Lưu nháp" hoặc "Xuất bản" để lưu thay đổi của bạn')}
+                >
                     <p className="text-sm font-medium">Bạn có thay đổi chưa được lưu</p>
                 </div>
             )}
+
         </div>
     );
 };
