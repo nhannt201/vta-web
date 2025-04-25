@@ -5,10 +5,11 @@ import { NewsItem } from '@/types/news';
 // import RelatedArticlesSidebar from './RelatedArticlesSidebar';
 // import RelatedToursSection from './RelatedToursSection';
 import ArticleHeader from './ArticleHeader';
-// import ArticleFooter from './ArticleFooter';
+import ArticleFooter from './ArticleFooter';
 import BookingCTA from './BookingCTA';
 import MobileNewsDetailBottomNav from '@/components/templates/NewsDetailTemplate/MobileNewsDetailBottomNav';
 import useModalStore from '@/store/useModalStore';
+import VerticalBannerSidebar from './VerticalBannerSidebar';
 
 
 interface NewsDetailTemplateProps {
@@ -19,8 +20,8 @@ interface NewsDetailTemplateProps {
 const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article, children }) => {
   // For related articles, we'd need a proper implementation, but for now we'll comment this
   // const { prevArticle, nextArticle } = getAdjacentArticles(article.id);
-  const prevArticle = null; // Placeholder until we implement related articles
-  const nextArticle = null; // Placeholder until we implement related articles
+  // const prevArticle = null; // Placeholder until we implement related articles
+  // const nextArticle = null; // Placeholder until we implement related articles
 
   const contentInitialized = useRef(false);
   const articleContentRef = useRef<HTMLDivElement>(null);
@@ -39,7 +40,6 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article, childr
       setHideFixedButtonsInPage(false);
     };
   }, [setHideFixedButtonsInPage]);
-
   // Initialize article content
   useEffect(() => {
     if (
@@ -59,6 +59,18 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article, childr
         articleContentRef.current.innerHTML = doc.body.innerHTML;
       }
     }
+
+    // Set localStorage flag to indicate we're viewing a news article
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('isNewsArticle', 'true');
+    }
+
+    // Clear localStorage when component unmounts
+    return () => {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('isNewsArticle');
+      }
+    };
   }, [article.content]);
 
   // Calculate content height for sticky sidebar
@@ -86,7 +98,7 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article, childr
 
   return (
     <MainLayout>
-      <div className="bg-white pt-2 sm:pt-3 md:pt-5">
+      <div className="bg-white pt-2 sm:pt-3 md:pt-5 mb-5">
         <div className="container mx-auto px-3 sm:px-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6">
             {/* Main content area - Comes first in HTML for SEO */}
@@ -110,7 +122,7 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article, childr
                   {/* Booking CTA in middle of article */}
                   {/* <div className="my-5 md:my-8">
                     <BookingCTA
-                      title="Đặt vé cho chuyến đi tiếp theo của bạn"
+                      title="Đặt vé máy bay cho chuyến đi tiếp theo của bạn"
                       subtitle="Khám phá ngay những điểm đến tuyệt vời được đề cập trong bài viết"
                     />
                   </div> */}
@@ -122,12 +134,12 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article, childr
                   /> */}
 
                   {/* Article footer with author info */}
-                  {/* <ArticleFooter
+                  <ArticleFooter
                     article={article}
-                    prevArticle={prevArticle}
-                    nextArticle={nextArticle}
+                    // prevArticle={prevArticle}
+                    // nextArticle={nextArticle}
                     showAuthor={true}
-                  /> */}
+                  />
                 </div>
               </div>
             </div>
@@ -151,10 +163,21 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article, childr
               >
                 <div className="space-y-4 md:space-y-6">
                   <BookingCTA
-                    title="Đặt vé du lịch ngay"
-                    subtitle="Tìm vé tham quan, tour du lịch và vé máy bay giá tốt"
+                    title="Đặt vé máy bay ngay"
+                    subtitle="Tìm chuyến bay phù hợp với giá tốt nhất"
                     compact={true}
                   />
+
+                  {/* Replace RelatedArticlesSidebar with VerticalBannerSidebar */}
+                  <VerticalBannerSidebar
+                    title="Khám phá điểm đến mới"
+                    subtitle="Giá vé máy bay ưu đãi cho chuyến du lịch tiếp theo"
+                    imageUrl={article.image?.url || "/images/default-banner.jpg"}
+                    linkUrl="/ve-may-bay"
+                    linkText="Đặt vé ngay"
+                    altText="Banner đặt vé máy bay"
+                  />
+
                   {/* We would need to implement fetching related articles */}
                   {/* <RelatedArticlesSidebar articles={relatedArticles} /> */}
                   {/* <RelatedArticlesSidebar articles={[]} /> */}

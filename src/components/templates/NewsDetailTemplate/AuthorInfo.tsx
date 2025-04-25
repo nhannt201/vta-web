@@ -12,11 +12,11 @@ interface AuthorInfoProps {
 const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
   // Use fixed author info for now, would come from article.author in the future
   const authorName = "Vietnam Tickets";
-  const authorImage = "/images/logo-icon.png";
+  const authorImage = "/favicon.ico";
 
   // Format the publication date
   const formattedDate = article.publishedAt
-    ? formatDate(new Date(article.publishedAt))
+    ? formatDate((article.publishedAt))
     : 'Chưa xuất bản';
 
   return (

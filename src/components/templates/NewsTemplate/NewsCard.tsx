@@ -32,7 +32,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
     ? 'text-sm sm:text-base font-medium'
     : 'text-base sm:text-lg font-bold';
 
-  const linkUrl = `/tin-tuc/${news.slug}`;
+  const linkUrl = `/${news.slug}`;
   const formattedDate = formatDate(news.publishedAt || news.updatedAt);
   const categoryName = news.category?.name || 'Tin tức';
 

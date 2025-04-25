@@ -92,6 +92,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                 modifiedTime: newsItem.updatedAt,
                 section: newsItem.category?.name,
                 tags: newsItem.tags?.map(tag => tag.name),
+                url: `https://vietnam-tickets.com/${newsItem.slug}`,
             },
 
             // Twitter card metadata
@@ -106,7 +107,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             authors: [{ name: 'Vietnam Tickets' }],
             category: newsItem.category?.name,
             alternates: {
-                canonical: `https://vietnamtickets.vn/${newsItem.slug}`,
+                canonical: `https://vietnam-tickets.com/${newsItem.slug}`,
             },
         };
     } catch {

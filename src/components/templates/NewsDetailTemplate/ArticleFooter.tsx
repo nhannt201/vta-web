@@ -2,22 +2,22 @@
 import React from 'react';
 import Link from 'next/link';
 import { TagIcon, ShareIcon } from '@heroicons/react/24/outline';
-import ArticleNavigation from '@/components/organisms/ArticleNavigation';
+// import ArticleNavigation from '@/components/organisms/ArticleNavigation';
 import { NewsItem } from '@/types/news';
 import ShareButtons from './ShareButtons';
 import AuthorInfo from './AuthorInfo';
 
 interface ArticleFooterProps {
   article: NewsItem;
-  prevArticle: NewsItem | null;
-  nextArticle: NewsItem | null;
+  // prevArticle: NewsItem | null;
+  // nextArticle: NewsItem | null;
   showAuthor?: boolean;
 }
 
 const ArticleFooter: React.FC<ArticleFooterProps> = ({
   article,
-  prevArticle,
-  nextArticle,
+  // prevArticle,
+  // nextArticle,
   showAuthor = true,
 }) => {
   return (
@@ -36,8 +36,9 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
             {article.tags.map(tag => (
               <Link
                 key={tag.id}
-                href={`/tin-tuc/tag/${encodeURIComponent(tag.slug)}`}
+                href={`/tim-kiem?q=${encodeURIComponent(tag.slug)}`}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm transition-colors"
+                rel='noopener noreferrer'
               >
                 {tag.name}
               </Link>
@@ -52,7 +53,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
           <ShareIcon className="h-4 w-4 mr-1.5" />
           Chia sẻ bài viết:
         </span>
-        <ShareButtons url={`${process.env.NEXT_PUBLIC_SITE_URL}/tin-tuc/${article.slug}`} title={article.title} />
+        <ShareButtons />
       </div>
 
       {/* Article Navigation Component */}
