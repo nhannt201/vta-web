@@ -21,6 +21,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         return {
             title: 'Vietnam Tickets',
             description: 'Trang web đặt vé tại Việt Nam',
+            openGraph: {
+                title: 'Vietnam Tickets',
+                description: 'Trang web đặt vé tại Việt Nam',
+                locale: 'vi_VN',
+                type: 'website',
+            },
         };
     }
 
@@ -32,28 +38,88 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         const response = await getNewsArticleBySlug(slugPath);
         const newsItem = response.data;
 
+        // Prepare images for OpenGraph
+        const ogImages = [];
+        if (newsItem.image) {
+            // Add original image first
+            ogImages.push({
+                url: newsItem.image.url,
+                width: newsItem.image.width,
+                height: newsItem.image.height,
+                alt: newsItem.image.alternativeText || newsItem.title,
+            });
+
+            // Add available formatted images
+            if (newsItem.image.formats) {
+                // Add thumbnail if available
+                if (newsItem.image.formats.thumbnail) {
+                    ogImages.push({
+                        url: newsItem.image.formats.thumbnail.url,
+                        width: newsItem.image.formats.thumbnail.width,
+                        height: newsItem.image.formats.thumbnail.height,
+                        alt: newsItem.image.alternativeText || newsItem.title,
+                    });
+                }
+
+                // Add medium format if available (good for social sharing)
+                if (newsItem.image.formats.medium) {
+                    ogImages.push({
+                        url: newsItem.image.formats.medium.url,
+                        width: newsItem.image.formats.medium.width,
+                        height: newsItem.image.formats.medium.height,
+                        alt: newsItem.image.alternativeText || newsItem.title,
+                    });
+                }
+            }
+        }
+
+        // Prepare tags for keywords
+        const keywords = newsItem.tags?.map(tag => tag.name).join(', ');
+
         return {
-            title: `${newsItem.title} | Vietnam Tickets`,
+            title: `${newsItem.title}`,
             description: newsItem.excerpt,
+            keywords: keywords || undefined,
+
+            // OpenGraph metadata for social sharing
             openGraph: {
                 title: newsItem.title,
                 description: newsItem.excerpt,
                 locale: 'vi_VN',
                 type: 'article',
-                images: newsItem.image ? [
-                    {
-                        url: newsItem.image.url,
-                        width: newsItem.image.width,
-                        height: newsItem.image.height,
-                        alt: newsItem.image.alternativeText || newsItem.title,
-                    }
-                ] : undefined,
+                images: ogImages.length > 0 ? ogImages : undefined,
+                publishedTime: newsItem.publishedAt || undefined,
+                modifiedTime: newsItem.updatedAt,
+                section: newsItem.category?.name,
+                tags: newsItem.tags?.map(tag => tag.name),
+            },
+
+            // Twitter card metadata
+            twitter: newsItem.image ? {
+                card: 'summary_large_image',
+                title: newsItem.title,
+                description: newsItem.excerpt,
+                images: [newsItem.image.url],
+            } : undefined,
+
+            // Additional metadata
+            authors: [{ name: 'Vietnam Tickets' }],
+            category: newsItem.category?.name,
+            alternates: {
+                canonical: `https://vietnamtickets.vn/${newsItem.slug}`,
             },
         };
     } catch {
         // If not found, return basic metadata
         return {
             title: 'Không tìm thấy trang',
+            description: 'Không tìm thấy nội dung bạn đang tìm kiếm.',
+            openGraph: {
+                title: 'Không tìm thấy trang',
+                description: 'Không tìm thấy nội dung bạn đang tìm kiếm.',
+                locale: 'vi_VN',
+                type: 'website',
+            },
         };
     }
 }
