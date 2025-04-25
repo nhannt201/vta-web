@@ -1,21 +1,32 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import AdminListTemplate, { TableColumn } from '@/components/templates/AdminListTemplate';
 import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { getNewsArticles, deleteNewsArticle } from '@/actions/newsActions';
 import { NewsItem } from '@/types/news';
 import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
+import NewsListComponent from './NewsListComponent';
+import AdminPageHeader from '@/components/molecules/AdminPageHeader';
+import AdminFilterCard from '@/components/molecules/AdminFilterCard';
+import Input from '@/components/atoms/Input';
 
 // Create a type that extends NewsItem and satisfies DataItem constraint
 type NewsItemWithIndex = NewsItem & { [key: string]: unknown };
+
+// Define TableColumn interface for our custom implementation
+interface TableColumn<T> {
+    key: string;
+    header: string;
+    renderCell?: (item: T, index?: number) => React.ReactNode;
+    width?: string;
+}
 
 const NewsListTemplate: React.FC = () => {
     // State for news articles - update type to use the adapter type
     const [newsArticles, setNewsArticles] = useState<NewsItemWithIndex[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    // const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
@@ -23,20 +34,29 @@ const NewsListTemplate: React.FC = () => {
     useEffect(() => {
         const fetchNewsArticles = async () => {
             setIsLoading(true);
-            try {
-                // Simple API call without any additional filtering or sorting logic
+            try {                // API call with pagination and search term (if provided)
                 const response = await getNewsArticles(
                     currentPage,
-                    10
+                    10  // Giảm số bài viết trên mỗi trang để tăng số trang
                 );
 
                 if (response && response.data) {
+                    // Filter results by search term if provided (client-side search)
+                    let filteredData = response.data;
+                    if (searchTerm) {
+                        filteredData = response.data.filter(article =>
+                            article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            article.excerpt.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            article.content.toLowerCase().includes(searchTerm.toLowerCase())
+                        );
+                    }
+
                     // Cast the NewsItem[] to NewsItemWithIndex[]
-                    setNewsArticles(response.data as NewsItemWithIndex[]);
+                    setNewsArticles(filteredData as NewsItemWithIndex[]);
 
                     // Set pagination
                     if (response.meta && response.meta.pagination) {
-                        setTotalPages(response.meta.pagination.pageCount);
+                        setTotalPages(response.meta.pagination.pageCount || 1);
                     }
                 }
             } catch (error) {
@@ -48,7 +68,7 @@ const NewsListTemplate: React.FC = () => {
         };
 
         fetchNewsArticles();
-    }, [currentPage]);
+    }, [currentPage, searchTerm]);
 
     // Format date for display
     const formatDate = (dateString: string) => {
@@ -75,10 +95,10 @@ const NewsListTemplate: React.FC = () => {
     };
 
     // Handle search
-    // const handleSearch = (value: string) => {
-    //     setSearchTerm(value);
-    //     setCurrentPage(1); // Reset to first page when searching
-    // };
+    const handleSearch = (value: string) => {
+        setSearchTerm(value);
+        setCurrentPage(1); // Reset to first page when searching
+    };
 
     // Handle pagination
     const handlePageChange = (page: number) => {
@@ -169,38 +189,52 @@ const NewsListTemplate: React.FC = () => {
     ];
 
     return (
-        <AdminListTemplate<NewsItemWithIndex>
-            title="Danh sách bài viết"
-            headerActions={[
-                {
-                    label: "Tạo bài viết mới",
-                    icon: <PlusIcon className="h-5 w-5" />,
-                    href: "/admin/news/create",
-                    variant: "primary"
-                }
-            ]}
-            // filterOptions={[
-            //     {
-            //         id: "search",
-            //         name: "search",
-            //         label: "Tìm kiếm",
-            //         type: "search",
-            //         placeholder: "Tìm kiếm theo tiêu đề, nội dung...",
-            //         value: searchTerm,
-            //         onChange: (e) => handleSearch(e.target.value)
-            //     }
-            // ]}
-            columns={columns}
-            data={newsArticles}
-            isLoading={isLoading}
-            emptyMessage="Không tìm thấy bài viết nào phù hợp"
-            pagination={{
-                currentPage,
-                totalPages,
-                onPageChange: handlePageChange
-            }}
-            idField="documentId"
-        />
+        <div className="space-y-6">
+            {/* Header section */}
+            <AdminPageHeader
+                title="Danh sách bài viết"
+                actionButtons={[
+                    {
+                        label: "Tạo bài viết mới",
+                        icon: <PlusIcon className="h-5 w-5" />,
+                        href: "/admin/news/create",
+                        variant: "primary"
+                    }
+                ]}
+            />
+
+            {/* Filters */}
+            <AdminFilterCard>
+                <div>
+                    <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
+                        Tìm kiếm
+                    </label>
+                    <div className="relative">
+                        <Input
+                            id="search"
+                            name="search"
+                            placeholder="Tìm kiếm theo tiêu đề, nội dung..."
+                            value={searchTerm}
+                            onChange={(e) => handleSearch(e.target.value)}
+                        />
+                    </div>
+                </div>
+            </AdminFilterCard>
+
+            {/* Custom News List Component with pagination */}
+            <NewsListComponent
+                columns={columns}
+                data={newsArticles}
+                isLoading={isLoading}
+                emptyMessage="Không tìm thấy bài viết nào phù hợp"
+                pagination={{
+                    currentPage,
+                    totalPages,
+                    onPageChange: handlePageChange
+                }}
+                idField="documentId"
+            />
+        </div>
     );
 };
 

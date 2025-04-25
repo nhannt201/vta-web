@@ -80,12 +80,11 @@ export async function getNewsArticles(
   page = 1, 
   pageSize = 10
 ): Promise<NewsResponse> {
-  try {
-    // Prepare base query parameters
+  try {    // Prepare base query parameters
     const baseQueryParams: Record<string, unknown> = {
       sort: ['updatedAt:desc'], // Sort by updatedAt to get the most recent versions
       populate: ['category', 'tags', 'image'],
-      ...createPagination(page, pageSize)
+      pagination: { limit: 100 } // Cố gắng lấy tất cả bản ghi
     };
     
     // Fetch all articles without status filter to get both draft and published

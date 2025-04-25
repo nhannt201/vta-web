@@ -37,9 +37,9 @@ const LoginTemplate: React.FC = () => {
                 <div className="text-center">
                     <div className="flex justify-center">
                         <Image
-                            src="/images/vietnam-tickets-logo.png"
+                            src="/favicon.ico"
                             alt="Vietnam Tickets Logo"
-                            width={150}
+                            width={60}
                             height={60}
                             priority
                         />
@@ -119,11 +119,7 @@ const LoginTemplate: React.FC = () => {
                         </button>
                     </div>
 
-                    <div className="text-sm text-center">
-                        <p className="text-gray-500">
-                            Đăng nhập với: <strong>admin / admin</strong>
-                        </p>
-                    </div>
+
                 </form>
             </div>
         </div>
