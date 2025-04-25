@@ -1,4 +1,3 @@
-
 interface Format {
   ext: string;
   url: string;
@@ -39,6 +38,9 @@ export interface MediaFile {
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
+  // Added properties for editor compatibility
+  selectedFormat?: string;
+  alignment?: 'left' | 'center' | 'right';
   useFigure?: boolean;
 }
 
