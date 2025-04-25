@@ -2,7 +2,6 @@
 import React, { useRef } from 'react';
 import { EditorContent, useEditor, Extension } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import Heading from '@tiptap/extension-heading';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
 import TextStyle from '@tiptap/extension-text-style';
@@ -16,8 +15,9 @@ import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
 import MediaImage from './extensions/MediaImage';
 import MediaVideo from './extensions/MediaVideo';
+import CustomHeading from './extensions/CustomHeading';
 import EditorToolbar from './EditorToolbar';
-import './EditorStyles.css';
+import './TipTapCustomStyles.css';
 
 // Custom extension to add delete buttons to nodes
 const NodeControls = Extension.create({
@@ -57,12 +57,27 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
     };
 
     // State for media editing
-    const editorRef = useRef<HTMLDivElement>(null);
-
-    const editor = useEditor({
+    const editorRef = useRef<HTMLDivElement>(null); const editor = useEditor({
         extensions: [
-            StarterKit,
-            Heading.configure({ levels: [1, 2, 3, 4, 5, 6] }),
+            StarterKit.configure({
+                blockquote: {
+                    HTMLAttributes: {
+                        class: 'border-l-4 border-gray-300 pl-4 py-2 my-4 italic text-gray-700',
+                    },
+                },
+                bulletList: {
+                    HTMLAttributes: {
+                        class: 'list-disc pl-5 my-4',
+                    },
+                },
+                orderedList: {
+                    HTMLAttributes: {
+                        class: 'list-decimal pl-5 my-4',
+                    },
+                },
+                heading: false,
+            }),
+            CustomHeading,
             Underline,
             TextAlign.configure({ types: ['heading', 'paragraph'] }),
             TextStyle,
@@ -74,8 +89,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
             }),
             MediaImage.configure({
                 HTMLAttributes: { class: 'mx-auto my-2 rounded-md max-w-full' },
-            }),
-            MediaVideo.configure({
+            }), MediaVideo.configure({
                 HTMLAttributes: {
                     controlsList: 'nodownload',
                     class: 'mx-auto my-2 max-w-full',
@@ -85,17 +99,19 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
                 resizable: true,
                 HTMLAttributes: { class: 'table-auto border-collapse w-full my-4' },
             }),
-            TableRow,
-            TableCell.configure({
-                HTMLAttributes: { class: 'border border-gray-300 p-2' },
+            TableRow, TableCell.configure({
+                HTMLAttributes: { class: 'border border-gray-300 p-2 relative group' },
             }),
             TableHeader.configure({
                 HTMLAttributes: { class: 'border border-gray-300 bg-gray-100 p-2 font-bold' },
             }),
-            Placeholder.configure({
-                placeholder: 'Bắt đầu viết bài viết của bạn ở đây...',
-                emptyEditorClass: 'is-editor-empty',
+            TableHeader.configure({
+                HTMLAttributes: { class: 'border border-gray-300 bg-gray-100 p-2 font-bold' },
             }),
+            // Placeholder.configure({
+            //     placeholder: 'Bắt đầu viết bài viết của bạn ở đây...',
+            //     emptyEditorClass: 'is-editor-empty',
+            // }),
             NodeControls,
         ],
         content: parseInitialContent(),
@@ -113,7 +129,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
                 class: 'w-full focus:outline-none p-4 min-h-[400px]',
             },
         },
-        immediatelyRender: true, // Ensure everything renders right away
+        immediatelyRender: false, // Ensure everything renders right away
     });
 
     // Add a click handler to the editor content to detect clicks on delete buttons
@@ -148,21 +164,18 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
 
     if (!editor) {
         return null;
-    }
-
-    return (
-        <div className={previewMode ? '' : 'tiptap-editor-container'}>
+    } return (
+        <div className={`${previewMode ? 'border-0 rounded-0 overflow-visible' : 'border border-slate-200 rounded-lg overflow-hidden'}`}>
             {!previewMode && (
                 <EditorToolbar
                     editor={editor}
-
                 />
             )}
 
             <div ref={editorRef} onClick={handleEditorClick}>
                 <EditorContent
                     editor={editor}
-                    className={`${previewMode ? 'preview-mode' : 'edit-mode'}`}
+                    className={`${previewMode ? '' : ''}`}
                 />
             </div>
         </div>

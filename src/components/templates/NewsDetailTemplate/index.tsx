@@ -5,11 +5,11 @@ import { NewsItem } from '@/types/news';
 // import RelatedArticlesSidebar from './RelatedArticlesSidebar';
 // import RelatedToursSection from './RelatedToursSection';
 import ArticleHeader from './ArticleHeader';
-import ArticleContent from './ArticleContent';
 // import ArticleFooter from './ArticleFooter';
 import BookingCTA from './BookingCTA';
 import MobileNewsDetailBottomNav from '@/components/templates/NewsDetailTemplate/MobileNewsDetailBottomNav';
 import useModalStore from '@/store/useModalStore';
+import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
 
 interface NewsDetailTemplateProps {
   article: NewsItem;
@@ -103,10 +103,7 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article }) => {
                   </div>
 
                   {/* Article content */}
-                  <ArticleContent
-                    content={article.content}
-                    ref={articleContentRef}
-                  />
+                  <TipTapView content={article.content} />
 
                   {/* Booking CTA in middle of article */}
                   {/* <div className="my-5 md:my-8">

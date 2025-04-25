@@ -84,18 +84,17 @@ const VideoToolbar: React.FC<VideoToolbarProps> = ({
     };
 
     return (
-        <>
-            <Button
-                variant="text"
-                size="small"
-                className={`toolbar-btn ${isVideoActive() ? 'active' : ''}`}
-                onClick={() => setShowMediaSelector(true)}
-            >
-                <span className="flex items-center">
-                    <VideoIcon size={18} />
-                    <span className="sr-only">{editMode ? "Thay đổi video" : "Chèn video"}</span>
-                </span>
-            </Button>
+        <>            <Button
+            variant="text"
+            size="small"
+            className={`p-1 rounded flex items-center justify-center bg-transparent text-slate-500 cursor-pointer hover:bg-slate-100 ${isVideoActive() ? 'bg-sky-100 text-sky-600' : ''}`}
+            onClick={() => setShowMediaSelector(true)}
+        >
+            <span className="flex items-center">
+                <VideoIcon size={18} />
+                <span className="sr-only">{editMode ? "Thay đổi video" : "Chèn video"}</span>
+            </span>
+        </Button>
 
             {/* Use CenterModal for media selection */}
             <CenterModal

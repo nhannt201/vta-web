@@ -89,18 +89,17 @@ const ImageToolbar: React.FC<ImageToolbarProps> = ({
     };
 
     return (
-        <>
-            <Button
-                variant="text"
-                size="small"
-                className={`toolbar-btn ${isImageActive() ? 'active' : ''}`}
-                onClick={() => setShowMediaSelector(true)}
-            >
-                <span className="flex items-center">
-                    <ImageIcon size={18} />
-                    <span className="sr-only">{editMode ? "Thay đổi hình ảnh" : "Chèn hình ảnh"}</span>
-                </span>
-            </Button>
+        <>            <Button
+            variant="text"
+            size="small"
+            className={`p-1 rounded flex items-center justify-center bg-transparent text-slate-500 cursor-pointer hover:bg-slate-100 ${isImageActive() ? 'bg-sky-100 text-sky-600' : ''}`}
+            onClick={() => setShowMediaSelector(true)}
+        >
+            <span className="flex items-center">
+                <ImageIcon size={18} />
+                <span className="sr-only">{editMode ? "Thay đổi hình ảnh" : "Chèn hình ảnh"}</span>
+            </span>
+        </Button>
 
             {/* Use CenterModal for media selection */}
             <CenterModal

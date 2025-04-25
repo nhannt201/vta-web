@@ -38,10 +38,9 @@ const AlignmentToolbar: React.FC<AlignmentToolbarProps> = ({ editor }) => {
     return (
         <div className="flex items-center gap-1 mr-2">
             {alignOptions.map((option, index) => (
-                <button
-                    key={index}
+                <button key={index}
                     onClick={option.action}
-                    className={`toolbar-btn ${option.isActive() ? 'active' : ''}`}
+                    className={`p-1 rounded flex items-center justify-center bg-transparent text-slate-500 cursor-pointer hover:bg-slate-100 ${option.isActive() ? 'bg-sky-100 text-sky-600' : ''}`}
                     title={option.title}
                     type="button"
                 >

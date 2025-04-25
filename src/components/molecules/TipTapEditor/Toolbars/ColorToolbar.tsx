@@ -27,14 +27,13 @@ const ColorToolbar: React.FC<ColorToolbarProps> = ({ editor }) => {
         <div className="flex items-center gap-1">
             {/* Text Color */}
             <Popover>
-                <PopoverTrigger asChild>
-                    <button
-                        className="toolbar-btn"
-                        title="Chọn màu văn bản"
-                        type="button"
-                    >
-                        <PaletteIcon size={18} />
-                    </button>
+                <PopoverTrigger asChild>                    <button
+                    className="p-1 rounded flex items-center justify-center bg-transparent text-slate-500 cursor-pointer hover:bg-slate-100"
+                    title="Chọn màu văn bản"
+                    type="button"
+                >
+                    <PaletteIcon size={18} />
+                </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-64 p-2">
                     <div className="flex flex-wrap gap-1">
@@ -54,14 +53,13 @@ const ColorToolbar: React.FC<ColorToolbarProps> = ({ editor }) => {
 
             {/* Highlight Color */}
             <Popover>
-                <PopoverTrigger asChild>
-                    <button
-                        className="toolbar-btn"
-                        title="Đánh dấu văn bản"
-                        type="button"
-                    >
-                        <Highlighter size={18} />
-                    </button>
+                <PopoverTrigger asChild>                    <button
+                    className="p-1 rounded flex items-center justify-center bg-transparent text-slate-500 cursor-pointer hover:bg-slate-100"
+                    title="Đánh dấu văn bản"
+                    type="button"
+                >
+                    <Highlighter size={18} />
+                </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-64 p-2">
                     <div className="flex flex-wrap gap-1">

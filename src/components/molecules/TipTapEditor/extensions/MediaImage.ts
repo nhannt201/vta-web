@@ -38,11 +38,10 @@ export const MediaImage = Node.create<MediaImageOptions>({
   draggable: true,
   
   isolating: true,
-  
-  addOptions() {
+    addOptions() {
     return {
       HTMLAttributes: {
-        class: 'media-container media-image-container',
+        class: 'relative my-6 w-full break-inside-avoid flex flex-col',
       },
     };
   },
@@ -102,11 +101,10 @@ export const MediaImage = Node.create<MediaImageOptions>({
       },
     };
   },
-  
-  parseHTML() {
+    parseHTML() {
     return [
       {
-        tag: 'figure.media-image-container',
+        tag: 'figure.flex.flex-col',
         contentElement: 'figcaption',
       },
     ];
@@ -114,16 +112,25 @@ export const MediaImage = Node.create<MediaImageOptions>({
   
   renderHTML({ HTMLAttributes }) {
     const { src, alt, title, width, height, alignment, mediaId, format, ...rest } = HTMLAttributes;
-    
-    const imgAttributes = {
+      const imgAttributes = {
       src,
       alt: alt || '',
       title: title || '',
       width,
       height,
-      class: 'media-image',
+      class: 'max-w-full h-auto block',
       draggable: false,
       contenteditable: false,
+    };
+      const getAlignmentClasses = (align: string = 'center') => {
+      switch (align) {
+        case 'left':
+          return 'mr-auto ml-0 text-left';
+        case 'right':
+          return 'ml-auto mr-0 text-right';
+        default:
+          return 'mx-auto text-center';
+      }
     };
     
     const figureAttributes = mergeAttributes(
@@ -132,17 +139,16 @@ export const MediaImage = Node.create<MediaImageOptions>({
         'data-alignment': alignment,
         'data-media-id': mediaId,
         'data-format': format,
-        class: `media-container media-image-container media-align-${alignment || 'center'}`,
+        class: `relative my-6 w-full break-inside-avoid flex flex-col ${getAlignmentClasses(alignment as string)}`,
       },
       rest
     );
-    
-    // This follows the structure from the Figure example
+      // This follows the structure from the Figure example
     return [
       'figure', 
       figureAttributes,
       ['img', imgAttributes],
-      ['figcaption', { class: 'media-caption' }, 0], // 0 is a placeholder for content
+      ['figcaption', { class: 'mt-2 italic text-center text-sm text-gray-600 min-h-6' }, 0], // 0 is a placeholder for content
     ];
   },
   

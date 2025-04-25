@@ -11,6 +11,9 @@ interface InputProps {
   required?: boolean;
   error?: string;
   label?: string;
+  min?: string | number;
+  max?: string | number;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 }
 
 const Input = ({
@@ -24,6 +27,9 @@ const Input = ({
   required = false,
   error,
   label,
+  min,
+  max,
+  onKeyDown,
 }: InputProps) => {
   const baseStyle =
     'w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition';
@@ -46,6 +52,9 @@ const Input = ({
         onChange={onChange}
         className={`${baseStyle} ${errorStyle} ${className}`}
         required={required}
+        min={min}
+        max={max}
+        onKeyDown={onKeyDown}
       />
       {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
     </div>

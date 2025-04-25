@@ -1,8 +1,7 @@
 'use client';
 import React, { useEffect } from 'react';
 import { Editor } from '@tiptap/react';
-import { Type, Heading1Icon, Heading2Icon, Heading3Icon, ChevronDown } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/atoms/Popover';
+import { Type, Heading1Icon, Heading2Icon, Heading3Icon } from 'lucide-react';
 
 interface HeadingToolbarProps {
     editor: Editor;
@@ -14,21 +13,20 @@ const HeadingToolbar: React.FC<HeadingToolbarProps> = ({
     editor,
     activeHeading,
     setActiveHeading
-}) => {
-    // Update active heading when editor state changes
+}) => {    // Update active heading when editor state changes
     useEffect(() => {
         const updateActiveHeading = () => {
-            if (editor.isActive('heading', { level: 1 })) {
+            if (editor.isActive('customHeading', { level: 1 })) {
                 setActiveHeading('h1');
-            } else if (editor.isActive('heading', { level: 2 })) {
+            } else if (editor.isActive('customHeading', { level: 2 })) {
                 setActiveHeading('h2');
-            } else if (editor.isActive('heading', { level: 3 })) {
+            } else if (editor.isActive('customHeading', { level: 3 })) {
                 setActiveHeading('h3');
-            } else if (editor.isActive('heading', { level: 4 })) {
+            } else if (editor.isActive('customHeading', { level: 4 })) {
                 setActiveHeading('h4');
-            } else if (editor.isActive('heading', { level: 5 })) {
+            } else if (editor.isActive('customHeading', { level: 5 })) {
                 setActiveHeading('h5');
-            } else if (editor.isActive('heading', { level: 6 })) {
+            } else if (editor.isActive('customHeading', { level: 6 })) {
                 setActiveHeading('h6');
             } else if (editor.isActive('paragraph')) {
                 setActiveHeading('paragraph');
@@ -51,94 +49,64 @@ const HeadingToolbar: React.FC<HeadingToolbarProps> = ({
     const headerOptions = [
         {
             value: 'paragraph',
-            label: 'Văn bản thường',
+            title: 'Văn bản thường',
             icon: <Type size={18} />,
             action: () => editor.chain().focus().setParagraph().run(),
         },
         {
             value: 'h1',
-            label: 'Tiêu đề 1',
+            title: 'Tiêu đề 1',
             icon: <Heading1Icon size={18} />,
-            action: () => editor.chain().focus().toggleHeading({ level: 1 }).run(),
+            action: () => editor.chain().focus().toggleNode('customHeading', 'paragraph', { level: 1 }).run(),
         },
         {
             value: 'h2',
-            label: 'Tiêu đề 2',
+            title: 'Tiêu đề 2',
             icon: <Heading2Icon size={18} />,
-            action: () => editor.chain().focus().toggleHeading({ level: 2 }).run(),
+            action: () => editor.chain().focus().toggleNode('customHeading', 'paragraph', { level: 2 }).run(),
         },
         {
             value: 'h3',
-            label: 'Tiêu đề 3',
+            title: 'Tiêu đề 3',
             icon: <Heading3Icon size={18} />,
-            action: () => editor.chain().focus().toggleHeading({ level: 3 }).run(),
+            action: () => editor.chain().focus().toggleNode('customHeading', 'paragraph', { level: 3 }).run(),
         },
         {
             value: 'h4',
-            label: 'Tiêu đề 4',
+            title: 'Tiêu đề 4',
             icon: <span className="text-xs font-bold">H4</span>,
             action: () => editor.chain().focus().toggleHeading({ level: 4 }).run(),
         },
         {
             value: 'h5',
-            label: 'Tiêu đề 5',
+            title: 'Tiêu đề 5',
             icon: <span className="text-xs font-bold">H5</span>,
             action: () => editor.chain().focus().toggleHeading({ level: 5 }).run(),
         },
         {
             value: 'h6',
-            label: 'Tiêu đề 6',
+            title: 'Tiêu đề 6',
             icon: <span className="text-xs font-bold">H6</span>,
             action: () => editor.chain().focus().toggleHeading({ level: 6 }).run(),
         },
     ];
 
-    const getActiveHeadingIcon = () => {
-        const active = headerOptions.find(option => option.value === activeHeading);
-        return active ? active.icon : <Type size={18} />;
-    };
-
     return (
-        <Popover>
-            <PopoverTrigger asChild>
+        <div className="flex items-center gap-1 mr-2">
+            {headerOptions.map((option, index) => (
                 <button
-                    className={`toolbar-btn flex items-center gap-1 px-2 justify-between ${activeHeading !== 'paragraph' ? 'active' : ''}`}
-                    title="Kiểu văn bản"
+                    key={index}
+                    onClick={() => {
+                        option.action();
+                    }}
+                    className={`p-1 rounded flex items-center justify-center bg-transparent text-slate-500 cursor-pointer hover:bg-slate-100 ${activeHeading === option.value ? 'bg-sky-100 text-sky-600' : ''}`}
+                    title={option.title}
                     type="button"
                 >
-                    <span className="flex items-center gap-1">
-                        {getActiveHeadingIcon()}
-                    </span>
-                    <ChevronDown size={14} />
+                    {option.icon}
                 </button>
-            </PopoverTrigger>
-            <PopoverContent className="w-60 p-1">
-                <div className="flex flex-col">
-                    {headerOptions.map((option, index) => (
-                        <button
-                            key={index}
-                            onClick={() => {
-                                option.action();
-                                setActiveHeading(option.value);
-                            }}
-                            className={`flex items-center gap-2 p-2 hover:bg-gray-100 rounded ${activeHeading === option.value ? 'bg-blue-50 text-blue-600' : ''}`}
-                            type="button"
-                        >
-                            {option.icon}
-                            <span className={`${option.value === 'h1' ? 'text-2xl font-bold' :
-                                option.value === 'h2' ? 'text-xl font-bold' :
-                                    option.value === 'h3' ? 'text-lg font-semibold' :
-                                        option.value === 'h4' ? 'text-base font-semibold' :
-                                            option.value === 'h5' ? 'text-sm font-medium' :
-                                                option.value === 'h6' ? 'text-xs font-medium' :
-                                                    'text-sm'}`}>
-                                {option.label}
-                            </span>
-                        </button>
-                    ))}
-                </div>
-            </PopoverContent>
-        </Popover>
+            ))}
+        </div>
     );
 };
 

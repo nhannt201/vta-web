@@ -35,11 +35,10 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
   draggable: true,
   
   isolating: true,
-  
-  addOptions() {
+    addOptions() {
     return {
       HTMLAttributes: {
-        class: 'media-container media-video-container',
+        class: 'relative my-6 w-full break-inside-avoid flex flex-col',
       },
     };
   },
@@ -89,11 +88,10 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
       },
     };
   },
-  
-  parseHTML() {
+    parseHTML() {
     return [
       {
-        tag: 'figure.media-video-container',
+        tag: 'figure.flex.flex-col',
         contentElement: 'figcaption',
       },
     ];
@@ -101,15 +99,24 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
   
   renderHTML({ HTMLAttributes }) {
     const { src, width, height, controls, alignment, mediaId, ...rest } = HTMLAttributes;
-    
-    const videoAttributes = {
+      const videoAttributes = {
       src,
       controls: controls ? 'true' : null,
       width,
       height,
-      class: 'media-video prose-video',
+      class: 'max-w-full block',
       draggable: false,
       contenteditable: false,
+    };
+      const getAlignmentClasses = (align: string = 'center') => {
+      switch (align) {
+        case 'left':
+          return 'mr-auto ml-0 text-left';
+        case 'right':
+          return 'ml-auto mr-0 text-right';
+        default:
+          return 'mx-auto text-center';
+      }
     };
     
     const figureAttributes = mergeAttributes(
@@ -117,17 +124,16 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
       {
         'data-alignment': alignment,
         'data-media-id': mediaId,
-        class: `media-container media-video-container media-align-${alignment || 'center'}`,
+        class: `relative my-6 w-full break-inside-avoid flex flex-col ${getAlignmentClasses(alignment as string)}`,
       },
       rest
     );
-    
-    // This follows the structure from the Figure example
+      // This follows the structure from the Figure example
     return [
       'figure', 
       figureAttributes,
       ['video', videoAttributes],
-      ['figcaption', { class: 'media-caption' }, 0], // 0 is a placeholder for content
+      ['figcaption', { class: 'mt-2 italic text-center text-sm text-gray-600 min-h-6' }, 0], // 0 is a placeholder for content
     ];
   },
   

@@ -1,0 +1,90 @@
+/* TipTap Editor Custom Styles */
+
+/* Table selection styles */
+.ProseMirror .selectedCell {
+  background-color: rgba(186, 230, 253, 0.4);
+}
+
+/* Table resize handle */
+.ProseMirror .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: #0ea5e9;
+  cursor: col-resize;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+
+/* Show resize handle when hovering over a table */
+.ProseMirror table:hover .column-resize-handle {
+  opacity: 0.3;
+}
+
+.ProseMirror .column-resize-handle:hover,
+.ProseMirror .column-resize-handle.dragging {
+  opacity: 1;
+}
+
+/* Make sure table cells have position relative for proper resize handle positioning */
+.ProseMirror table td,
+.ProseMirror table th {
+  position: relative;
+  min-width: 1em;
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+/* Row selection indicators */
+.ProseMirror table tr.selectedRow td {
+  background-color: rgba(186, 230, 253, 0.4);
+}
+
+/* Column selection indicators */
+.ProseMirror table .selectedColumn {
+  background-color: rgba(186, 230, 253, 0.4);
+}
+
+/* Make the editor content area have a minimum height */
+.ProseMirror {
+  min-height: 400px;
+  padding: 1rem;
+}
+
+/* Placeholder styling - fixed to show in slate-500 color */
+.ProseMirror .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #64748b; /* text-slate-500 */
+  pointer-events: none;
+  height: 0;
+}
+
+/* Cấu hình bảng không chiếm full width và cho phép người dùng điều chỉnh */
+.ProseMirror table {
+  width: auto;
+  min-width: 20%; /* Độ rộng tối thiểu */
+  max-width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  resize: both; /* Cho phép resize theo cả 2 hướng */
+  overflow: auto; /* Đảm bảo resize handle hoạt động */
+}
+
+/* Make tables in preview mode also have border and proper width */
+.ProseMirror:not(.editable) table {
+  width: auto; /* Thay đổi từ width: 100% */
+  min-width: 20%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.ProseMirror:not(.editable) table td,
+.ProseMirror:not(.editable) table th {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
