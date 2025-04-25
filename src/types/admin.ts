@@ -25,7 +25,10 @@ export interface AdminState {
   isAuthenticated: boolean;
   user: AdminUser | null;
   isInitialized: boolean;
+  isLoading: boolean;
   initialize: () => void;
-  login: (username: string, password: string) => boolean;
-  logout: () => void;
+  setLoading: (isLoading: boolean) => void;
+  login: (username: string, password: string) => Promise<boolean>;
+  logout: () => Promise<void>;
+  checkAuth: () => Promise<boolean>;
 }
