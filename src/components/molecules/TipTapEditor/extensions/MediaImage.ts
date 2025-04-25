@@ -111,46 +111,51 @@ export const MediaImage = Node.create<MediaImageOptions>({
   },
   
   renderHTML({ HTMLAttributes }) {
-    const { src, alt, title, width, height, alignment, mediaId, format, ...rest } = HTMLAttributes;
-      const imgAttributes = {
-      src,
-      alt: alt || '',
-      title: title || '',
-      width,
-      height,
-      class: 'max-w-full h-auto block',
-      draggable: false,
-      contenteditable: false,
-    };
-      const getAlignmentClasses = (align: string = 'center') => {
-      switch (align) {
-        case 'left':
-          return 'mr-auto ml-0 text-left';
-        case 'right':
-          return 'ml-auto mr-0 text-right';
-        default:
-          return 'mx-auto text-center';
-      }
-    };
-    
-    const figureAttributes = mergeAttributes(
-      this.options.HTMLAttributes,
-      {
-        'data-alignment': alignment,
-        'data-media-id': mediaId,
-        'data-format': format,
-        class: `relative my-6 w-full break-inside-avoid flex flex-col ${getAlignmentClasses(alignment as string)}`,
-      },
-      rest
-    );
-      // This follows the structure from the Figure example
-    return [
-      'figure', 
-      figureAttributes,
-      ['img', imgAttributes],
-      ['figcaption', { class: 'mt-2 italic text-center text-sm text-gray-600 min-h-6' }, 0], // 0 is a placeholder for content
-    ];
-  },
+  const { src, alt, title, width, height, 'data-alignment': alignment, mediaId, format, ...rest } = HTMLAttributes;
+
+  // Hàm trả về các class căn chỉnh dựa theo giá trị alignment
+  const getAlignmentClasses = (align: string = 'center') => {
+    switch (align) {
+      case 'left':
+        return 'items-start text-left';
+      case 'center':
+        return 'items-center text-center';
+      case 'right':
+        return 'items-end text-right';
+      default:
+        return 'text-center mx-auto';
+    }
+  };
+
+  // Các thuộc tính cho thẻ img không thay đổi
+  const imgAttributes = {
+    src,
+    alt: alt || '',
+    title: title || '',
+    width,
+    height,
+    draggable: false,
+    contenteditable: false,
+  };
+
+  // Các thuộc tính cho thẻ figure, áp dụng các class căn chỉnh vào đây
+  const figureAttributes = mergeAttributes(
+    {
+      'data-alignment': alignment,
+      'data-media-id': mediaId,
+      'data-format': format,
+      class: `my-6 w-full break-inside-avoid flex flex-col ${getAlignmentClasses(alignment as string)}`,
+    },
+    rest
+  );
+
+  return [
+    'figure',
+    figureAttributes,
+    ['img', imgAttributes],
+    // Bỏ thuộc tính class cho figcaption để figcaption thừa hưởng style của figure
+    ['figcaption', {}, 0],
+  ]  },
   
   addCommands() {
     return {
