@@ -1,6 +1,5 @@
 import React from 'react';
 
-
 interface TipTapViewProps {
     content: string;
     saveAsJson?: boolean;

@@ -93,7 +93,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
             }),
             Table.configure({
                 resizable: true,
-                HTMLAttributes: { class: 'table-auto border-collapse w-full my-4' },
+                HTMLAttributes: { class: 'table-auto border-collapse my-4' },
             }),
             TableRow,
             TableHeader.configure({
