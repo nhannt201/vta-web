@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { EyeIcon, CalendarIcon, ClockIcon } from '@heroicons/react/24/outline';
+import { CalendarIcon, ClockIcon } from '@heroicons/react/24/outline';
 import { NewsItem } from '@/types/news';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
 import { formatDate } from '@/utils/dateUtils';

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { FireIcon } from '@heroicons/react/24/outline';
 import { NewsItem } from '@/types/news';
-import { formatDate } from '@/utils/dateUtils';
 
 interface MobileHotNewsCompactRowProps {
   hotNews: NewsItem[];

@@ -6,7 +6,6 @@ import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { Suspense } from 'react';
 import AppLoading from '../loading';
 import { getNewsArticleBySlug } from '@/actions/newsActions';
-import { NewsItem } from '@/types/news';
 
 type Props = {
     params: Promise<{
@@ -51,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                 ] : undefined,
             },
         };
-    } catch (error) {
+    } catch {
         // If not found, return basic metadata
         return {
             title: 'Không tìm thấy trang',

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
-  ArrowRightIcon,
   FireIcon,
   CalendarIcon,
 } from '@heroicons/react/24/outline';

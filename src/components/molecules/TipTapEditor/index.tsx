@@ -12,7 +12,6 @@ import Table from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
 import TableHeader from '@tiptap/extension-table-header';
 import MediaImage from './extensions/MediaImage';
-import MediaVideo from './extensions/MediaVideo';
 import CustomHeading from './extensions/CustomHeading';
 import EditorToolbar from './EditorToolbar';
 import TipTapView from './TipTapView';

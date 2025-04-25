@@ -11,18 +11,6 @@ import { MediaFile } from '@/types/media';
 // Define allowed alignment values as a type
 type MediaAlignment = 'center' | 'left' | 'right';
 
-// This interface is kept for backward compatibility
-interface ImageMetadata {
-    id: number;
-    width?: number;
-    height?: number;
-    alt?: string;
-    alternativeText?: string;
-    name?: string;
-    caption?: string;
-    alignment?: MediaAlignment;
-    selectedFormat?: string;
-}
 
 interface ImageToolbarProps {
     editor: Editor;

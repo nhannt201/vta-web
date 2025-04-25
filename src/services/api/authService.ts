@@ -14,8 +14,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'vietnam-tickets-admin-secret-key';
  * @returns JWT token
  */
 export const generateAuthToken = (user: AdminUser): string => {
-  // Create payload with necessary user info (but exclude password)
-  const { password, ...userWithoutPassword } = user;
+  const { ...userWithoutPassword } = user;
   
   // Sign token with secret key and set expiration
   return jwt.sign(userWithoutPassword, JWT_SECRET, {

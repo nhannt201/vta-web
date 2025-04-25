@@ -87,17 +87,7 @@ const TableToolbar: React.FC<TableToolbarProps> = ({
             }
         }
     };
-    // Hàm để thiết lập thuộc tính colspan
-    const setCellColspan = (span: number) => {
-        if (editor.isActive('table') && editor.can().setCellAttribute('colspan', span)) {
-            try {
-                editor.chain().focus().setCellAttribute('colspan', span).run();
-                editor.commands.focus();
-            } catch (error) {
-                console.error('Không thể thiết lập colspan:', error);
-            }
-        }
-    };
+
 
     // Các tính năng bảng nâng cao
     const toggleHeaderColumn = () => {

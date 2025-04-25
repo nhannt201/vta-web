@@ -285,14 +285,6 @@ const NewsCreateTemplate: React.FC = () => {
         return null;
     }
 
-    // Update validation for slug error notifications
-    const handleSlugErrorUpdate = (hasError: boolean) => {
-        setFormErrors(prev => ({
-            ...prev,
-            slugError: hasError
-        }));
-    };
-
     return (
         <div className="space-y-6">
             {/* Header section */}

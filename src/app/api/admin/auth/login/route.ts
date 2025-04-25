@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     });
     
     // Return user data without password
-    const { password: _, ...userWithoutPassword } = user;
+    const {  ...userWithoutPassword } = user;
     
     return NextResponse.json({
       success: true,
