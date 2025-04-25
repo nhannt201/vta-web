@@ -9,13 +9,14 @@ import ArticleHeader from './ArticleHeader';
 import BookingCTA from './BookingCTA';
 import MobileNewsDetailBottomNav from '@/components/templates/NewsDetailTemplate/MobileNewsDetailBottomNav';
 import useModalStore from '@/store/useModalStore';
-import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
+
 
 interface NewsDetailTemplateProps {
   article: NewsItem;
+  children?: React.ReactNode;
 }
 
-const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article }) => {
+const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article, children }) => {
   // For related articles, we'd need a proper implementation, but for now we'll comment this
   // const { prevArticle, nextArticle } = getAdjacentArticles(article.id);
   const prevArticle = null; // Placeholder until we implement related articles
@@ -103,7 +104,8 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({ article }) => {
                   </div>
 
                   {/* Article content */}
-                  <TipTapView content={article.content} />
+
+                  {children}
 
                   {/* Booking CTA in middle of article */}
                   {/* <div className="my-5 md:my-8">

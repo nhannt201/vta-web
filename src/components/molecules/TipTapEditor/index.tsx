@@ -1,6 +1,6 @@
 'use client';
 import React, { useRef } from 'react';
-import { EditorContent, useEditor, Extension, mergeAttributes } from '@tiptap/react';
+import { EditorContent, useEditor, Extension } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
@@ -10,12 +10,12 @@ import Highlight from '@tiptap/extension-highlight';
 import Link from '@tiptap/extension-link';
 import Table from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
-import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
 import MediaImage from './extensions/MediaImage';
 import MediaVideo from './extensions/MediaVideo';
 import CustomHeading from './extensions/CustomHeading';
 import EditorToolbar from './EditorToolbar';
+import TipTapView from './TipTapView';
 import './TipTapCustomStyles.css';
 import CustomTableCell from './extensions/CustomTableCell';
 
@@ -110,7 +110,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
         content: parseInitialContent(),
         onUpdate: ({ editor }) => {
 
-            if (onChange) {
+            if (onChange && !previewMode) {
                 const html = editor.getHTML();
                 const json = editor.getJSON();
                 onChange(saveAsJson ? JSON.stringify(json) : html);
@@ -122,12 +122,18 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
                 class: 'w-full focus:outline-none p-4 min-h-[400px]',
             },
         },
-        immediatelyRender: false, // Ensure everything renders right away
-    });
+        immediatelyRender: false,
+    });    // If in preview mode and we have initial content, render using TipTapView
+    if (previewMode && initialContent) {
+        return <TipTapView content={initialContent} saveAsJson={saveAsJson} />;
+    }
 
+    // Regular editor mode
     if (!editor) {
         return null;
-    } return (
+    }
+
+    return (
         <div className={`${previewMode ? 'border-0 rounded-0 overflow-visible' : 'border border-slate-200 rounded-lg overflow-hidden'}`}>
             {!previewMode && (
                 <EditorToolbar
@@ -138,7 +144,6 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
             <div ref={editorRef}>
                 <EditorContent
                     editor={editor}
-                    className={`${previewMode ? '' : ''}`}
                 />
             </div>
         </div>

@@ -1,14 +1,19 @@
-'use client';
+'use server'
 import React from 'react';
 import { NewsItem } from '@/types/news';
 import NewsDetailTemplate from './NewsDetailTemplate';
+import TipTapView from '../molecules/TipTapEditor/TipTapView';
 
 interface ContentTemplateProps {
   newsItem: NewsItem;
 }
 
 const ContentTemplate: React.FC<ContentTemplateProps> = ({ newsItem }) => {
-  return <NewsDetailTemplate article={newsItem} />;
+
+
+  return <NewsDetailTemplate article={newsItem}>
+    <TipTapView content={newsItem.content} />
+  </NewsDetailTemplate>;
 
   // Future content type handling can be added here
   // switch (contentType) {
