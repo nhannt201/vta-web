@@ -39,7 +39,7 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
   const categoryName = news.category?.name || 'Tin tức';
 
   // Tạo URL cho bài viết
-  const articleUrl = `/tin-tuc/${news.slug}`;
+  const articleUrl = `/${news.slug}`;
 
   // Tính toán thời gian đọc
   const readTime = calculateReadTime(news.content);
@@ -88,7 +88,7 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
 
         <div className="flex justify-between items-center pt-3 border-t border-gray-100">
           <span className="text-xs text-gray-500">
-            {news.location ? `${news.location}` : 'VietName Tickets'}
+            {news.location ? `${news.location}` : 'Vietnam Tickets'}
           </span>
           <Link
             href={articleUrl}

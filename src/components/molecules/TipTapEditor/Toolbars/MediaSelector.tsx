@@ -344,16 +344,13 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
                     width = w;
                     height = h;
                 }
-            }
-
-            // Create metadata with all necessary information
+            }            // Create metadata with all necessary information
             const metadata = {
-                ...selectedFile,
-                width,
+                ...selectedFile, width,
                 height,
                 caption,
-                alt: altText,
-                alignment,
+                alternativeText: altText,
+                alignment: (alignment === 'left' || alignment === 'center' || alignment === 'right') ? alignment as 'left' | 'center' | 'right' : 'center' as const,
                 id: selectedFile.id,
                 mime: selectedFile.mime
             };
@@ -386,15 +383,14 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         }
 
         // Create metadata with all necessary information
-        const metadata = {
+        const metadata: MediaFile = {
             ...selectedFile,
             url: selectedUrl,
             width: selectedWidth,
             height: selectedHeight,
-            selectedFormat,
-            caption,
-            alt: altText,
-            alignment,
+            selectedFormat, caption,
+            alternativeText: altText,
+            alignment: (alignment === 'left' || alignment === 'center' || alignment === 'right') ? alignment as 'left' | 'center' | 'right' : 'center' as const,
             useFigure: !!caption
         };
 
