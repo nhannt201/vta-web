@@ -28,4 +28,4 @@ User-agent: SemrushBot
 Crawl-delay: 10
 
 # Sitemap location
-Sitemap: https://vietnamtickets.com/sitemap.xml
+Sitemap: https://vietnam-tickets.com/sitemap.xml

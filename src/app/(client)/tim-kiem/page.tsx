@@ -15,7 +15,7 @@ export const generateMetadata = async ({ searchParams }: Props): Promise<Metadat
 
     return {
         title: query
-            ? `Kết quả tìm kiếm: ${query}}`
+            ? `Kết quả tìm kiếm: ${query}`
             : `Tìm kiếm`,
         description: query
             ? `Kết quả tìm kiếm cho "${query}" tại Vietnam Tickets`

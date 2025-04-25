@@ -4,298 +4,212 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Title, Paragraph } from '@/components/atoms/Typography';
 import Button from '@/components/atoms/Button';
-
-// Mock data for search results
-const mockFlights = [
-  {
-    id: 'flight-1',
-    title: 'Vé máy bay Hà Nội đi TP.HCM',
-    description:
-      'Bay thẳng, thời gian bay 2h, nhiều chuyến bay mỗi ngày với các hãng Vietnam Airlines, VietJet Air, Bamboo Airways.',
-    price: '1.290.000₫',
-    image: 'https://picsum.photos/800/400?random=101',
-    url: '/flights/search-results?origin=HAN&destination=SGN',
-    type: 'flight',
-  },
-  {
-    id: 'flight-2',
-    title: 'Vé máy bay TP.HCM đi Đà Nẵng',
-    description:
-      'Khám phá Đà Nẵng với các chuyến bay thẳng chỉ từ 1 giờ bay, giá tốt nhất trên thị trường.',
-    price: '890.000₫',
-    image: 'https://picsum.photos/800/400?random=102',
-    url: '/flights/search-results?origin=SGN&destination=DAD',
-    type: 'flight',
-  },
-];
-
-const mockHotels = [
-  {
-    id: 'hotel-1',
-    title: 'Khách sạn Mường Thanh Grand Hà Nội',
-    description:
-      'Khách sạn 4 sao sang trọng tại trung tâm Hà Nội, với đầy đủ tiện nghi hiện đại và dịch vụ đẳng cấp.',
-    price: '1.500.000₫/đêm',
-    image: 'https://picsum.photos/800/400?random=201',
-    url: '/hotels/detail?id=hotel-1',
-    type: 'hotel',
-  },
-  {
-    id: 'hotel-2',
-    title: 'Vinpearl Resort & Spa Nha Trang',
-    description:
-      'Khu nghỉ dưỡng 5 sao với bãi biển riêng, hồ bơi vô cực và spa đẳng cấp thế giới.',
-    price: '3.500.000₫/đêm',
-    image: 'https://picsum.photos/800/400?random=202',
-    url: '/hotels/detail?id=hotel-2',
-    type: 'hotel',
-  },
-];
-
-const mockTours = [
-  {
-    id: 'tour-1',
-    title: 'Tour Hạ Long 2 ngày 1 đêm',
-    description:
-      'Khám phá kỳ quan thiên nhiên thế giới với tour trọn gói bao gồm du thuyền, ăn uống và các hoạt động thú vị.',
-    price: '2.490.000₫',
-    image: 'https://picsum.photos/800/400?random=301',
-    url: '/tours/detail?id=tour-1',
-    type: 'tour',
-  },
-  {
-    id: 'tour-2',
-    title: 'Tour Đà Lạt 3 ngày 2 đêm',
-    description:
-      'Trải nghiệm thành phố ngàn hoa với tour trọn gói bao gồm khách sạn, xe đưa đón và hướng dẫn viên.',
-    price: '3.290.000₫',
-    image: 'https://picsum.photos/800/400?random=302',
-    url: '/tours/detail?id=tour-2',
-    type: 'tour',
-  },
-];
-
-// Combined data
-const allMockData = [...mockFlights, ...mockHotels, ...mockTours];
+import { formatDistanceToNow } from 'date-fns';
+import { vi } from 'date-fns/locale';
+import { searchNewsArticles } from '@/actions/newsActions';
+import { getCategories } from '@/actions/categoryActions';
 
 interface SearchResultItem {
-  id: string;
+  id: number;
+  documentId: string;
   title: string;
-  description: string;
-  price: string;
-  image: string;
-  url: string;
-  type: 'flight' | 'hotel' | 'tour';
+  excerpt: string;
+  content: string;
+  slug: string;
+  image: {
+    url: string;
+  } | null;
+  category: {
+    name: string;
+    slug: string;
+  } | null;
+  publishedAt: string | null;
+  type: 'news';
 }
 
 const SearchTemplate = ({ query }: { query: string }) => {
   const [searchResults, setSearchResults] = useState<SearchResultItem[]>([]);
-  const [activeFilter, setActiveFilter] = useState<
-    'all' | 'flight' | 'hotel' | 'tour'
-  >('all');
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [relatedCategories, setRelatedCategories] = useState<{ id: number, name: string, slug: string }[]>([]);
 
-  // Perform search (mock)
+  // Thực hiện tìm kiếm với dữ liệu thật
   useEffect(() => {
-    if (!query) {
-      setSearchResults([]);
-      return;
+    const fetchSearchResults = async () => {
+      if (!query) {
+        setSearchResults([]);
+        return;
+      }
+
+      setLoading(true);
+      try {
+        // Tìm kiếm tin tức đã xuất bản với từ khóa
+        const newsResponse = await searchNewsArticles(query, page, 10);
+
+        // Tạo mảng kết quả tìm kiếm
+        const formattedResults: SearchResultItem[] = newsResponse.data.map(item => ({
+          id: item.id,
+          documentId: item.documentId,
+          title: item.title,
+          excerpt: item.excerpt,
+          content: item.content,
+          slug: item.slug,
+          image: item.image,
+          category: item.category,
+          publishedAt: item.publishedAt,
+          type: 'news'
+        }));
+
+        // Nếu đang ở trang đầu tiên, thay thế kết quả, ngược lại thêm vào kết quả hiện tại
+        if (page === 1) {
+          setSearchResults(formattedResults);
+        } else {
+          setSearchResults(prevResults => [...prevResults, ...formattedResults]);
+        }
+
+        setTotalPages(Math.ceil(newsResponse.meta.pagination.total / 10));
+
+        // Tìm các danh mục liên quan đến từ khóa
+        const categoriesResponse = await getCategories(query);
+        setRelatedCategories(categoriesResponse.data);
+
+      } catch (error) {
+        console.error('Error searching:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSearchResults();
+  }, [query, page]);
+
+  // Hàm định dạng ngày đăng
+  const formatPublishedDate = (dateString: string | null) => {
+    if (!dateString) return 'Chưa đăng';
+    try {
+      const date = new Date(dateString);
+      return formatDistanceToNow(date, { addSuffix: true, locale: vi });
+    } catch (error) {
+      return 'Ngày không hợp lệ';
     }
+  };
 
-    // Simulate search with mock data
-    const lowerQuery = query.toLowerCase();
-    const results = allMockData.filter(
-      item =>
-        item.title.toLowerCase().includes(lowerQuery) ||
-        item.description.toLowerCase().includes(lowerQuery),
-    ) as SearchResultItem[];
-
-    setSearchResults(results);
-  }, [query]);
-
-  // Filter results by type
-  const filteredResults =
-    activeFilter === 'all'
-      ? searchResults
-      : searchResults.filter(item => item.type === activeFilter);
-
-  // Get title for result type
-  const getTypeTitle = (type: string): string => {
-    switch (type) {
-      case 'flight':
-        return 'Vé máy bay';
-      case 'hotel':
-        return 'Khách sạn';
-      case 'tour':
-        return 'Tour du lịch';
-      default:
-        return '';
+  // Hàm xử lý phân trang
+  const handleLoadMore = () => {
+    if (page < totalPages) {
+      setPage(page + 1);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main className="flex-grow pt-24 pb-16">
-        <div className="container mx-auto px-4">
-          {/* Search results */}
-          {query ? (
-            <>
-              <div className="mb-8">
-                <Title className="mb-2">
-                  Kết quả tìm kiếm cho &quot;{query}&quot;
-                </Title>
-                <Paragraph className="text-gray-600">
-                  Tìm thấy {filteredResults.length} kết quả
-                </Paragraph>
+    <div className="container mx-auto px-4 pt-8 pb-8">
+      {/* Search results */}
+      {query ? (
+        <>
+          <div className="mb-8">
+            <Title variant="h2" className="mb-2 text-2xl md:text-2xl font-bold">
+              Kết quả tìm kiếm cho &quot;{query}&quot;
+            </Title>
+            <Paragraph className="text-gray-600 text-sm md:text-base">
+              Tìm thấy {searchResults.length} kết quả
+            </Paragraph>
 
-                {/* Filters */}
-                <div className="mt-4 flex space-x-2">
-                  <button
-                    className={`px-4 py-2 rounded-full ${activeFilter === 'all'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700'
-                      }`}
-                    onClick={() => setActiveFilter('all')}
-                  >
-                    Tất cả ({searchResults.length})
-                  </button>
-                  <button
-                    className={`px-4 py-2 rounded-full ${activeFilter === 'flight'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700'
-                      }`}
-                    onClick={() => setActiveFilter('flight')}
-                  >
-                    Vé máy bay (
-                    {
-                      searchResults.filter(item => item.type === 'flight')
-                        .length
-                    }
-                    )
-                  </button>
-                  <button
-                    className={`px-4 py-2 rounded-full ${activeFilter === 'hotel'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700'
-                      }`}
-                    onClick={() => setActiveFilter('hotel')}
-                  >
-                    Khách sạn (
-                    {searchResults.filter(item => item.type === 'hotel').length}
-                    )
-                  </button>
-                  <button
-                    className={`px-4 py-2 rounded-full ${activeFilter === 'tour'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700'
-                      }`}
-                    onClick={() => setActiveFilter('tour')}
-                  >
-                    Tour du lịch (
-                    {searchResults.filter(item => item.type === 'tour').length})
-                  </button>
+            {/* Hiển thị danh mục liên quan */}
+            {relatedCategories.length > 0 && (
+              <div className="mt-4 mb-6">
+                <div>
+                  <Paragraph className="text-gray-700 font-medium mb-1 text-sm md:text-base">Danh mục liên quan:</Paragraph>
+                  <div className="flex flex-wrap gap-2">
+                    {relatedCategories.map(category => (
+                      <Link
+                        key={category.id}
+                        href={`/tim-kiem?q=${category.name}`}
+                        className="px-3 py-1 bg-blue-100 text-blue-700 text-xs md:text-sm rounded-full hover:bg-blue-200 transition"
+                      >
+                        {category.name}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               </div>
+            )}
+          </div>
 
-              {filteredResults.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredResults.map(result => (
-                    <div
-                      key={result.id}
-                      className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
-                    >
-                      <div className="relative h-48">
+          {loading && searchResults.length === 0 ? (
+            <div className="flex justify-center py-10">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+            </div>
+          ) : searchResults.length > 0 ? (
+            <>
+              <div className="space-y-6">
+                {searchResults.map(result => (
+                  <div
+                    key={result.id}
+                    className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow flex flex-col md:flex-row"
+                  >
+                    {result.image && (
+                      <div className="md:w-1/4 relative h-48 md:h-auto min-h-[200px]">
                         <Image
-                          src={result.image}
+                          src={result.image.url}
                           alt={result.title}
                           fill
                           className="object-cover"
                         />
-                        <div className="absolute top-0 left-0 bg-blue-600 text-white px-3 py-1 m-2 text-sm rounded">
-                          {getTypeTitle(result.type)}
-                        </div>
                       </div>
-                      <div className="p-4">
-                        <h3 className="text-lg font-bold mb-2">
+                    )}
+                    <div className="p-4 md:p-6 flex-1">
+                      {result.category && (
+                        <Link
+                          href={`/tim-kiem?q=${result.category.name}`}
+                          className="inline-block px-3 py-1 bg-blue-100 text-blue-600 text-xs rounded-full mb-2 hover:bg-blue-200 transition"
+                        >
+                          {result.category.name}
+                        </Link>
+                      )}
+                      <h3 className="text-lg md:text-xl font-bold mb-2">
+                        <Link href={`/${result.slug}`} className="hover:text-blue-600 transition-colors">
                           {result.title}
-                        </h3>
-                        <p className="text-gray-600 mb-4 line-clamp-2">
-                          {result.description}
-                        </p>
-                        <div className="flex justify-between items-center">
-                          <span className="font-bold text-blue-600">
-                            {result.price}
-                          </span>
-                          <Button variant="outline" href={result.url}>
-                            Chi tiết
-                          </Button>
-                        </div>
+                        </Link>
+                      </h3>
+                      <p className="text-gray-600 text-sm md:text-base mb-4 line-clamp-2 md:line-clamp-3">
+                        {result.excerpt}
+                      </p>
+                      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-0">
+                        <span className="text-gray-500 text-xs md:text-sm">
+                          {result.publishedAt && formatPublishedDate(result.publishedAt)}
+                        </span>
+                        <Button
+                          variant="outline"
+                          href={`/${result.slug}`}
+                          className="text-sm w-full md:w-auto"
+                        >
+                          Xem chi tiết
+                        </Button>
                       </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="bg-white rounded-lg shadow-md p-8 text-center">
-                  <div className="text-gray-400 mb-4">
-                    <svg
-                      className="w-16 h-16 mx-auto"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                      />
-                    </svg>
                   </div>
-                  <h3 className="text-lg font-medium text-gray-700 mb-2">
-                    Không tìm thấy kết quả
-                  </h3>
-                  <p className="text-gray-500 mb-4">
-                    Không có kết quả phù hợp với từ khóa &quot;{query}&quot;.
-                    Vui lòng thử lại với từ khóa khác.
-                  </p>
-                  <div className="mt-4">
-                    <Title variant="h3" className="text-lg mb-2">
-                      Gợi ý tìm kiếm:
-                    </Title>
-                    <ul className="text-blue-600 space-y-1">
-                      <li>
-                        <Link
-                          href="/tim-kiem?q=Hà Nội"
-                          className="hover:underline"
-                        >
-                          Vé máy bay đi Hà Nội
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          href="/tim-kiem?q=Đà Nẵng"
-                          className="hover:underline"
-                        >
-                          Khách sạn tại Đà Nẵng
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          href="/tim-kiem?q=Phú Quốc"
-                          className="hover:underline"
-                        >
-                          Tour Phú Quốc
-                        </Link>
-                      </li>
-                    </ul>
-                  </div>
+                ))}
+              </div>
+
+              {/* Phân trang */}
+              {page < totalPages && (
+                <div className="mt-8 text-center">
+                  <Button
+                    variant="outline"
+                    onClick={handleLoadMore}
+                    disabled={loading}
+                  >
+                    {loading ? 'Đang tải...' : 'Xem thêm kết quả'}
+                  </Button>
                 </div>
               )}
             </>
           ) : (
-            <div className="bg-white rounded-lg shadow-md p-8 text-center">
+            <div className="bg-white rounded-lg shadow-md p-6 md:p-8 text-center">
               <div className="text-gray-400 mb-4">
                 <svg
-                  className="w-16 h-16 mx-auto"
+                  className="w-12 h-12 md:w-16 md:h-16 mx-auto"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -308,17 +222,90 @@ const SearchTemplate = ({ query }: { query: string }) => {
                   />
                 </svg>
               </div>
-              <h3 className="text-lg font-medium text-gray-700 mb-2">
-                Vui lòng nhập từ khóa tìm kiếm
+              <h3 className="text-base md:text-lg font-medium text-gray-700 mb-2">
+                Không tìm thấy kết quả
               </h3>
-              <p className="text-gray-500">
-                Nhập từ khóa tìm kiếm vào ô trên để tìm kiếm vé máy bay, khách
-                sạn, tour du lịch và các dịch vụ khác.
+              <p className="text-gray-500 text-sm md:text-base mb-6">
+                Không có kết quả phù hợp với từ khóa &quot;{query}&quot;.
+                Vui lòng thử lại với từ khóa khác.
               </p>
+              <div className="mt-6">
+                <Title variant="h3" className="text-base md:text-lg mb-3 font-medium">
+                  Chủ đề phổ biến:
+                </Title>
+                <div className="flex flex-wrap justify-center gap-2 mt-3">
+                  <Link
+                    href="/tim-kiem?q=du lịch"
+                    className="px-4 py-2 bg-gray-100 text-blue-600 text-xs md:text-sm rounded-full hover:bg-gray-200 transition"
+                  >
+                    Du lịch
+                  </Link>
+                  <Link
+                    href="/tim-kiem?q=khách sạn"
+                    className="px-4 py-2 bg-gray-100 text-blue-600 text-xs md:text-sm rounded-full hover:bg-gray-200 transition"
+                  >
+                    Khách sạn
+                  </Link>
+                  <Link
+                    href="/tim-kiem?q=vé máy bay"
+                    className="px-4 py-2 bg-gray-100 text-blue-600 text-xs md:text-sm rounded-full hover:bg-gray-200 transition"
+                  >
+                    Vé máy bay
+                  </Link>
+                  <Link
+                    href="/tim-kiem?q=Đà Nẵng"
+                    className="px-4 py-2 bg-gray-100 text-blue-600 text-xs md:text-sm rounded-full hover:bg-gray-200 transition"
+                  >
+                    Đà Nẵng
+                  </Link>
+                  <Link
+                    href="/tim-kiem?q=Hà Nội"
+                    className="px-4 py-2 bg-gray-100 text-blue-600 text-xs md:text-sm rounded-full hover:bg-gray-200 transition"
+                  >
+                    Hà Nội
+                  </Link>
+                  <Link
+                    href="/tim-kiem?q=Phú Quốc"
+                    className="px-4 py-2 bg-gray-100 text-blue-600 text-xs md:text-sm rounded-full hover:bg-gray-200 transition"
+                  >
+                    Phú Quốc
+                  </Link>
+                  <Link
+                    href="/tim-kiem?q=TP.HCM"
+                    className="px-4 py-2 bg-gray-100 text-blue-600 text-xs md:text-sm rounded-full hover:bg-gray-200 transition"
+                  >
+                    TP.HCM
+                  </Link>
+                </div>
+              </div>
             </div>
           )}
+        </>
+      ) : (
+        <div className="bg-white rounded-lg shadow-md p-8 text-center">
+          <div className="text-gray-400 mb-4">
+            <svg
+              className="w-16 h-16 mx-auto"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-gray-700 mb-2">
+            Vui lòng nhập từ khóa tìm kiếm
+          </h3>
+          <p className="text-gray-500">
+            Nhập từ khóa tìm kiếm vào ô trên để tìm kiếm tin tức, bài viết và thông tin liên quan.
+          </p>
         </div>
-      </main>
+      )}
     </div>
   );
 };

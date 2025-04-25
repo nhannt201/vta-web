@@ -482,3 +482,47 @@ export async function getNewsHomepageData(articlesPerCategory = 8, hotNewsLimit 
     throw error;
   }
 }
+
+/**
+ * Search news articles by keywords and only return published articles
+ * This function is specifically designed for the search feature
+ */
+export async function searchNewsArticles(
+  keywords: string,
+  page = 1,
+  pageSize = 10
+): Promise<NewsResponse> {
+  try {
+    // Prepare query parameters
+    const queryParams: Record<string, unknown> = {
+      filters: {
+        $or: [
+          { title: { $containsi: keywords } },
+          { content: { $containsi: keywords } },
+          { excerpt: { $containsi: keywords } }
+        ],
+      },
+      sort: ['publishedAt:desc'], // Sort by publish date (newest first)
+      populate: ['category', 'tags', 'image'],
+      ...createPagination(page, pageSize)
+    };
+    
+    // Execute the search query
+    const response = await newsCollection.find(queryParams) as NewsResponse;
+    
+    return response;
+  } catch (error) {
+    console.error('Error searching news articles:', error);
+    return {
+      data: [],
+      meta: {
+        pagination: {
+          page,
+          pageSize,
+          pageCount: 0,
+          total: 0
+        }
+      }
+    };
+  }
+}
