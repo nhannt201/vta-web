@@ -10,7 +10,6 @@ import {
     LinkToolbar,
     TableToolbar,
     ImageToolbar,
-    VideoToolbar
 } from './toolbars';
 
 
@@ -60,10 +59,10 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
                     editMode={false}
 
                 />
-                <VideoToolbar
+                {/* <VideoToolbar
                     editor={editor}
                     editMode={false}
-                />
+                /> */}
                 <TableToolbar
                     editor={editor}
                     showTableMenu={showTableMenu}

@@ -81,7 +81,6 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
         renderHTML: attributes => {
           return {
             'data-alignment': attributes.alignment,
-            class: `media-align-${attributes.alignment}`,
           };
         },
         parseHTML: element => element.getAttribute('data-alignment') || 'center',
@@ -99,41 +98,47 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
   
   renderHTML({ HTMLAttributes }) {
     const { src, width, height, controls, alignment, mediaId, ...rest } = HTMLAttributes;
-      const videoAttributes = {
+    
+    // Function to return alignment classes based on alignment value
+    const getAlignmentClasses = (align: string = 'center') => {
+      switch (align) {
+        case 'left':
+          return 'items-start text-left';
+        case 'center':
+          return 'items-center text-center';
+        case 'right':
+          return 'items-end text-right';
+        default:
+          return 'text-center mx-auto';
+      }
+    };
+
+    // Video attributes
+    const videoAttributes = {
       src,
       controls: controls ? 'true' : null,
       width,
       height,
-      class: 'max-w-full block',
       draggable: false,
       contenteditable: false,
     };
-      const getAlignmentClasses = (align: string = 'center') => {
-      switch (align) {
-        case 'left':
-          return 'mr-auto ml-0 text-left';
-        case 'right':
-          return 'ml-auto mr-0 text-right';
-        default:
-          return 'mx-auto text-center';
-      }
-    };
-    
+
+    // Figure attributes with alignment classes
     const figureAttributes = mergeAttributes(
-      this.options.HTMLAttributes,
       {
         'data-alignment': alignment,
         'data-media-id': mediaId,
-        class: `relative my-6 w-full break-inside-avoid flex flex-col ${getAlignmentClasses(alignment as string)}`,
+        class: `my-6 w-full break-inside-avoid flex flex-col ${getAlignmentClasses(alignment as string)}`,
       },
       rest
     );
-      // This follows the structure from the Figure example
+
     return [
-      'figure', 
+      'figure',
       figureAttributes,
       ['video', videoAttributes],
-      ['figcaption', { class: 'mt-2 italic text-center text-sm text-gray-600 min-h-6' }, 0], // 0 is a placeholder for content
+      // Remove class from figcaption to inherit from figure
+      ['figcaption', {}, 0],
     ];
   },
   

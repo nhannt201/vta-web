@@ -90,11 +90,6 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
             }),
             MediaImage.configure({
                 HTMLAttributes: { class: 'mx-auto my-2 rounded-md max-w-full' },
-            }), MediaVideo.configure({
-                HTMLAttributes: {
-                    controlsList: 'nodownload',
-                    class: 'mx-auto my-2 max-w-full',
-                },
             }),
             Table.configure({
                 resizable: true,

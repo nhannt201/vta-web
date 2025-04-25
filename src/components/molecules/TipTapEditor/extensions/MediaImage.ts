@@ -94,7 +94,6 @@ export const MediaImage = Node.create<MediaImageOptions>({
         renderHTML: attributes => {
           return {
             'data-alignment': attributes.alignment,
-            class: `media-align-${attributes.alignment}`,
           };
         },
         parseHTML: element => element.getAttribute('data-alignment') || 'center',
