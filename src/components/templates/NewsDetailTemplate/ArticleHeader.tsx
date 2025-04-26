@@ -1,10 +1,10 @@
 'use client';
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { CalendarIcon, ClockIcon } from '@heroicons/react/24/outline';
+import { CalendarIcon, ClockIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { NewsItem } from '@/types/news';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
-import { formatDate } from '@/utils/dateUtils';
+import { formatDate, formatDateTime } from '@/utils/dateUtils';
 
 interface ArticleHeaderProps {
   article: NewsItem;
@@ -29,6 +29,10 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
     ? formatDate(article.publishedAt)
     : 'Chưa xuất bản';
 
+  // Format the last updated date with time
+  const formattedUpdateTime = formatDateTime(article.updatedAt);
+
+  // Always show update time - we'll display it as "Đăng ngày X, Cập nhật lúc Y"
   // For gallery, use the article image if available
   const galleryImages = article.image
     ? [article.image.url]
@@ -80,12 +84,11 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
               <ClockIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               {readTime}
             </span>
-            {/* View count would need to be implemented with a separate API call */}
-            {/* <span>•</span>
+            <span>•</span>
             <span className="flex items-center gap-1">
-              <EyeIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-              <span>0 lượt xem</span>
-            </span> */}
+              <ArrowPathIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              Cập nhật lúc {formattedUpdateTime}
+            </span>
           </div>
         </div>
       </div>

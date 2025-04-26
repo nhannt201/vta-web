@@ -160,11 +160,27 @@ const NewsListTemplate: React.FC = () => {
             )
         },
         {
-            key: "date",
-            header: "Cập nhật",
+            key: "author",
+            header: "Người tạo",
             renderCell: (news: NewsItemWithIndex) => (
                 <div className="text-sm text-gray-900">
-                    {formatDate(news.updatedAt)}
+                    {news.createdByUser?.fullName || news.createdByUser?.username || 'Không xác định'}
+                </div>
+            )
+        },
+        {
+            key: "date",
+            header: "Cập nhật cuối",
+            renderCell: (news: NewsItemWithIndex) => (
+                <div>
+                    <div className="text-sm text-gray-900">
+                        {formatDate(news.updatedAt)}
+                    </div>
+                    {news.updatedByUser && (
+                        <div className="text-xs text-gray-500">
+                            bởi {news.updatedByUser?.fullName || news.updatedByUser.username}
+                        </div>
+                    )}
                 </div>
             )
         },

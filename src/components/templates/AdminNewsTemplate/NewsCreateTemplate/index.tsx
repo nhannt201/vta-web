@@ -18,7 +18,7 @@ interface CustomChangeEvent {
 
 const NewsCreateTemplate: React.FC = () => {
     const router = useRouter();
-    const { isAuthenticated } = useAdminStore();
+    const { isAuthenticated, user } = useAdminStore();
     const [isSaving, setIsSaving] = useState(false);
     const [previewMode, setPreviewMode] = useState(false);
     const [htmlContent, setHtmlContent] = useState<string>('');
@@ -194,9 +194,7 @@ const NewsCreateTemplate: React.FC = () => {
                 setIsSaving(false);
                 setCurrentAction(null);
                 return;
-            }
-
-            // Prepare data for API
+            }            // Prepare data for API
             const articleData = {
                 title: newsData.title.trim(),
                 excerpt: newsData.excerpt.trim(),
@@ -205,7 +203,8 @@ const NewsCreateTemplate: React.FC = () => {
                 tagIds: newsData.tagIds.length > 0 ? newsData.tagIds : undefined,
                 imageId: newsData.imageId ? newsData.imageId : undefined,
                 isHot: newsData.isHot,
-                slug: newsData.slug.trim() || undefined,
+                slug: newsData.slug.trim() || undefined
+                // Remove createdByUserId as it will be automatically handled by the server action
             };
 
             // Update newsData status based on the action
@@ -225,6 +224,7 @@ const NewsCreateTemplate: React.FC = () => {
                 : 'Đang lưu bản nháp...');
 
             const response = await createNewsArticle(articleData, statusParam);
+
             if (response) {
                 // Update the loading toast with success message
                 toast.success(status === 'publish'

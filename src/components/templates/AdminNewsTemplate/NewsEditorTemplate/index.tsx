@@ -24,7 +24,7 @@ interface CustomChangeEvent {
 
 const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) => {
     const router = useRouter();
-    const { isAuthenticated } = useAdminStore();
+    const { isAuthenticated, user } = useAdminStore();
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [previewMode, setPreviewMode] = useState(false);
@@ -194,9 +194,7 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                 toast.error('Vui lòng nhập nội dung bài viết');
                 setIsSaving(false);
                 return;
-            }
-
-            // Prepare data for API
+            }            // Prepare data for API
             const articleData = {
                 title: newsData.title,
                 excerpt: newsData.excerpt,
@@ -205,7 +203,8 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                 tagIds: newsData.tagIds.length > 0 ? newsData.tagIds : undefined,
                 imageId: newsData.imageId ? newsData.imageId : undefined,
                 isHot: newsData.isHot,
-                slug: newsData.slug || undefined,
+                slug: newsData.slug || undefined
+                // Remove updatedByUserId as it will be automatically handled by the server action
             };
 
             // Update newsData status based on the action

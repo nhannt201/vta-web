@@ -1,4 +1,5 @@
 // Types related to news articles and related entities
+import { StrapiUser } from '@/types/admin';
 
 export interface NewsPagination {
   page: number;
@@ -38,6 +39,8 @@ export interface NewsItem {
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
+  createdByUser?: StrapiUser | null;
+  updatedByUser?: StrapiUser | null;
 }
 
 export interface Category {
@@ -116,6 +119,8 @@ export interface NewsCreateRequest {
   isHot?: boolean;
   location?: string;
   slug?: string;
+  createdByUserId?: string;
+  updatedByUserId?: string;
 }
 
 export interface NewsUpdateRequest {
@@ -128,6 +133,7 @@ export interface NewsUpdateRequest {
   isHot?: boolean;
   location?: string;
   slug?: string;
+  updatedByUserId?: string;
 }
 
 // News homepage data structure

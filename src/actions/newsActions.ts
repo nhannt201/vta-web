@@ -12,6 +12,7 @@ import {
 } from '@/types/news';
 import { createSlug, createPagination } from '@/utils/strapiUtils';
 import { getCategories } from './categoryActions';
+import { getCurrentUserId } from '@/utils/authUtils';
 
 // Create collection instance
 const newsCollection = strapiClient.collection('news-articles');
@@ -80,10 +81,11 @@ export async function getNewsArticles(
   page = 1, 
   pageSize = 10
 ): Promise<NewsResponse> {
-  try {    // Prepare base query parameters
+  try {
+    // Prepare base query parameters
     const baseQueryParams: Record<string, unknown> = {
       sort: ['updatedAt:desc'], // Sort by updatedAt to get the most recent versions
-      populate: ['category', 'tags', 'image'],
+      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
       pagination: { limit: 100 } // Cố gắng lấy tất cả bản ghi
     };
     
@@ -199,11 +201,9 @@ export async function getNewsArticleById(
     // Prepare the query options
     const queryOptions: Record<string, string> = {
       status: statusOptions.status === 'draft' ? 'draft' : 'published'
-    };
-
-    // Always include these relations
+    };    // Always include these relations
     const response = await newsCollection.findOne(id, {
-      populate: ['category', 'tags', 'image'],
+      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
       ...queryOptions
     });
     
@@ -224,13 +224,12 @@ export async function getNewsArticleById(
  * Get hot news articles
  */
 export async function getHotNewsArticles(limit = 5): Promise<NewsResponse> {
-  try {
-    const response = await newsCollection.find({
+  try {    const response = await newsCollection.find({
       filters: {
         isHot: { $eq: true }
       },
       sort: ['publishedAt:desc'],
-      populate: ['category', 'tags', 'image'],
+      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
       pagination: {
         limit
       }
@@ -247,15 +246,14 @@ export async function getHotNewsArticles(limit = 5): Promise<NewsResponse> {
  * Get news articles by category
  */
 export async function getNewsByCategory(categoryId: string, page = 1, pageSize = 10): Promise<NewsResponse> {
-  try {
-    const response = await newsCollection.find({
+  try {    const response = await newsCollection.find({
       filters: {
         category: {
           documentId: { $eq: categoryId }
         }
       },
       sort: ['publishedAt:desc'],
-      populate: ['category', 'tags', 'image'],
+      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
       ...createPagination(page, pageSize)
     }) as NewsResponse;
     
@@ -270,15 +268,14 @@ export async function getNewsByCategory(categoryId: string, page = 1, pageSize =
  * Get news articles by tag
  */
 export async function getNewsByTag(tagId: string, page = 1, pageSize = 10): Promise<NewsResponse> {
-  try {
-    const response = await newsCollection.find({
+  try {    const response = await newsCollection.find({
       filters: {
         tags: {
           id: { $eq: tagId }
         }
       },
       sort: ['publishedAt:desc'],
-      populate: ['category', 'tags', 'image'],
+      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
       ...createPagination(page, pageSize)
     }) as NewsResponse;
     
@@ -299,7 +296,7 @@ export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResp
       filters: {
         slug: { $eq: slug }
       },
-      populate: ['category', 'tags', 'image']
+      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser']
     }) as NewsResponse;
     
     if (!response?.data || response.data.length === 0) {
@@ -312,8 +309,7 @@ export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResp
     };
 
     // If article has a category, fetch related articles from the same category
-    if (article.category) {
-      // Get related articles from the same category but with different documentId
+    if (article.category) {      // Get related articles from the same category but with different documentId
       const relatedResponse = await newsCollection.find({
         filters: {
           category: {
@@ -322,7 +318,7 @@ export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResp
           documentId: { $ne: article.documentId } // Exclude current article
         },
         sort: ['publishedAt:desc'],
-        populate: ['category', 'tags', 'image'],
+        populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
         pagination: { limit: 4 } // Limit to 4 related articles
       }) as NewsResponse;
 
@@ -382,6 +378,9 @@ export async function createNewsArticle(
   statusOptions: { status: 'draft' | 'published' } = { status: 'draft' }
 ): Promise<{ data: NewsItem }> {
   try {
+    // Get current user ID from auth context if not provided
+    const userId = data.createdByUserId ? parseInt(data.createdByUserId) : await getCurrentUserId();
+
     // Create object with all the received fields
     const newsData: Record<string, string | number | boolean | string[] | null> = {
       title: data.title,
@@ -409,6 +408,12 @@ export async function createNewsArticle(
       newsData.image = data.imageId;
     }
     
+    // Add user relations for tracking who created and updated the article
+    if (userId) {
+      newsData.createdBy = userId;
+      newsData.updatedBy = userId; // On creation, both are the same
+    }
+    
     // Submit to Strapi with proper status
     const response = await newsCollection.create(newsData, statusOptions);
     return response as unknown as { data: NewsItem };
@@ -427,6 +432,9 @@ export async function updateNewsArticle(
   statusOptions: { status: 'draft' | 'published' } = { status: 'draft' }
 ): Promise<{ data: NewsItem }> {
   try {
+    // Get current user ID from auth context if not provided
+    const userId = data.updatedByUserId ? parseInt(data.updatedByUserId) : await getCurrentUserId();
+
     // Create object with all the received fields
     const newsData: Record<string, string | number | boolean | string[] | null | undefined> = {};
     
@@ -451,6 +459,11 @@ export async function updateNewsArticle(
       newsData.image = data.imageId;
     }
     
+    // Add user who updated the article (from current auth context)
+    if (userId) {
+      newsData.updatedBy = userId;
+    }
+    
     // Submit to Strapi with proper status
     const response = await newsCollection.update(id, newsData, statusOptions);
     return response as unknown as { data: NewsItem };
@@ -465,10 +478,20 @@ export async function updateNewsArticle(
  */
 export async function publishDraftArticle(id: string): Promise<{ data: NewsItem }> {
   try {
+    // Get current user ID from auth context
+    const userId = await getCurrentUserId();
+    
+    const updateData: Record<string, any> = {};
+    
+    // Add user who updated the article if available
+    if (userId) {
+      updateData.updatedBy = userId;
+    }
+    
     const response = await newsCollection.update(
       id,
-      {}, // No content updates
-      { status: 'published' } // Update to use the correct format
+      updateData,
+      { status: 'published' }
     );
     return response as unknown as { data: NewsItem };
   } catch (error) {
@@ -482,10 +505,20 @@ export async function publishDraftArticle(id: string): Promise<{ data: NewsItem 
  */
 export async function unpublishArticle(id: string): Promise<{ data: NewsItem }> {
   try {
+    // Get current user ID from auth context
+    const userId = await getCurrentUserId();
+    
+    const updateData: Record<string, any> = {};
+    
+    // Add user who updated the article if available
+    if (userId) {
+      updateData.updatedBy = userId;
+    }
+    
     const response = await newsCollection.update(
       id,
-      {}, // No content updates
-      { status: 'draft' } // Update to use the correct format
+      updateData,
+      { status: 'draft' }
     );
     return response as unknown as { data: NewsItem };
   } catch (error) {
@@ -561,9 +594,8 @@ export async function searchNewsArticles(
           { content: { $containsi: keywords } },
           { excerpt: { $containsi: keywords } }
         ],
-      },
-      sort: ['publishedAt:desc'], // Sort by publish date (newest first)
-      populate: ['category', 'tags', 'image'],
+      },      sort: ['publishedAt:desc'], // Sort by publish date (newest first)
+      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
       ...createPagination(page, pageSize)
     };
     
