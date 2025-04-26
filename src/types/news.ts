@@ -119,8 +119,6 @@ export interface NewsCreateRequest {
   isHot?: boolean;
   location?: string;
   slug?: string;
-  createdByUserId?: string;
-  updatedByUserId?: string;
 }
 
 export interface NewsUpdateRequest {
@@ -133,7 +131,6 @@ export interface NewsUpdateRequest {
   isHot?: boolean;
   location?: string;
   slug?: string;
-  updatedByUserId?: string;
 }
 
 // News homepage data structure

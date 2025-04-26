@@ -18,7 +18,7 @@ interface CustomChangeEvent {
 
 const NewsCreateTemplate: React.FC = () => {
     const router = useRouter();
-    const { isAuthenticated, user } = useAdminStore();
+    const { isAuthenticated } = useAdminStore();
     const [isSaving, setIsSaving] = useState(false);
     const [previewMode, setPreviewMode] = useState(false);
     const [htmlContent, setHtmlContent] = useState<string>('');

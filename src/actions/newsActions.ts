@@ -376,10 +376,9 @@ export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResp
 export async function createNewsArticle(
   data: NewsCreateRequest, 
   statusOptions: { status: 'draft' | 'published' } = { status: 'draft' }
-): Promise<{ data: NewsItem }> {
-  try {
-    // Get current user ID from auth context if not provided
-    const userId = data.createdByUserId ? parseInt(data.createdByUserId) : await getCurrentUserId();
+): Promise<{ data: NewsItem }> {  try {
+    // Get current user ID from auth context
+    const userId = await getCurrentUserId();
 
     // Create object with all the received fields
     const newsData: Record<string, string | number | boolean | string[] | null> = {
@@ -410,8 +409,8 @@ export async function createNewsArticle(
     
     // Add user relations for tracking who created and updated the article
     if (userId) {
-      newsData.createdBy = userId;
-      newsData.updatedBy = userId; // On creation, both are the same
+      newsData.createdByUser = userId;
+      newsData.updatedByUser = userId; // On creation, both are the same
     }
     
     // Submit to Strapi with proper status
@@ -430,10 +429,9 @@ export async function updateNewsArticle(
   id: string,
   data: NewsUpdateRequest,
   statusOptions: { status: 'draft' | 'published' } = { status: 'draft' }
-): Promise<{ data: NewsItem }> {
-  try {
-    // Get current user ID from auth context if not provided
-    const userId = data.updatedByUserId ? parseInt(data.updatedByUserId) : await getCurrentUserId();
+): Promise<{ data: NewsItem }> {  try {
+    // Get current user ID from auth context
+    const userId = await getCurrentUserId();
 
     // Create object with all the received fields
     const newsData: Record<string, string | number | boolean | string[] | null | undefined> = {};
@@ -461,7 +459,7 @@ export async function updateNewsArticle(
     
     // Add user who updated the article (from current auth context)
     if (userId) {
-      newsData.updatedBy = userId;
+      newsData.updatedByUser = userId;
     }
     
     // Submit to Strapi with proper status
@@ -481,11 +479,11 @@ export async function publishDraftArticle(id: string): Promise<{ data: NewsItem 
     // Get current user ID from auth context
     const userId = await getCurrentUserId();
     
-    const updateData: Record<string, any> = {};
+    const updateData: Record<string, unknown> = {};
     
     // Add user who updated the article if available
     if (userId) {
-      updateData.updatedBy = userId;
+      updateData.updatedByUser = userId;
     }
     
     const response = await newsCollection.update(
@@ -508,11 +506,11 @@ export async function unpublishArticle(id: string): Promise<{ data: NewsItem }> 
     // Get current user ID from auth context
     const userId = await getCurrentUserId();
     
-    const updateData: Record<string, any> = {};
+    const updateData: Record<string, unknown> = {};
     
     // Add user who updated the article if available
     if (userId) {
-      updateData.updatedBy = userId;
+      updateData.updatedByUser = userId;
     }
     
     const response = await newsCollection.update(

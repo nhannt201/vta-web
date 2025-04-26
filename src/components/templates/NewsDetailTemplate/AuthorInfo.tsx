@@ -3,7 +3,6 @@ import React from 'react';
 import Image from 'next/image';
 import { UserCircleIcon } from '@heroicons/react/24/solid';
 import { NewsItem } from '@/types/news';
-import { formatDate } from '@/utils/dateUtils';
 
 interface AuthorInfoProps {
   article: NewsItem;
@@ -16,11 +15,6 @@ const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
 
   // Default image for now
   const authorImage = "/favicon.ico";
-
-  // Format the publication date
-  const formattedDate = article.publishedAt
-    ? formatDate((article.publishedAt))
-    : 'Chưa xuất bản';
 
   return (
     <div className="py-4 border-t border-b border-gray-100 my-6 md:my-8">
@@ -41,7 +35,7 @@ const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
         <div>
           <div className="font-medium text-gray-900">{creatorName}</div>
           {creatorIntroduce && (
-            <div className="text-sm italic text-gray-600 mt-1">"{creatorIntroduce}"</div>
+            <div className="text-sm italic text-gray-600 mt-1">&quot;{creatorIntroduce}&quot;</div>
           )}
         </div>
       </div>

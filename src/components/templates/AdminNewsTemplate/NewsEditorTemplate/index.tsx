@@ -24,7 +24,7 @@ interface CustomChangeEvent {
 
 const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) => {
     const router = useRouter();
-    const { isAuthenticated, user } = useAdminStore();
+    const { isAuthenticated } = useAdminStore();
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [previewMode, setPreviewMode] = useState(false);
@@ -204,7 +204,6 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                 imageId: newsData.imageId ? newsData.imageId : undefined,
                 isHot: newsData.isHot,
                 slug: newsData.slug || undefined
-                // Remove updatedByUserId as it will be automatically handled by the server action
             };
 
             // Update newsData status based on the action
