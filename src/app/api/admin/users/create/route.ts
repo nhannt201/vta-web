@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       
       // Lấy thông tin người dùng mới từ request body
       const body = await request.json();
-      const { username, email, password, role } = body;
+      const { username, email, password, role, fullName, introduce } = body;
       
       // Xác thực dữ liệu đầu vào
       if (!username || !email || !password || !role) {
@@ -52,7 +52,9 @@ export async function POST(request: NextRequest) {
         username,
         email,
         password,
-        role
+        role,
+        fullName,
+        introduce
       }, strapiJwt);
       
       // Trả về thông tin người dùng mới đã tạo

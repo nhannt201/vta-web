@@ -8,6 +8,8 @@ import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import Input from '@/components/atoms/Input';
 import Button from '@/components/atoms/Button';
 import Select from '@/components/atoms/Select';
+import { convertRoleOptions } from '@/utils/adminUltils';
+import TextArea from '@/components/atoms/TextArea';
 
 const AdminUserCreateTemplate: React.FC = () => {
     const { user } = useAdminStore();
@@ -24,6 +26,8 @@ const AdminUserCreateTemplate: React.FC = () => {
         email: '',
         password: '',
         role: '',
+        fullName: '',
+        introduce: null,
     });
 
     // Kiểm tra quyền truy cập
@@ -62,7 +66,7 @@ const AdminUserCreateTemplate: React.FC = () => {
         fetchRoles();
     }, []);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
@@ -95,6 +99,8 @@ const AdminUserCreateTemplate: React.FC = () => {
                     email: formData.email,
                     password: formData.password,
                     role: parseInt(formData.role),
+                    fullName: formData.fullName,
+                    introduce: formData.introduce,
                 }),
             });
 
@@ -108,6 +114,8 @@ const AdminUserCreateTemplate: React.FC = () => {
                     email: '',
                     password: '',
                     role: '',
+                    fullName: '',
+                    introduce: null,
                 });
 
                 // Redirect to users list after 2 seconds
@@ -125,11 +133,7 @@ const AdminUserCreateTemplate: React.FC = () => {
         }
     };
 
-    // Map roles to select options
-    const roleOptions = roles.map(role => ({
-        value: role.id.toString(),
-        label: `${role.name} (${role.type})`
-    })); return (
+    return (
         <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto">
             <div className="mb-8">
                 <AdminPageHeader
@@ -178,7 +182,7 @@ const AdminUserCreateTemplate: React.FC = () => {
                                 label="Tên người dùng"
                                 value={formData.username}
                                 onChange={handleChange}
-                                placeholder="john_doe"
+                                placeholder="Nhập tên người dùng. Ví dụ: thanhnam"
                                 required
                             />
 
@@ -189,7 +193,7 @@ const AdminUserCreateTemplate: React.FC = () => {
                                 label="Email"
                                 value={formData.email}
                                 onChange={handleChange}
-                                placeholder="john@example.com"
+                                placeholder="Nhập email người dùng"
                                 required
                             />
 
@@ -211,17 +215,41 @@ const AdminUserCreateTemplate: React.FC = () => {
                                 label="Vai trò"
                                 value={formData.role}
                                 onChange={handleChange}
-                                options={roleOptions}
+                                options={convertRoleOptions(roles)}
                                 placeholder="-- Chọn vai trò --"
                                 required
                                 disabled={isLoadingRoles}
                             />
+
+
+
 
                             {!isLoadingRoles && roles.length > 0 && formData.role && (
                                 <p className="mt-2 text-xs text-gray-500">
                                     {roles.find(r => r.id.toString() === formData.role)?.description}
                                 </p>
                             )}
+
+
+                            <Input
+                                id="fullName"
+                                name="fullName"
+                                label="Họ và tên"
+                                value={formData.fullName}
+                                onChange={handleChange}
+                                placeholder="Nhập họ và tên của bạn"
+                            />
+
+                            <TextArea
+                                id="introduce"
+                                name="introduce"
+                                label="Giới thiệu"
+                                value={formData.introduce || ''}
+                                onChange={handleChange}
+                                placeholder="Giới thiệu ngắn về bản thân"
+                                rows={4}
+                                maxLength={500}
+                            />
 
                             <div className="pt-4">
                                 <Button

@@ -1,11 +1,13 @@
 export interface AdminUser {
   username: string;
   password: string;
-  role: 'admin' | 'editor';
+  role: 'admin' | 'editor' | 'collaborator' | string;
   name: string;
   email: string;
   id?: number;
   documentId?: string;
+  fullName?: string;
+  introduce?: string | null;
 }
 
 export interface StrapiRole {
@@ -32,6 +34,8 @@ export interface StrapiUser {
   updatedAt: string;
   publishedAt: string;
   role: StrapiRole;
+  fullName?: string;
+  introduce?: string | null;
 }
 
 export interface StrapiAuthResponse {
@@ -61,9 +65,9 @@ export interface AdminState {
   isLoading: boolean;
   strapiJwt?: string;
   initialize: () => void;
-  setLoading: (isLoading: boolean) => void;
-  login: (username: string, password: string) => Promise<boolean>;
+  setLoading: (isLoading: boolean) => void;  login: (username: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<boolean>;
   verifyUserRole: () => Promise<boolean>;
+  updateUser: (updatedUser: Partial<AdminUser>) => void;
 }

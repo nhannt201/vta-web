@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import useAdminStore from '@/store/useAdminStore';
 import { AdminMenuItem } from '@/types/admin';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/atoms/Popover';
 // Import Lucide icons
 import {
     Home,
@@ -14,7 +15,6 @@ import {
     ChevronLeft,
     ChevronRight,
     ChevronDown,
-    ChevronUp,
     Image as ImageIcon,
     Copy,
     MessageSquare,
@@ -250,7 +250,6 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
     const router = useRouter();
     const { logout, user } = useAdminStore();
     const { sidebarOpen, toggleSidebar, initialized } = useSidebarState();
-    const [userDropdownOpen, setUserDropdownOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     useEffect(() => {
         // Danh sách trang chỉ dành cho admin
@@ -326,16 +325,10 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
         }
 
         return false;
-    };
-
-    // Determine whether a submenu should be shown
+    };    // Determine whether a submenu should be shown
     const shouldShowSubmenu = (item: AdminMenuItem): boolean => {
-        // Only show submenu if the item or one of its children is active
+        // Only show submenu if the item or one of its children is active        
         return isMenuActive(item);
-    };
-
-    const toggleUserDropdown = () => {
-        setUserDropdownOpen(!userDropdownOpen);
     };
 
     const handleLogout = () => {
@@ -469,32 +462,23 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                             <Link href="/" className="text-xs text-gray-600 hover:text-gray-900 flex items-center">
                                 <Home size={16} className="mr-1" />
                                 <span>Xem trang</span>
-                            </Link>
-
-                            {/* User dropdown */}
+                            </Link>                            {/* User dropdown */}
                             <div className="relative">
-                                <div
-                                    className="flex items-center space-x-2 cursor-pointer"
-                                    onClick={toggleUserDropdown}
-                                >
-                                    <div className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs">
-                                        {user?.name?.charAt(0) || 'A'}
-                                    </div>
-                                    <span className="hidden md:block text-xs text-gray-600">
-                                        {user?.name || 'Admin'}
-                                    </span>
-                                    {userDropdownOpen ? (
-                                        <ChevronUp size={12} className="text-gray-500" />
-                                    ) : (
-                                        <ChevronDown size={12} className="text-gray-500" />
-                                    )}
-                                </div>
-
-                                {/* User dropdown menu */}
-                                {userDropdownOpen && (
-                                    <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
-                                        <div className="px-4 py-2 text-xs text-gray-700 border-b border-gray-100">
-                                            Đã đăng nhập với <strong>{user?.name || 'Admin'}</strong>
+                                <Popover>
+                                    <PopoverTrigger>
+                                        <div className="flex items-center space-x-2 cursor-pointer">
+                                            <div className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs">
+                                                {(user?.fullName || user?.username || user?.name || 'A').charAt(0)}
+                                            </div>
+                                            <span className="hidden md:block text-xs text-gray-600">
+                                                {user?.fullName || user?.username || user?.name || 'Unknown'}
+                                            </span>
+                                            <ChevronDown size={12} className="text-gray-500" />
+                                        </div>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-56 p-0" align="end">
+                                        <div className="px-4 py-3 text-xs text-gray-700 border-b border-gray-100">
+                                            Đã đăng nhập với <strong>{user?.username || user?.name || 'Unknown'}</strong>
                                         </div>
                                         <Link href="/admin/profile" className="block px-4 py-2 text-xs text-gray-700 hover:bg-gray-100">
                                             <User size={12} className="inline mr-2" />
@@ -502,13 +486,13 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                                         </Link>
                                         <button
                                             onClick={handleLogout}
-                                            className="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100"
+                                            className="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100 cursor-pointer"
                                         >
                                             <LogOut size={12} className="inline mr-2" />
                                             Đăng xuất
                                         </button>
-                                    </div>
-                                )}
+                                    </PopoverContent>
+                                </Popover>
                             </div>
                         </div>
                     </div>

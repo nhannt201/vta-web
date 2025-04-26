@@ -15,8 +15,7 @@ export async function GET() {
         message: 'No authentication token found'
       });
     }
-    
-    // Verify the token
+      // Verify the token
     const user = await verifyAuthToken(token);
     
     // If token is invalid, user is not authenticated
@@ -27,7 +26,47 @@ export async function GET() {
         message: 'Invalid or expired token'
       });
     }
-      // User is authenticated
+    
+    // Lấy thông tin người dùng mới nhất từ Strapi
+    try {
+      const response = await fetch(
+        `${process.env.STRAPI_API_URL || 'http://localhost:1337/api'}/users/me?populate=role`, 
+        {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${strapiJwt}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (response.ok) {
+        const userData = await response.json();
+        // Cập nhật thông tin người dùng với dữ liệu mới nhất từ Strapi
+        const serverRole = userData.role?.type === 'admin' ? 'admin' : 'editor';
+        
+        // Tạo đối tượng user cập nhật với thông tin mới nhất
+        const updatedUser = {
+          ...user,
+          role: serverRole,
+          fullName: userData.fullName,
+          introduce: userData.introduce
+        };
+        
+        // Trả về thông tin người dùng cập nhật
+        return NextResponse.json({
+          isAuthenticated: true,
+          message: 'User is authenticated',
+          user: updatedUser,
+          jwt: strapiJwt
+        });
+      }
+    } catch (fetchError) {
+      console.error('Error fetching updated user data:', fetchError);
+      // Nếu không lấy được thông tin mới, vẫn trả về thông tin hiện có
+    }
+    
+    // Fallback: User is authenticated with existing data
     return NextResponse.json({
       isAuthenticated: true,
       message: 'User is authenticated',

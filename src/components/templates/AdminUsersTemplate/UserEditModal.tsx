@@ -7,6 +7,7 @@ import Button from '@/components/atoms/Button';
 import Input from '@/components/atoms/Input';
 import Select from '@/components/atoms/Select';
 import useAdminStore from '@/store/useAdminStore';
+import { convertRoleOptions } from '@/utils/adminUltils';
 
 interface UserEditModalProps {
     user: StrapiUser | null;
@@ -17,12 +18,12 @@ interface UserEditModalProps {
 }
 
 const UserEditModal: React.FC<UserEditModalProps> = ({ user, roles, isOpen, onClose, onSave }) => {
-    const [activeTab, setActiveTab] = useState<'info' | 'password'>('info');
-    const [formData, setFormData] = useState({
+    const [activeTab, setActiveTab] = useState<'info' | 'password'>('info'); const [formData, setFormData] = useState({
         username: '',
         email: '',
         role: '',
         blocked: false,
+        fullName: '',
     });
     const [passwordData, setPasswordData] = useState({
         newPassword: '',
@@ -32,15 +33,11 @@ const UserEditModal: React.FC<UserEditModalProps> = ({ user, roles, isOpen, onCl
     const [error, setError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-    // Map roles to select options, excluding 'authenticated' and 'public'
-    const roleOptions = roles
-        .filter(role => !['authenticated', 'public'].includes(role.type))
-        .map(role => ({
-            value: role.id.toString(),
-            label: `${role.name} (${role.type})`
-        }));
 
-    // Cập nhật form data khi user thay đổi
+    const roleOptions = convertRoleOptions(roles
+        .filter(role => !['authenticated', 'public'].includes(role.type)))
+
+
     useEffect(() => {
         if (user) {
             setFormData({
@@ -48,6 +45,7 @@ const UserEditModal: React.FC<UserEditModalProps> = ({ user, roles, isOpen, onCl
                 email: user.email,
                 role: user.role?.id.toString() || '',
                 blocked: user.blocked || false,
+                fullName: user.fullName || '',
             });
         }
     }, [user]);
@@ -80,8 +78,7 @@ const UserEditModal: React.FC<UserEditModalProps> = ({ user, roles, isOpen, onCl
         setError(null);
         setSuccessMessage(null);
 
-        try {
-            // Chuẩn bị dữ liệu cập nhật
+        try {            // Chuẩn bị dữ liệu cập nhật
             const selectedRole = roles.find(r => r.id.toString() === formData.role);
 
             if (!selectedRole) {
@@ -97,6 +94,7 @@ const UserEditModal: React.FC<UserEditModalProps> = ({ user, roles, isOpen, onCl
                 username: formData.username,
                 email: formData.email,
                 blocked: formData.blocked,
+                fullName: formData.fullName,
                 // Nếu là admin hiện tại, giữ nguyên vai trò; nếu không, cập nhật vai trò đã chọn
                 role: isCurrentAdmin ? user.role : selectedRole
             };
@@ -203,8 +201,8 @@ const UserEditModal: React.FC<UserEditModalProps> = ({ user, roles, isOpen, onCl
                         <button
                             type="button"
                             className={`py-2 px-4 text-sm font-medium ${activeTab === 'info'
-                                    ? 'border-b-2 border-indigo-500 text-indigo-600'
-                                    : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                ? 'border-b-2 border-blue-500 text-blue-600'
+                                : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'
                                 }`}
                             onClick={() => setActiveTab('info')}
                         >
@@ -213,17 +211,15 @@ const UserEditModal: React.FC<UserEditModalProps> = ({ user, roles, isOpen, onCl
                         <button
                             type="button"
                             className={`py-2 px-4 text-sm font-medium ${activeTab === 'password'
-                                    ? 'border-b-2 border-indigo-500 text-indigo-600'
-                                    : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                ? 'border-b-2 border-blue-500 text-blue-600'
+                                : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'
                                 }`}
                             onClick={() => setActiveTab('password')}
                         >
                             Đổi mật khẩu
                         </button>
                     </nav>
-                </div>
-
-                {activeTab === 'info' && (
+                </div>                {activeTab === 'info' && (
                     <form onSubmit={handleSubmit}>
                         <div className="space-y-4">
                             <Input
@@ -233,6 +229,15 @@ const UserEditModal: React.FC<UserEditModalProps> = ({ user, roles, isOpen, onCl
                                 value={formData.username}
                                 onChange={handleChange}
                                 required
+                            />
+
+                            <Input
+                                id="fullName"
+                                name="fullName"
+                                label="Họ và tên"
+                                value={formData.fullName}
+                                onChange={handleChange}
+                                placeholder="Nhập họ và tên đầy đủ (không bắt buộc)"
                             />
 
                             <Input
@@ -268,7 +273,7 @@ const UserEditModal: React.FC<UserEditModalProps> = ({ user, roles, isOpen, onCl
                                     type="checkbox"
                                     checked={formData.blocked}
                                     onChange={handleChange}
-                                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                    className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                                     disabled={user?.id === useAdminStore.getState().user?.id}
                                 />
                                 <label htmlFor="blocked" className={`ml-2 block text-sm ${user?.id === useAdminStore.getState().user?.id ? 'text-gray-400' : 'text-gray-700'}`}>

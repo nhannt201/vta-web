@@ -1,4 +1,8 @@
 import { AdminUser, StrapiAuthResponse, StrapiUser, StrapiRole } from '@/types/admin';
+import axios from 'axios';
+
+// URL cơ sở cho Strapi API
+const STRAPI_BASE_URL = process.env.STRAPI_API_URL || 'http://localhost:1337/api';
 
 // Định nghĩa kiểu dữ liệu cho phản hồi từ Strapi
 interface StrapiUserResponse {
@@ -14,38 +18,26 @@ interface StrapiUserResponse {
     createdAt: string;
     updatedAt: string;
     publishedAt: string;
+    fullName?: string;
+    introduce?: string | null;
     role?: {
       id: number;
       name: string;
       description: string;
       type: string;
     };
-    // Có thể có thêm các trường khác tùy thuộc vào cấu hình Strapi của bạn
   };
 }
 
 export async function loginToStrapi(identifier: string, password: string): Promise<StrapiAuthResponse> {
   try {
-    // Gọi API đăng nhập của Strapi theo hướng dẫn chính thức
-    const response = await fetch(`${process.env.STRAPI_API_URL || 'http://localhost:1337/api'}/auth/local`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        identifier,
-        password,
-      }),
+    // Đối với login, sử dụng API auth của Strapi
+    const response = await axios.post(`${STRAPI_BASE_URL}/auth/local`, {
+      identifier,
+      password,
     });
-
-    // Xử lý lỗi HTTP
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Authentication failed');
-    }
     
-    // Parse dữ liệu phản hồi
-    const data = await response.json() as StrapiUserResponse;
+    const data = response.data as StrapiUserResponse;
     
     // Kiểm tra dữ liệu phản hồi
     if (!data.user || !data.jwt) {
@@ -64,16 +56,18 @@ export async function loginToStrapi(identifier: string, password: string): Promi
     try {
       // Sau khi login thành công, lấy thông tin chi tiết của user bao gồm cả role
       const userDetail = await getUserDetails(data.user.id, data.jwt);
-      
+
       // Map dữ liệu user từ Strapi sang định dạng AdminUser của ứng dụng
       const adminUser: AdminUser = {
         id: userDetail.id,
         documentId: userDetail.documentId,
         username: userDetail.username,
         password: '', // Không lưu trữ mật khẩu
-        role: userDetail.role?.type === 'admin' ? 'admin' : 'editor',
+        role: userDetail.role.type,
         name: userDetail.username,
         email: userDetail.email,
+        fullName: userDetail.fullName,
+        introduce: userDetail.introduce
       };
 
       // Trả về thông tin người dùng và JWT token
@@ -83,7 +77,6 @@ export async function loginToStrapi(identifier: string, password: string): Promi
       };
     } catch (detailError) {
       console.error('Error fetching user details:', detailError);
-      
       // Fallback nếu không lấy được thông tin chi tiết
       const adminUser: AdminUser = {
         id: data.user.id,
@@ -93,6 +86,8 @@ export async function loginToStrapi(identifier: string, password: string): Promi
         role: data.user.role?.type === 'admin' ? 'admin' : 'editor',
         name: data.user.username,
         email: data.user.email,
+        fullName: data.user.fullName,
+        introduce: data.user.introduce
       };
 
       return {
@@ -109,23 +104,16 @@ export async function loginToStrapi(identifier: string, password: string): Promi
 // Hàm lấy thông tin chi tiết của user từ Strapi
 export async function getUserDetails(userId: number, token: string): Promise<StrapiUser> {
   try {
-    const response = await fetch(
-      `${process.env.STRAPI_API_URL || 'http://localhost:1337/api'}/users/${userId}?populate=role`, 
-      {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+    const response = await axios.get(`${STRAPI_BASE_URL}/users/${userId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        populate: ['role']
       }
-    );
+    });
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch user details: ${response.status}`);
-    }
-
-    const userData = await response.json();
-    return userData as StrapiUser;
+    return response.data as StrapiUser;
   } catch (error) {
     console.error('Error fetching user details:', error);
     throw error;
@@ -134,32 +122,24 @@ export async function getUserDetails(userId: number, token: string): Promise<Str
 
 // Hàm tạo user mới (chỉ admin mới có quyền sử dụng)
 export async function createUser(
-  userData: { username: string; email: string; password: string; role: number },
+  userData: { username: string; email: string; password: string; role: number; fullName?: string; introduce?: string | null },
   token: string
 ): Promise<StrapiUser> {
   try {
-    const response = await fetch(
-      `${process.env.STRAPI_API_URL || 'http://localhost:1337/api'}/users`, 
+    const response = await axios.post(
+      `${STRAPI_BASE_URL}/users`, 
       {
-        method: 'POST',
+        ...userData,
+        confirmed: true
+      },
+      {
         headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...userData,
-          confirmed: true
-        }),
+          Authorization: `Bearer ${token}`,
+        }
       }
     );
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Failed to create user');
-    }
-
-    const newUser = await response.json();
-    return newUser as StrapiUser;
+    return response.data as StrapiUser;
   } catch (error) {
     console.error('Error creating user:', error);
     throw error;
@@ -167,66 +147,83 @@ export async function createUser(
 }
 
 // Hàm lấy danh sách tất cả users (chỉ admin mới có quyền sử dụng)
-export async function getAllUsers(token?: string): Promise<StrapiUser[]> {
+export async function getAllUsers(token?: string, filters?: Record<string, unknown>, sort?: string[]): Promise<StrapiUser[]> {
   try {
-    // Ưu tiên sử dụng token được truyền vào, nếu không có thì sử dụng API token từ biến môi trường
-    const authToken = token || process.env.STRAPI_API_TOKEN;
+    // Xây dựng tham số truy vấn
+    const params: Record<string, unknown> = {
+      populate: ['role']
+    };
     
-    if (!authToken) {
-      throw new Error('No authentication token available');
+    // Thêm filters nếu có
+    if (filters) {
+      params.filters = filters;
     }
     
-    const response = await fetch(
-      `${process.env.STRAPI_API_URL || 'http://localhost:1337/api'}/users?populate=role`, 
-      {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${authToken}`,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch users: ${response.status}`);
+    // Thêm sort nếu có
+    if (sort && sort.length > 0) {
+      params.sort = sort;
     }
+    
+    const response = await axios.get(`${STRAPI_BASE_URL}/users`, {
+      headers: {
+        Authorization: `Bearer ${token || process.env.STRAPI_API_TOKEN}`,
+      },
+      params
+    });
 
-    const users = await response.json();
-    return users as StrapiUser[];
+    return response.data as StrapiUser[];
   } catch (error) {
     console.error('Error fetching users:', error);
     throw error;
   }
 }
 
-// Hàm lấy danh sách các roles (cả sử dụng userToken hoặc API token từ .env)
+// Hàm tìm kiếm người dùng theo từ khóa
+export async function searchUsers(keyword: string, token: string): Promise<StrapiUser[]> {
+  try {
+    // Tạo bộ lọc tìm kiếm
+    const filters = {
+      $or: [
+        { username: { $containsi: keyword } },
+        { email: { $containsi: keyword } },
+        { fullName: { $containsi: keyword } }
+      ]
+    };
+    
+    // Sử dụng hàm getAllUsers đã có với bộ lọc tìm kiếm
+    return getAllUsers(token, filters);
+  } catch (error) {
+    console.error('Error searching users:', error);
+    throw error;
+  }
+}
+
+// Hàm lấy người dùng theo vai trò
+export async function getUsersByRole(roleType: string, token: string): Promise<StrapiUser[]> {
+  try {
+    const filters = {
+      role: {
+        type: { $eq: roleType }
+      }
+    };
+    
+    return getAllUsers(token, filters);
+  } catch (error) {
+    console.error(`Error getting users with role ${roleType}:`, error);
+    throw error;
+  }
+}
+
+// Hàm lấy danh sách các roles
 export async function getRoles(token?: string): Promise<StrapiRole[]> {
   try {
-    // Ưu tiên sử dụng token được truyền vào (JWT token của người dùng), 
-    // nếu không có thì sử dụng API token từ biến môi trường
-    const authToken = token || process.env.STRAPI_API_TOKEN;
-    
-    if (!authToken) {
-      throw new Error('No authentication token available');
-    }
-    
-    const response = await fetch(
-      `${process.env.STRAPI_API_URL || 'http://localhost:1337/api'}/users-permissions/roles`, 
-      {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${authToken}`,
-          'Content-Type': 'application/json',
-        },
+    const response = await axios.get(`${STRAPI_BASE_URL}/users-permissions/roles`, {
+      headers: {
+        Authorization: `Bearer ${token || process.env.STRAPI_API_TOKEN}`,
       }
-    );
+    });
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch roles: ${response.status}`);
-    }
-
-    const rolesData = await response.json();
-    return rolesData.roles as StrapiRole[];
+    return response.data.roles as StrapiRole[];
   } catch (error) {
     console.error('Error fetching roles:', error);
     throw error;
@@ -236,29 +233,21 @@ export async function getRoles(token?: string): Promise<StrapiRole[]> {
 // Hàm cập nhật thông tin người dùng (chỉ admin mới có quyền sử dụng)
 export async function updateUser(
   userId: number,
-  userData: { username?: string; email?: string; role?: number; blocked?: boolean },
+  userData: { username?: string; email?: string; role?: number; blocked?: boolean; fullName?: string; introduce?: string | null },
   token: string
 ): Promise<StrapiUser> {
   try {
-    const response = await fetch(
-      `${process.env.STRAPI_API_URL || 'http://localhost:1337/api'}/users/${userId}`, 
+    const response = await axios.put(
+      `${STRAPI_BASE_URL}/users/${userId}`,
+      userData,
       {
-        method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(userData),
+          Authorization: `Bearer ${token}`,
+        }
       }
     );
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || `Failed to update user: ${response.status}`);
-    }
-
-    const updatedUser = await response.json();
-    return updatedUser as StrapiUser;
+    return response.data as StrapiUser;
   } catch (error) {
     console.error('Error updating user:', error);
     throw error;
@@ -268,21 +257,11 @@ export async function updateUser(
 // Hàm xóa người dùng (chỉ admin mới có quyền sử dụng)
 export async function deleteUser(userId: number, token: string): Promise<void> {
   try {
-    const response = await fetch(
-      `${process.env.STRAPI_API_URL || 'http://localhost:1337/api'}/users/${userId}`, 
-      {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+    await axios.delete(`${STRAPI_BASE_URL}/users/${userId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
       }
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || `Failed to delete user: ${response.status}`);
-    }
+    });
   } catch (error) {
     console.error('Error deleting user:', error);
     throw error;
@@ -296,24 +275,15 @@ export async function updateUserPassword(
   token: string
 ): Promise<void> {
   try {
-    const response = await fetch(
-      `${process.env.STRAPI_API_URL || 'http://localhost:1337/api'}/users/${userId}`, 
+    await axios.put(
+      `${STRAPI_BASE_URL}/users/${userId}`,
+      { password: newPassword },
       {
-        method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          password: newPassword,
-        }),
+          Authorization: `Bearer ${token}`,
+        }
       }
     );
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || `Failed to update password: ${response.status}`);
-    }
   } catch (error) {
     console.error('Error updating password:', error);
     throw error;
@@ -326,6 +296,8 @@ const strapiAuthService = {
   getUserDetails,
   createUser,
   getAllUsers,
+  searchUsers,
+  getUsersByRole,
   getRoles,
   updateUser,
   deleteUser,
