@@ -8,6 +8,8 @@ import { PlusIcon, PencilIcon, TrashIcon, Cog6ToothIcon, ArrowUpIcon, ArrowDownI
 import { getCategories, createCategory, updateCategory, deleteCategory, updateCategoryOrder } from '@/actions/categoryActions';
 import { toast } from 'react-hot-toast';
 import debounce from 'lodash/debounce';
+import useAdminStore from '@/store/useAdminStore';
+import { canManageCategories } from '@/utils/roleUtils';
 
 // Interface for our working data model that combines Category with additional UI properties
 interface CategoryWithOrder extends DataItem {
@@ -20,13 +22,14 @@ interface CategoryWithOrder extends DataItem {
 const NewsCategoriesTemplate: React.FC = () => {
     // State for categories with order
     const [categories, setCategories] = useState<CategoryWithOrder[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(true); const { user } = useAdminStore();
+    const canManage = canManageCategories(user);
 
     // Modal states
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [currentCategory, setCurrentCategory] = useState<CategoryWithOrder | null>(null);
-    const [isOrderEditMode, setIsOrderEditMode] = useState(false);    // State for search
+    const [isOrderEditMode, setIsOrderEditMode] = useState(false);
     const [searchKeyword, setSearchKeyword] = useState<string>('');
 
     // Tạo hàm fetchCategories với useCallback để sử dụng với debounce
@@ -70,7 +73,9 @@ const NewsCategoriesTemplate: React.FC = () => {
         return () => {
             debouncedFetchCategories.cancel();
         };
-    }, [searchKeyword, debouncedFetchCategories]);// Open edit modal
+    }, [searchKeyword, debouncedFetchCategories]);
+
+    // Open edit modal
     const handleEditCategory = (category: CategoryWithOrder) => {
         setCurrentCategory(category);
         setIsEditModalOpen(true);
@@ -147,10 +152,11 @@ const NewsCategoriesTemplate: React.FC = () => {
                 toast.success(`Đã cập nhật danh mục thành công!`);
             }
         } catch (error) {
-            console.error('Error updating category:', error);
-            toast.error('Không thể cập nhật danh mục. Vui lòng thử lại sau.');
+            console.error('Error updating category:', error); toast.error('Không thể cập nhật danh mục. Vui lòng thử lại sau.');
         }
-    };    // Handle move category up
+    };
+
+    // Handle move category up
     const handleMoveUp = (index: number) => {
         if (index <= 0) return;
 
@@ -201,7 +207,9 @@ const NewsCategoriesTemplate: React.FC = () => {
             console.error('Error saving category order:', error);
             toast.error('Không thể lưu thứ tự danh mục. Vui lòng thử lại sau.');
         }
-    };    // Sorted categories by order
+    };
+
+    // Sorted categories by order
     const sortedCategories = useMemo(() => {
         return [...categories].sort((a, b) => a.order - b.order);
     }, [categories]);
@@ -278,7 +286,7 @@ const NewsCategoriesTemplate: React.FC = () => {
             ];
         } else {
             // Normal mode columns
-            return [
+            const columns = [
                 {
                     key: "name",
                     header: "Tên danh mục",
@@ -289,32 +297,41 @@ const NewsCategoriesTemplate: React.FC = () => {
                         );
                     }
                 },
-                {
+
+            ];
+            if (canManage) {
+                columns.push({
                     key: "actions",
                     header: "Thao tác",
                     renderCell: (item: DataItem) => {
                         const category = item as CategoryWithOrder;
-                        return (
-                            <div className="flex justify-end space-x-2">
-                                <button
-                                    className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
-                                    onClick={() => handleEditCategory(category)}
-                                    title="Chỉnh sửa"
-                                >
-                                    <PencilIcon className="h-5 w-5" />
-                                </button>
-                                <button
-                                    className="p-1 rounded-full text-red-600 hover:bg-red-50"
-                                    onClick={() => handleDeleteCategory(category.documentId)}
-                                    title="Xóa"
-                                >
-                                    <TrashIcon className="h-5 w-5" />
-                                </button>
-                            </div>
+                        return (<div className="flex justify-end space-x-2">
+                            <button
+                                className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
+                                onClick={() => handleEditCategory(category)}
+                                title="Chỉnh sửa"
+
+                            >
+                                <PencilIcon className="h-5 w-5" />
+                            </button>
+
+                            <button
+                                className="p-1 rounded-full text-red-600 hover:bg-red-50"
+                                onClick={() => handleDeleteCategory(category.documentId)}
+                                title="Xóa"
+                            >
+                                <TrashIcon className="h-5 w-5" />
+                            </button>
+
+                        </div>
                         );
                     }
-                }
-            ];
+                });
+
+                return columns;
+            }
+
+            return columns;
         }
     };
 
@@ -336,7 +353,7 @@ const NewsCategoriesTemplate: React.FC = () => {
                             variant: "outline",
                             onClick: () => setIsOrderEditMode(false),
                         }
-                    ] : [
+                    ] : canManage ? [
                         {
                             label: "Thêm danh mục",
                             icon: <PlusIcon className="h-5 w-5" />,
@@ -349,7 +366,8 @@ const NewsCategoriesTemplate: React.FC = () => {
                             variant: "outline",
                             onClick: () => setIsOrderEditMode(true),
                         }
-                    ]}
+                    ] : []
+                }
                 filterOptions={[
                     {
                         id: "search",

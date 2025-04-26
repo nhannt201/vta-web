@@ -11,6 +11,8 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/atoms/Popo
 import { MediaFile } from '@/types/media';
 import MediaActionsDialog from './MediaActionsDialog';
 import ConfirmationModal from '@/components/atoms/Modal/ConfirmationModal';
+import useAdminStore from '@/store/useAdminStore';
+import { canDeleteMedia } from '@/utils/roleUtils';
 
 interface MediaItemActionMenuProps {
     media: MediaFile;
@@ -28,6 +30,8 @@ const MediaItemActionMenu: React.FC<MediaItemActionMenuProps> = ({
     const [isPopoverOpen, setIsPopoverOpen] = useState(false);
     const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
     const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+    const { user } = useAdminStore();
+    const canDelete = canDeleteMedia(user);
 
     const handleRename = (newName: string) => {
         onRename(media.id, newName);
@@ -62,20 +66,21 @@ const MediaItemActionMenu: React.FC<MediaItemActionMenuProps> = ({
                                 onMove(media.id);
                                 setIsPopoverOpen(false);
                             }}
-                        >
-                            <FolderIcon className="mr-2 h-4 w-4 text-gray-500" />
+                        >                            <FolderIcon className="mr-2 h-4 w-4 text-gray-500" />
                             Di chuyển
                         </button>
-                        <button
-                            className="flex w-full items-center px-4 py-2 text-sm text-red-600 hover:bg-gray-100 cursor-pointer"
-                            onClick={() => {
-                                setIsDeleteConfirmOpen(true);
-                                setIsPopoverOpen(false);
-                            }}
-                        >
-                            <TrashIcon className="mr-2 h-4 w-4" />
-                            Xóa
-                        </button>
+                        {canDelete && (
+                            <button
+                                className="flex w-full items-center px-4 py-2 text-sm text-red-600 hover:bg-gray-100 cursor-pointer"
+                                onClick={() => {
+                                    setIsDeleteConfirmOpen(true);
+                                    setIsPopoverOpen(false);
+                                }}
+                            >
+                                <TrashIcon className="mr-2 h-4 w-4" />
+                                Xóa
+                            </button>
+                        )}
                     </div>
                 </PopoverContent>
             </Popover>

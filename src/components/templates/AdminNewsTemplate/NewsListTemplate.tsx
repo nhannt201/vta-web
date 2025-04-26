@@ -7,6 +7,8 @@ import { NewsItem } from '@/types/news';
 import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 import NewsListComponent from './NewsListComponent';
+import useAdminStore from '@/store/useAdminStore';
+import { canDeleteNews } from '@/utils/roleUtils';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import AdminFilterCard from '@/components/molecules/AdminFilterCard';
 import Input from '@/components/atoms/Input';
@@ -29,6 +31,8 @@ const NewsListTemplate: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const { user } = useAdminStore();
+    const canDelete = canDeleteNews(user);
 
     // Fetch news articles
     useEffect(() => {
@@ -168,21 +172,22 @@ const NewsListTemplate: React.FC = () => {
             key: "actions",
             header: "Thao tác",
             renderCell: (news: NewsItemWithIndex) => (
-                <div className="flex justify-end space-x-2">
-                    <button
-                        className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
-                        onClick={() => window.location.href = `/admin/news/edit/${news.documentId}`}
-                        title="Chỉnh sửa"
-                    >
-                        <PencilIcon className="h-5 w-5" />
-                    </button>
-                    <button
-                        className="p-1 rounded-full text-red-600 hover:bg-red-50"
-                        onClick={() => handleDeleteNews(news.documentId)}
-                        title="Xóa"
-                    >
-                        <TrashIcon className="h-5 w-5" />
-                    </button>
+                <div className="flex justify-end space-x-2">                    <button
+                    className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
+                    onClick={() => window.location.href = `/admin/news/edit/${news.documentId}`}
+                    title="Chỉnh sửa"
+                >
+                    <PencilIcon className="h-5 w-5" />
+                </button>
+                    {canDelete && (
+                        <button
+                            className="p-1 rounded-full text-red-600 hover:bg-red-50"
+                            onClick={() => handleDeleteNews(news.documentId)}
+                            title="Xóa"
+                        >
+                            <TrashIcon className="h-5 w-5" />
+                        </button>
+                    )}
                 </div>
             )
         }

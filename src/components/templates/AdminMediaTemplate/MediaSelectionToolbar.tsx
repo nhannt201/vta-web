@@ -2,6 +2,8 @@
 import React from 'react';
 import Button from '@/components/atoms/Button';
 import { Trash2, FolderOutput, CheckSquare, X } from 'lucide-react';
+import useAdminStore from '@/store/useAdminStore';
+import { canDeleteMedia } from '@/utils/roleUtils';
 
 interface MediaSelectionToolbarProps {
     selectedCount: number;
@@ -18,6 +20,8 @@ const MediaSelectionToolbar: React.FC<MediaSelectionToolbarProps> = ({
     onSelectAll,
     onClearSelection
 }) => {
+    const { user } = useAdminStore();
+    const canDelete = canDeleteMedia(user);
     return (
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg z-50 flex items-center justify-between">
             <div className="flex items-center">
@@ -49,19 +53,20 @@ const MediaSelectionToolbar: React.FC<MediaSelectionToolbarProps> = ({
                     className="mr-2"
                     onClick={onMove}
                     disabled={selectedCount === 0}
-                >
-                    <FolderOutput className="h-4 w-4 mr-1" />
+                >                    <FolderOutput className="h-4 w-4 mr-1" />
                     Di chuyển
                 </Button>
-                <Button
-                    variant="danger"
-                    size="small"
-                    onClick={onDelete}
-                    disabled={selectedCount === 0}
-                >
-                    <Trash2 className="h-4 w-4 mr-1" />
-                    Xóa
-                </Button>
+                {canDelete && (
+                    <Button
+                        variant="danger"
+                        size="small"
+                        onClick={onDelete}
+                        disabled={selectedCount === 0}
+                    >
+                        <Trash2 className="h-4 w-4 mr-1" />
+                        Xóa
+                    </Button>
+                )}
             </div>
         </div>
     );

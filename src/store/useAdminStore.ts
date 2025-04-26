@@ -91,8 +91,8 @@ const useAdminStore = create<AdminState>()(
               if (userResponse.ok && userData.success) {
                 // Cập nhật thông tin người dùng với dữ liệu mới nhất
                 const serverUser = userData.user;
-                // Ensure role is either 'admin' or 'editor'
-                const serverRole: 'admin' | 'editor' = serverUser.role?.type === 'admin' ? 'admin' : 'editor';
+                // Ensure role is either 'admin', 'editor', or 'collaborator'
+                const serverRole: 'admin' | 'editor' | 'collaborator' = serverUser.role?.name.toLowerCase();
                 
                 // Tạo đối tượng user với thông tin đầy đủ và mới nhất
                 const updatedUser = {
@@ -122,16 +122,9 @@ const useAdminStore = create<AdminState>()(
               console.error('Error fetching updated user data:', userError);
               // Make sure the data.user has the correct type
               if (data.user && typeof data.user.role === 'string') {
-                // Ensure role is either 'admin' or 'editor'
-                const role: 'admin' | 'editor' = data.user.role === 'admin' ? 'admin' : 'editor';
-                const safeUser = {
-                  ...data.user,
-                  role
-                };
-                
                 set({ 
                   isAuthenticated: true, 
-                  user: safeUser,
+                  user: data.user,
                   strapiJwt: data.jwt,
                   isLoading: false 
                 });
@@ -178,11 +171,10 @@ const useAdminStore = create<AdminState>()(
           
           if (serverUser && serverUser.role) {
             // Chuyển đổi vai trò từ Strapi sang định dạng của ứng dụng
-            const serverRole: 'admin' | 'editor' = serverUser.role.type === 'admin' ? 'admin' : 'editor';
+            const serverRole: 'admin' | 'editor' | 'collaborator' = serverUser.role.name.toLowerCase();
             
             // Nếu vai trò không khớp với vai trò hiện tại
             if (serverRole !== currentUser.role) {
-              console.log('User role changed from', currentUser.role, 'to', serverRole);
               
               // Cập nhật user trong store với vai trò mới
               set({

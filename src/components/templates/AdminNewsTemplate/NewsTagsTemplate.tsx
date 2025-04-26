@@ -7,6 +7,8 @@ import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { getTags, createTag, updateTag, deleteTag } from '@/actions/tagActions';
 import { toast } from 'react-hot-toast';
 import debounce from 'lodash/debounce';
+import useAdminStore from '@/store/useAdminStore';
+import { canManageTags } from '@/utils/roleUtils';
 
 // Interface for our working data model
 interface TagItem extends DataItem {
@@ -19,8 +21,9 @@ const NewsTagsTemplate: React.FC = () => {
     // State for tags
     const [tags, setTags] = useState<TagItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [sortOption, setSortOption] = useState('name-asc');
+    const [searchTerm, setSearchTerm] = useState(''); const [sortOption, setSortOption] = useState('name-asc');
+    const { user } = useAdminStore();
+    const canManage = canManageTags(user);
 
     // Modal states
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -175,19 +178,23 @@ const NewsTagsTemplate: React.FC = () => {
                 );
             }
         },
-        {
-            key: "count",
-            header: "Số bài viết",
-            renderCell: (item: DataItem) => {
-                const tag = item as TagItem;
-                return (
-                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                        {tag.count}
-                    </span>
-                );
-            }
-        },
-        {
+        // {
+        //     key: "count",
+        //     header: "Số bài viết",
+        //     renderCell: (item: DataItem) => {
+        //         const tag = item as TagItem;
+        //         return (
+        //             <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+        //                 {tag.count}
+        //             </span>
+        //         );
+        //     }
+        // },
+
+    ];
+
+    if (canManage) {
+        columns.push({
             key: "actions",
             header: "Thao tác",
             renderCell: (item: DataItem) => {
@@ -201,6 +208,7 @@ const NewsTagsTemplate: React.FC = () => {
                         >
                             <PencilIcon className="h-5 w-5" />
                         </button>
+
                         <button
                             className="p-1 rounded-full text-red-600 hover:bg-red-50"
                             onClick={() => handleDeleteTag(tag.documentId)}
@@ -208,16 +216,16 @@ const NewsTagsTemplate: React.FC = () => {
                         >
                             <TrashIcon className="h-5 w-5" />
                         </button>
+
                     </div>
                 );
             }
-        }
-    ];
+        });
+    }
 
     return (
         <>
-            <AdminListTemplate
-                title="Quản lý thẻ tin tức"
+            <AdminListTemplate title="Quản lý thẻ tin tức"
                 headerActions={[
                     {
                         label: "Thêm thẻ mới",

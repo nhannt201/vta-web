@@ -14,6 +14,8 @@ import Input from '@/components/atoms/Input';
 import Button from '@/components/atoms/Button';
 import { FolderIcon } from '@heroicons/react/24/outline';
 import { MediaVirtualFolder } from '@/types/folder';
+import useAdminStore from '@/store/useAdminStore';
+import { canManageFolders } from '@/utils/roleUtils';
 
 interface FolderActionMenuProps {
     folder: MediaVirtualFolder;
@@ -40,6 +42,8 @@ const FolderActionMenu: React.FC<FolderActionMenuProps> = ({
     const [newSubfolderName, setNewSubfolderName] = useState('');
     const [targetFolderId, setTargetFolderId] = useState<string | null>(folder.parent?.documentId || null);
     const [error, setError] = useState<string | null>(null);
+    const { user } = useAdminStore();
+    const canManage = canManageFolders(user);
 
     const handleRename = () => {
         if (!newName.trim()) {
@@ -135,8 +139,7 @@ const FolderActionMenu: React.FC<FolderActionMenuProps> = ({
                         >
                             <PlusIcon className="mr-2 h-4 w-4" />
                             Tạo thư mục con
-                        </button>
-                        <button
+                        </button>                        <button
                             className="flex w-full items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                             onClick={() => {
                                 setNewName(folder.name);
@@ -147,27 +150,31 @@ const FolderActionMenu: React.FC<FolderActionMenuProps> = ({
                             <PencilIcon className="mr-2 h-4 w-4" />
                             Đổi tên
                         </button>
-                        <button
-                            className="flex w-full items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                            onClick={() => {
-                                setTargetFolderId(folder.parent?.documentId || null);
-                                setIsMoveModalOpen(true);
-                                setIsPopoverOpen(false);
-                            }}
-                        >
-                            <ArrowsRightLeftIcon className="mr-2 h-4 w-4" />
-                            Di chuyển
-                        </button>
-                        <button
-                            className="flex w-full items-center px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
-                            onClick={() => {
-                                handleDelete();
-                                setIsPopoverOpen(false);
-                            }}
-                        >
-                            <TrashIcon className="mr-2 h-4 w-4" />
-                            Xóa
-                        </button>
+                        {canManage && (
+                            <button
+                                className="flex w-full items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                onClick={() => {
+                                    setTargetFolderId(folder.parent?.documentId || null);
+                                    setIsMoveModalOpen(true);
+                                    setIsPopoverOpen(false);
+                                }}
+                            >
+                                <ArrowsRightLeftIcon className="mr-2 h-4 w-4" />
+                                Di chuyển
+                            </button>
+                        )}
+                        {canManage && (
+                            <button
+                                className="flex w-full items-center px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                                onClick={() => {
+                                    handleDelete();
+                                    setIsPopoverOpen(false);
+                                }}
+                            >
+                                <TrashIcon className="mr-2 h-4 w-4" />
+                                Xóa
+                            </button>
+                        )}
                     </div>
                 </PopoverContent>
             </Popover>
