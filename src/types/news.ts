@@ -102,23 +102,6 @@ export interface TagResponse {
   meta: ResponseMeta;
 }
 
-export interface NewsViewCount {
-  id: number;
-  documentId: string;
-  article: {
-    id: number;
-    documentId: string;
-  };
-  count: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface NewsViewCountResponse {
-  data: NewsViewCount[];
-  meta: ResponseMeta;
-}
-
 // Request types
 export interface NewsCreateRequest {
   title: string;

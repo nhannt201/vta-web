@@ -1,17 +1,25 @@
 'use client';
 import React, { useState } from 'react';
 import useAdminStore from '@/store/useAdminStore';
+import { useShallow } from 'zustand/react/shallow';
 import Image from 'next/image';
 import { AdminLoginFormData } from '@/types/admin';
+import Input from '@/components/atoms/Input';
+import toast from 'react-hot-toast';
 
 const LoginTemplate: React.FC = () => {
     const [formData, setFormData] = useState<AdminLoginFormData>({
         username: '',
         password: '',
         remember: false,
-    });
-    const [error, setError] = useState<string | null>(null);
-    const login = useAdminStore((state) => state.login);
+    }); const [error, setError] = useState<string | null>(null);
+    // Sử dụng shallow để chỉ render lại khi các giá trị được chọn thay đổi
+    const { login, isLoading } = useAdminStore(
+        useShallow((state) => ({
+            login: state.login,
+            isLoading: state.isLoading
+        }))
+    );
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value, type, checked } = e.target;
@@ -19,15 +27,34 @@ const LoginTemplate: React.FC = () => {
             ...prev,
             [name]: type === 'checkbox' ? checked : value,
         }));
-    };
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        setError(null);
+        // Xóa thông báo lỗi khi người dùng thay đổi đầu vào
+        if (error) {
+            setError(null);
+        }
+    }; const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();        // Nếu đang loading thì không xử lý
+        if (isLoading) return;
 
-        const success = login(formData.username, formData.password);
-        if (!success) {
-            setError('Tên đăng nhập hoặc mật khẩu không đúng');
+        // Xóa lỗi cũ
+        setError(null); try {
+            // Gọi hàm login và chờ kết quả
+            const success = await login(formData.username, formData.password);
+
+            if (!success) {
+                setError('Tên đăng nhập hoặc mật khẩu không đúng');
+                toast.error('Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin đăng nhập.');
+            } else {
+                toast.success('Đăng nhập thành công!');
+            }
+        } catch (err) {
+            if (err instanceof Error) {
+                setError(err.message);
+                toast.error(`Lỗi: ${err.message}`);
+            } else {
+                setError('Đã xảy ra lỗi khi đăng nhập');
+                toast.error('Đã xảy ra lỗi khi đăng nhập. Vui lòng thử lại sau.');
+            }
         }
     };
 
@@ -50,48 +77,39 @@ const LoginTemplate: React.FC = () => {
                     <p className="mt-2 text-sm text-gray-600">
                         Sử dụng tài khoản admin của bạn
                     </p>
-                </div>
-
-                <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+                </div>                <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
                     {error && (
-                        <div className="p-3 bg-red-50 text-red-500 rounded-md text-sm">
-                            {error}
+                        <div className="p-4 bg-red-50 border-l-4 border-red-400 rounded-md">
+                            <div className="flex">
+                                <div className="ml-3">
+                                    <p className="text-sm text-red-700">{error}</p>
+                                </div>
+                            </div>
                         </div>
-                    )}
+                    )}                    <div className="space-y-4">
+                        <Input
+                            id="username"
+                            name="username"
+                            type="text"
+                            placeholder="Tên đăng nhập"
+                            value={formData.username}
+                            onChange={handleChange}
+                            required
+                            label="Tên đăng nhập"
+                            autoComplete="username"
+                        />
 
-                    <div className="rounded-md -space-y-px">
-                        <div>
-                            <label htmlFor="username" className="sr-only">
-                                Tên đăng nhập
-                            </label>
-                            <input
-                                id="username"
-                                name="username"
-                                type="text"
-                                autoComplete="username"
-                                required
-                                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                                placeholder="Tên đăng nhập"
-                                value={formData.username}
-                                onChange={handleChange}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="password" className="sr-only">
-                                Mật khẩu
-                            </label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                autoComplete="current-password"
-                                required
-                                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                                placeholder="Mật khẩu"
-                                value={formData.password}
-                                onChange={handleChange}
-                            />
-                        </div>
+                        <Input
+                            id="password"
+                            name="password"
+                            type="password"
+                            placeholder="Mật khẩu"
+                            value={formData.password}
+                            onChange={handleChange}
+                            required
+                            label="Mật khẩu"
+                            autoComplete="current-password"
+                        />
                     </div>
 
                     <div className="flex items-center justify-between">
@@ -113,9 +131,10 @@ const LoginTemplate: React.FC = () => {
                     <div>
                         <button
                             type="submit"
-                            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            disabled={isLoading}
+                            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                            Đăng nhập
+                            {isLoading ? 'Đang xử lý...' : 'Đăng nhập'}
                         </button>
                     </div>
 

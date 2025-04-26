@@ -23,7 +23,7 @@ import {
     Ticket,
     Compass,
     Building,
-    Tag
+    Tag,
 } from 'lucide-react';
 
 // Create a custom hook for sidebar state
@@ -182,18 +182,31 @@ const menuItems: AdminMenuItem[] = [
         icon: 'photo',
         path: '/admin/media',
     },
-    // {
-    //     id: 'users',
-    //     title: 'Người dùng',
-    //     icon: 'users',
-    //     path: '/admin/users',
-    // },
-    // {
-    //     id: 'settings',
-    //     title: 'Cài đặt',
-    //     icon: 'cog',
-    //     path: '/admin/settings',
-    // },
+    {
+        id: 'users',
+        title: 'Người dùng',
+        icon: 'users',
+        path: '/admin/users',
+        children: [
+            {
+                id: 'users-list',
+                title: 'Tất cả người dùng',
+                path: '/admin/users'
+            },
+            {
+                id: 'users-create',
+                title: 'Thêm người dùng mới',
+                path: '/admin/users/create',
+            },
+
+        ],
+    },
+    {
+        id: 'profile',
+        title: 'Hồ sơ',
+        icon: 'users',
+        path: '/admin/profile',
+    },
 ];
 
 // Helper function to get the correct Lucide icon component
@@ -239,6 +252,47 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
     const { sidebarOpen, toggleSidebar, initialized } = useSidebarState();
     const [userDropdownOpen, setUserDropdownOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
+    useEffect(() => {
+        // Danh sách trang chỉ dành cho admin
+        const adminOnlyPages = ['/admin/users', '/admin/users/create'];
+        const isAdminOnlyPage = adminOnlyPages.some(page => pathname.startsWith(page));
+
+        // Nếu trang chỉ dành cho admin và user không phải admin
+        if (isAdminOnlyPage && user?.role !== 'admin') {
+            router.push('/admin');
+            return;
+        }
+
+        // Hàm kiểm tra vai trò của người dùng hiện tại
+        async function checkUserRoleFromServer() {
+            try {
+                const isValidRole = await useAdminStore.getState().verifyUserRole();
+
+                if (!isValidRole) {
+                    // Nếu vai trò không hợp lệ hoặc đã thay đổi
+                    if (isAdminOnlyPage) {
+                        // Nếu đang ở trang admin thì chuyển về dashboard
+                        router.push('/admin');
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking user role:', error);
+            }
+        }
+
+        // Kiểm tra vai trò ngay khi component mount hoặc route thay đổi
+        checkUserRoleFromServer();
+
+        // Thiết lập kiểm tra định kỳ mỗi 20 giây
+        const roleCheckInterval = setInterval(() => {
+            checkUserRoleFromServer();
+        }, 20000); // 20 giây
+
+        // Xóa interval khi component unmount
+        return () => {
+            clearInterval(roleCheckInterval);
+        };
+    }, [user, pathname, router, logout]);
 
     // Listen for scroll to add shadow to header when scrolled
     useEffect(() => {
@@ -287,11 +341,14 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
     const handleLogout = () => {
         logout();
         router.push('/admin');
-    };
-
-    // Render menu items recursively to handle nested menus
+    };    // Render menu items recursively to handle nested menus
     const renderMenuItems = (items: AdminMenuItem[], level = 0) => {
         return items.map((item) => {
+            // Skip users menu for non-admin users
+            if (item.id === 'users' && user?.role !== 'admin') {
+                return null;
+            }
+
             const isActive = isMenuActive(item);
             const hasChildren = item.children && item.children.length > 0;
             const showSubmenu = hasChildren && sidebarOpen && shouldShowSubmenu(item);

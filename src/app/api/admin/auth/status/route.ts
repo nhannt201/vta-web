@@ -3,10 +3,10 @@ import { cookies } from 'next/headers';
 import { verifyAuthToken } from '@/services/api/authService';
 
 export async function GET() {
-  try {
-    // Get token from cookies
+  try {    // Get token from cookies
     const cookieStore = await cookies();
     const token = cookieStore.get('admin-auth-token')?.value;
+    const strapiJwt = cookieStore.get('strapi-jwt')?.value;
     
     // If no token, user is not authenticated
     if (!token) {
@@ -27,12 +27,12 @@ export async function GET() {
         message: 'Invalid or expired token'
       });
     }
-    
-    // User is authenticated
+      // User is authenticated
     return NextResponse.json({
       isAuthenticated: true,
       message: 'User is authenticated',
-      user
+      user,
+      jwt: strapiJwt
     });
   } catch (error) {
     console.error('Auth status error:', error);
