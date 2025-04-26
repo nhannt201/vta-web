@@ -294,6 +294,7 @@ export async function getNewsByTag(tagId: string, page = 1, pageSize = 10): Prom
  */
 export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResponse> {
   try {
+    // Get the article by slug
     const response = await newsCollection.find({
       filters: {
         slug: { $eq: slug }
@@ -301,13 +302,72 @@ export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResp
       populate: ['category', 'tags', 'image']
     }) as NewsResponse;
     
-    if (response && response.data && response.data.length > 0) {
-      return {
-        data: response.data[0]
-      } as SingleNewsResponse;
+    if (!response?.data || response.data.length === 0) {
+      throw new Error(`News article with slug ${slug} not found`);
+    }
+
+    const article = response.data[0];
+    const result: SingleNewsResponse = {
+      data: article
+    };
+
+    // If article has a category, fetch related articles from the same category
+    if (article.category) {
+      // Get related articles from the same category but with different documentId
+      const relatedResponse = await newsCollection.find({
+        filters: {
+          category: {
+            documentId: { $eq: article.category.documentId }
+          },
+          documentId: { $ne: article.documentId } // Exclude current article
+        },
+        sort: ['publishedAt:desc'],
+        populate: ['category', 'tags', 'image'],
+        pagination: { limit: 4 } // Limit to 4 related articles
+      }) as NewsResponse;
+
+      // Add related articles to the result
+      if (relatedResponse?.data && relatedResponse.data.length > 0) {
+        result.related = relatedResponse.data;
+        
+        // Get the index of current article if we need to determine prev/next
+        // We need to get all articles in the category to determine proper order
+        const allCategoryArticles = await newsCollection.find({
+          filters: {
+            category: {
+              documentId: { $eq: article.category.documentId }
+            }
+          },
+          sort: ['publishedAt:desc'],
+          fields: ['id', 'documentId', 'title', 'slug', 'publishedAt'],
+          pagination: { limit: 100 } // Get a large enough set to find adjacent articles
+        }) as NewsResponse;
+        
+        if (allCategoryArticles?.data && allCategoryArticles.data.length > 0) {
+          const currentIndex = allCategoryArticles.data.findIndex(
+            a => a.documentId === article.documentId
+          );
+          
+          if (currentIndex > 0) {
+            // Get the previous article (newer)
+            const prevArticleBasic = allCategoryArticles.data[currentIndex - 1];
+            // Fetch full details for prevArticle
+            const prevFullArticle = await getNewsArticleById(prevArticleBasic.documentId);
+            result.prevArticle = prevFullArticle.data;
+          }
+          
+          if (currentIndex < allCategoryArticles.data.length - 1) {
+            // Get the next article (older)
+            const nextArticleBasic = allCategoryArticles.data[currentIndex + 1];
+            // Fetch full details for nextArticle
+            const nextFullArticle = await getNewsArticleById(nextArticleBasic.documentId);
+            result.nextArticle = nextFullArticle.data;
+          }
+        }
+      }
     }
     
-    throw new Error(`News article with slug ${slug} not found`);
+    return result;
   } catch (error) {
     console.error(`Error getting news article with slug ${slug}:`, error);
     throw error;

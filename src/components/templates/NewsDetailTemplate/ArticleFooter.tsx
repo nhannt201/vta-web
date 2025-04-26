@@ -2,22 +2,22 @@
 import React from 'react';
 import Link from 'next/link';
 import { TagIcon, ShareIcon } from '@heroicons/react/24/outline';
-// import ArticleNavigation from '@/components/organisms/ArticleNavigation';
 import { NewsItem } from '@/types/news';
 import ShareButtons from './ShareButtons';
 import AuthorInfo from './AuthorInfo';
+import ArticleNavigation from './ArticleNavigation';
 
 interface ArticleFooterProps {
   article: NewsItem;
-  // prevArticle: NewsItem | null;
-  // nextArticle: NewsItem | null;
+  prevArticle?: NewsItem | null;
+  nextArticle?: NewsItem | null;
   showAuthor?: boolean;
 }
 
 const ArticleFooter: React.FC<ArticleFooterProps> = ({
   article,
-  // prevArticle,
-  // nextArticle,
+  prevArticle,
+  nextArticle,
   showAuthor = true,
 }) => {
   return (
@@ -36,7 +36,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
             {article.tags.map(tag => (
               <Link
                 key={tag.id}
-                href={`/tim-kiem?q=${encodeURIComponent(tag.slug)}`}
+                href={`/tim-kiem?q=${encodeURIComponent(tag.name)}`}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm transition-colors"
                 rel='noopener noreferrer'
               >
@@ -57,24 +57,14 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
       </div>
 
       {/* Article Navigation Component */}
-      {/* {(prevArticle || nextArticle) && (
+      {(prevArticle || nextArticle) && (
         <div className="mt-8">
           <ArticleNavigation
-            prevArticle={prevArticle ? {
-              id: prevArticle.id.toString(),
-              title: prevArticle.title,
-              slug: prevArticle.slug,
-              image: prevArticle.image?.url || '/images/placeholder-news.jpg'
-            } : null}
-            nextArticle={nextArticle ? {
-              id: nextArticle.id.toString(),
-              title: nextArticle.title,
-              slug: nextArticle.slug,
-              image: nextArticle.image?.url || '/images/placeholder-news.jpg'
-            } : null}
+            prevArticle={prevArticle || null}
+            nextArticle={nextArticle || null}
           />
         </div>
-      )} */}
+      )}
     </>
   );
 };

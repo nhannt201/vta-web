@@ -18,6 +18,9 @@ export interface NewsResponse {
 
 export interface SingleNewsResponse {
   data: NewsItem;
+  related?: NewsItem[];
+  prevArticle?: NewsItem | null;
+  nextArticle?: NewsItem | null;
 }
 
 export interface NewsItem {

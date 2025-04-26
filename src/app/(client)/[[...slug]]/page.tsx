@@ -1,11 +1,12 @@
 import { Metadata } from 'next';
-import ContentTemplate from '@/components/templates/ContentTemplate';
 import HomePageTemplate from '@/components/templates/HomeTemplate';
 import { notFound } from 'next/navigation';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { Suspense } from 'react';
 import AppLoading from '../loading';
 import { getNewsArticleBySlug, getNewsHomepageData } from '@/actions/newsActions';
+import NewsDetailTemplate from '@/components/templates/NewsDetailTemplate';
+import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
 
 type Props = {
     params: Promise<{
@@ -138,15 +139,23 @@ export default async function Page({ params }: Props) {
     // Convert slug array to string path
     const slugPath = slug.join('/');
 
-    try {
-        // Try to get the news article by slug
+    try {        // Try to get the news article by slug
         const response = await getNewsArticleBySlug(slugPath);
         const newsItem = response.data;
+        const relatedArticles = response.related || [];
+        const prevArticle = response.prevArticle || null;
+        const nextArticle = response.nextArticle || null;
 
         return (
             <Suspense fallback={<AppLoading />}>
-                <LayoutWrapper>
-                    <ContentTemplate newsItem={newsItem} />
+                <LayoutWrapper>                    <NewsDetailTemplate
+                    article={newsItem}
+                    relatedArticles={relatedArticles}
+                    prevArticle={prevArticle}
+                    nextArticle={nextArticle}
+                >
+                    <TipTapView content={newsItem.content} />
+                </NewsDetailTemplate>
                 </LayoutWrapper>
             </Suspense>
         );
