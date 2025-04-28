@@ -295,31 +295,28 @@ const NewsListTemplate: React.FC = () => {
                 return (
                     <div className="flex justify-end space-x-2">
                         <Button
-                            variant="outline"
-                            size="sm"
+                            variant="action"
                             onClick={() => handleOpenPreview(news.documentId)}
+                            title="Xem trước"
                         >
-                            <Eye className="h-4 w-4 mr-1" />
-                            Xem
+                            <Eye className="h-5 w-5" />
                         </Button>
                         {canEditThisArticle && (
                             <Button
-                                variant="outline"
-                                size="sm"
+                                variant="action"
                                 onClick={() => window.location.href = `/admin/news/edit/${news.documentId}`}
+                                title="Chỉnh sửa"
                             >
-                                <PencilIcon className="h-4 w-4 mr-1" />
-                                Sửa
+                                <PencilIcon className="h-5 w-5" />
                             </Button>
                         )}
                         {canDelete && !isUserCollaborator && (
                             <Button
-                                variant="danger"
-                                size="sm"
+                                variant="action-danger"
                                 onClick={() => openDeleteConfirmation(news.documentId)}
+                                title="Xóa"
                             >
-                                <TrashIcon className="h-4 w-4 mr-1" />
-                                Xóa
+                                <TrashIcon className="h-5 w-5" />
                             </Button>
                         )}
                     </div>

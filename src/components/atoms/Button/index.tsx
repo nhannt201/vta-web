@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 
 interface ButtonProps {
   children: React.ReactNode;
-  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'text';
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'text' | 'action' | 'action-danger';
   size?: 'small' | 'sm' | 'md' | 'lg';
   onClick?: (e?: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;
   className?: string;
@@ -13,6 +13,7 @@ interface ButtonProps {
   loading?: boolean;
   isLoading?: boolean; // For backward compatibility
   loadingText?: string;
+  title?: string; // Add title prop for tooltip text
 }
 
 const Button = ({
@@ -27,6 +28,7 @@ const Button = ({
   loading = false,
   isLoading = false,
   loadingText,
+  title,
 }: ButtonProps) => {
   // Use either loading prop or isLoading prop (prioritize loading)
   const isLoadingState = loading || isLoading;
@@ -47,6 +49,11 @@ const Button = ({
       'bg-red-600 text-white hover:bg-red-700 border border-transparent disabled:opacity-60 disabled:bg-red-400 disabled:hover:bg-red-400 disabled:filter disabled:grayscale',
     text:
       'bg-transparent text-blue-600 hover:text-blue-800 border border-transparent disabled:opacity-60 disabled:text-blue-300 disabled:hover:text-blue-300 disabled:filter disabled:grayscale',
+    // New table action button variants
+    action:
+      'bg-transparent text-blue-600 hover:bg-blue-50 border border-transparent p-1 disabled:opacity-60 disabled:text-blue-300 disabled:hover:bg-transparent',
+    'action-danger':
+      'bg-transparent text-red-600 hover:bg-red-50 border border-transparent p-1 disabled:opacity-60 disabled:text-red-300 disabled:hover:bg-transparent',
   };
 
   const sizeStyles = {
@@ -56,8 +63,9 @@ const Button = ({
     lg: 'text-base px-6 py-3',
   };
 
-  // We don't need a separate disabledStyles variable since we're adding disabled: modifiers to each variant style
-  const buttonStyle = `${baseStyle} ${variantStyles[variant]} ${sizeStyles[size === 'small' ? 'small' : size]} ${className}`;
+  // For action buttons, we override the size styles
+  const buttonStyle = `${baseStyle} ${variantStyles[variant]} ${variant.startsWith('action') ? '' : sizeStyles[size === 'small' ? 'small' : size]
+    } ${className}`;
 
   // Loading spinner component
   const LoadingSpinner = () => (
@@ -104,6 +112,7 @@ const Button = ({
       className={buttonStyle}
       disabled={isDisabled}
       aria-disabled={isDisabled}
+      title={title}
     >
       {content}
     </button>

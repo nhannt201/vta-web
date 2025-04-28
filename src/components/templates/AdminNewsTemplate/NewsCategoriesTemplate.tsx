@@ -264,18 +264,18 @@ const NewsCategoriesTemplate: React.FC = () => {
                         return (
                             <div className="flex justify-end space-x-2">
                                 <Button
-                                    variant="outline"
+                                    variant="action"
                                     onClick={() => handleMoveUp(categoryIndex)}
                                     disabled={categoryIndex === 0}
-                                    className={`p-1 rounded-full ${categoryIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                    title="Di chuyển lên"
                                 >
                                     <ArrowUpIcon className="h-5 w-5" />
                                 </Button>
                                 <Button
-                                    variant="outline"
+                                    variant="action"
                                     onClick={() => handleMoveDown(categoryIndex)}
                                     disabled={categoryIndex === sortedCategories.length - 1}
-                                    className={`p-1 rounded-full ${categoryIndex === sortedCategories.length - 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                    title="Di chuyển xuống"
                                 >
                                     <ArrowDownIcon className="h-5 w-5" />
                                 </Button>
@@ -305,25 +305,24 @@ const NewsCategoriesTemplate: React.FC = () => {
                     header: "Thao tác",
                     renderCell: (item: DataItem) => {
                         const category = item as CategoryWithOrder;
-                        return (<div className="flex justify-end space-x-2">
-                            <button
-                                className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
-                                onClick={() => handleEditCategory(category)}
-                                title="Chỉnh sửa"
+                        return (
+                            <div className="flex justify-end space-x-2">
+                                <Button
+                                    variant="action"
+                                    onClick={() => handleEditCategory(category)}
+                                    title="Chỉnh sửa"
+                                >
+                                    <PencilIcon className="h-5 w-5" />
+                                </Button>
 
-                            >
-                                <PencilIcon className="h-5 w-5" />
-                            </button>
-
-                            <button
-                                className="p-1 rounded-full text-red-600 hover:bg-red-50"
-                                onClick={() => handleDeleteCategory(category.documentId)}
-                                title="Xóa"
-                            >
-                                <TrashIcon className="h-5 w-5" />
-                            </button>
-
-                        </div>
+                                <Button
+                                    variant="action-danger"
+                                    onClick={() => handleDeleteCategory(category.documentId)}
+                                    title="Xóa"
+                                >
+                                    <TrashIcon className="h-5 w-5" />
+                                </Button>
+                            </div>
                         );
                     }
                 });

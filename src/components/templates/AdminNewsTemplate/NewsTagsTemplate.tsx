@@ -9,6 +9,7 @@ import { toast } from 'react-hot-toast';
 import debounce from 'lodash/debounce';
 import useAdminStore from '@/store/useAdminStore';
 import { canManageTags } from '@/utils/roleUtils';
+import Button from '@/components/atoms/Button';
 
 // Interface for our working data model
 interface TagItem extends DataItem {
@@ -201,22 +202,21 @@ const NewsTagsTemplate: React.FC = () => {
                 const tag = item as TagItem;
                 return (
                     <div className="flex justify-end space-x-2">
-                        <button
-                            className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
+                        <Button
+                            variant="action"
                             onClick={() => handleEditTag(tag)}
                             title="Chỉnh sửa"
                         >
                             <PencilIcon className="h-5 w-5" />
-                        </button>
+                        </Button>
 
-                        <button
-                            className="p-1 rounded-full text-red-600 hover:bg-red-50"
+                        <Button
+                            variant="action-danger"
                             onClick={() => handleDeleteTag(tag.documentId)}
                             title="Xóa"
                         >
                             <TrashIcon className="h-5 w-5" />
-                        </button>
-
+                        </Button>
                     </div>
                 );
             }
