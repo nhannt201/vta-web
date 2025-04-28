@@ -24,7 +24,6 @@ import {
     Compass,
     Building,
     Tag,
-    UserPen
 } from 'lucide-react';
 
 // Create a custom hook for sidebar state
@@ -205,7 +204,7 @@ const menuItems: AdminMenuItem[] = [
     {
         id: 'profile',
         title: 'Hồ sơ',
-        icon: 'profile',
+        icon: 'users',
         path: '/admin/profile',
     },
 ];
@@ -237,8 +236,6 @@ const getIconComponent = (iconName: string | undefined) => {
             return <Building size={18} />;
         case 'ticket':
             return <Ticket size={18} />;
-        case 'profile':
-            return <UserPen size={18} />
         default:
             return <FileText size={18} />;
     }

@@ -4,12 +4,17 @@ import Link from 'next/link';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { mainNavItems, NavItem } from '@/config/site';
 import { findContentBySlug } from '@/data/mockData';
+import useActiveMenuStore from '@/store/useActiveMenuStore';
+import { useShallow } from 'zustand/react/shallow';
 
 interface MobileNavigationProps {
     currentPath: string;
 }
 
 const MobileNavigation: React.FC<MobileNavigationProps> = ({ currentPath }) => {
+    // Get active menu type from store
+    const activeMenuType = useActiveMenuStore(useShallow(state => state.activeMenuType));
+
     return (
         <nav className="pt-1 pb-3">
             <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto divide-y divide-gray-700">
@@ -18,6 +23,7 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({ currentPath }) => {
                         key={item.title}
                         item={item}
                         currentPath={currentPath}
+                        activeMenuType={activeMenuType}
                         isFirst={index === 0}
                         isLast={index === filteredItems.length - 1}
                     />
@@ -31,40 +37,38 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({ currentPath }) => {
 const MobileMenuItem = ({
     item,
     currentPath,
+    activeMenuType,
     isFirst = false,
     isLast = false,
 }: {
     item: NavItem;
     currentPath: string;
+    activeMenuType: string | null;
     isFirst?: boolean;
     isLast?: boolean;
 }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     // Check if the current menu item is active
-    const isActive = isMenuItemActive(item.href, item.type, currentPath);
+    const isActive = isMenuItemActive(item.href, item.type, currentPath, activeMenuType);
 
     // Check if any of the submenu items are active
     const hasActiveSubmenu = item.submenu?.some(submenu =>
-        submenu.items.some(subItem => isMenuItemActive(subItem.href, subItem.type, currentPath))
-    );
-
-    // If a submenu item is active, automatically open the submenu
+        submenu.items.some(subItem => isMenuItemActive(subItem.href, subItem.type, currentPath, activeMenuType))
+    );    // If a submenu item is active or the menu item itself is active, automatically open the submenu
     React.useEffect(() => {
-        if (hasActiveSubmenu) {
+        if (hasActiveSubmenu || isActive) {
             setIsOpen(true);
         }
-    }, [hasActiveSubmenu]);
-
-    return (
+    }, [hasActiveSubmenu, isActive]); return (
         <li
             className={`${isFirst ? 'pt-0' : ''} ${isLast ? 'pb-0' : ''}`}
         >
-            <div className={`flex items-center justify-between px-4 py-3 h-auto ${isActive ? 'bg-blue-600' : ''}`}>
+            <div className={`flex items-center justify-between px-4 py-3 h-auto ${isActive || hasActiveSubmenu ? 'bg-blue-600' : ''}`}>
                 <Link
                     prefetch
                     href={item.href}
-                    className={`flex-grow font-medium text-sm sm:text-base py-1 ${isActive
+                    className={`flex-grow font-medium text-sm sm:text-base py-1 ${isActive || hasActiveSubmenu
                         ? 'text-white'
                         : 'text-gray-300 hover:text-white'
                         }`}
@@ -92,11 +96,10 @@ const MobileMenuItem = ({
                                 href={submenu.href}
                                 className="block text-sm font-bold text-gray-300 uppercase tracking-wider mb-2 hover:text-blue-400 transition-colors"
                             >
-                                {submenu.title}
-                            </Link>
+                                {submenu.title}                            </Link>
                             <ul className="space-y-2 pl-3 border-l border-gray-700">
                                 {submenu.items.map(subItem => {
-                                    const isSubItemActive = isMenuItemActive(subItem.href, subItem.type, currentPath);
+                                    const isSubItemActive = isMenuItemActive(subItem.href, subItem.type, currentPath, activeMenuType);
                                     return (
                                         <li key={subItem.title}>
                                             <Link
@@ -114,6 +117,7 @@ const MobileMenuItem = ({
                             </ul>
                         </div>
                     ))}
+
                 </div>
             )}
         </li>
@@ -121,13 +125,18 @@ const MobileMenuItem = ({
 };
 
 // Updated helper function to determine if a path is active
-const isMenuItemActive = (itemPath: string, itemType: string, currentPath: string) => {
+const isMenuItemActive = (itemPath: string, itemType: string, currentPath: string, activeMenuType: string | null) => {
     // Exact match for homepage
     if (itemPath === '/' && currentPath === '/') return true;
 
     // For other pages, check if currentPath starts with the item path
     // but avoid matching partial segments
     if (itemPath !== '/' && (currentPath.startsWith(itemPath + '/') || currentPath === itemPath)) {
+        return true;
+    }
+
+    // Nếu không khớp với path, kiểm tra type từ zustand store
+    if (activeMenuType && activeMenuType === itemType) {
         return true;
     }
 

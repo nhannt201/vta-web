@@ -5,6 +5,8 @@ import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { motion, AnimatePresence } from 'framer-motion';
 import { mainNavItems, NavItem } from '@/config/site';
 import { findContentBySlug } from '@/data/mockData';
+import useActiveMenuStore from '@/store/useActiveMenuStore';
+import { useShallow } from 'zustand/react/shallow';
 
 
 type RefCallback<T> = (instance: T | null) => void;
@@ -99,7 +101,8 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({ currentPath }) =>
             left: left - rect.left,
             width: submenuWidth,
         };
-    };
+    };    // Get active menu type from store
+    const activeMenuType = useActiveMenuStore(useShallow(state => state.activeMenuType));
 
     // Check if a menu item is active
     const isMenuItemActive = (itemPath: string, itemType: string) => {
@@ -109,6 +112,11 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({ currentPath }) =>
         // For other pages, check if currentPath starts with the item path
         // but avoid matching partial segments (e.g. /khach-san shouldn't match /khach)
         if (itemPath !== '/' && (currentPath.startsWith(itemPath + '/') || currentPath === itemPath)) {
+            return true;
+        }
+
+        // Nếu không khớp với path, kiểm tra type từ zustand store
+        if (activeMenuType && activeMenuType === itemType) {
             return true;
         }
 
@@ -206,15 +214,18 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({ currentPath }) =>
                                                             </Link>
                                                         </li>
                                                     ))}
+
                                                 </ul>
                                             </div>
                                         ))}
+
                                     </div>
                                 </motion.div>
                             )}
                         </AnimatePresence>
                     </li>
                 ))}
+
             </ul>
         </nav>
     );

@@ -1,3 +1,4 @@
+'use server';
 import { Metadata } from 'next';
 import HomePageTemplate from '@/components/templates/HomeTemplate';
 import { notFound } from 'next/navigation';
@@ -148,14 +149,15 @@ export default async function Page({ params }: Props) {
 
         return (
             <Suspense fallback={<AppLoading />}>
-                <LayoutWrapper>                    <NewsDetailTemplate
-                    article={newsItem}
-                    relatedArticles={relatedArticles}
-                    prevArticle={prevArticle}
-                    nextArticle={nextArticle}
-                >
-                    <TipTapView content={newsItem.content} />
-                </NewsDetailTemplate>
+                <LayoutWrapper>
+                    <NewsDetailTemplate
+                        article={newsItem}
+                        relatedArticles={relatedArticles}
+                        prevArticle={prevArticle}
+                        nextArticle={nextArticle}
+                    >
+                        <TipTapView content={newsItem.content} />
+                    </NewsDetailTemplate>
                 </LayoutWrapper>
             </Suspense>
         );
