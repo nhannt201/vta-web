@@ -9,8 +9,15 @@ interface AuthorInfoProps {
 }
 
 const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
+  // If author information is set to be hidden or if there's no author data, don't render anything
+  if (article.hideAuthor || !article.createdByUser) {
+    return null;
+  }
+
   // Get creator information if available
-  const creatorName = `${article.createdByUser?.fullName} - Vietnam Tickets`;
+  const creatorName = article.createdByUser?.fullName
+    ? `${article.createdByUser.fullName} - Vietnam Tickets`
+    : "Vietnam Tickets";
   const creatorIntroduce = article.createdByUser?.introduce;
 
   // Default image for now

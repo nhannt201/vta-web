@@ -34,6 +34,8 @@ const NewsCreateTemplate: React.FC = () => {
         categoryId: '',
         tagIds: [] as string[],
         isHot: false,
+        hideAuthor: false,
+        hideImage: false,
         image: '',
         imageId: '',
         slug: '',
@@ -203,6 +205,8 @@ const NewsCreateTemplate: React.FC = () => {
                 tagIds: newsData.tagIds.length > 0 ? newsData.tagIds : undefined,
                 imageId: newsData.imageId ? newsData.imageId : undefined,
                 isHot: newsData.isHot,
+                hideAuthor: newsData.hideAuthor,
+                hideImage: newsData.hideImage,
                 slug: newsData.slug.trim() || undefined
                 // Remove createdByUserId as it will be automatically handled by the server action
             };

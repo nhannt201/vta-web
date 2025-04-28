@@ -36,15 +36,15 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
   // For gallery, use the article image if available
   const galleryImages = article.image
     ? [article.image.url]
-    : ['/images/placeholder-news.jpg'];
+    : [];
 
   return (
     <>
-      <div
-        className="relative h-[200px] xs:h-[250px] sm:h-[300px] md:h-[350px] w-full overflow-hidden cursor-pointer"
-        onClick={() => setShowGallery(true)}
-      >
-        {article.image ? (
+      {(!article.hideImage && article.image) ? (
+        <div
+          className="relative h-[200px] xs:h-[250px] sm:h-[300px] md:h-[350px] w-full overflow-hidden cursor-pointer"
+          onClick={() => setShowGallery(true)}
+        >
           <Image
             src={article.image.url}
             alt={article.image.alternativeText || article.title}
@@ -53,28 +53,47 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
             priority
             sizes="(max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 100vw, 66vw"
           />
-        ) : (
-          <Image
-            src="/images/placeholder-news.jpg"
-            alt={article.title}
-            fill
-            className="object-cover"
-            priority
-            sizes="(max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 100vw, 66vw"
-          />
-        )}
 
-        {/* Overlay with gradient and text */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent flex flex-col justify-end p-3 sm:p-4 md:p-5">
+          {/* Overlay with gradient and text */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent flex flex-col justify-end p-3 sm:p-4 md:p-5">
+            {article.category && (
+              <div className="bg-blue-600 text-white px-2 py-1 text-xs sm:text-sm font-medium rounded-md inline-block mb-2 md:mb-3 max-w-max">
+                {article.category.name}
+              </div>
+            )}
+            <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-3xl lg:text-4xl font-bold text-white mb-2 line-clamp-3 sm:line-clamp-2">
+              {article.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-white/90">
+              <span className="flex items-center gap-1">
+                <CalendarIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                {formattedDate}
+              </span>
+              <span>•</span>
+              <span className="flex items-center gap-1">
+                <ClockIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                {readTime}
+              </span>
+              <span>•</span>
+              <span className="flex items-center gap-1">
+                <ArrowPathIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                Cập nhật lúc {formattedUpdateTime}
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        // Display article header information without the image (for hideImage=true or no image)
+        <div className="py-4 px-3 sm:px-4 md:px-5 border-b border-gray-200">
           {article.category && (
             <div className="bg-blue-600 text-white px-2 py-1 text-xs sm:text-sm font-medium rounded-md inline-block mb-2 md:mb-3 max-w-max">
               {article.category.name}
             </div>
           )}
-          <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-3xl lg:text-4xl font-bold text-white mb-2 line-clamp-3 sm:line-clamp-2">
+          <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
             {article.title}
           </h1>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-white/90">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
             <span className="flex items-center gap-1">
               <CalendarIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               {formattedDate}
@@ -91,10 +110,11 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
             </span>
           </div>
         </div>
-      </div>
+      )}
 
+      {/* Article metadata section */}
       {/* Image Gallery Viewer */}
-      {showGallery && (
+      {!article.hideImage && article.image && showGallery && (
         <ImageGalleryViewer
           images={galleryImages}
           title={article.title}

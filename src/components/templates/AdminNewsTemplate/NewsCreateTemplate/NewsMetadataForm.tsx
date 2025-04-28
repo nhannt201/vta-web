@@ -21,6 +21,8 @@ interface NewsData {
     categoryId: string;
     tagIds: string[];
     isHot: boolean;
+    hideAuthor?: boolean;
+    hideImage?: boolean;
     image: string;
     imageId?: string;
     slug?: string;
@@ -392,6 +394,36 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
                         <label htmlFor="isHot" className="ml-2 flex items-center text-sm text-gray-700">
                             <FireIcon className="h-4 w-4 text-red-500 mr-1" />
                             Đánh dấu là tin nổi bật
+                        </label>
+                    </div>
+
+                    {/* Hide Author Toggle */}
+                    <div className="flex items-center">
+                        <input
+                            type="checkbox"
+                            id="hideAuthor"
+                            name="hideAuthor"
+                            checked={newsData.hideAuthor || false}
+                            onChange={onChange}
+                            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        />
+                        <label htmlFor="hideAuthor" className="ml-2 flex items-center text-sm text-gray-700">
+                            Ẩn thông tin tác giả bài viết
+                        </label>
+                    </div>
+
+                    {/* Hide Image Toggle */}
+                    <div className="flex items-center">
+                        <input
+                            type="checkbox"
+                            id="hideImage"
+                            name="hideImage"
+                            checked={newsData.hideImage || false}
+                            onChange={onChange}
+                            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        />
+                        <label htmlFor="hideImage" className="ml-2 flex items-center text-sm text-gray-700">
+                            Ẩn ảnh đại diện trên bài viết
                         </label>
                     </div>
 

@@ -32,6 +32,8 @@ export interface NewsItem {
   excerpt: string;
   content: string;
   isHot: boolean;
+  hideAuthor: boolean;
+  hideImage: boolean;
   location?: string;
   category: Category | null;
   tags: Tag[];
@@ -117,6 +119,8 @@ export interface NewsCreateRequest {
   tagIds?: string[];
   imageId?: string;
   isHot?: boolean;
+  hideAuthor?: boolean;
+  hideImage?: boolean;
   location?: string;
   slug?: string;
 }
@@ -129,6 +133,8 @@ export interface NewsUpdateRequest {
   tagIds?: string[];
   imageId?: string;
   isHot?: boolean;
+  hideAuthor?: boolean;
+  hideImage?: boolean;
   location?: string;
   slug?: string;
 }

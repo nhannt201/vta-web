@@ -23,7 +23,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
   return (
     <>
       {/* Author info */}
-      {showAuthor && <AuthorInfo article={article} />}
+      {showAuthor && !article.hideAuthor && <AuthorInfo article={article} />}
 
       {/* Tags */}
       {article.tags && article.tags.length > 0 && (

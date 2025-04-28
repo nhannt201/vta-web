@@ -59,6 +59,8 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
         categoryId: '',
         tagIds: [] as string[],
         isHot: false,
+        hideAuthor: false,
+        hideImage: false,
         image: '',
         imageId: '',
         slug: '',
@@ -87,6 +89,8 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                     categoryId: article.category?.documentId?.toString() || '',
                     tagIds: article.tags?.map(tag => tag.documentId.toString()) || [],
                     isHot: article.isHot || false,
+                    hideAuthor: article.hideAuthor || false,
+                    hideImage: article.hideImage || false,
                     image: article.image?.url || '',
                     imageId: article.image?.id?.toString() || '',
                     slug: article.slug || '',
@@ -203,6 +207,8 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                 tagIds: newsData.tagIds.length > 0 ? newsData.tagIds : undefined,
                 imageId: newsData.imageId ? newsData.imageId : undefined,
                 isHot: newsData.isHot,
+                hideAuthor: newsData.hideAuthor,
+                hideImage: newsData.hideImage,
                 slug: newsData.slug || undefined
             };
 

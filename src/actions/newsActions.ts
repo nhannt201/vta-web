@@ -386,6 +386,8 @@ export async function createNewsArticle(
       excerpt: data.excerpt,
       content: data.content,
       isHot: data.isHot || false,
+      hideAuthor: data.hideAuthor || false,
+      hideImage: data.hideImage || false,
       location: data.location || ''
     };
 
@@ -441,6 +443,8 @@ export async function updateNewsArticle(
     if (data.excerpt !== undefined) newsData.excerpt = data.excerpt;
     if (data.content !== undefined) newsData.content = data.content;
     if (data.isHot !== undefined) newsData.isHot = data.isHot;
+    if (data.hideAuthor !== undefined) newsData.hideAuthor = data.hideAuthor;
+    if (data.hideImage !== undefined) newsData.hideImage = data.hideImage;
     if (data.location !== undefined) newsData.location = data.location;
     if (data.slug !== undefined) newsData.slug = data.slug;
     
