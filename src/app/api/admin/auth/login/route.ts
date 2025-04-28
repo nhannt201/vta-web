@@ -55,9 +55,7 @@ export async function POST(request: Request) {
           maxAge: 60 * 60 * 24 * 7, // 7 days
         });
       }
-      
-      console.log('Login successful:', authResponse.user);
-      
+            
       return NextResponse.json({
         success: true,
         message: 'Login successful',

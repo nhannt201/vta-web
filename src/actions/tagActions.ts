@@ -13,11 +13,22 @@ const tagsCollection = strapiClient.collection('tags');
 /**
  * Get all tags with pagination and search
  */
-export async function getTags(search?: string | null, page = 1, pageSize = 10): Promise<TagResponse> {
+export async function getTags(
+  search?: string | null, 
+  page = 1, 
+  pageSize = 10, 
+  includeCounts = true
+): Promise<TagResponse> {
   try {
     const queryParams: API.BaseQueryParams = {
       sort: ['name:asc'],
-      ...createPagination(page, pageSize)
+      ...createPagination(page, pageSize),
+      populate: {
+        news_articles: {
+          count: includeCounts
+        }
+      },
+      status: 'all'
     };
     
     if (search) {
@@ -28,7 +39,9 @@ export async function getTags(search?: string | null, page = 1, pageSize = 10): 
     
     // Use as unknown as pattern for safe type conversion
     const response = await tagsCollection.find(queryParams);
-    return response as unknown as TagResponse;
+    const tagResponse = response as unknown as TagResponse;
+
+    return tagResponse;
   } catch (error) {
     console.error('Error getting tags:', error);
     throw error;

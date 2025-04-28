@@ -62,7 +62,6 @@ export async function loginToStrapi(identifier: string, password: string): Promi
         id: userDetail.id,
         documentId: userDetail.documentId,
         username: userDetail.username,
-        password: '', // Không lưu trữ mật khẩu
         role: userDetail.role.type,
         name: userDetail.username,
         email: userDetail.email,

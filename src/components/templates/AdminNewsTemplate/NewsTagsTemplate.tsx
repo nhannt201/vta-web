@@ -36,14 +36,14 @@ const NewsTagsTemplate: React.FC = () => {
         setIsLoading(true);
         try {
             const searchParam = searchTerm.trim() !== '' ? searchTerm : null;
-            const response = await getTags(searchParam, currentPage, pageSize);
+            const response = await getTags(searchParam, currentPage, pageSize, true); // Ensure includeCounts is true
             if (response && response.data) {
-                // Transform API response to our internal format
+                // Use counts directly from API response
                 const tagsData = response.data.map((tag) => ({
                     documentId: tag.documentId,
                     id: tag.documentId, // For compatibility
                     name: tag.name,
-                    count: 0, // We could fetch this in a real implementation
+                    count: tag.news_articles.count || 0, // Count comes from the API now
                     slug: tag.slug,
                     createdAt: tag.createdAt,
                     updatedAt: tag.updatedAt
@@ -192,15 +192,15 @@ const NewsTagsTemplate: React.FC = () => {
                 <span className="text-gray-900">{item.name}</span>
             )
         },
-        // {
-        //     key: "count",
-        //     header: "Số bài viết",
-        //     renderCell: (item: TagItem) => (
-        //         <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-        //             {item.count}
-        //         </span>
-        //     )
-        // },
+        {
+            key: "count",
+            header: "Số bài viết",
+            renderCell: (item: TagItem) => (
+                <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                    {item.count || 0}
+                </span>
+            )
+        },
     ];
 
     if (canManage) {

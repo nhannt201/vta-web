@@ -63,6 +63,9 @@ export interface Tag {
   slug: string;
   createdAt: string;
   updatedAt: string;
+  news_articles: {
+    count: number;
+  }
 }
 
 export interface ImageFormat {

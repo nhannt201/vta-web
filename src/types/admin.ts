@@ -1,6 +1,6 @@
 export interface AdminUser {
   username: string;
-  password: string;
+  password?: string;
   role: 'admin' | 'editor' | 'collaborator' | string;
   name: string;
   email: string;
