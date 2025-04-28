@@ -88,44 +88,127 @@ export async function generateUniqueSlug(title: string, currentId?: string): Pro
  */
 export async function getNewsArticles(
   page = 1, 
-  pageSize = 10
+  pageSize = 10,
+  filters?: {
+    searchTerm?: string;
+    categoryId?: string;
+    status?: string;
+    creatorId?: string;
+    sort?: string;
+    isHot?: boolean;
+  }
 ): Promise<NewsResponse> {
   try {
     // Prepare base query parameters
     const baseQueryParams: Record<string, unknown> = {
-      sort: ['updatedAt:desc'], // Sort by updatedAt to get the most recent versions
       populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
-      pagination: { limit: 100 } // Cố gắng lấy tất cả bản ghi
+      pagination: { limit: 100 } // Get enough records for potential filtering
     };
     
-    // Fetch all articles without status filter to get both draft and published
-    const publishedResponse = await newsCollection.find({
-      ...baseQueryParams,
-      status: 'published'
-    }) as NewsResponse;
+    // Add sorting based on filters
+    if (filters?.sort) {
+      switch (filters.sort) {
+        case 'newest':
+          baseQueryParams.sort = ['updatedAt:desc'];
+          break;
+        case 'oldest':
+          baseQueryParams.sort = ['updatedAt:asc'];
+          break;
+        case 'title-asc':
+          baseQueryParams.sort = ['title:asc'];
+          break;
+        case 'title-desc':
+          baseQueryParams.sort = ['title:desc'];
+          break;
+        default:
+          baseQueryParams.sort = ['updatedAt:desc'];
+      }
+    } else {
+      baseQueryParams.sort = ['updatedAt:desc']; // Default sort
+    }
+
+    // Apply filters to API
+    baseQueryParams.filters = baseQueryParams.filters || {};
+
+    // Apply category filter directly to API if specified
+    if (filters?.categoryId) {
+      baseQueryParams.filters = {
+        ...(baseQueryParams.filters as object || {}),
+        category: {
+          documentId: { $eq: filters.categoryId }
+        }
+      };
+    }
     
-    const draftResponse = await newsCollection.find({
-      ...baseQueryParams,
-      status: 'draft'
-    }) as NewsResponse;
+    // Apply search term filter if specified
+    if (filters?.searchTerm) {
+      baseQueryParams.filters = {
+        ...(baseQueryParams.filters as object || {}),
+        $or: [
+          { title: { $containsi: filters.searchTerm } },
+          { content: { $containsi: filters.searchTerm } },
+          { excerpt: { $containsi: filters.searchTerm } }
+        ]
+      };
+    }
     
-    // Combine both responses
-    const publishedArticles = publishedResponse?.data || [];
-    const draftArticles = draftResponse?.data || [];
+    // Apply creator filter if specified
+    if (filters?.creatorId) {
+      baseQueryParams.filters = {
+        ...(baseQueryParams.filters as object || {}),
+        createdByUser: { id: { $eq: filters.creatorId } }
+      };
+    }
+
+    // Apply isHot filter if specified
+    if (filters?.isHot !== undefined) {
+      baseQueryParams.filters = {
+        ...(baseQueryParams.filters as object || {}),
+        isHot: { $eq: filters.isHot }
+      };
+    }
+
+    // Determine which status to fetch based on filters
+    let fetchPublished = true;
+    let fetchDraft = true;
+    
+    if (filters?.status === 'published') {
+      fetchDraft = false;
+    } else if (filters?.status === 'draft') {
+      fetchPublished = false;
+    }
+    
+    // Fetch articles based on status requirements
+    const promises: Promise<NewsResponse>[] = [];
+    
+    if (fetchPublished) {
+      promises.push(newsCollection.find({
+        ...baseQueryParams,
+        status: 'published'
+      }) as Promise<NewsResponse>);
+    }
+    
+    if (fetchDraft) {
+      promises.push(newsCollection.find({
+        ...baseQueryParams,
+        status: 'draft'
+      }) as Promise<NewsResponse>);
+    }
+    
+    const responses = await Promise.all(promises);
+    
+    // Combine responses
+    let allArticles: NewsItem[] = [];
+    responses.forEach(response => {
+      if (response?.data) {
+        allArticles = [...allArticles, ...response.data];
+      }
+    });
     
     // Group articles by documentId
     const articlesByDocumentId = new Map<string, NewsItem[]>();
     
-    // Process published articles
-    for (const article of publishedArticles) {
-      if (!articlesByDocumentId.has(article.documentId)) {
-        articlesByDocumentId.set(article.documentId, []);
-      }
-      articlesByDocumentId.get(article.documentId)!.push(article);
-    }
-    
-    // Process draft articles
-    for (const article of draftArticles) {
+    for (const article of allArticles) {
       if (!articlesByDocumentId.has(article.documentId)) {
         articlesByDocumentId.set(article.documentId, []);
       }
@@ -168,11 +251,6 @@ export async function getNewsArticles(
         }
       }
     }
-    
-    // Sort by updatedAt (newest first)
-    finalArticles.sort((a, b) => 
-      new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    );
     
     // Paginate results manually since we've combined results from two queries
     const startIndex = (page - 1) * pageSize;

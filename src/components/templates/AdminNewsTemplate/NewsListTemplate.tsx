@@ -41,6 +41,13 @@ const STATUS_OPTIONS = [
     { value: 'draft', label: 'Bản nháp' }
 ];
 
+// Hot news options
+const HOT_OPTIONS = [
+    { value: '', label: 'Tất cả' },
+    { value: 'yes', label: 'Tin nổi bật (Hot)' },
+    { value: 'no', label: 'Tin thường' }
+];
+
 const NewsListTemplate: React.FC = () => {
     // State for news articles - update type to use the adapter type
     const [newsArticles, setNewsArticles] = useState<NewsItemWithIndex[]>([]);
@@ -53,6 +60,7 @@ const NewsListTemplate: React.FC = () => {
     const [selectedStatus, setSelectedStatus] = useState('');
     const [selectedSort, setSelectedSort] = useState('newest');
     const [onlyMine, setOnlyMine] = useState(false);
+    const [showHotOnly, setShowHotOnly] = useState(''); // Add state for Hot filter
 
     // State for confirmation modal
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
@@ -87,66 +95,33 @@ const NewsListTemplate: React.FC = () => {
         const fetchNewsArticles = async () => {
             setIsLoading(true);
             try {
+                // Build filters object for API call
+                const apiFilters: Record<string, unknown> = {
+                    searchTerm: searchTerm,
+                    categoryId: selectedCategory,
+                    status: selectedStatus,
+                    sort: selectedSort,
+                    creatorId: onlyMine && user ? user.id : undefined
+                };
+
+                // Add isHot filter
+                if (showHotOnly === 'yes') {
+                    apiFilters.isHot = true;
+                } else if (showHotOnly === 'no') {
+                    apiFilters.isHot = false;
+                }
+
                 const response = await getNewsArticles(
                     currentPage,
-                    10
+                    10,
+                    apiFilters
                 );
 
                 if (response && response.data) {
-                    let filteredData = response.data;
-
-                    // Client-side filtering for search term
-                    if (searchTerm) {
-                        filteredData = filteredData.filter(article =>
-                            article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            article.excerpt.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            article.content.toLowerCase().includes(searchTerm.toLowerCase())
-                        );
-                    }
-
-                    // Client-side filtering for category
-                    if (selectedCategory) {
-                        filteredData = filteredData.filter(article =>
-                            article.category && article.category.documentId === selectedCategory
-                        );
-                    }
-
-                    // Client-side filtering for status
-                    if (selectedStatus === 'published') {
-                        filteredData = filteredData.filter(article => !!article.publishedAt);
-                    } else if (selectedStatus === 'draft') {
-                        filteredData = filteredData.filter(article => !article.publishedAt);
-                    }
-
-                    // Client-side filtering for user's own articles if collaborator
-                    if (onlyMine && user) {
-                        filteredData = filteredData.filter(article =>
-                            article.createdByUser && article.createdByUser.id === user.id
-                        );
-                    }
-
-                    // Client-side sorting
-                    switch (selectedSort) {
-                        case 'newest':
-                            filteredData.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-                            break;
-                        case 'oldest':
-                            filteredData.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-                            break;
-                        case 'title-asc':
-                            filteredData.sort((a, b) => a.title.localeCompare(b.title));
-                            break;
-                        case 'title-desc':
-                            filteredData.sort((a, b) => b.title.localeCompare(a.title));
-                            break;
-                        default:
-                            break;
-                    }
-
                     // Cast the NewsItem[] to NewsItemWithIndex[]
-                    setNewsArticles(filteredData as NewsItemWithIndex[]);
+                    setNewsArticles(response.data as NewsItemWithIndex[]);
 
-                    // Calculate total pages based on filtered data
+                    // Set total pages from API response
                     setTotalPages(response.meta.pagination.pageCount || 1);
                 }
             } catch (error) {
@@ -158,7 +133,7 @@ const NewsListTemplate: React.FC = () => {
         };
 
         fetchNewsArticles();
-    }, [currentPage, searchTerm, selectedCategory, selectedStatus, selectedSort, onlyMine, user]);
+    }, [currentPage, searchTerm, selectedCategory, selectedStatus, selectedSort, onlyMine, user, showHotOnly]);
 
     // Format date for display
     const formatDate = (dateString: string) => {
@@ -190,7 +165,7 @@ const NewsListTemplate: React.FC = () => {
         }
     };
 
-    // Handle search
+    // Handle search with debounce
     const handleSearch = (value: string) => {
         setSearchTerm(value);
         setCurrentPage(1); // Reset to first page when searching
@@ -215,6 +190,12 @@ const NewsListTemplate: React.FC = () => {
     const handleSortChange = (sortOption: string) => {
         setSelectedSort(sortOption);
         setCurrentPage(1);
+    };
+
+    // Handle Hot filter changes
+    const handleHotFilterChange = (value: string) => {
+        setShowHotOnly(value);
+        setCurrentPage(1); // Reset to first page when changing filter
     };
 
     // Define the columns with proper typing
@@ -380,7 +361,7 @@ const NewsListTemplate: React.FC = () => {
                         />
                     </div>
                 </div>
-                <div className="flex items-end space-x-4 md:col-span-2 lg:col-span-1">
+                <div className="flex items-end space-x-4 md:col-span-2 lg:col-span-2">
                     <div className="flex-1">
                         <Select
                             id="sort-options"
@@ -391,6 +372,18 @@ const NewsListTemplate: React.FC = () => {
                             options={SORT_OPTIONS}
                         />
                     </div>
+                    <div className="flex-1">
+                        <Select
+                            id="hot-filter"
+                            name="hot"
+                            label="Tin nổi bật"
+                            value={showHotOnly}
+                            onChange={(e) => handleHotFilterChange(e.target.value)}
+                            options={HOT_OPTIONS}
+                        />
+                    </div>
+                </div>
+                <div className="flex items-end space-x-4 md:col-span-4 lg:col-span-1">
                     {user && (
                         <div className="flex-1">
                             <Select
