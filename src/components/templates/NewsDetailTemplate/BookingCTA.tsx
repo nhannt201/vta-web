@@ -20,12 +20,12 @@ const BookingCTA: React.FC<BookingCTAProps> = ({
         }`}
     >
       <div className="flex flex-col">
-        <h3
+        <div
           className={`font-bold ${compact ? 'text-lg' : 'text-xl'
             } mb-2 text-blue-700`}
         >
           {title}
-        </h3>
+        </div>
         <p className={`${compact ? 'text-sm mb-3' : 'mb-4'} text-gray-600`}>
           {subtitle}
         </p>

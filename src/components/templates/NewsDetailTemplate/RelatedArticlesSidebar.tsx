@@ -69,9 +69,9 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
   return (
     <div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden z-10 relative border border-gray-200">
       <div className="p-4">
-        <h3 className="text-base font-semibold mb-3 text-gray-800">
+        <div className="text-base font-semibold mb-3 text-gray-800">
           Bài viết liên quan
-        </h3>
+        </div>
 
         {/* Mobile view: Horizontal layout with larger images */}
         <div className="lg:hidden space-y-4">

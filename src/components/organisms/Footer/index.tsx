@@ -149,9 +149,9 @@ const Footer = () => {
                 className="max-w-[220px] sm:max-w-[260px]"
               />
             </div>
-            <h2 className="text-base sm:text-lg font-bold uppercase mb-2 sm:mb-3">
+            <div className="text-base sm:text-lg font-bold uppercase mb-2 sm:mb-3">
               CÔNG TY CỔ PHẦN VIỆT NAM TICKETS
-            </h2>
+            </div>
             <Paragraph className="text-gray-300 mb-4 text-xs sm:text-sm leading-relaxed">
               Việt Nam Tickets là đơn vị hàng đầu trong lĩnh vực đặt vé máy bay,
               tour du lịch, khách sạn trong và ngoài nước. Chúng tôi cam kết

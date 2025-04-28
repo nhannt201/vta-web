@@ -8,6 +8,7 @@ import AppLoading from '../loading';
 import { getNewsArticleBySlug, getNewsHomepageData } from '@/actions/newsActions';
 import NewsDetailTemplate from '@/components/templates/NewsDetailTemplate';
 import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
+import { headers } from 'next/headers';
 
 type Props = {
     params: Promise<{
@@ -17,6 +18,12 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
+
+    // Get the current host from headers
+    const headersList = await headers();
+    const host = headersList.get('host') || 'vietnam-tickets.com';
+    const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
+    const baseUrl = `${protocol}://${host}`;
 
     // If no slug or homepage
     if (!slug || slug.length === 0) {
@@ -46,8 +53,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             // Add original image first
             ogImages.push({
                 url: newsItem.image.url,
-                width: newsItem.image.width,
-                height: newsItem.image.height,
+                width: newsItem.image.width ?? undefined,
+                height: newsItem.image.height ?? undefined,
                 alt: newsItem.image.alternativeText || newsItem.title,
             });
 
@@ -57,8 +64,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                 if (newsItem.image.formats.thumbnail) {
                     ogImages.push({
                         url: newsItem.image.formats.thumbnail.url,
-                        width: newsItem.image.formats.thumbnail.width,
-                        height: newsItem.image.formats.thumbnail.height,
+                        width: newsItem.image.formats.thumbnail.width ?? undefined,
+                        height: newsItem.image.formats.thumbnail.height ?? undefined,
                         alt: newsItem.image.alternativeText || newsItem.title,
                     });
                 }
@@ -67,8 +74,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                 if (newsItem.image.formats.medium) {
                     ogImages.push({
                         url: newsItem.image.formats.medium.url,
-                        width: newsItem.image.formats.medium.width,
-                        height: newsItem.image.formats.medium.height,
+                        width: newsItem.image.formats.medium.width ?? undefined,
+                        height: newsItem.image.formats.medium.height ?? undefined,
                         alt: newsItem.image.alternativeText || newsItem.title,
                     });
                 }
@@ -94,8 +101,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                 modifiedTime: newsItem.updatedAt,
                 section: newsItem.category?.name,
                 tags: newsItem.tags?.map(tag => tag.name),
-                url: `https://vietnam-tickets.com/${newsItem.slug}`,
-
+                url: `${baseUrl}/${newsItem.slug}`,
             },
 
             // Twitter card metadata
@@ -110,7 +116,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             authors: [{ name: 'Vietnam Tickets' }],
             category: newsItem.category?.name,
             alternates: {
-                canonical: `https://vietnam-tickets.com/${newsItem.slug}`,
+                canonical: `${baseUrl}/${newsItem.slug}`,
             },
         };
     } catch {
