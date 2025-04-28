@@ -147,7 +147,7 @@ const NewsListTemplate: React.FC = () => {
                     setNewsArticles(filteredData as NewsItemWithIndex[]);
 
                     // Calculate total pages based on filtered data
-                    setTotalPages(Math.ceil(filteredData.length / 10) || 1);
+                    setTotalPages(response.meta.pagination.pageCount || 1);
                 }
             } catch (error) {
                 console.error('Error fetching news articles:', error);

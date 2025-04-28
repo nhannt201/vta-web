@@ -3,6 +3,7 @@ import React from 'react';
 import AdminCard from '@/components/molecules/AdminCard';
 import { NewsItem } from '@/types/news';
 import Button from '@/components/atoms/Button';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 // Type for news items with index
 type NewsItemWithIndex = NewsItem & { [key: string]: unknown };
@@ -90,30 +91,27 @@ const NewsListComponent: React.FC<NewsListComponentProps> = ({
                     </tbody>
                 </table>
             </div>
-
             {/* Pagination controls */}
             {pagination && (
-                <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
+                <div className="px-6 py-4 flex items-center justify-between border-t border-gray-200 bg-gray-50">
                     <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                         <div>
-                            <p className="text-sm text-gray-700">
-                                Trang <span className="font-medium">{pagination.currentPage}</span> / <span className="font-medium">{pagination.totalPages}</span>
+                            <p className="text-sm font-medium text-gray-700">
+                                Trang <span className="font-bold text-blue-600">{pagination.currentPage}</span> / <span className="font-medium">{pagination.totalPages}</span>
                             </p>
                         </div>
                         <div>
-                            <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <nav className="relative z-0 inline-flex rounded-lg overflow-hidden" aria-label="Pagination">
                                 {/* Previous page */}
                                 <Button
                                     variant="outline"
                                     size="sm"
                                     onClick={() => pagination.onPageChange(Math.max(1, pagination.currentPage - 1))}
                                     disabled={pagination.currentPage <= 1}
-                                    className={`rounded-l-md ${pagination.currentPage <= 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                    className={`flex items-center px-3 py-2 border border-gray-300 bg-white ${pagination.currentPage <= 1 ? 'opacity-50 cursor-not-allowed text-gray-400' : 'hover:bg-blue-50 text-blue-600'}`}
                                 >
                                     <span className="sr-only">Trang trước</span>
-                                    <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                        <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
-                                    </svg>
+                                    <ChevronLeft className="h-5 w-5" />
                                 </Button>
 
                                 {/* Page numbers - We'll show 5 page numbers at most */}
@@ -143,7 +141,10 @@ const NewsListComponent: React.FC<NewsListComponentProps> = ({
                                             size="sm"
                                             onClick={() => pagination.onPageChange(pageNumber)}
                                             aria-current={isCurrentPage ? 'page' : undefined}
-                                            className="rounded-none"
+                                            className={`min-w-[40px] px-4 py-2 border ${isCurrentPage
+                                                ? 'bg-blue-600 text-white border-blue-600 font-medium'
+                                                : 'bg-white text-gray-700 border-gray-300 hover:bg-blue-50 hover:text-blue-600'
+                                                }`}
                                         >
                                             {pageNumber}
                                         </Button>
@@ -156,12 +157,10 @@ const NewsListComponent: React.FC<NewsListComponentProps> = ({
                                     size="sm"
                                     onClick={() => pagination.onPageChange(Math.min(pagination.totalPages, pagination.currentPage + 1))}
                                     disabled={pagination.currentPage >= pagination.totalPages}
-                                    className={`rounded-r-md ${pagination.currentPage >= pagination.totalPages ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                    className={`flex items-center px-3 py-2 border border-gray-300 bg-white ${pagination.currentPage >= pagination.totalPages ? 'opacity-50 cursor-not-allowed text-gray-400' : 'hover:bg-blue-50 text-blue-600'}`}
                                 >
                                     <span className="sr-only">Trang sau</span>
-                                    <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                        <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                                    </svg>
+                                    <ChevronRight className="h-5 w-5" />
                                 </Button>
                             </nav>
                         </div>
@@ -174,21 +173,23 @@ const NewsListComponent: React.FC<NewsListComponentProps> = ({
                             size="sm"
                             onClick={() => pagination.onPageChange(Math.max(1, pagination.currentPage - 1))}
                             disabled={pagination.currentPage <= 1}
-                            className={pagination.currentPage <= 1 ? 'opacity-50 cursor-not-allowed' : ''}
+                            className={`flex items-center px-2 py-1 ${pagination.currentPage <= 1 ? 'opacity-50 cursor-not-allowed' : 'text-blue-600'}`}
                         >
+                            <ChevronLeft className="h-4 w-4 mr-1" />
                             Trước
                         </Button>
-                        <div className="text-sm text-gray-700">
-                            <span className="font-medium">{pagination.currentPage}</span> / <span className="font-medium">{pagination.totalPages}</span>
+                        <div className="text-sm font-medium text-gray-700">
+                            <span className="font-bold text-blue-600">{pagination.currentPage}</span> / <span className="font-medium">{pagination.totalPages}</span>
                         </div>
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => pagination.onPageChange(Math.min(pagination.totalPages, pagination.currentPage + 1))}
                             disabled={pagination.currentPage >= pagination.totalPages}
-                            className={pagination.currentPage >= pagination.totalPages ? 'opacity-50 cursor-not-allowed' : ''}
+                            className={`flex items-center px-2 py-1 ${pagination.currentPage >= pagination.totalPages ? 'opacity-50 cursor-not-allowed' : 'text-blue-600'}`}
                         >
                             Tiếp
+                            <ChevronRight className="h-4 w-4 ml-1" />
                         </Button>
                     </div>
                 </div>
