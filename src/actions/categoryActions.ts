@@ -36,7 +36,7 @@ export async function getCategories(search?: string | null, page = 1, pageSize =
 /**
  * Create a new category
  */
-export async function createCategory(name: string, order?: number): Promise<{ data: Category }> {
+export async function createCategory(name: string, order?: number, color?: string | null): Promise<{ data: Category }> {
   try {
     // Check user permissions
     const currentUser = await getCurrentUser();
@@ -69,9 +69,11 @@ export async function createCategory(name: string, order?: number): Promise<{ da
     const categoryData = {
       name,
       slug,
-      order: categoryOrder
+      order: categoryOrder,
+      color: color || null
     };
-      const response = await categoriesCollection.create(categoryData);
+    
+    const response = await categoriesCollection.create(categoryData);
     return response as unknown as { data: Category };
   } catch (error) {
     console.error(`Error creating category ${name}:`, error);
@@ -82,7 +84,12 @@ export async function createCategory(name: string, order?: number): Promise<{ da
 /**
  * Update a category
  */
-export async function updateCategory(id: string, data: { name?: string; order?: number; slug?: string }): Promise<{ data: Category }> {
+export async function updateCategory(id: string, data: { 
+  name?: string; 
+  order?: number; 
+  slug?: string; 
+  color?: string | null 
+}): Promise<{ data: Category }> {
   try {
     // Check user permissions
     const currentUser = await getCurrentUser();
@@ -90,7 +97,7 @@ export async function updateCategory(id: string, data: { name?: string; order?: 
       throw new Error('Unauthorized: You do not have permission to update categories');
     }
     
-    const categoryData: Record<string, string | number> = {};
+    const categoryData: Record<string, string | number | null> = {};
     
     if (data.name !== undefined) {
       categoryData.name = data.name;
@@ -108,7 +115,12 @@ export async function updateCategory(id: string, data: { name?: string; order?: 
     if (data.slug !== undefined) {
       categoryData.slug = data.slug;
     }
-      const response = await categoriesCollection.update(id, categoryData);
+    
+    if (data.color !== undefined) {
+      categoryData.color = data.color;
+    }
+    
+    const response = await categoriesCollection.update(id, categoryData);
     return response as unknown as { data: Category };
   } catch (error) {
     console.error(`Error updating category ${id}:`, error);

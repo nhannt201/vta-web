@@ -50,10 +50,7 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-8 lg:grid-cols-12 gap-5">
         {/* Featured Article - adjusted for tablet layout */}
         <div className="sm:col-span-2 md:col-span-8 lg:col-span-7 relative h-full">
-          <Link
-            href={`/${featuredArticle.slug}`}
-            className="block h-full"
-          >
+          <Link href={`/${featuredArticle.slug}`} className="block h-full">
             <div className="relative h-full rounded-xl shadow-md overflow-hidden bg-white flex flex-col group">
               <div className="relative aspect-[16/9] md:aspect-video lg:aspect-[16/8]">
                 <Image
@@ -73,17 +70,15 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
 
                 <div className="absolute bottom-4 left-4 right-4">
                   <div className="flex items-center text-white/90 text-xs mb-2 gap-4">
-                    <NewsCategoryBadge category={featuredArticle.category?.name || 'Tin tức'} />
+                    {/* Pass the color to NewsCategoryBadge */}
+                    <NewsCategoryBadge 
+                      category={featuredArticle.category?.name || 'Tin tức'} 
+                      color={featuredArticle.category?.color} 
+                    />
                     <div className="flex items-center gap-1">
                       <CalendarIcon className="h-3.5 w-3.5" />
                       <span>{formatDate(featuredArticle.publishedAt || featuredArticle.updatedAt)}</span>
                     </div>
-                    {/* <div className="flex items-center gap-1">
-                      <EyeIcon className="h-3.5 w-3.5" />
-                      <span>
-                        {Math.floor(Math.random() * 1000)} lượt xem
-                      </span>
-                    </div> */}
                   </div>
                 </div>
               </div>
@@ -103,7 +98,6 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
 
         {/* Secondary Articles - reordering for tablet */}
         <div className="sm:col-span-2 md:col-span-8 lg:col-span-5">
-          {/* Tablet-specific layout: horizontal layout on tablet, grid on desktop */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-2 gap-4 h-full">
             {secondaryArticles.slice(0, 4).map(article => (
               <Link
@@ -130,7 +124,11 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
                     )}
 
                     <div className="absolute bottom-2 left-2">
-                      <NewsCategoryBadge category={article.category?.name || 'Tin tức'} />
+                      {/* Pass the color to NewsCategoryBadge */}
+                      <NewsCategoryBadge 
+                        category={article.category?.name || 'Tin tức'} 
+                        color={article.category?.color} 
+                      />
                     </div>
                   </div>
 
@@ -141,10 +139,6 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
 
                     <div className="flex items-center justify-between text-gray-500 text-xs mt-3 pt-2 border-t border-gray-100">
                       <span>{formatDate(article.publishedAt || article.updatedAt)}</span>
-                      {/* <div className="flex items-center">
-                        <EyeIcon className="h-3 w-3 mr-1" />
-                        <span>{Math.floor(Math.random() * 1000)}</span>
-                      </div> */}
                     </div>
                   </div>
                 </div>

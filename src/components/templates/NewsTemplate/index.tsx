@@ -26,6 +26,18 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
   // Extract data from newsData
   const { categories, hotNews } = newsData;
 
+  // Create category objects array for navigation (with "Tin hot" as first item)
+  const allCategories = [
+    { name: 'Tin hot', color: null }, // Special category with red color
+    ...categories.map(cat => ({ 
+      name: cat.category.name, 
+      color: cat.category.color 
+    }))
+  ];
+  
+  // Extract just the category names for components that need simple strings
+  const allCategoryNames = allCategories.map(cat => cat.name);
+
   // Check for mobile/tablet view and manage FixedActionButtons visibility
   useEffect(() => {
     const checkViewport = () => {
@@ -54,9 +66,6 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
       useModalStore.getState().setShowFixedButtons(true);
     };
   }, [setButtonsPosition]);
-
-  // All category names
-  const allCategoryNames = ['Tin hot', ...categories.map(cat => cat.category.name)];
 
   // Scroll to category section when clicking on navigation
   const scrollToCategory = (category: string) => {
@@ -108,7 +117,7 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
 
       {/* Horizontal category navigation - sticky below header and hidden on mobile*/}
       <HorizontalCategoryNav
-        categories={allCategoryNames}
+        categories={allCategories}
         activeCategory={activeCategory}
         onCategoryClick={category => {
           setActiveCategory(category);
@@ -164,37 +173,11 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
             setActiveCategory(category);
             scrollToCategory(category);
           }}
+          categoryColors={Object.fromEntries(
+            categories.map(cat => [cat.category.name, cat.category.color])
+          )}
         />
       )}
-
-      {/* Add animations and scrollbar styles */}
-      <style jsx global>{`
-        .hide-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .hide-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.5s ease-in-out;
-        }
-
-        /* Add bottom padding to accommodate the mobile navigation */
-        @media (max-width: 1024px) {
-          body {
-            padding-bottom: 4rem;
-          }
-        }
-      `}</style>
     </MainLayout>
   );
 };

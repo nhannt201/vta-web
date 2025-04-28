@@ -54,6 +54,7 @@ export interface Category {
   order: number;
   createdAt: string;
   updatedAt: string;
+  color: string | null;
 }
 
 export interface Tag {

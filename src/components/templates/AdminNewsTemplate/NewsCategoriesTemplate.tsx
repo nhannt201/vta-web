@@ -17,6 +17,8 @@ interface CategoryWithOrder extends DataItem {
     name: string;
     count: number;
     order: number;
+    color: string | null;
+    slug: string;
 }
 
 const NewsCategoriesTemplate: React.FC = () => {
@@ -47,7 +49,8 @@ const NewsCategoriesTemplate: React.FC = () => {
                     name: cat.name,
                     count: 0, // We could fetch this in a real implementation
                     order: cat.order,
-                    slug: cat.slug
+                    slug: cat.slug,
+                    color: cat.color // Uncommented this line to include color
                 }));
                 setCategories(categoriesWithOrder);
             }
@@ -97,7 +100,7 @@ const NewsCategoriesTemplate: React.FC = () => {
     };
 
     // Handle add new category
-    const handleAddCategory = async (data: { name: string }) => {
+    const handleAddCategory = async (data: { name: string; color?: string | null }) => {
         try {
             // Check if category already exists
             if (categories.some(cat => cat.name.toLowerCase() === data.name.toLowerCase())) {
@@ -106,7 +109,7 @@ const NewsCategoriesTemplate: React.FC = () => {
             }
 
             // Create new category
-            const response = await createCategory(data.name);
+            const response = await createCategory(data.name, undefined, data.color);
             if (response && response.data) {
                 // Add new category to the list with our UI properties
                 const newCategory: CategoryWithOrder = {
@@ -115,7 +118,8 @@ const NewsCategoriesTemplate: React.FC = () => {
                     name: response.data.name,
                     count: 0,
                     order: response.data.order,
-                    slug: response.data.slug
+                    slug: response.data.slug,
+                    color: response.data.color
                 };
 
                 setCategories(prev => [...prev, newCategory]);
@@ -129,11 +133,14 @@ const NewsCategoriesTemplate: React.FC = () => {
     };
 
     // Handle update category
-    const handleUpdateCategory = async (data: { name: string }) => {
+    const handleUpdateCategory = async (data: { name: string; color?: string | null }) => {
         if (!currentCategory) return;
 
         try {
-            const response = await updateCategory(currentCategory.documentId, { name: data.name });
+            const response = await updateCategory(currentCategory.documentId, { 
+                name: data.name,
+                color: data.color 
+            });
             if (response && response.data) {
                 // Update the local state with the updated category
                 setCategories(prev =>
@@ -142,7 +149,8 @@ const NewsCategoriesTemplate: React.FC = () => {
                             ? {
                                 ...cat,
                                 name: response.data.name,
-                                slug: response.data.slug
+                                slug: response.data.slug,
+                                color: response.data.color
                             }
                             : cat
                     )
@@ -152,7 +160,8 @@ const NewsCategoriesTemplate: React.FC = () => {
                 toast.success(`Đã cập nhật danh mục thành công!`);
             }
         } catch (error) {
-            console.error('Error updating category:', error); toast.error('Không thể cập nhật danh mục. Vui lòng thử lại sau.');
+            console.error('Error updating category:', error); 
+            toast.error('Không thể cập nhật danh mục. Vui lòng thử lại sau.');
         }
     };
 
@@ -223,8 +232,6 @@ const NewsCategoriesTemplate: React.FC = () => {
                     key: "order",
                     header: "Thứ tự",
                     renderCell: (item: DataItem, index?: number) => {
-                        // Safe cast since we know this is our category
-
                         return (
                             <div className="text-sm text-gray-500">
                                 {(index !== undefined ? index : 0) + 1}
@@ -238,7 +245,16 @@ const NewsCategoriesTemplate: React.FC = () => {
                     renderCell: (item: DataItem) => {
                         const category = item as unknown as CategoryWithOrder;
                         return (
-                            <span className="text-gray-900">{category.name}</span>
+                            <div className="flex items-center">
+                                {category.color && (
+                                    <span 
+                                        className="inline-block w-4 h-4 mr-2 rounded-full" 
+                                        style={{ backgroundColor: category.color }}
+                                        title={category.color}
+                                    />
+                                )}
+                                <span className="text-gray-900">{category.name}</span>
+                            </div>
                         );
                     }
                 },
@@ -293,12 +309,39 @@ const NewsCategoriesTemplate: React.FC = () => {
                     renderCell: (item: DataItem) => {
                         const category = item as CategoryWithOrder;
                         return (
-                            <span className="text-gray-900">{category.name}</span>
+                            <div className="flex items-center">
+                                {category.color && (
+                                    <span 
+                                        className="inline-block w-4 h-4 mr-2 rounded-full" 
+                                        style={{ backgroundColor: category.color }}
+                                        title={category.color}
+                                    />
+                                )}
+                                <span className="text-gray-900">{category.name}</span>
+                            </div>
                         );
                     }
                 },
-
+                {
+                    key: "color",
+                    header: "Màu sắc",
+                    renderCell: (item: DataItem) => {
+                        const category = item as CategoryWithOrder;
+                        return category.color ? (
+                            <div className="flex items-center">
+                                <span 
+                                    className="inline-block w-8 h-8 rounded" 
+                                    style={{ backgroundColor: category.color }}
+                                />
+                                <span className="ml-2 text-xs text-gray-500">{category.color}</span>
+                            </div>
+                        ) : (
+                            <span className="text-gray-400">Không có</span>
+                        );
+                    }
+                },
             ];
+            
             if (canManage) {
                 columns.push({
                     key: "actions",
@@ -367,15 +410,14 @@ const NewsCategoriesTemplate: React.FC = () => {
                         }
                     ] : []
                 }
-                filterOptions={[
-                    {
-                        id: "search",
-                        name: "search",
-                        label: "Tìm kiếm",
-                        type: "search",
-                        placeholder: "Tìm kiếm theo tên danh mục...",
-                        onChange: (e) => setSearchKeyword(e.target.value)
-                    }]}
+                filterOptions={[{
+                    id: "search",
+                    name: "search",
+                    label: "Tìm kiếm",
+                    type: "search",
+                    placeholder: "Tìm kiếm theo tên danh mục...",
+                    onChange: (e) => setSearchKeyword(e.target.value)
+                }]}
                 columns={getColumns()}
                 data={isLoading ? [] : sortedCategories as unknown as DataItem[]}
                 emptyMessage={isLoading ? "Đang tải danh mục..." : "Không có danh mục nào được tìm thấy"}
@@ -387,7 +429,8 @@ const NewsCategoriesTemplate: React.FC = () => {
                 onClose={() => setIsAddModalOpen(false)}
                 title="Thêm danh mục mới"
                 width="small"
-            >                <div className="p-6">
+            >                
+                <div className="p-6">
                     <NewsCategoryForm
                         onSubmit={handleAddCategory}
                         onCancel={() => setIsAddModalOpen(false)}
@@ -406,10 +449,14 @@ const NewsCategoriesTemplate: React.FC = () => {
                 }}
                 title="Chỉnh sửa danh mục"
                 width="small"
-            >                <div className="p-6">
+            >                
+                <div className="p-6">
                     {currentCategory && (
                         <NewsCategoryForm
-                            initialData={{ name: currentCategory.name }}
+                            initialData={{ 
+                                name: currentCategory.name,
+                                color: currentCategory.color 
+                            }}
                             onSubmit={handleUpdateCategory}
                             onCancel={() => {
                                 setIsEditModalOpen(false);

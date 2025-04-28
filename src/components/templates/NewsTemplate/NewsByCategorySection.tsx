@@ -27,29 +27,31 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
   const featuredArticle = news[0];
   const secondaryArticles = news.slice(1, 7); // Take up to 6 more articles for the grid
 
+  // Get category color or default to blue
+  const categoryColor = category.color || '#2563eb'; // Default to blue-600
+
+
   return (
     <section className="mb-12">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center relative pb-2">
           <span
-            className="inline-block w-5 h-5 sm:w-6 sm:h-6 bg-blue-600 rounded-full mr-3"
+            className="inline-block w-5 h-5 sm:w-6 sm:h-6 rounded-full mr-3"
+            style={{ backgroundColor: categoryColor }}
           ></span>
           {category.name}
           <motion.div
-            className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full"
+            className={`absolute bottom-0 left-0 h-1 rounded-full ${
+              !category.color ? 'bg-gradient-to-r from-blue-500 to-blue-600' : ''
+            }`}
+            style={category.color ? { 
+              background: `linear-gradient(to right, ${categoryColor}, ${categoryColor})` 
+            } : {}}
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
             transition={{ duration: 0.5 }}
           />
         </h2>
-        {/* <Link
-          href={`/tin-tuc/danh-muc/${category.slug}`}
-          className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm font-medium"
-        >
-          <span className="hidden xs:inline">Xem tất cả</span>
-          <span className="xs:hidden">Xem thêm</span>
-          <ArrowRightIcon className="h-3.5 w-3.5" />
-        </Link> */}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
@@ -79,7 +81,11 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
 
                 <div className="absolute bottom-3 left-3">
                   <div className="flex items-center text-white/90 text-xs gap-3">
-                    <NewsCategoryBadge category={featuredArticle.category?.name || 'Tin tức'} />
+                    {/* Fix: Pass the color from category to badge */}
+                    <NewsCategoryBadge 
+                      category={featuredArticle.category?.name || 'Tin tức'} 
+                      color={featuredArticle.category?.color} 
+                    />
                     <div className="flex items-center gap-1">
                       <CalendarIcon className="h-3.5 w-3.5" />
                       <span>{formatDate(featuredArticle.publishedAt || featuredArticle.updatedAt)}</span>
@@ -104,7 +110,7 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
         {/* Secondary articles grid - 7 columns on large screens */}
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {secondaryArticles.map(article => (
-            <NewsCard key={article.id} news={article} isCompact={true} />
+            <NewsCard key={article.id} news={article} />
           ))}
         </div>
       </div>

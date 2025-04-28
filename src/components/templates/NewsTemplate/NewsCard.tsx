@@ -1,86 +1,33 @@
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { CalendarIcon, FireIcon } from '@heroicons/react/24/outline';
+import Image from 'next/image';
+import { FireIcon, CalendarIcon } from '@heroicons/react/24/outline';
 import { NewsItem } from '@/types/news';
 import { formatDate } from '@/utils/dateUtils';
 
-interface NewsCategoryBadgeProps {
-  category: string;
+interface NewsCardProps {
+  news: NewsItem;
 }
 
-export const NewsCategoryBadge: React.FC<NewsCategoryBadgeProps> = ({
-  category,
-}) => {
-  return (
-    <span
-      className="bg-blue-600 text-white px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10px] xs:text-xs sm:text-sm font-medium rounded-md shadow-sm"
+// Extract NewsCategoryBadge as a separate component for reuse
+export const NewsCategoryBadge: React.FC<{ 
+  category: string; 
+  color?: string | null;
+}> = ({ category, color }) => (
+  <div className="flex items-center">
+    <span 
+      className={`inline-block px-1.5 py-0.5 rounded-sm text-xs font-medium text-white ${!color ? 'bg-blue-600' : ''}`}
+      style={color ? { backgroundColor: color } : {}}
     >
       {category}
     </span>
-  );
-};
+  </div>
+);
 
-interface NewsCardProps {
-  news: NewsItem;
-  isCompact?: boolean;
-}
-
-const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
-  // Responsive adjustments for text and layout
-  const responsiveTitleClass = isCompact
-    ? 'text-sm sm:text-base font-medium'
-    : 'text-base sm:text-lg font-bold';
-
-  const linkUrl = `/${news.slug}`;
-  const formattedDate = formatDate(news.publishedAt || news.updatedAt);
-  const categoryName = news.category?.name || 'Tin tức';
-
-  // Compact version of card
-  if (isCompact) {
-    return (
-      <Link href={linkUrl} className="block h-full">
-        <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md h-full flex flex-col group">
-          <div className="relative aspect-[16/10]">
-            <Image
-              src={news.image?.url || '/images/placeholder.jpg'}
-              alt={news.title}
-              fill
-              className="object-cover"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            />
-            <div className="absolute top-0 left-0 w-full p-2 flex justify-between">
-              <NewsCategoryBadge category={categoryName} />
-
-              {news.isHot && (
-                <div className="bg-red-600 text-white px-1.5 py-0.5 rounded-sm text-[9px] font-medium flex items-center gap-0.5">
-                  <FireIcon className="h-2 w-2" />
-                  <span>Hot</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="p-3 flex flex-col flex-grow">
-            <h4
-              className={`${responsiveTitleClass} text-gray-800 overflow-hidden line-clamp-2 mb-2 group-hover:text-blue-700 transition-colors`}
-            >
-              {news.title}
-            </h4>
-
-            <div className="flex items-center justify-between text-gray-500 text-[9px] xs:text-xs gap-1 mt-auto pt-2 border-t border-gray-100">
-              <span>{formattedDate}</span>
-            </div>
-          </div>
-        </div>
-      </Link>
-    );
-  }
-
-  // Full version of card
+const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
   return (
-    <Link href={linkUrl} className="block h-full">
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300 flex flex-col h-full group">
+    <Link href={`/${news.slug}`} className="block h-full">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden h-full flex flex-col group">
         <div className="relative aspect-[16/9] lg:aspect-[16/10]">
           <Image
             src={news.image?.url || '/images/placeholder.jpg'}
@@ -102,7 +49,10 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
           </div>
 
           <div className="absolute bottom-3 left-3">
-            <NewsCategoryBadge category={categoryName} />
+            <NewsCategoryBadge 
+              category={news.category?.name || 'Tin tức'} 
+              color={news.category?.color} 
+            />
           </div>
         </div>
 
@@ -118,7 +68,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, isCompact = false }) => {
           <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-500">
             <div className="flex items-center gap-1">
               <CalendarIcon className="h-3.5 w-3.5" />
-              <span>{formattedDate}</span>
+              <span>{formatDate(news.publishedAt || news.updatedAt)}</span>
             </div>
           </div>
         </div>

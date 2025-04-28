@@ -35,8 +35,9 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
   // Lấy URL hình ảnh, sử dụng hình ảnh mặc định nếu không có
   const imageUrl = news.image?.url || 'https://picsum.photos/800/400?random=1';
 
-  // Lấy tên danh mục
+  // Lấy tên danh mục và màu danh mục
   const categoryName = news.category?.name || 'Tin tức';
+  const categoryColor = news.category?.color || '#2563eb'; // Default to blue-600 if no color
 
   // Tạo URL cho bài viết
   const articleUrl = `/${news.slug}`;
@@ -55,7 +56,10 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
         />
         <div className="absolute top-3 left-3">
-          <span className="bg-blue-600 text-white px-3 py-1.5 text-sm font-medium rounded-md shadow-sm">
+          <span 
+            className="text-white px-3 py-1.5 text-sm font-medium rounded-md shadow-sm"
+            style={{ backgroundColor: categoryColor }}
+          >
             {categoryName}
           </span>
         </div>
@@ -88,7 +92,7 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
 
         <div className="flex justify-between items-center pt-3 border-t border-gray-100">
           <span className="text-xs text-gray-500">
-            {news.location ? `${news.location}` : 'Vietnam Tickets'}
+            {news.createdByUser?.fullName ? `${news.createdByUser?.fullName}` : 'Vietnam Tickets'}
           </span>
           <Link
             href={articleUrl}
@@ -111,6 +115,7 @@ interface NewsSectionProps {
 }
 
 const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
+  console.log('dtests: ', propNewsData)
   // State để lưu trữ dữ liệu tin tức từ API
   const [newsData, setNewsData] = useState<{
     categories: CategoryWithNews[];
@@ -151,11 +156,19 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
     }
   }, [activeCategory, newsData]);
 
-  // Tạo danh sách các danh mục từ dữ liệu API
-  const categories = [
-    'Tất cả',
-    ...(newsData?.categories.map(cat => cat.category.name) || []),
+  // Tạo danh sách các danh mục từ dữ liệu API với thông tin màu sắc
+  const allCategories = [
+    { name: 'Tất cả', color: '#2563eb' }, // Default blue for "All" category
+    ...(newsData?.categories.map(cat => ({ 
+      name: cat.category.name, 
+      color: cat.category.color || '#2563eb' // Default to blue if no color
+    })) || []),
   ];
+  
+  // Current active category color
+  const activeColor = activeCategory === 'Tất cả' 
+    ? '#2563eb' // Default blue for "All" category
+    : allCategories.find(cat => cat.name === activeCategory)?.color || '#2563eb';
 
   // Hiển thị trạng thái loading hoặc có lỗi
   if (loading) {
@@ -168,7 +181,10 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
 
   return (
     <div className="relative bg-gradient-to-b from-blue-50 to-white py-16">
-      <div className="absolute top-0 right-0 w-full h-40 bg-blue-500/5 -skew-y-3 transform-gpu"></div>
+      <div 
+        className="absolute top-0 right-0 w-full h-40 -skew-y-3 transform-gpu"
+        style={{ backgroundColor: `${activeColor}10` }} // Use active color with 10% opacity
+      ></div>
 
       <section className="container mx-auto px-4 relative z-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10">
@@ -198,16 +214,26 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
 
         {/* Category filter buttons */}
         <div className="flex flex-wrap items-center gap-2 mb-8">
-          {categories.map(category => (
+          {allCategories.map(category => (
             <button
-              key={category}
-              className={`cursor-pointer px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeCategory === category
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'bg-white text-gray-700 border border-gray-200 hover:bg-blue-50 hover:text-blue-600'
-                }`}
-              onClick={() => setActiveCategory(category)}
+              key={category.name}
+              className={`cursor-pointer px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                activeCategory === category.name
+                  ? 'text-white shadow-md'
+                  : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+              }`}
+              style={
+                activeCategory === category.name
+                  ? { backgroundColor: category.color }
+                  : { 
+                      borderColor: '#e5e7eb', // Default gray-200
+                      '--hover-bg-color': `${category.color}10`,
+                      '--hover-text-color': category.color
+                    } as React.CSSProperties
+              }
+              onClick={() => setActiveCategory(category.name)}
             >
-              {category}
+              {category.name}
             </button>
           ))}
         </div>

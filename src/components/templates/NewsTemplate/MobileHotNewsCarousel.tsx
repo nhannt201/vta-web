@@ -11,6 +11,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { NewsItem } from '@/types/news';
 import { formatDate } from '@/utils/dateUtils';
+import { NewsCategoryBadge } from './NewsCard';
 
 interface MobileHotNewsCarouselProps {
   hotNews: NewsItem[];
@@ -138,17 +139,11 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
 
                 <div className="absolute bottom-0 left-0 p-3 sm:p-4 w-full">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-white/90 text-xs mb-1.5 sm:mb-2">
-                    <div className="bg-blue-600 px-1.5 py-0.5 rounded-md">
-                      {news.category?.name || 'Tin tức'}
-                    </div>
-                    {/* <div className="flex items-center">
-                      <EyeIcon className="h-2.5 w-2.5 mr-0.5" />
-                      <span>
-                        {news.documentId && viewCounts[news.documentId] !== undefined
-                          ? viewCounts[news.documentId]
-                          : 0}
-                      </span>
-                    </div> */}
+                    {/* Replace hardcoded blue with category color */}
+                    <NewsCategoryBadge 
+                      category={news.category?.name || 'Tin tức'} 
+                      color={news.category?.color} 
+                    />
                     <div className="flex items-center">
                       <CalendarIcon className="h-2.5 w-2.5 mr-0.5" />
                       <span>{formatDate(news.publishedAt || news.updatedAt)}</span>
@@ -175,7 +170,6 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
                 </div>
               </div>
             </div>
-
           ))}
         </div>
 

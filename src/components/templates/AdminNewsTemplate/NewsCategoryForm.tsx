@@ -2,10 +2,11 @@
 import React, { useState } from 'react';
 import Input from '@/components/atoms/Input';
 import Button from '@/components/atoms/Button';
+import ColorPicker from '@/components/atoms/ColorPicker';
 
 export interface NewsCategoryFormProps {
-    initialData?: { name: string };
-    onSubmit: (data: { name: string }) => Promise<void>;
+    initialData?: { name: string; color?: string | null };
+    onSubmit: (data: { name: string; color?: string | null }) => Promise<void>;
     onCancel: () => void;
     label?: string;
     existingCategories?: { name: string; documentId: string }[];
@@ -13,7 +14,7 @@ export interface NewsCategoryFormProps {
 }
 
 const NewsCategoryForm: React.FC<NewsCategoryFormProps> = ({
-    initialData = { name: '' },
+    initialData = { name: '', color: null },
     onSubmit,
     onCancel,
     label = 'Tên danh mục',
@@ -21,7 +22,9 @@ const NewsCategoryForm: React.FC<NewsCategoryFormProps> = ({
     isEdit = false
 }) => {
     const [name, setName] = useState(initialData.name);
+    const [color, setColor] = useState<string | null>(initialData.color || null);
     const [error, setError] = useState<string | undefined>(undefined);
+    const [hasColorError, setHasColorError] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Kiểm tra tên danh mục có bị trùng không
@@ -54,11 +57,16 @@ const NewsCategoryForm: React.FC<NewsCategoryFormProps> = ({
             return;
         }
 
+        // Don't submit if there's a color error
+        if (hasColorError) {
+            return;
+        }
+
         setError(undefined);
         setIsSubmitting(true);
 
         try {
-            await onSubmit({ name });
+            await onSubmit({ name, color });
         } catch (error) {
             console.error('Error submitting form:', error);
             setError('Có lỗi xảy ra khi lưu danh mục');
@@ -83,6 +91,21 @@ const NewsCategoryForm: React.FC<NewsCategoryFormProps> = ({
                 />
             </div>
 
+            <div>
+                <label htmlFor="color" className="block text-sm font-medium text-gray-700 mb-1">
+                    Màu sắc (tùy chọn)
+                </label>
+                <ColorPicker
+                    value={color}
+                    onChange={setColor}
+                    onError={setHasColorError}
+                    allowClear={true}
+                />
+                <p className="mt-1 text-xs text-gray-500">
+                    Màu sắc sẽ được hiển thị cùng với tên danh mục. Để trống sẽ hiển thị màu mặc định.
+                </p>
+            </div>
+
             <div className="flex justify-end space-x-3">
                 <Button
                     type="button"
@@ -95,6 +118,7 @@ const NewsCategoryForm: React.FC<NewsCategoryFormProps> = ({
                     type="submit"
                     isLoading={isSubmitting}
                     loadingText="Đang lưu..."
+                    disabled={hasColorError}
                 >
                     Lưu
                 </Button>

@@ -13,12 +13,14 @@ interface MobileNewsBottomNavProps {
   categories: string[];
   activeCategory: string;
   onCategoryChange: (category: string) => void;
+  categoryColors?: Record<string, string | null>; // Add category colors support
 }
 
 const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
   categories,
   activeCategory,
   onCategoryChange,
+  categoryColors = {} // Default to empty object
 }) => {
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -74,6 +76,18 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
     return null;
   }
 
+  // Function to get button style based on category color
+  const getCategoryButtonStyle = (category: string) => {
+    if (activeCategory === category) {
+      const color = categoryColors[category];
+      if (color) {
+        return { backgroundColor: color, color: 'white' };
+      }
+      return {}; // Use default blue styling from className
+    }
+    return {};
+  };
+
   return (
     <>
       {/* Bottom navigation bar - Height matched with MobileHotelSearchPanel */}
@@ -93,7 +107,7 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
           <button
             onClick={() => onCategoryChange('Tin hot')}
             className={`flex flex-col items-center justify-center text-xs ${activeCategory === 'Tin hot'
-              ? 'text-blue-400'
+              ? 'text-red-400'
               : 'text-gray-300 hover:text-white'
               } transition-colors`}
           >
@@ -101,13 +115,15 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
             <span>Tin hot</span>
           </button>
 
-          {/* Categories Button */}
+          {/* Categories Button - Changed to show active category color */}
           <button
             onClick={() => setIsCategoryModalOpen(true)}
             className={`flex flex-col items-center justify-center text-xs ${activeCategory !== 'Tin hot'
-              ? 'text-blue-400'
+              ? categoryColors[activeCategory] ? 'text-blue-400' : 'text-blue-400'
               : 'text-gray-300 hover:text-white'
               } transition-colors`}
+            style={activeCategory !== 'Tin hot' && categoryColors[activeCategory] ? 
+              { color: categoryColors[activeCategory] } : {}}
           >
             <Squares2X2Icon className="h-5 w-5 mb-1" />
             <span>Danh mục</span>
@@ -138,10 +154,12 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
                 <button
                   key={category}
                   onClick={() => handleCategorySelect(category)}
-                  className={`p-3 rounded-lg text-left transition-all ${activeCategory === category
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
-                    }`}
+                  className={`p-3 rounded-lg text-left transition-all ${
+                    activeCategory === category
+                      ? categoryColors[category] ? 'text-white' : 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                  }`}
+                  style={getCategoryButtonStyle(category)}
                 >
                   <span className="font-medium">{category}</span>
                 </button>
