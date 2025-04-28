@@ -9,7 +9,13 @@ import {
 } from '@heroicons/react/24/outline';
 import { addDays } from 'date-fns';
 import { DesktopCalendarProps } from './types';
-import { WEEKDAYS, MONTHS, goToPreviousMonth, goToNextMonth, generateYearOptions } from './utils';
+import {
+  WEEKDAYS,
+  MONTHS,
+  goToPreviousMonth,
+  goToNextMonth,
+  generateYearOptions,
+} from './utils';
 import Calendar from './Calendar';
 
 const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
@@ -24,8 +30,8 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
   selectionState,
   hoveredDate,
   onSelectDay,
-  onMouseEnter = () => { },
-  onMouseLeave = () => { },
+  onMouseEnter = () => {},
+  onMouseLeave = () => {},
   onQuickSelect,
   onClose,
   viewMode = 'days',
@@ -79,7 +85,11 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
       {/* Mobile optimized header */}
       <div className="sticky top-0 z-10 flex justify-between items-center p-3 border-b border-gray-100 bg-white">
         <h3 className="font-semibold text-gray-800 text-base sm:text-lg">
-          {mode === 'range' ? 'Chọn thời gian' : mode === 'birthday' ? 'Chọn ngày sinh' : 'Chọn ngày'}
+          {mode === 'range'
+            ? 'Chọn thời gian'
+            : mode === 'birthday'
+              ? 'Chọn ngày sinh'
+              : 'Chọn ngày'}
         </h3>
         <button
           onClick={onClose}
@@ -167,7 +177,9 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
               <>
                 <button
                   onClick={() => {
-                    setCurrentYear(prev => Math.max(prev - 12, yearRange.start));
+                    setCurrentYear(prev =>
+                      Math.max(prev - 12, yearRange.start),
+                    );
                   }}
                   className="p-2 hover:bg-gray-100 rounded-full"
                   type="button"
@@ -175,7 +187,8 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
                   <ChevronDoubleLeftIcon className="h-5 w-5 text-gray-500" />
                 </button>
                 <div className="text-sm font-semibold">
-                  {Math.max(currentYear - 5, yearRange.start)} - {Math.min(currentYear + 6, yearRange.end)}
+                  {Math.max(currentYear - 5, yearRange.start)} -{' '}
+                  {Math.min(currentYear + 6, yearRange.end)}
                 </div>
                 <button
                   onClick={() => {
@@ -239,7 +252,11 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
           {viewMode === 'years' && (
             <div className="grid grid-cols-4 gap-2 h-[300px] max-h-[300px] overflow-y-auto">
               {yearsToShow
-                .filter(year => year >= Math.max(currentYear - 5, yearRange.start) && year <= Math.min(currentYear + 6, yearRange.end))
+                .filter(
+                  year =>
+                    year >= Math.max(currentYear - 5, yearRange.start) &&
+                    year <= Math.min(currentYear + 6, yearRange.end),
+                )
                 .map(year => (
                   <button
                     key={year}
@@ -249,8 +266,7 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
                   >
                     {year}
                   </button>
-                ))
-              }
+                ))}
             </div>
           )}
         </div>
@@ -311,7 +327,9 @@ const DesktopCalendar: React.FC<DesktopCalendarProps> = ({
           <div className="mt-5 flex justify-between border-t border-gray-100 pt-4">
             <button
               type="button"
-              onClick={() => onViewModeChange(viewMode === 'years' ? 'months' : 'days')}
+              onClick={() =>
+                onViewModeChange(viewMode === 'years' ? 'months' : 'days')
+              }
               className="text-sm px-3 py-2 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200"
             >
               Quay lại

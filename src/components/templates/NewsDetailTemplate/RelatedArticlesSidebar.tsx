@@ -54,11 +54,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
     ) {
       const thumbnail = item.image!.formats!.thumbnail!;
       return `${thumbnail.width} / ${thumbnail.height}`;
-    } else if (
-      hasValidImage(item) &&
-      item.image!.width &&
-      item.image!.height
-    ) {
+    } else if (hasValidImage(item) && item.image!.width && item.image!.height) {
       return `${item.image!.width} / ${item.image!.height}`;
     }
 
@@ -84,7 +80,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                   className="relative w-24 flex-shrink-0 rounded-md overflow-hidden bg-gray-100"
                   style={{
                     aspectRatio: getAspectRatio(item),
-                    maxHeight: '80px'
+                    maxHeight: '80px',
                   }}
                 >
                   {imageUrl ? (
@@ -114,7 +110,9 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                       {formatDate(item.publishedAt || item.createdAt)}
                     </span>
                     <span className="text-xs text-gray-500">•</span>
-                    <span className="text-xs text-gray-500">{getReadTime(item.content)}</span>
+                    <span className="text-xs text-gray-500">
+                      {getReadTime(item.content)}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -133,7 +131,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                   className="relative w-20 flex-shrink-0 rounded-md overflow-hidden bg-gray-100"
                   style={{
                     aspectRatio: getAspectRatio(item),
-                    maxHeight: '70px'
+                    maxHeight: '70px',
                   }}
                 >
                   {imageUrl ? (
@@ -163,7 +161,9 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                       {formatDate(item.publishedAt || item.createdAt)}
                     </span>
                     <span className="text-xs text-gray-500">•</span>
-                    <span className="text-xs text-gray-500">{getReadTime(item.content)}</span>
+                    <span className="text-xs text-gray-500">
+                      {getReadTime(item.content)}
+                    </span>
                   </div>
                 </div>
               </div>

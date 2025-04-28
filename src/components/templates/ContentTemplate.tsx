@@ -10,7 +10,6 @@
 
 // const ContentTemplate: React.FC<ContentTemplateProps> = ({ newsItem }) => {
 
-
 //   return <NewsDetailTemplate article={newsItem}>
 //     <TipTapView content={newsItem.content} />
 //   </NewsDetailTemplate>;

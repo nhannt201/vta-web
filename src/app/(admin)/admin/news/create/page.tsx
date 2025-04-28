@@ -3,5 +3,9 @@ import NewsCreateTemplate from '@/components/templates/AdminNewsTemplate/NewsCre
 import AdminTemplate from '@/components/templates/AdminTemplate';
 
 export default function AdminNewsCreatePage() {
-    return <AdminTemplate><NewsCreateTemplate /></AdminTemplate>;
+  return (
+    <AdminTemplate>
+      <NewsCreateTemplate />
+    </AdminTemplate>
+  );
 }

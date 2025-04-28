@@ -28,23 +28,20 @@ const DEFAULT_SEARCH_PARAMS = {
   guestCount: 1,
 };
 
-const RoomList: React.FC<RoomListProps> = ({
-  rooms,
-  hotelName,
-}) => {
+const RoomList: React.FC<RoomListProps> = ({ rooms, hotelName }) => {
   const urlSearchParams = useSearchParams();
 
   // Lấy params trực tiếp từ URL
   const [roomCount, setRoomCount] = useState(
     urlSearchParams.get('rooms')
       ? parseInt(urlSearchParams.get('rooms')!)
-      : DEFAULT_SEARCH_PARAMS.roomCount
+      : DEFAULT_SEARCH_PARAMS.roomCount,
   );
 
   const [guestCount, setGuestCount] = useState(
     urlSearchParams.get('guests')
       ? parseInt(urlSearchParams.get('guests')!)
-      : DEFAULT_SEARCH_PARAMS.guestCount
+      : DEFAULT_SEARCH_PARAMS.guestCount,
   );
 
   const [selectedRoom, setSelectedRoom] = useState<RoomContent | null>(null);
@@ -164,11 +161,13 @@ const RoomList: React.FC<RoomListProps> = ({
       let message = '';
       if (isSuitable) {
         if (roomsNeeded < roomCount) {
-          message = `Bạn có thể đặt ít hơn ${roomCount - roomsNeeded
-            } phòng cho ${guestCount} khách`;
+          message = `Bạn có thể đặt ít hơn ${
+            roomCount - roomsNeeded
+          } phòng cho ${guestCount} khách`;
         } else if (roomsNeeded > roomCount) {
-          message = `Cần thêm ${roomsNeeded - roomCount
-            } phòng cho ${guestCount} khách`;
+          message = `Cần thêm ${
+            roomsNeeded - roomCount
+          } phòng cho ${guestCount} khách`;
         } else {
           message = `Phù hợp cho ${guestCount} khách với ${roomCount} phòng`;
         }
@@ -260,7 +259,7 @@ const RoomList: React.FC<RoomListProps> = ({
         sortedRooms.length > 1 &&
         Math.abs(
           sortedRooms[0].analysis.suitabilityScore -
-          sortedRooms[1].analysis.suitabilityScore,
+            sortedRooms[1].analysis.suitabilityScore,
         ) < 10
       ) {
         // Tính giá sau khi giảm giá
@@ -414,10 +413,12 @@ const RoomList: React.FC<RoomListProps> = ({
   // Chuẩn bị search params cho modal booking
   const getSearchParamsForModal = () => {
     return {
-      checkInDate: urlSearchParams.get('checkIn') || DEFAULT_SEARCH_PARAMS.checkInDate,
-      checkOutDate: urlSearchParams.get('checkOut') || DEFAULT_SEARCH_PARAMS.checkOutDate,
+      checkInDate:
+        urlSearchParams.get('checkIn') || DEFAULT_SEARCH_PARAMS.checkInDate,
+      checkOutDate:
+        urlSearchParams.get('checkOut') || DEFAULT_SEARCH_PARAMS.checkOutDate,
       roomCount: roomCount,
-      guestCount: guestCount
+      guestCount: guestCount,
     };
   };
 
@@ -450,8 +451,8 @@ const RoomList: React.FC<RoomListProps> = ({
           </h3>
           <div className="mt-1 text-sm text-yellow-700">
             <p>
-              Với {guestCount} khách và {roomCount}{' '}
-              phòng, không có phòng nào phù hợp.
+              Với {guestCount} khách và {roomCount} phòng, không có phòng nào
+              phù hợp.
             </p>
             <div className="mt-3 pt-3 border-t border-yellow-100">
               <p className="font-medium">Bạn cần trợ giúp?</p>
@@ -498,8 +499,9 @@ const RoomList: React.FC<RoomListProps> = ({
             <div
               key={room.id}
               id={`room-${room.id}`}
-              className={`bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 transition-shadow hover:shadow-lg ${optimalRoomId === room.id ? 'ring-2 ring-blue-400' : ''
-                } ${!isSuitable ? 'opacity-70' : ''}`}
+              className={`bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 transition-shadow hover:shadow-lg ${
+                optimalRoomId === room.id ? 'ring-2 ring-blue-400' : ''
+              } ${!isSuitable ? 'opacity-70' : ''}`}
               ref={optimalRoomId === room.id ? optimalRoomRef : null}
             >
               {/* Optimal room indicator */}
@@ -557,7 +559,11 @@ const RoomList: React.FC<RoomListProps> = ({
                     <div className="flex flex-wrap items-center text-xs sm:text-sm text-gray-600 gap-x-4 gap-y-1 mb-3">
                       <div className="flex items-center">
                         <UserGroupIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 text-gray-500" />
-                        <span>{isExtraSmallScreen ? room.maxGuests : `Tối đa ${room.maxGuests} khách`}</span>
+                        <span>
+                          {isExtraSmallScreen
+                            ? room.maxGuests
+                            : `Tối đa ${room.maxGuests} khách`}
+                        </span>
                       </div>
                       {room.squareMeters > 0 && (
                         <div className="flex items-center">
@@ -627,11 +633,13 @@ const RoomList: React.FC<RoomListProps> = ({
                           <span className="text-xs sm:text-sm text-gray-500 ml-1">
                             / đêm
                           </span>
-                          {room.discount && room.discount > 0 && !isExtraSmallScreen && (
-                            <span className="ml-2 hidden sm:inline-block bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full">
-                              Tiết kiệm {room.discount}%
-                            </span>
-                          )}
+                          {room.discount &&
+                            room.discount > 0 &&
+                            !isExtraSmallScreen && (
+                              <span className="ml-2 hidden sm:inline-block bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full">
+                                Tiết kiệm {room.discount}%
+                              </span>
+                            )}
                         </div>
                         <p className="text-xs text-gray-500 mt-1">
                           Giá cho 1 phòng, 1 đêm
@@ -642,10 +650,11 @@ const RoomList: React.FC<RoomListProps> = ({
                       <button
                         onClick={() => handleBookRoom(room)}
                         className={`py-2.5 px-4 text-white text-xs sm:text-sm font-medium rounded-lg flex items-center justify-center shadow-sm transition-colors
-                      ${isSuitable
-                            ? 'bg-blue-600 hover:bg-blue-700'
-                            : 'bg-gray-400 cursor-not-allowed'
-                          }`}
+                      ${
+                        isSuitable
+                          ? 'bg-blue-600 hover:bg-blue-700'
+                          : 'bg-gray-400 cursor-not-allowed'
+                      }`}
                         disabled={!isSuitable}
                       >
                         {isSuitable ? (
@@ -653,8 +662,10 @@ const RoomList: React.FC<RoomListProps> = ({
                             {isExtraSmallScreen ? 'Đặt' : 'Đặt ngay'}
                             <ArrowRightIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 ml-1" />
                           </>
+                        ) : isExtraSmallScreen ? (
+                          'Không đủ chỗ'
                         ) : (
-                          isExtraSmallScreen ? 'Không đủ chỗ' : 'Không đủ chỗ'
+                          'Không đủ chỗ'
                         )}
                       </button>
                     </div>

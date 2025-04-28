@@ -10,7 +10,9 @@ import { fetchBaggageOptions } from '@/services/baggageService';
  * @param flight The flight content object containing flight details
  * @returns List of baggage options for the flight
  */
-export async function getBaggageOptions(flight: FlightContent): Promise<BaggageOption[]> {
+export async function getBaggageOptions(
+  flight: FlightContent,
+): Promise<BaggageOption[]> {
   try {
     // Call the service function to handle the API request
     return await fetchBaggageOptions(flight);

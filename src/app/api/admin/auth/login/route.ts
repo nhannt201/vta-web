@@ -8,29 +8,29 @@ export async function POST(request: Request) {
     // Get request body
     const body = await request.json();
     const { username, password } = body;
-    
+
     // Validate request
     if (!username || !password) {
       return NextResponse.json(
         { success: false, message: 'Username and password are required' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     try {
       // Authenticate user with Strapi using our custom login function that gets detailed role info
       const authResponse = await loginToStrapi(username, password);
-      
+
       if (!authResponse || !authResponse.user) {
         return NextResponse.json(
           { success: false, message: 'Invalid username or password' },
-          { status: 401 }
+          { status: 401 },
         );
       }
-      
+
       // Generate JWT token with full user details including ID and documentId
       const token = generateAuthToken(authResponse.user);
-      
+
       // Set token in HTTP-only cookie
       const cookieStore = await cookies();
       cookieStore.set({
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
         sameSite: 'strict',
         maxAge: 60 * 60 * 24 * 7, // 7 days
       });
-      
+
       // Also store Strapi JWT token for API requests
       if (authResponse.jwt) {
         cookieStore.set({
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
           maxAge: 60 * 60 * 24 * 7, // 7 days
         });
       }
-            
+
       return NextResponse.json({
         success: true,
         message: 'Login successful',
@@ -65,14 +65,14 @@ export async function POST(request: Request) {
       console.error('Strapi authentication error:', strapiError);
       return NextResponse.json(
         { success: false, message: 'Invalid username or password' },
-        { status: 401 }
+        { status: 401 },
       );
     }
   } catch (error) {
     console.error('Login error:', error);
     return NextResponse.json(
       { success: false, message: 'Server error' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

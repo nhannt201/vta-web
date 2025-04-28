@@ -29,7 +29,10 @@ export const MONTHS = [
 ];
 
 // New utility function to generate years for dropdown
-export const generateYearOptions = (startYear = 1940, endYear = new Date().getFullYear() + 5) => {
+export const generateYearOptions = (
+  startYear = 1940,
+  endYear = new Date().getFullYear() + 5,
+) => {
   const years = [];
   for (let year = endYear; year >= startYear; year--) {
     years.push(year);

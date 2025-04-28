@@ -90,9 +90,9 @@ export interface TourAdditionalFee {
 }
 
 export interface ChildPriceCategory {
-  ageFrom: number;  // Starting age (inclusive)
-  ageTo: number;    // Ending age (inclusive)
-  price?: number;   // Fixed price for this age range
+  ageFrom: number; // Starting age (inclusive)
+  ageTo: number; // Ending age (inclusive)
+  price?: number; // Fixed price for this age range
   pricePercent?: number; // Percentage of adult price (e.g., 70 means 70% of adult price)
   description?: string; // Description of what's included/excluded for this age category
 }

@@ -5,171 +5,177 @@ import { notFound } from 'next/navigation';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { Suspense } from 'react';
 import AppLoading from '../loading';
-import { getNewsArticleBySlug, getNewsHomepageData } from '@/actions/newsActions';
+import {
+  getNewsArticleBySlug,
+  getNewsHomepageData,
+} from '@/actions/newsActions';
 import NewsDetailTemplate from '@/components/templates/NewsDetailTemplate';
 import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
 import { headers } from 'next/headers';
 
 type Props = {
-    params: Promise<{
-        slug?: string[];
-    }>;
+  params: Promise<{
+    slug?: string[];
+  }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const { slug } = await params;
+  const { slug } = await params;
 
-    // Get the current host from headers
-    const headersList = await headers();
-    const host = headersList.get('host') || 'vietnam-tickets.com';
-    const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
-    const baseUrl = `${protocol}://${host}`;
+  // Get the current host from headers
+  const headersList = await headers();
+  const host = headersList.get('host') || 'vietnam-tickets.com';
+  const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
+  const baseUrl = `${protocol}://${host}`;
 
-    // If no slug or homepage
-    if (!slug || slug.length === 0) {
-        return {
-            title: 'Vietnam Tickets',
-            description: 'Trang web đặt vé tại Việt Nam',
-            openGraph: {
-                title: 'Vietnam Tickets',
-                description: 'Trang web đặt vé tại Việt Nam',
-                locale: 'vi_VN',
-                type: 'website',
-            },
-        };
-    }
+  // If no slug or homepage
+  if (!slug || slug.length === 0) {
+    return {
+      title: 'Vietnam Tickets',
+      description: 'Trang web đặt vé tại Việt Nam',
+      openGraph: {
+        title: 'Vietnam Tickets',
+        description: 'Trang web đặt vé tại Việt Nam',
+        locale: 'vi_VN',
+        type: 'website',
+      },
+    };
+  }
 
-    // Convert slug array to string path
-    const slugPath = slug.join('/');
+  // Convert slug array to string path
+  const slugPath = slug.join('/');
 
-    try {
-        // Try to get the news article by slug
-        const response = await getNewsArticleBySlug(slugPath);
-        const newsItem = response.data;
+  try {
+    // Try to get the news article by slug
+    const response = await getNewsArticleBySlug(slugPath);
+    const newsItem = response.data;
 
-        // Prepare images for OpenGraph
-        const ogImages = [];
-        if (newsItem.image) {
-            // Add original image first
-            ogImages.push({
-                url: newsItem.image.url,
-                width: newsItem.image.width ?? undefined,
-                height: newsItem.image.height ?? undefined,
-                alt: newsItem.image.alternativeText || newsItem.title,
-            });
+    // Prepare images for OpenGraph
+    const ogImages = [];
+    if (newsItem.image) {
+      // Add original image first
+      ogImages.push({
+        url: newsItem.image.url,
+        width: newsItem.image.width ?? undefined,
+        height: newsItem.image.height ?? undefined,
+        alt: newsItem.image.alternativeText || newsItem.title,
+      });
 
-            // Add available formatted images
-            if (newsItem.image.formats) {
-                // Add thumbnail if available
-                if (newsItem.image.formats.thumbnail) {
-                    ogImages.push({
-                        url: newsItem.image.formats.thumbnail.url,
-                        width: newsItem.image.formats.thumbnail.width ?? undefined,
-                        height: newsItem.image.formats.thumbnail.height ?? undefined,
-                        alt: newsItem.image.alternativeText || newsItem.title,
-                    });
-                }
-
-                // Add medium format if available (good for social sharing)
-                if (newsItem.image.formats.medium) {
-                    ogImages.push({
-                        url: newsItem.image.formats.medium.url,
-                        width: newsItem.image.formats.medium.width ?? undefined,
-                        height: newsItem.image.formats.medium.height ?? undefined,
-                        alt: newsItem.image.alternativeText || newsItem.title,
-                    });
-                }
-            }
+      // Add available formatted images
+      if (newsItem.image.formats) {
+        // Add thumbnail if available
+        if (newsItem.image.formats.thumbnail) {
+          ogImages.push({
+            url: newsItem.image.formats.thumbnail.url,
+            width: newsItem.image.formats.thumbnail.width ?? undefined,
+            height: newsItem.image.formats.thumbnail.height ?? undefined,
+            alt: newsItem.image.alternativeText || newsItem.title,
+          });
         }
 
-        // Prepare tags for keywords
-        const keywords = newsItem.tags?.map(tag => tag.name).join(', ');
-
-        return {
-            title: `${newsItem.title}`,
-            description: newsItem.excerpt,
-            keywords: keywords || undefined,
-
-            // OpenGraph metadata for social sharing
-            openGraph: {
-                title: newsItem.title,
-                description: newsItem.excerpt,
-                locale: 'vi_VN',
-                type: 'article',
-                images: ogImages.length > 0 ? ogImages : undefined,
-                publishedTime: newsItem.publishedAt || undefined,
-                modifiedTime: newsItem.updatedAt,
-                section: newsItem.category?.name,
-                tags: newsItem.tags?.map(tag => tag.name),
-                url: `${baseUrl}/${newsItem.slug}`,
-            },
-
-            // Twitter card metadata
-            twitter: newsItem.image ? {
-                card: 'summary_large_image',
-                title: newsItem.title,
-                description: newsItem.excerpt,
-                images: [newsItem.image.url],
-            } : undefined,
-
-            // Additional metadata
-            authors: [{ name: 'Vietnam Tickets' }],
-            category: newsItem.category?.name,
-            alternates: {
-                canonical: `${baseUrl}/${newsItem.slug}`,
-            },
-        };
-    } catch {
-        // If not found, return basic metadata
-        return {
-            title: 'Không tìm thấy trang',
-            description: 'Không tìm thấy nội dung bạn đang tìm kiếm.',
-            openGraph: {
-                title: 'Không tìm thấy trang',
-                description: 'Không tìm thấy nội dung bạn đang tìm kiếm.',
-                locale: 'vi_VN',
-                type: 'website',
-            },
-        };
+        // Add medium format if available (good for social sharing)
+        if (newsItem.image.formats.medium) {
+          ogImages.push({
+            url: newsItem.image.formats.medium.url,
+            width: newsItem.image.formats.medium.width ?? undefined,
+            height: newsItem.image.formats.medium.height ?? undefined,
+            alt: newsItem.image.alternativeText || newsItem.title,
+          });
+        }
+      }
     }
+
+    // Prepare tags for keywords
+    const keywords = newsItem.tags?.map(tag => tag.name).join(', ');
+
+    return {
+      title: `${newsItem.title}`,
+      description: newsItem.excerpt,
+      keywords: keywords || undefined,
+
+      // OpenGraph metadata for social sharing
+      openGraph: {
+        title: newsItem.title,
+        description: newsItem.excerpt,
+        locale: 'vi_VN',
+        type: 'article',
+        images: ogImages.length > 0 ? ogImages : undefined,
+        publishedTime: newsItem.publishedAt || undefined,
+        modifiedTime: newsItem.updatedAt,
+        section: newsItem.category?.name,
+        tags: newsItem.tags?.map(tag => tag.name),
+        url: `${baseUrl}/${newsItem.slug}`,
+      },
+
+      // Twitter card metadata
+      twitter: newsItem.image
+        ? {
+            card: 'summary_large_image',
+            title: newsItem.title,
+            description: newsItem.excerpt,
+            images: [newsItem.image.url],
+          }
+        : undefined,
+
+      // Additional metadata
+      authors: [{ name: 'Vietnam Tickets' }],
+      category: newsItem.category?.name,
+      alternates: {
+        canonical: `${baseUrl}/${newsItem.slug}`,
+      },
+    };
+  } catch {
+    // If not found, return basic metadata
+    return {
+      title: 'Không tìm thấy trang',
+      description: 'Không tìm thấy nội dung bạn đang tìm kiếm.',
+      openGraph: {
+        title: 'Không tìm thấy trang',
+        description: 'Không tìm thấy nội dung bạn đang tìm kiếm.',
+        locale: 'vi_VN',
+        type: 'website',
+      },
+    };
+  }
 }
 
 export default async function Page({ params }: Props) {
-    const { slug } = await params;
+  const { slug } = await params;
 
-    // If no slug or empty slug, show homepage
-    if (!slug || slug.length === 0) {
-        // Tải dữ liệu tin tức cho trang chủ
-        const newsData = await getNewsHomepageData(4, 8);
-        return <HomePageTemplate newsData={newsData} />;
-    }
+  // If no slug or empty slug, show homepage
+  if (!slug || slug.length === 0) {
+    // Tải dữ liệu tin tức cho trang chủ
+    const newsData = await getNewsHomepageData(4, 8);
+    return <HomePageTemplate newsData={newsData} />;
+  }
 
-    // Convert slug array to string path
-    const slugPath = slug.join('/');
+  // Convert slug array to string path
+  const slugPath = slug.join('/');
 
-    try {        // Try to get the news article by slug
-        const response = await getNewsArticleBySlug(slugPath);
-        const newsItem = response.data;
-        const relatedArticles = response.related || [];
-        const prevArticle = response.prevArticle || null;
-        const nextArticle = response.nextArticle || null;
+  try {
+    // Try to get the news article by slug
+    const response = await getNewsArticleBySlug(slugPath);
+    const newsItem = response.data;
+    const relatedArticles = response.related || [];
+    const prevArticle = response.prevArticle || null;
+    const nextArticle = response.nextArticle || null;
 
-        return (
-            <Suspense fallback={<AppLoading />}>
-                <LayoutWrapper>
-                    <NewsDetailTemplate
-                        article={newsItem}
-                        relatedArticles={relatedArticles}
-                        prevArticle={prevArticle}
-                        nextArticle={nextArticle}
-                    >
-                        <TipTapView content={newsItem.content} />
-                    </NewsDetailTemplate>
-                </LayoutWrapper>
-            </Suspense>
-        );
-    } catch (error) {
-        console.error("Error fetching content:", error);
-        notFound();
-    }
+    return (
+      <Suspense fallback={<AppLoading />}>
+        <LayoutWrapper>
+          <NewsDetailTemplate
+            article={newsItem}
+            relatedArticles={relatedArticles}
+            prevArticle={prevArticle}
+            nextArticle={nextArticle}
+          >
+            <TipTapView content={newsItem.content} />
+          </NewsDetailTemplate>
+        </LayoutWrapper>
+      </Suspense>
+    );
+  } catch (error) {
+    console.error('Error fetching content:', error);
+    notFound();
+  }
 }

@@ -1,5 +1,5 @@
 import { formatDateForApi } from '@/utils/dateUtils';
-import {  addDays } from 'date-fns';
+import { addDays } from 'date-fns';
 
 /**
  * Flight price service for fetching prices by date
@@ -27,65 +27,66 @@ export interface FlightPriceResponse {
 export async function fetchFlightPrice(
   origin: string,
   destination: string,
-  date: Date
+  date: Date,
 ): Promise<FlightPriceResponse> {
   try {
     const formattedDate = formatDateForApi(date);
 
-      try {
+    try {
       const response = await fetch('https://plugin.datacom.vn/flightminprice', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': '*/*',
-          'Origin': 'https://vietnam-tickets.web4s.com.vn',
-          'Referer': 'https://vietnam-tickets.web4s.com.vn/'
+          Accept: '*/*',
+          Origin: 'https://vietnam-tickets.web4s.com.vn',
+          Referer: 'https://vietnam-tickets.web4s.com.vn/',
         },
         body: JSON.stringify({
-          "ProductKey": "nuyewgk1l2gybkl",
-          "FlightRequest": {
-            "StartPoint": origin,
-            "EndPoint": destination,
-            "DepartDate": formattedDate
-          }
+          ProductKey: 'nuyewgk1l2gybkl',
+          FlightRequest: {
+            StartPoint: origin,
+            EndPoint: destination,
+            DepartDate: formattedDate,
+          },
         }),
-        cache: 'no-store'
+        cache: 'no-store',
       });
 
       if (response.ok) {
         const data = await response.json();
-        
+
         // API may return status code 201 for invalid dates with a null Date property
         if (data.StatusCode === 201 && data.Date === null) {
           console.warn(`Invalid date warning: ${data.StatusDes}`);
         }
-        
+
         return data;
       }
-      
+
       // If API fails, return empty data with 0 price (won't be displayed)
-      console.warn(`API returned status: ${response.status}. Returning empty data.`);
+      console.warn(
+        `API returned status: ${response.status}. Returning empty data.`,
+      );
       return {
         Date: null,
         Price: 0,
-        PriceFormat: "",
+        PriceFormat: '',
         PriceFull: 0,
-        PriceFullFormat: "",
+        PriceFullFormat: '',
         StatusCode: 500,
-        StatusDes: `API Error: ${response.status}`
+        StatusDes: `API Error: ${response.status}`,
       };
-      
     } catch (apiError) {
-      console.warn("API call failed:", apiError);
+      console.warn('API call failed:', apiError);
       // Return empty data instead of mock data
       return {
         Date: null,
         Price: 0,
-        PriceFormat: "",
+        PriceFormat: '',
         PriceFull: 0,
-        PriceFullFormat: "",
+        PriceFullFormat: '',
         StatusCode: 500,
-        StatusDes: "API call failed"
+        StatusDes: 'API call failed',
       };
     }
   } catch (error) {
@@ -94,11 +95,11 @@ export async function fetchFlightPrice(
     return {
       Date: formatDateForApi(date),
       Price: 1500000,
-      PriceFormat: "1.500.000",
+      PriceFormat: '1.500.000',
       PriceFull: 1650000,
-      PriceFullFormat: "1.650.000",
+      PriceFullFormat: '1.650.000',
       StatusCode: 200,
-      StatusDes: "Success (Fallback)"
+      StatusDes: 'Success (Fallback)',
     };
   }
 }
@@ -115,10 +116,10 @@ export async function fetchFlightPricesForRange(
   origin: string,
   destination: string,
   baseDate: Date,
-  days: number = 7
+  days: number = 7,
 ): Promise<FlightPriceResponse[]> {
   const pricePromises: Promise<FlightPriceResponse>[] = [];
-  
+
   // Create a date range starting from the provided date
   for (let i = 0; i < days; i++) {
     const date = addDays(new Date(baseDate), i);
@@ -143,6 +144,6 @@ export function formatFlightPricesForDisplay(prices: FlightPriceResponse[]) {
   return prices.map(price => ({
     date: price.Date || '',
     price: price.Price,
-    priceFormat: price.PriceFormat
+    priceFormat: price.PriceFormat,
   }));
 }

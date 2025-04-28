@@ -21,8 +21,8 @@ interface HotelFilterPanelProps {
   // From HotelSearchTemplate
   filters: FilterValues;
   setFilters:
-  | Dispatch<SetStateAction<FilterValues>>
-  | ((filters: FilterValues) => void);
+    | Dispatch<SetStateAction<FilterValues>>
+    | ((filters: FilterValues) => void);
   allAmenities: string[];
   availableAccommodationTypes?: AccommodationType[]; // Optional prop to override default types
   minPrice: number;
@@ -111,7 +111,9 @@ const HotelFilterPanel: React.FC<HotelFilterPanelProps> = ({
   };
 
   // Map accommodation types to the format needed for TagFilterGroup
-  const accommodationTypeOptions = availableAccommodationTypes.map(type => type.name);
+  const accommodationTypeOptions = availableAccommodationTypes.map(
+    type => type.name,
+  );
   const selectedAccommodationTypes = availableAccommodationTypes
     .filter(type => filters.accommodationTypes.includes(type.id))
     .map(type => type.name);
@@ -149,10 +151,13 @@ const HotelFilterPanel: React.FC<HotelFilterPanelProps> = ({
 
       {/* Filter content - always expanded on mobile, toggles on desktop */}
       <div
-        className={`overflow-hidden transition-all duration-300 ${isMobileView
-          ? 'max-h-[2000px]'
-          : isOpen ? 'max-h-[2000px]' : 'max-h-0 lg:max-h-[2000px]'
-          }`}
+        className={`overflow-hidden transition-all duration-300 ${
+          isMobileView
+            ? 'max-h-[2000px]'
+            : isOpen
+              ? 'max-h-[2000px]'
+              : 'max-h-0 lg:max-h-[2000px]'
+        }`}
       >
         <div className="p-4 space-y-4">
           {/* Accommodation Type Filter */}
@@ -163,18 +168,17 @@ const HotelFilterPanel: React.FC<HotelFilterPanelProps> = ({
             <TagFilterGroup
               options={accommodationTypeOptions}
               selectedOptions={selectedAccommodationTypes}
-              onChange={(typeName) => {
-                const type = availableAccommodationTypes.find(t => t.name === typeName);
+              onChange={typeName => {
+                const type = availableAccommodationTypes.find(
+                  t => t.name === typeName,
+                );
                 if (type) handleAccommodationType(type.id);
               }}
             />
           </FilterSection>
 
           {/* Star Rating Filter */}
-          <FilterSection
-            title="Hạng sao"
-            badgeCount={filters.stars.length}
-          >
+          <FilterSection title="Hạng sao" badgeCount={filters.stars.length}>
             <StarRangeFilter
               selectedStars={filters.stars}
               onChange={handleStarFilter}
@@ -186,8 +190,12 @@ const HotelFilterPanel: React.FC<HotelFilterPanelProps> = ({
           {/* Price Range Filter */}
           <FilterSection
             title="Khoảng giá"
-            badgeCount={(filters.priceRange[0] !== minPrice ||
-              filters.priceRange[1] !== maxPrice) ? 1 : 0}
+            badgeCount={
+              filters.priceRange[0] !== minPrice ||
+              filters.priceRange[1] !== maxPrice
+                ? 1
+                : 0
+            }
           >
             <PriceRangeFilter
               value={filters.priceRange}

@@ -71,13 +71,18 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
                 <div className="absolute bottom-4 left-4 right-4">
                   <div className="flex items-center text-white/90 text-xs mb-2 gap-4">
                     {/* Pass the color to NewsCategoryBadge */}
-                    <NewsCategoryBadge 
-                      category={featuredArticle.category?.name || 'Tin tức'} 
-                      color={featuredArticle.category?.color} 
+                    <NewsCategoryBadge
+                      category={featuredArticle.category?.name || 'Tin tức'}
+                      color={featuredArticle.category?.color}
                     />
                     <div className="flex items-center gap-1">
                       <CalendarIcon className="h-3.5 w-3.5" />
-                      <span>{formatDate(featuredArticle.publishedAt || featuredArticle.updatedAt)}</span>
+                      <span>
+                        {formatDate(
+                          featuredArticle.publishedAt ||
+                            featuredArticle.updatedAt,
+                        )}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -125,9 +130,9 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
 
                     <div className="absolute bottom-2 left-2">
                       {/* Pass the color to NewsCategoryBadge */}
-                      <NewsCategoryBadge 
-                        category={article.category?.name || 'Tin tức'} 
-                        color={article.category?.color} 
+                      <NewsCategoryBadge
+                        category={article.category?.name || 'Tin tức'}
+                        color={article.category?.color}
                       />
                     </div>
                   </div>
@@ -138,7 +143,9 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
                     </h4>
 
                     <div className="flex items-center justify-between text-gray-500 text-xs mt-3 pt-2 border-t border-gray-100">
-                      <span>{formatDate(article.publishedAt || article.updatedAt)}</span>
+                      <span>
+                        {formatDate(article.publishedAt || article.updatedAt)}
+                      </span>
                     </div>
                   </div>
                 </div>

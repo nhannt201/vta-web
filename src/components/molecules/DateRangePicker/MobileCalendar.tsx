@@ -9,7 +9,13 @@ import {
 } from '@heroicons/react/24/outline';
 import { addDays } from 'date-fns';
 import { MobileCalendarProps } from './types';
-import { WEEKDAYS, MONTHS, goToPreviousMonth, goToNextMonth, generateYearOptions } from './utils';
+import {
+  WEEKDAYS,
+  MONTHS,
+  goToPreviousMonth,
+  goToNextMonth,
+  generateYearOptions,
+} from './utils';
 import Calendar from './Calendar';
 
 const MobileCalendar: React.FC<MobileCalendarProps> = ({
@@ -24,8 +30,8 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
   selectionState,
   hoveredDate,
   onSelectDay,
-  onMouseEnter = () => { },
-  onMouseLeave = () => { },
+  onMouseEnter = () => {},
+  onMouseLeave = () => {},
   onQuickSelect,
   onClose,
   viewMode = 'days',
@@ -34,10 +40,10 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
 }) => {
   // Get the current month and year from the component props
   const [currentMonth, setCurrentMonth] = React.useState(
-    startDate ? startDate.getMonth() : new Date().getMonth()
+    startDate ? startDate.getMonth() : new Date().getMonth(),
   );
   const [currentYear, setCurrentYear] = React.useState(
-    startDate ? startDate.getFullYear() : new Date().getFullYear()
+    startDate ? startDate.getFullYear() : new Date().getFullYear(),
   );
 
   // Tạo các hàm xử lý riêng để sử dụng trong JSX
@@ -82,7 +88,11 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
         {/* Title and close button - larger font and stronger styling */}
         <div className="flex justify-between items-center p-3 bg-gray-50">
           <h3 className="font-semibold text-gray-800 text-base sm:text-lg">
-            {mode === 'range' ? 'Chọn thời gian' : mode === 'birthday' ? 'Chọn ngày sinh' : 'Chọn ngày'}
+            {mode === 'range'
+              ? 'Chọn thời gian'
+              : mode === 'birthday'
+                ? 'Chọn ngày sinh'
+                : 'Chọn ngày'}
           </h3>
           <button
             onClick={onClose}
@@ -170,7 +180,9 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
               <>
                 <button
                   onClick={() => {
-                    setCurrentYear(prev => Math.max(prev - 12, yearRange.start));
+                    setCurrentYear(prev =>
+                      Math.max(prev - 12, yearRange.start),
+                    );
                   }}
                   className="p-2 hover:bg-gray-100 rounded-full"
                   type="button"
@@ -178,7 +190,8 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
                   <ChevronDoubleLeftIcon className="h-5 w-5 text-gray-500" />
                 </button>
                 <div className="text-sm font-semibold">
-                  {Math.max(currentYear - 5, yearRange.start)} - {Math.min(currentYear + 6, yearRange.end)}
+                  {Math.max(currentYear - 5, yearRange.start)} -{' '}
+                  {Math.min(currentYear + 6, yearRange.end)}
                 </div>
                 <button
                   onClick={() => {
@@ -245,7 +258,11 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
         {viewMode === 'years' && (
           <div className="grid grid-cols-3 gap-2">
             {yearsToShow
-              .filter(year => year >= Math.max(currentYear - 5, yearRange.start) && year <= Math.min(currentYear + 6, yearRange.end))
+              .filter(
+                year =>
+                  year >= Math.max(currentYear - 5, yearRange.start) &&
+                  year <= Math.min(currentYear + 6, yearRange.end),
+              )
               .map(year => (
                 <button
                   key={year}
@@ -255,8 +272,7 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
                 >
                   {year}
                 </button>
-              ))
-            }
+              ))}
           </div>
         )}
       </div>
@@ -326,7 +342,9 @@ const MobileCalendar: React.FC<MobileCalendarProps> = ({
           <div className="flex justify-between">
             <button
               type="button"
-              onClick={() => onViewModeChange(viewMode === 'years' ? 'months' : 'days')}
+              onClick={() =>
+                onViewModeChange(viewMode === 'years' ? 'months' : 'days')
+              }
               className="w-full py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium text-sm sm:text-base hover:bg-gray-200 transition-colors"
             >
               Quay lại

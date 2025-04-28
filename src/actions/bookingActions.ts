@@ -1,11 +1,11 @@
 'use server';
 
 import { BookingSubmission } from '@/types/bookingTypes';
-import { 
-  submitBooking as submitBookingService, 
+import {
+  submitBooking as submitBookingService,
   getBookingConfirmation as getBookingConfirmationService,
   getBookingDetails as getBookingDetailsService,
-  BookingConfirmationResponse
+  BookingConfirmationResponse,
 } from '@/services/bookingService';
 
 /**
@@ -29,7 +29,9 @@ export async function submitBooking(bookingData: BookingSubmission) {
  * @param bookingCode The booking code to confirm
  * @returns Detailed booking confirmation data
  */
-export async function getBookingConfirmation(bookingCode: string): Promise<BookingConfirmationResponse> {
+export async function getBookingConfirmation(
+  bookingCode: string,
+): Promise<BookingConfirmationResponse> {
   try {
     return getBookingConfirmationService(bookingCode);
   } catch (error) {

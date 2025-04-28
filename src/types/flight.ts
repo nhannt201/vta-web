@@ -1,4 +1,3 @@
-
 // Base flight content with common properties
 export interface BaseFlightContent {
   Adt: number;

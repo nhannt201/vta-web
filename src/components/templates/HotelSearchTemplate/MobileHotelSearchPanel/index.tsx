@@ -60,7 +60,7 @@ const MobileHotelSearchPanel: React.FC<MobileHotelSearchPanelProps> = ({
       checkInDate: searchValues.checkInDate,
       checkOutDate: searchValues.checkOutDate,
       roomCount: searchValues.roomCount,
-      guestCount: searchValues.guestCount
+      guestCount: searchValues.guestCount,
     });
 
     // Update URL with search parameters

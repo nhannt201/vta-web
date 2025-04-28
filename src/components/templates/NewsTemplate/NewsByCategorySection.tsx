@@ -2,10 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import {
-  FireIcon,
-  CalendarIcon,
-} from '@heroicons/react/24/outline';
+import { FireIcon, CalendarIcon } from '@heroicons/react/24/outline';
 import NewsCard from './NewsCard';
 import { NewsCategoryBadge } from './NewsCard';
 import { Category, NewsItem } from '@/types/news';
@@ -30,7 +27,6 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
   // Get category color or default to blue
   const categoryColor = category.color || '#2563eb'; // Default to blue-600
 
-
   return (
     <section className="mb-12">
       <div className="flex justify-between items-center mb-6">
@@ -42,11 +38,17 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
           {category.name}
           <motion.div
             className={`absolute bottom-0 left-0 h-1 rounded-full ${
-              !category.color ? 'bg-gradient-to-r from-blue-500 to-blue-600' : ''
+              !category.color
+                ? 'bg-gradient-to-r from-blue-500 to-blue-600'
+                : ''
             }`}
-            style={category.color ? { 
-              background: `linear-gradient(to right, ${categoryColor}, ${categoryColor})` 
-            } : {}}
+            style={
+              category.color
+                ? {
+                    background: `linear-gradient(to right, ${categoryColor}, ${categoryColor})`,
+                  }
+                : {}
+            }
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
             transition={{ duration: 0.5 }}
@@ -57,10 +59,7 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
         {/* Featured article - 5 columns on large screens */}
         <div className="lg:col-span-5 relative">
-          <Link
-            href={`/${featuredArticle.slug}`}
-            className="block h-full"
-          >
+          <Link href={`/${featuredArticle.slug}`} className="block h-full">
             <div className="bg-white rounded-xl shadow-sm overflow-hidden h-full border border-gray-100 flex flex-col group">
               <div className="relative h-64 sm:h-72 md:h-80 lg:h-96">
                 <Image
@@ -82,13 +81,18 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
                 <div className="absolute bottom-3 left-3">
                   <div className="flex items-center text-white/90 text-xs gap-3">
                     {/* Fix: Pass the color from category to badge */}
-                    <NewsCategoryBadge 
-                      category={featuredArticle.category?.name || 'Tin tức'} 
-                      color={featuredArticle.category?.color} 
+                    <NewsCategoryBadge
+                      category={featuredArticle.category?.name || 'Tin tức'}
+                      color={featuredArticle.category?.color}
                     />
                     <div className="flex items-center gap-1">
                       <CalendarIcon className="h-3.5 w-3.5" />
-                      <span>{formatDate(featuredArticle.publishedAt || featuredArticle.updatedAt)}</span>
+                      <span>
+                        {formatDate(
+                          featuredArticle.publishedAt ||
+                            featuredArticle.updatedAt,
+                        )}
+                      </span>
                     </div>
                   </div>
                 </div>

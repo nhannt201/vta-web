@@ -4,7 +4,8 @@ import strapiClient from '@/services/api/strapiClient';
 import { MediaFile } from '@/types/media';
 import { API } from '@strapi/client';
 
-const STRAPI_API_URL = process.env.STRAPI_API_URL || 'http://localhost:1337/api';
+const STRAPI_API_URL =
+  process.env.STRAPI_API_URL || 'http://localhost:1337/api';
 
 export interface MediaPagination {
   page: number;
@@ -23,23 +24,23 @@ export interface MediaResponse {
 // Get media files with type filter and optional search
 export async function getFilteredMediaFiles(
   mediaType: 'image' | 'video' | 'all' = 'all',
-  search?: string | null, 
-  page = 1, 
-  pageSize = 20
+  search?: string | null,
+  page = 1,
+  pageSize = 20,
 ) {
   try {
     // Prepare filters for Strapi query
     const queryParams: API.BaseQueryParams = {
       sort: ['createdAt:desc'],
     };
-    
+
     // Add mime type filter based on mediaType
     if (mediaType !== 'all') {
       queryParams.filters = {
         mime: { $contains: mediaType },
       };
     }
-    
+
     // Add search filter if provided
     if (search) {
       if (!queryParams.filters) {
@@ -49,20 +50,22 @@ export async function getFilteredMediaFiles(
       queryParams.filters.$or = [
         { name: { $containsi: search } },
         { alternativeText: { $containsi: search } },
-        { caption: { $containsi: search } }
+        { caption: { $containsi: search } },
       ];
     }
-    
+
     // Fetch files with filters
-    const allFiles = await strapiClient.files.find(queryParams) as unknown as MediaFile[];
-    
+    const allFiles = (await strapiClient.files.find(
+      queryParams,
+    )) as unknown as MediaFile[];
+
     // Paginate results
     const total = allFiles.length;
     const pageCount = Math.ceil(total / pageSize);
     const start = (page - 1) * pageSize;
     const end = start + pageSize;
     const paginatedFiles = allFiles.slice(start, end);
-    
+
     // Create response object
     const response: MediaResponse = {
       data: paginatedFiles,
@@ -71,11 +74,11 @@ export async function getFilteredMediaFiles(
           page,
           pageSize,
           pageCount,
-          total
-        }
-      }
+          total,
+        },
+      },
     };
-    
+
     return response;
   } catch (error) {
     console.error('Error getting media files:', error);
@@ -84,12 +87,19 @@ export async function getFilteredMediaFiles(
 }
 
 // Legacy function for backward compatibility
-export async function getMediaFiles(search?: string | null, page = 1, pageSize = 20) {
+export async function getMediaFiles(
+  search?: string | null,
+  page = 1,
+  pageSize = 20,
+) {
   return getFilteredMediaFiles('all', search, page, pageSize);
 }
 
 // Update a media file
-export async function updateMediaFile(id: number, data: { name?: string; alternativeText?: string; caption?: string }) {
+export async function updateMediaFile(
+  id: number,
+  data: { name?: string; alternativeText?: string; caption?: string },
+) {
   try {
     const response = await strapiClient.files.update(id, data);
     return response;
@@ -116,7 +126,7 @@ export async function uploadMediaFile(formData: FormData) {
     const response = await fetch(`${STRAPI_API_URL}/upload`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.STRAPI_API_TOKEN}`,
+        Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
       },
       body: formData,
     });

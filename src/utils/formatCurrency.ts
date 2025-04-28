@@ -13,20 +13,23 @@ export const formatCurrency = (value: number) => {
  * @param showDecimal Whether to show decimal places in abbreviated format
  * @returns Formatted currency string
  */
-export const formatAbbreviatedCurrency = (value: number, showDecimal: boolean = false) => {
+export const formatAbbreviatedCurrency = (
+  value: number,
+  showDecimal: boolean = false,
+) => {
   if (value === 0) return '0';
-  
+
   if (value < 1000) {
     return value.toString();
   } else if (value < 1000000) {
     const abbreviated = value / 1000;
-    return showDecimal 
-      ? `${abbreviated.toFixed(1).replace(/\.0$/, '')}K` 
+    return showDecimal
+      ? `${abbreviated.toFixed(1).replace(/\.0$/, '')}K`
       : `${Math.floor(abbreviated)}K`;
   } else {
     const abbreviated = value / 1000000;
-    return showDecimal 
-      ? `${abbreviated.toFixed(1).replace(/\.0$/, '')}M` 
+    return showDecimal
+      ? `${abbreviated.toFixed(1).replace(/\.0$/, '')}M`
       : `${Math.floor(abbreviated)}M`;
   }
 };

@@ -12,7 +12,10 @@ import { formStyles } from '@/styles/formStyles';
 import AirportInput from './AirportInput';
 import PassengersSelect from '../PassengersSelect';
 import { geocodeData } from './AirportInput/data';
-import { createCompactFlightQuery, FlightSearchParams } from '@/utils/flightParamsUtils';
+import {
+  createCompactFlightQuery,
+  FlightSearchParams,
+} from '@/utils/flightParamsUtils';
 
 // Define necessary interfaces
 interface Passengers {
@@ -51,8 +54,10 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
     infants: 0,
   });
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [selectedOriginAirport, setSelectedOriginAirport] = useState<Airport | null>(null);
-  const [selectedDestinationAirport, setSelectedDestinationAirport] = useState<Airport | null>(null);
+  const [selectedOriginAirport, setSelectedOriginAirport] =
+    useState<Airport | null>(null);
+  const [selectedDestinationAirport, setSelectedDestinationAirport] =
+    useState<Airport | null>(null);
 
   // Helper function to toggle dropdown state
   const toggleDropdown = (dropdown: string) => {
@@ -127,11 +132,12 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
       origin: originCode,
       destination: destinationCode,
       departDate: format(departDate, 'ddMMyyyy'),
-      returnDate: tripType === 'roundtrip' ? format(returnDate, 'ddMMyyyy') : undefined,
+      returnDate:
+        tripType === 'roundtrip' ? format(returnDate, 'ddMMyyyy') : undefined,
       adults: passengers.adults,
       children: passengers.children,
       infants: passengers.infants,
-      tripType: tripType === 'roundtrip' ? 'roundTrip' : 'oneWay'
+      tripType: tripType === 'roundtrip' ? 'roundTrip' : 'oneWay',
     };
 
     // Create compact query string
@@ -146,7 +152,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
     if (!origin && !selectedOriginAirport) {
       // Find Hanoi (HAN) airport from geocodeData
       const defaultOrigin = geocodeData[0].datas[0].dataGeoCode.find(
-        airport => airport.code === 'HAN'
+        airport => airport.code === 'HAN',
       );
 
       if (defaultOrigin) {
@@ -157,7 +163,7 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           name: defaultOrigin.cityName, // Just use the city name as provided in data
           city: defaultOrigin.cityName,
           country: defaultOrigin.countryName,
-          countryCode: defaultOrigin.countryCode // This field does exist in the data
+          countryCode: defaultOrigin.countryCode, // This field does exist in the data
         });
       }
     }
@@ -165,18 +171,20 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
     if (!destination && !selectedDestinationAirport) {
       // Find Ho Chi Minh (SGN) airport from geocodeData
       const defaultDestination = geocodeData[0].datas[0].dataGeoCode.find(
-        airport => airport.code === 'SGN'
+        airport => airport.code === 'SGN',
       );
 
       if (defaultDestination) {
         // Use the exact city name and code from data
-        setDestination(`${defaultDestination.cityName} (${defaultDestination.code})`);
+        setDestination(
+          `${defaultDestination.cityName} (${defaultDestination.code})`,
+        );
         setSelectedDestinationAirport({
           code: defaultDestination.code,
           name: defaultDestination.cityName, // Just use the city name as provided in data
           city: defaultDestination.cityName,
           country: defaultDestination.countryName,
-          countryCode: defaultDestination.countryCode // This field does exist in the data
+          countryCode: defaultDestination.countryCode, // This field does exist in the data
         });
       }
     }
@@ -238,8 +246,9 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           aria-label="Đổi điểm đi - điểm đến"
         >
           <ArrowsRightLeftIcon
-            className={`h-3.5 w-3.5 text-blue-600 transition-transform duration-300 ${isSwapping ? 'rotate-180' : ''
-              }`}
+            className={`h-3.5 w-3.5 text-blue-600 transition-transform duration-300 ${
+              isSwapping ? 'rotate-180' : ''
+            }`}
           />
         </button>
 

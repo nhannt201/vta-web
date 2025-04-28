@@ -123,8 +123,9 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
 
           <span>{getTotalPassengers()}</span>
           <ChevronDownIcon
-            className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${isOpen ? 'rotate-180' : ''
-              }`}
+            className={`h-4 w-4 sm:h-5 sm:w-5 text-gray-400 absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 transition-transform ${
+              isOpen ? 'rotate-180' : ''
+            }`}
           />
         </div>
 
@@ -163,7 +164,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                     localPassengers.adults +
                       localPassengers.children +
                       localPassengers.infants >=
-                      9
+                    9
                       ? counterButtonStyles.disabled
                       : counterButtonStyles.enabled
                   }
@@ -172,8 +173,8 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   }
                   disabled={
                     localPassengers.adults +
-                    localPassengers.children +
-                    localPassengers.infants >=
+                      localPassengers.children +
+                      localPassengers.infants >=
                     9
                   }
                 >
@@ -217,7 +218,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                     localPassengers.adults +
                       localPassengers.children +
                       localPassengers.infants >=
-                      9
+                    9
                       ? counterButtonStyles.disabled
                       : counterButtonStyles.enabled
                   }
@@ -229,8 +230,8 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   }
                   disabled={
                     localPassengers.adults +
-                    localPassengers.children +
-                    localPassengers.infants >=
+                      localPassengers.children +
+                      localPassengers.infants >=
                     9
                   }
                 >
@@ -272,7 +273,7 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   type="button"
                   className={
                     localPassengers.infants >= localPassengers.adults ||
-                      localPassengers.adults +
+                    localPassengers.adults +
                       localPassengers.children +
                       localPassengers.infants >=
                       9
@@ -288,9 +289,9 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   disabled={
                     localPassengers.infants >= localPassengers.adults ||
                     localPassengers.adults +
-                    localPassengers.children +
-                    localPassengers.infants >=
-                    9
+                      localPassengers.children +
+                      localPassengers.infants >=
+                      9
                   }
                 >
                   <span className="text-xs sm:text-sm">+</span>
@@ -323,10 +324,11 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
               <div className="flex items-center space-x-3">
                 <button
                   type="button"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${localPassengers.adults <= 1
-                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
-                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                    }`}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localPassengers.adults <= 1
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
+                  }`}
                   onClick={() =>
                     handlePassengerChange('adults', localPassengers.adults - 1)
                   }
@@ -339,20 +341,21 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                 </span>
                 <button
                   type="button"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${localPassengers.adults +
-                    localPassengers.children +
-                    localPassengers.infants >=
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localPassengers.adults +
+                      localPassengers.children +
+                      localPassengers.infants >=
                     9
-                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
-                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                    }`}
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
+                  }`}
                   onClick={() =>
                     handlePassengerChange('adults', localPassengers.adults + 1)
                   }
                   disabled={
                     localPassengers.adults +
-                    localPassengers.children +
-                    localPassengers.infants >=
+                      localPassengers.children +
+                      localPassengers.infants >=
                     9
                   }
                 >
@@ -372,10 +375,11 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
               <div className="flex items-center space-x-3">
                 <button
                   type="button"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${localPassengers.children <= 0
-                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
-                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                    }`}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localPassengers.children <= 0
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
+                  }`}
                   onClick={() =>
                     handlePassengerChange(
                       'children',
@@ -391,13 +395,14 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                 </span>
                 <button
                   type="button"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${localPassengers.adults +
-                    localPassengers.children +
-                    localPassengers.infants >=
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localPassengers.adults +
+                      localPassengers.children +
+                      localPassengers.infants >=
                     9
-                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
-                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                    }`}
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
+                  }`}
                   onClick={() =>
                     handlePassengerChange(
                       'children',
@@ -406,8 +411,8 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   }
                   disabled={
                     localPassengers.adults +
-                    localPassengers.children +
-                    localPassengers.infants >=
+                      localPassengers.children +
+                      localPassengers.infants >=
                     9
                   }
                 >
@@ -427,10 +432,11 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
               <div className="flex items-center space-x-3">
                 <button
                   type="button"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${localPassengers.infants <= 0
-                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
-                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                    }`}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localPassengers.infants <= 0
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
+                  }`}
                   onClick={() =>
                     handlePassengerChange(
                       'infants',
@@ -446,14 +452,15 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                 </span>
                 <button
                   type="button"
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${localPassengers.infants >= localPassengers.adults ||
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    localPassengers.infants >= localPassengers.adults ||
                     localPassengers.adults +
-                    localPassengers.children +
-                    localPassengers.infants >=
-                    9
-                    ? 'text-gray-300 cursor-not-allowed border border-gray-200'
-                    : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
-                    }`}
+                      localPassengers.children +
+                      localPassengers.infants >=
+                      9
+                      ? 'text-gray-300 cursor-not-allowed border border-gray-200'
+                      : 'text-gray-600 hover:bg-gray-100 border border-gray-300'
+                  }`}
                   onClick={() =>
                     handlePassengerChange(
                       'infants',
@@ -463,9 +470,9 @@ const PassengersSelect: React.FC<PassengersSelectProps> = ({
                   disabled={
                     localPassengers.infants >= localPassengers.adults ||
                     localPassengers.adults +
-                    localPassengers.children +
-                    localPassengers.infants >=
-                    9
+                      localPassengers.children +
+                      localPassengers.infants >=
+                      9
                   }
                 >
                   <span className="text-base">+</span>

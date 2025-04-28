@@ -1,7 +1,11 @@
 'use client';
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { CalendarIcon, ClockIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import {
+  CalendarIcon,
+  ClockIcon,
+  ArrowPathIcon,
+} from '@heroicons/react/24/outline';
 import { NewsItem } from '@/types/news';
 import ImageGalleryViewer from '@/components/molecules/ImageGalleryViewer';
 import { formatDate, formatDateTime } from '@/utils/dateUtils';
@@ -34,7 +38,9 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
 
   // Helper function to check if image exists and has valid URL
   const hasValidImage = () => {
-    return article.image && article.image.url && article.image.url.trim() !== '';
+    return (
+      article.image && article.image.url && article.image.url.trim() !== ''
+    );
   };
 
   // For gallery, use the article image if available and valid
@@ -42,7 +48,7 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
 
   return (
     <>
-      {(!article.hideImage && hasValidImage()) ? (
+      {!article.hideImage && hasValidImage() ? (
         <div
           className="relative h-[200px] xs:h-[250px] sm:h-[300px] md:h-[350px] lg:h-[400px] w-full overflow-hidden cursor-pointer"
           onClick={() => setShowGallery(true)}
@@ -59,14 +65,18 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
           {/* Overlay with gradient and text */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent flex flex-col justify-end p-3 sm:p-4 md:p-5">
             {article.category && (
-              <div 
+              <div
                 className={`text-white px-2 py-1 text-xs sm:text-sm font-medium rounded-md inline-block mb-2 md:mb-3 max-w-max ${!article.category.color ? 'bg-blue-600' : ''}`}
-                style={article.category.color ? { backgroundColor: article.category.color } : {}}
+                style={
+                  article.category.color
+                    ? { backgroundColor: article.category.color }
+                    : {}
+                }
               >
                 {article.category.name}
               </div>
             )}
-            
+
             <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-3xl lg:text-4xl font-bold text-white mb-2 line-clamp-3 sm:line-clamp-2">
               {article.title}
             </h1>
@@ -92,14 +102,18 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
         // Display article header information without the image (for hideImage=true or no image)
         <div className="py-4 px-3 sm:px-4 md:px-5 border-b border-gray-200">
           {article.category && (
-            <div 
+            <div
               className={`text-white px-2 py-1 text-xs sm:text-sm font-medium rounded-md inline-block mb-2 md:mb-3 max-w-max ${!article.category.color ? 'bg-blue-600' : ''}`}
-              style={article.category.color ? { backgroundColor: article.category.color } : {}}
+              style={
+                article.category.color
+                  ? { backgroundColor: article.category.color }
+                  : {}
+              }
             >
               {article.category.name}
             </div>
           )}
-          
+
           <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
             {article.title}
           </h1>

@@ -1,4 +1,4 @@
-import {  useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getFlightData, getFlightPricesData } from '@/actions/flightActions';
 import { getBaggageOptions } from '@/actions/baggageActions';
 import { FlightContent, FlightSearchResponse } from '@/types/flight';
@@ -40,21 +40,29 @@ export const useFlightSearch = ({
   adults,
   children,
   infants,
-  enabled = true
+  enabled = true,
 }: FlightSearchParams) => {
   return useQuery<FlightSearchResponse, Error>({
-    queryKey: ['flights', origin, destination, departDate?.toISOString(), 
-               returnDate ? returnDate.toISOString() : null, 
-               adults, children, infants],
-    queryFn: () => getFlightData(
+    queryKey: [
+      'flights',
       origin,
       destination,
-      departDate,
-      returnDate,
+      departDate?.toISOString(),
+      returnDate ? returnDate.toISOString() : null,
       adults,
       children,
-      infants
-    ),
+      infants,
+    ],
+    queryFn: () =>
+      getFlightData(
+        origin,
+        destination,
+        departDate,
+        returnDate,
+        adults,
+        children,
+        infants,
+      ),
     enabled, // Chỉ gọi API khi enabled = true
     staleTime: 5 * 60 * 1000, // Cache 5 phút
     refetchOnWindowFocus: false,
@@ -70,18 +78,18 @@ export const useFlightPrices = ({
   destination,
   departDate,
   returnDate,
-  enabled = false
+  enabled = false,
 }: FlightPricesParams) => {
-
   return useQuery({
-    queryKey: ['flightPrices', origin, destination, departDate?.toISOString(), 
-               returnDate ? returnDate.toISOString() : null],
-    queryFn: () => getFlightPricesData(
+    queryKey: [
+      'flightPrices',
       origin,
       destination,
-      departDate,
-      returnDate
-    ),
+      departDate?.toISOString(),
+      returnDate ? returnDate.toISOString() : null,
+    ],
+    queryFn: () =>
+      getFlightPricesData(origin, destination, departDate, returnDate),
     enabled,
     staleTime: 10 * 60 * 1000, // Cache 10 phút
     refetchOnWindowFocus: false,
@@ -93,11 +101,22 @@ export const useFlightPrices = ({
  * @param flight Dữ liệu chuyến bay
  * @param enabled Có kích hoạt query hay không
  */
-export const useBaggageOptions = (flight: FlightContent | null, enabled: boolean = true) => {
+export const useBaggageOptions = (
+  flight: FlightContent | null,
+  enabled: boolean = true,
+) => {
   return useQuery({
-    queryKey: ['baggage', flight?.Session, flight?.FareDataId, 
+    queryKey: [
+      'baggage',
+      flight?.Session,
+      flight?.FareDataId,
       // Nếu là chuyến bay quốc tế, sử dụng FlightValue của chuyến bay đầu tiên
-      flight ? ('ListFlight' in flight ? flight.ListFlight[0]?.FlightValue : flight.FlightValue) : undefined],
+      flight
+        ? 'ListFlight' in flight
+          ? flight.ListFlight[0]?.FlightValue
+          : flight.FlightValue
+        : undefined,
+    ],
     queryFn: () => {
       if (!flight) {
         return Promise.resolve([]);
@@ -117,7 +136,7 @@ export const useBaggageOptions = (flight: FlightContent | null, enabled: boolean
 export const useFlightQueries = {
   useFlightSearch,
   useFlightPrices,
-  useBaggageOptions
+  useBaggageOptions,
 };
 
 export default useFlightQueries;

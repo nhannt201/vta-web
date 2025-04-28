@@ -27,21 +27,25 @@ const useHotelSearchParams = () => {
     const guests = searchParams.get('guests');
 
     // Parse dates and numbers with defaults
-    const parsedCheckIn = checkIn && isValid(parseISO(checkIn))
-      ? parseISO(checkIn)
-      : DEFAULT_SEARCH_PARAMS.checkInDate;
+    const parsedCheckIn =
+      checkIn && isValid(parseISO(checkIn))
+        ? parseISO(checkIn)
+        : DEFAULT_SEARCH_PARAMS.checkInDate;
 
-    const parsedCheckOut = checkOut && isValid(parseISO(checkOut))
-      ? parseISO(checkOut)
-      : DEFAULT_SEARCH_PARAMS.checkOutDate;
+    const parsedCheckOut =
+      checkOut && isValid(parseISO(checkOut))
+        ? parseISO(checkOut)
+        : DEFAULT_SEARCH_PARAMS.checkOutDate;
 
-    const parsedRooms = rooms && !isNaN(parseInt(rooms))
-      ? parseInt(rooms)
-      : DEFAULT_SEARCH_PARAMS.roomCount;
+    const parsedRooms =
+      rooms && !isNaN(parseInt(rooms))
+        ? parseInt(rooms)
+        : DEFAULT_SEARCH_PARAMS.roomCount;
 
-    const parsedGuests = guests && !isNaN(parseInt(guests))
-      ? parseInt(guests)
-      : DEFAULT_SEARCH_PARAMS.guestCount;
+    const parsedGuests =
+      guests && !isNaN(parseInt(guests))
+        ? parseInt(guests)
+        : DEFAULT_SEARCH_PARAMS.guestCount;
 
     const searchParamsValid =
       checkIn &&
@@ -61,33 +65,36 @@ const useHotelSearchParams = () => {
         checkInDate: parsedCheckIn,
         checkOutDate: parsedCheckOut,
         roomCount: parsedRooms,
-        guestCount: parsedGuests
+        guestCount: parsedGuests,
       },
-      searchParamsValid
+      searchParamsValid,
     };
   }, [searchParams]);
 
   // Update URL if parameters are invalid or missing
-  const updateSearchParamsUrl = useCallback((params: {
-    q?: string,
-    checkInDate: Date,
-    checkOutDate: Date,
-    roomCount: number,
-    guestCount: number,
-    type?: string
-  }) => {
-    const urlParams = new URLSearchParams();
+  const updateSearchParamsUrl = useCallback(
+    (params: {
+      q?: string;
+      checkInDate: Date;
+      checkOutDate: Date;
+      roomCount: number;
+      guestCount: number;
+      type?: string;
+    }) => {
+      const urlParams = new URLSearchParams();
 
-    if (params.q) urlParams.set('q', params.q);
-    if (params.type) urlParams.set('type', params.type);
+      if (params.q) urlParams.set('q', params.q);
+      if (params.type) urlParams.set('type', params.type);
 
-    urlParams.set('checkIn', format(params.checkInDate, 'yyyy-MM-dd'));
-    urlParams.set('checkOut', format(params.checkOutDate, 'yyyy-MM-dd'));
-    urlParams.set('rooms', params.roomCount.toString());
-    urlParams.set('guests', params.guestCount.toString());
+      urlParams.set('checkIn', format(params.checkInDate, 'yyyy-MM-dd'));
+      urlParams.set('checkOut', format(params.checkOutDate, 'yyyy-MM-dd'));
+      urlParams.set('rooms', params.roomCount.toString());
+      urlParams.set('guests', params.guestCount.toString());
 
-    router.replace(`/khach-san?${urlParams.toString()}`);
-  }, [router]);
+      router.replace(`/khach-san?${urlParams.toString()}`);
+    },
+    [router],
+  );
 
   return { parseSearchParams, updateSearchParamsUrl };
 };

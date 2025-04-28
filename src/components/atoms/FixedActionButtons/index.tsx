@@ -99,7 +99,6 @@ const contactOptions = [
 ];
 
 const FixedActionButtons: React.FC = () => {
-
   const customPosition = useModalStore(state => state.buttonsPosition);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -337,12 +336,12 @@ const FixedActionButtons: React.FC = () => {
                 onClick={
                   option.action
                     ? e => {
-                      e.preventDefault();
-                      if (option.action) {
-                        option.action();
+                        e.preventDefault();
+                        if (option.action) {
+                          option.action();
+                        }
+                        toggleContactPanel(e); // Close modal after selecting option
                       }
-                      toggleContactPanel(e); // Close modal after selecting option
-                    }
                     : undefined
                 }
                 target={
@@ -360,8 +359,9 @@ const FixedActionButtons: React.FC = () => {
                 whileTap={{ scale: 0.97 }}
               >
                 <div
-                  className={`w-14 h-14 rounded-full flex items-center justify-center ${option.bgColor || 'bg-white'
-                    } mb-2 shadow-md`}
+                  className={`w-14 h-14 rounded-full flex items-center justify-center ${
+                    option.bgColor || 'bg-white'
+                  } mb-2 shadow-md`}
                 >
                   {typeof option.icon === 'string' ? (
                     <div className="w-7 h-7 relative">
@@ -535,8 +535,9 @@ const FixedActionButtons: React.FC = () => {
                       whileHover={{ x: 3 }}
                     >
                       <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center ${option.bgColor || 'bg-white border border-gray-200'
-                          }`}
+                        className={`w-9 h-9 rounded-full flex items-center justify-center ${
+                          option.bgColor || 'bg-white border border-gray-200'
+                        }`}
                       >
                         {typeof option.icon === 'string' ? (
                           <div className="w-5 h-5 relative">
@@ -571,10 +572,11 @@ const FixedActionButtons: React.FC = () => {
       <AnimatePresence>
         {isChatOpen && (
           <motion.div
-            className={`fixed ${customPosition === 'top'
-              ? 'top-32 sm:top-36' // Position below the button when at top
-              : 'bottom-24' // Keep original bottom positioning
-              } right-4 sm:right-6 w-[calc(100%-2rem)] sm:w-96 max-h-[70vh] sm:h-[28rem] bg-white rounded-xl shadow-2xl z-40 flex flex-col overflow-hidden border border-gray-200`}
+            className={`fixed ${
+              customPosition === 'top'
+                ? 'top-32 sm:top-36' // Position below the button when at top
+                : 'bottom-24' // Keep original bottom positioning
+            } right-4 sm:right-6 w-[calc(100%-2rem)] sm:w-96 max-h-[70vh] sm:h-[28rem] bg-white rounded-xl shadow-2xl z-40 flex flex-col overflow-hidden border border-gray-200`}
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
@@ -596,8 +598,9 @@ const FixedActionButtons: React.FC = () => {
                   <h3 className="font-medium text-sm">{agentInfo.name}</h3>
                   <p className="text-xs flex items-center mt-0.5">
                     <span
-                      className={`inline-block h-2 w-2 rounded-full mr-1.5 ${agentInfo.isOnline ? 'bg-green-400' : 'bg-gray-400'
-                        }`}
+                      className={`inline-block h-2 w-2 rounded-full mr-1.5 ${
+                        agentInfo.isOnline ? 'bg-green-400' : 'bg-gray-400'
+                      }`}
                     ></span>
                     {agentInfo.isOnline ? 'Đang trực tuyến' : 'Ngoại tuyến'}
                   </p>
@@ -618,19 +621,22 @@ const FixedActionButtons: React.FC = () => {
                 {messages.map(message => (
                   <div
                     key={message.id}
-                    className={`flex ${message.isUser ? 'justify-end' : 'justify-start'
-                      }`}
+                    className={`flex ${
+                      message.isUser ? 'justify-end' : 'justify-start'
+                    }`}
                   >
                     <div
-                      className={`max-w-[80%] px-3 py-2 rounded-lg ${message.isUser
-                        ? `${userMessageBgColor} text-white rounded-br-none`
-                        : 'bg-white text-gray-800 rounded-bl-none border border-gray-200'
-                        }`}
+                      className={`max-w-[80%] px-3 py-2 rounded-lg ${
+                        message.isUser
+                          ? `${userMessageBgColor} text-white rounded-br-none`
+                          : 'bg-white text-gray-800 rounded-bl-none border border-gray-200'
+                      }`}
                     >
                       <p className="text-sm">{message.content}</p>
                       <div
-                        className={`text-[10px] mt-1 ${message.isUser ? 'text-blue-200' : 'text-gray-500'
-                          }`}
+                        className={`text-[10px] mt-1 ${
+                          message.isUser ? 'text-blue-200' : 'text-gray-500'
+                        }`}
                       >
                         {message.timestamp.toLocaleTimeString([], {
                           hour: '2-digit',
@@ -697,8 +703,9 @@ const FixedActionButtons: React.FC = () => {
               />
               <button
                 type="submit"
-                className={`rounded-full p-2.5 ${siteConfig.colors.primary[600]} text-white touch-manipulation ${!newMessage.trim() ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
+                className={`rounded-full p-2.5 ${siteConfig.colors.primary[600]} text-white touch-manipulation ${
+                  !newMessage.trim() ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
                 disabled={!newMessage.trim()}
                 aria-label="Gửi tin nhắn"
               >

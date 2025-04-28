@@ -7,66 +7,72 @@ import { Suspense, lazy } from 'react';
 import Header from '@/components/organisms/Header';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 
-const LazyFixedActionButtons = lazy(() => import('@/components/atoms/FixedActionButtons'));
-
+const LazyFixedActionButtons = lazy(
+  () => import('@/components/atoms/FixedActionButtons'),
+);
 
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-    title: {
-        default: siteConfig.name,
-        template: `%s | ${siteConfig.name}`,
-    },
-    description: siteConfig.description,
-    keywords: [
-        'đặt vé máy bay',
-        'đặt phòng khách sạn',
-        'tour du lịch',
-        'vietnam tickets',
-        'vé máy bay giá rẻ',
+  title: {
+    default: siteConfig.name,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  keywords: [
+    'đặt vé máy bay',
+    'đặt phòng khách sạn',
+    'tour du lịch',
+    'vietnam tickets',
+    'vé máy bay giá rẻ',
+  ],
+  authors: [{ name: 'VietName Tickets Team' }],
+  openGraph: {
+    type: 'website',
+    locale: 'vi_VN',
+    url: 'https://vietnam-tickets.com',
+    title: 'VietNam Tickets - Đặt vé máy bay, tour và khách sạn',
+    description:
+      'Hệ thống đặt vé máy bay, khách sạn và tour du lịch hàng đầu Việt Nam.',
+    siteName: 'VietNam Tickets',
+    images: [
+      {
+        url: 'https://picsum.photos/1200/630?random=1',
+        width: 1200,
+        height: 630,
+      },
     ],
-    authors: [{ name: 'VietName Tickets Team' }],
-    openGraph: {
-        type: 'website',
-        locale: 'vi_VN',
-        url: 'https://vietnam-tickets.com',
-        title: 'VietNam Tickets - Đặt vé máy bay, tour và khách sạn',
-        description: 'Hệ thống đặt vé máy bay, khách sạn và tour du lịch hàng đầu Việt Nam.',
-        siteName: 'VietNam Tickets',
-        images: [{
-            url: 'https://picsum.photos/1200/630?random=1',
-            width: 1200,
-            height: 630,
-        }],
-    },
-    icons: {
-        icon: [
-            { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-            { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-        ],
-        shortcut: '/favicon.ico',
-        apple: '/apple-touch-icon.png',
-    },
-    manifest: '/site.webmanifest',
+  },
+  icons: {
+    icon: [
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: '/apple-touch-icon.png',
+  },
+  manifest: '/site.webmanifest',
 };
 
 export default function RootLayout({
-    children,
+  children,
 }: {
-    children: React.ReactNode;
+  children: React.ReactNode;
 }) {
-    return (
-        <html lang="vi">
-            <body className="antialiased suppressHydrationWarning">
-                <QueryProvider>
-                    <Header />
-                    <main className={inter.className}>
-                        {children}
-                    </main>
-                    <Suspense><Footer /></Suspense>
-                    <Suspense><LazyFixedActionButtons /></Suspense>
-                </QueryProvider>
-            </body>
-        </html>
-    );
+  return (
+    <html lang="vi">
+      <body className="antialiased suppressHydrationWarning">
+        <QueryProvider>
+          <Header />
+          <main className={inter.className}>{children}</main>
+          <Suspense>
+            <Footer />
+          </Suspense>
+          <Suspense>
+            <LazyFixedActionButtons />
+          </Suspense>
+        </QueryProvider>
+      </body>
+    </html>
+  );
 }

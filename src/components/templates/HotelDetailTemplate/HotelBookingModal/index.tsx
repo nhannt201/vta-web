@@ -203,8 +203,14 @@ const HotelBookingModal: React.FC<HotelBookingModalProps> = ({
     <SlideUpModal
       isOpen={isOpen}
       onClose={onClose}
-      title={isExtraSmallScreen ? 'Đặt phòng' : (step === 'form' ? 'Đặt phòng' : 'Đặt phòng thành công')}
-      height={isExtraSmallScreen ? "tall" : "tall"}
+      title={
+        isExtraSmallScreen
+          ? 'Đặt phòng'
+          : step === 'form'
+            ? 'Đặt phòng'
+            : 'Đặt phòng thành công'
+      }
+      height={isExtraSmallScreen ? 'tall' : 'tall'}
     >
       <MobileContent {...mobileContentProps} />
     </SlideUpModal>

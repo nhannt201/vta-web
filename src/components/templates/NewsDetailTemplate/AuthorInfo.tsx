@@ -17,11 +17,11 @@ const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
   // Get creator information if available
   const creatorName = article.createdByUser?.fullName
     ? `${article.createdByUser.fullName} - Vietnam Tickets`
-    : "Vietnam Tickets";
+    : 'Vietnam Tickets';
   const creatorIntroduce = article.createdByUser?.introduce;
 
   // Default image for now
-  const authorImage = "/favicon.ico";
+  const authorImage = '/favicon.ico';
 
   return (
     <div className="py-4 border-t border-b border-gray-100 my-6 md:my-8">
@@ -42,7 +42,9 @@ const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
         <div>
           <div className="font-medium text-gray-900">{creatorName}</div>
           {creatorIntroduce && (
-            <div className="text-sm italic text-gray-600 mt-1">&quot;{creatorIntroduce}&quot;</div>
+            <div className="text-sm italic text-gray-600 mt-1">
+              &quot;{creatorIntroduce}&quot;
+            </div>
           )}
         </div>
       </div>

@@ -43,7 +43,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
   const debouncedOnChange = useRef(
     debounce((newValue: [number, number]) => {
       onChange(newValue);
-    }, debounceDelay)
+    }, debounceDelay),
   ).current;
 
   // Cleanup on unmount
@@ -126,7 +126,10 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
       const offsetX = clientX - rect.left;
 
       // Calculate percentage
-      const percentage = Math.max(0, Math.min(100, (offsetX / trackWidth) * 100));
+      const percentage = Math.max(
+        0,
+        Math.min(100, (offsetX / trackWidth) * 100),
+      );
       const newValue = percentToValue(percentage);
 
       // Update the appropriate value ref based on dragging thumb
@@ -196,7 +199,9 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
       document.addEventListener('mousemove', handleMouseMove);
 
       // For touch events, explicitly set passive to false
-      document.addEventListener('touchmove', handleTouchMove, { passive: true });
+      document.addEventListener('touchmove', handleTouchMove, {
+        passive: true,
+      });
       document.addEventListener('mouseup', endDrag);
       document.addEventListener('touchend', endDrag);
     }

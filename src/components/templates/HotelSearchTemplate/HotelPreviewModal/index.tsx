@@ -221,10 +221,13 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
               <div className="flex items-center mb-2">
                 {[...Array(5)].map((_, i) =>
                   i < (hotel.starHotel || 0) ? (
-                    <StarIconSolid key={i} className="h-5 w-5 text-yellow-400" />
+                    <StarIconSolid
+                      key={i}
+                      className="h-5 w-5 text-yellow-400"
+                    />
                   ) : (
                     <StarIcon key={i} className="h-5 w-5 text-gray-300" />
-                  )
+                  ),
                 )}
                 <span className="text-xs text-gray-600 ml-1">
                   {hotel.starHotel}/5
@@ -354,10 +357,11 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
             <button
               onClick={onPrevious}
               disabled={currentIndex === 0}
-              className={`flex items-center px-3 py-1.5 rounded ${currentIndex === 0
-                ? 'text-gray-400 cursor-not-allowed'
-                : 'text-blue-600 hover:bg-blue-50'
-                }`}
+              className={`flex items-center px-3 py-1.5 rounded ${
+                currentIndex === 0
+                  ? 'text-gray-400 cursor-not-allowed'
+                  : 'text-blue-600 hover:bg-blue-50'
+              }`}
             >
               <ArrowLeftIcon className="h-4 w-4 mr-1" />
               Trước
@@ -370,10 +374,11 @@ const HotelPreviewModal: React.FC<HotelPreviewModalProps> = ({
             <button
               onClick={onNext}
               disabled={currentIndex === totalHotels - 1}
-              className={`flex items-center px-3 py-1.5 rounded ${currentIndex === totalHotels - 1
-                ? 'text-gray-400 cursor-not-allowed'
-                : 'text-blue-600 hover:bg-blue-50'
-                }`}
+              className={`flex items-center px-3 py-1.5 rounded ${
+                currentIndex === totalHotels - 1
+                  ? 'text-gray-400 cursor-not-allowed'
+                  : 'text-blue-600 hover:bg-blue-50'
+              }`}
             >
               Tiếp
               <ArrowRightIcon className="h-4 w-4 ml-1" />

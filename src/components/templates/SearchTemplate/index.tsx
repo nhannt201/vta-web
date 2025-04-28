@@ -32,7 +32,9 @@ const SearchTemplate = ({ query }: { query: string }) => {
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [relatedCategories, setRelatedCategories] = useState<{ id: number, name: string, slug: string }[]>([]);
+  const [relatedCategories, setRelatedCategories] = useState<
+    { id: number; name: string; slug: string }[]
+  >([]);
 
   // Thực hiện tìm kiếm với dữ liệu thật
   useEffect(() => {
@@ -48,24 +50,29 @@ const SearchTemplate = ({ query }: { query: string }) => {
         const newsResponse = await searchNewsArticles(query, page, 10);
 
         // Tạo mảng kết quả tìm kiếm
-        const formattedResults: SearchResultItem[] = newsResponse.data.map(item => ({
-          id: item.id,
-          documentId: item.documentId,
-          title: item.title,
-          excerpt: item.excerpt,
-          content: item.content,
-          slug: item.slug,
-          image: item.image,
-          category: item.category,
-          publishedAt: item.publishedAt,
-          type: 'news'
-        }));
+        const formattedResults: SearchResultItem[] = newsResponse.data.map(
+          item => ({
+            id: item.id,
+            documentId: item.documentId,
+            title: item.title,
+            excerpt: item.excerpt,
+            content: item.content,
+            slug: item.slug,
+            image: item.image,
+            category: item.category,
+            publishedAt: item.publishedAt,
+            type: 'news',
+          }),
+        );
 
         // Nếu đang ở trang đầu tiên, thay thế kết quả, ngược lại thêm vào kết quả hiện tại
         if (page === 1) {
           setSearchResults(formattedResults);
         } else {
-          setSearchResults(prevResults => [...prevResults, ...formattedResults]);
+          setSearchResults(prevResults => [
+            ...prevResults,
+            ...formattedResults,
+          ]);
         }
 
         setTotalPages(Math.ceil(newsResponse.meta.pagination.total / 10));
@@ -73,7 +80,6 @@ const SearchTemplate = ({ query }: { query: string }) => {
         // Tìm các danh mục liên quan đến từ khóa
         const categoriesResponse = await getCategories(query);
         setRelatedCategories(categoriesResponse.data);
-
       } catch (error) {
         console.error('Error searching:', error);
       } finally {
@@ -119,7 +125,9 @@ const SearchTemplate = ({ query }: { query: string }) => {
             {relatedCategories.length > 0 && (
               <div className="mt-4 mb-6">
                 <div>
-                  <Paragraph className="text-gray-700 font-medium mb-1 text-sm md:text-base">Danh mục liên quan:</Paragraph>
+                  <Paragraph className="text-gray-700 font-medium mb-1 text-sm md:text-base">
+                    Danh mục liên quan:
+                  </Paragraph>
                   <div className="flex flex-wrap gap-2">
                     {relatedCategories.map(category => (
                       <Link
@@ -168,7 +176,10 @@ const SearchTemplate = ({ query }: { query: string }) => {
                         </Link>
                       )}
                       <h3 className="text-lg md:text-xl font-bold mb-2">
-                        <Link href={`/${result.slug}`} className="hover:text-blue-600 transition-colors">
+                        <Link
+                          href={`/${result.slug}`}
+                          className="hover:text-blue-600 transition-colors"
+                        >
                           {result.title}
                         </Link>
                       </h3>
@@ -177,7 +188,8 @@ const SearchTemplate = ({ query }: { query: string }) => {
                       </p>
                       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-0">
                         <span className="text-gray-500 text-xs md:text-sm">
-                          {result.publishedAt && formatPublishedDate(result.publishedAt)}
+                          {result.publishedAt &&
+                            formatPublishedDate(result.publishedAt)}
                         </span>
                         <Button
                           variant="outline"
@@ -226,11 +238,14 @@ const SearchTemplate = ({ query }: { query: string }) => {
                 Không tìm thấy kết quả
               </h3>
               <p className="text-gray-500 text-sm md:text-base mb-6">
-                Không có kết quả phù hợp với từ khóa &quot;{query}&quot;.
-                Vui lòng thử lại với từ khóa khác.
+                Không có kết quả phù hợp với từ khóa &quot;{query}&quot;. Vui
+                lòng thử lại với từ khóa khác.
               </p>
               <div className="mt-6">
-                <Title variant="h3" className="text-base md:text-lg mb-3 font-medium">
+                <Title
+                  variant="h3"
+                  className="text-base md:text-lg mb-3 font-medium"
+                >
                   Chủ đề phổ biến:
                 </Title>
                 <div className="flex flex-wrap justify-center gap-2 mt-3">
@@ -302,7 +317,8 @@ const SearchTemplate = ({ query }: { query: string }) => {
             Vui lòng nhập từ khóa tìm kiếm
           </h3>
           <p className="text-gray-500">
-            Nhập từ khóa tìm kiếm vào ô trên để tìm kiếm tin tức, bài viết và thông tin liên quan.
+            Nhập từ khóa tìm kiếm vào ô trên để tìm kiếm tin tức, bài viết và
+            thông tin liên quan.
           </p>
         </div>
       )}

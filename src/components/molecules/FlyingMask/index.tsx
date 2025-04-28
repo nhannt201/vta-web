@@ -33,13 +33,13 @@ const FlyingMask: React.FC<FlyingMaskProps> = ({
   const defaultAnimation =
     direction === 'left'
       ? {
-        x: [0, '-100%'],
-        duration: 30,
-      }
+          x: [0, '-100%'],
+          duration: 30,
+        }
       : {
-        x: [0, '100%'],
-        duration: 30,
-      };
+          x: [0, '100%'],
+          duration: 30,
+        };
 
   // Animation values (use custom if provided, otherwise default)
   const animationX = customAnimation?.x || defaultAnimation.x;

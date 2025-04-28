@@ -132,24 +132,31 @@ export interface BookingConfirmationResponse {
  * @param bookingData The booking submission data
  * @returns The response from the booking API
  */
-export async function submitBooking(bookingData: BookingSubmission): Promise<BookingResponse> {
+export async function submitBooking(
+  bookingData: BookingSubmission,
+): Promise<BookingResponse> {
   try {
     // Đảm bảo rằng mỗi hành khách đều có danh sách hành lý (ngay cả khi trống)
     if (bookingData.Booking.ListPassenger) {
-      bookingData.Booking.ListPassenger = bookingData.Booking.ListPassenger.map(passenger => {
-        // Nếu hành khách chưa có ListBaggage hoặc ListBaggage không phải là mảng
-        if (!passenger.ListBaggage || !Array.isArray(passenger.ListBaggage)) {
-          passenger.ListBaggage = [];
-        }
-        return passenger;
-      });
+      bookingData.Booking.ListPassenger = bookingData.Booking.ListPassenger.map(
+        passenger => {
+          // Nếu hành khách chưa có ListBaggage hoặc ListBaggage không phải là mảng
+          if (!passenger.ListBaggage || !Array.isArray(passenger.ListBaggage)) {
+            passenger.ListBaggage = [];
+          }
+          return passenger;
+        },
+      );
     }
 
     // Đảm bảo rằng ListFareData và ListFlight đúng định dạng cho cả chuyến đi và chuyến về
-    if (bookingData.Booking.ListFareData && Array.isArray(bookingData.Booking.ListFareData)) {
+    if (
+      bookingData.Booking.ListFareData &&
+      Array.isArray(bookingData.Booking.ListFareData)
+    ) {
       // Kiểm tra nếu là vé khứ hồi (2 chuyến bay)
       const isRoundTrip = bookingData.Booking.ListFareData.length === 2;
-      
+
       if (isRoundTrip) {
         // Đảm bảo Leg được đánh số đúng: 0 cho chuyến đi, 1 cho chuyến về
         bookingData.Booking.ListFareData.forEach((fareData, index) => {
@@ -166,11 +173,11 @@ export async function submitBooking(bookingData: BookingSubmission): Promise<Boo
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': '*/*',
-        'Origin': 'https://vietnam-tickets.web4s.com.vn',
-        'Referer': 'https://vietnam-tickets.web4s.com.vn/'
+        Accept: '*/*',
+        Origin: 'https://vietnam-tickets.web4s.com.vn',
+        Referer: 'https://vietnam-tickets.web4s.com.vn/',
       },
-      body: JSON.stringify(bookingData)
+      body: JSON.stringify(bookingData),
     });
 
     if (!response.ok) {
@@ -196,21 +203,23 @@ export async function submitBooking(bookingData: BookingSubmission): Promise<Boo
  * @param bookingCode The booking code to confirm
  * @returns Detailed booking confirmation data
  */
-export async function getBookingConfirmation(bookingCode: string): Promise<BookingConfirmationResponse> {
+export async function getBookingConfirmation(
+  bookingCode: string,
+): Promise<BookingConfirmationResponse> {
   try {
     const response = await fetch('https://plugin.datacom.vn/bookingconfirm', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': '*/*',
-        'Origin': 'https://vietnam-tickets.web4s.com.vn',
-        'Referer': 'https://vietnam-tickets.web4s.com.vn/'
+        Accept: '*/*',
+        Origin: 'https://vietnam-tickets.web4s.com.vn',
+        Referer: 'https://vietnam-tickets.web4s.com.vn/',
       },
       body: JSON.stringify({
-        ProductKey: "nuyewgk1l2gybkl",
-        LanguageCode: "vi",
-        Code: bookingCode
-      })
+        ProductKey: 'nuyewgk1l2gybkl',
+        LanguageCode: 'vi',
+        Code: bookingCode,
+      }),
     });
 
     if (!response.ok) {
@@ -221,7 +230,9 @@ export async function getBookingConfirmation(bookingCode: string): Promise<Booki
 
     // Check if booking confirmation was successful
     if (data.StatusCode !== 200 || !data.Data.Status) {
-      throw new Error(`Booking confirmation failed: ${data.StatusDes || data.Data.ErrorValue}`);
+      throw new Error(
+        `Booking confirmation failed: ${data.StatusDes || data.Data.ErrorValue}`,
+      );
     }
 
     return data;
@@ -237,7 +248,11 @@ export async function getBookingConfirmation(bookingCode: string): Promise<Booki
  * @returns true if it contains round trip flights, false otherwise
  */
 export function isRoundTripBooking(data: BookingConfirmationResponse): boolean {
-  return data.Data.Flights && Array.isArray(data.Data.Flights) && data.Data.Flights.length > 1;
+  return (
+    data.Data.Flights &&
+    Array.isArray(data.Data.Flights) &&
+    data.Data.Flights.length > 1
+  );
 }
 
 /**
@@ -245,16 +260,21 @@ export function isRoundTripBooking(data: BookingConfirmationResponse): boolean {
  * @param bookingCode The booking code to look up
  * @returns Booking details
  */
-export async function getBookingDetails(bookingCode: string): Promise<BookingConfirmationResponse | BookingResponse> {
+export async function getBookingDetails(
+  bookingCode: string,
+): Promise<BookingConfirmationResponse | BookingResponse> {
   try {
-    const response = await fetch(`https://plugin.datacom.vn/flightbookingdetail?code=${bookingCode}`, {
-      method: 'GET',
-      headers: {
-        'Accept': '*/*',
-        'Origin': 'https://vietnam-tickets.web4s.com.vn',
-        'Referer': 'https://vietnam-tickets.web4s.com.vn/'
-      }
-    });
+    const response = await fetch(
+      `https://plugin.datacom.vn/flightbookingdetail?code=${bookingCode}`,
+      {
+        method: 'GET',
+        headers: {
+          Accept: '*/*',
+          Origin: 'https://vietnam-tickets.web4s.com.vn',
+          Referer: 'https://vietnam-tickets.web4s.com.vn/',
+        },
+      },
+    );
 
     if (!response.ok) {
       throw new Error(`API error: ${response.status} ${response.statusText}`);

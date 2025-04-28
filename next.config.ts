@@ -31,12 +31,12 @@ const nextConfig: NextConfig = {
         hostname: 'commondatastorage.googleapis.com',
         pathname: '/**',
       },
-       {
+      {
         protocol: 'https',
         hostname: 'plugin.datacom.vn',
         pathname: '/**',
       },
-       {
+      {
         protocol: 'http',
         hostname: 'localhost',
         port: '1337',
@@ -45,15 +45,15 @@ const nextConfig: NextConfig = {
     ],
   },
   distDir: isProd ? '.next-prod' : '.next-dev',
-    async rewrites() {
+  async rewrites() {
     return [
       {
         source: '/uploads/:path*',
         destination: 'http://localhost:1337/uploads/:path*',
       },
-    ]
+    ];
   },
-   experimental: {
+  experimental: {
     serverActions: {
       bodySizeLimit: '55mb', // Tăng giới hạn lên 5MB (hoặc giá trị bạn mong muốn)
     },

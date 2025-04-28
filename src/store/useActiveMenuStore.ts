@@ -6,9 +6,9 @@ interface ActiveMenuState {
   clearActiveMenu: () => void;
 }
 
-const useActiveMenuStore = create<ActiveMenuState>((set) => ({
+const useActiveMenuStore = create<ActiveMenuState>(set => ({
   activeMenuType: null,
-  setActiveMenu: (menuType) => set({ activeMenuType: menuType }),
+  setActiveMenu: menuType => set({ activeMenuType: menuType }),
   clearActiveMenu: () => set({ activeMenuType: null }),
 }));
 

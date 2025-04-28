@@ -241,13 +241,12 @@ export const getDateRangeString = (
  */
 export const formatToISODate = (date: Date): string => {
   if (!isValid(date)) return '';
-  
+
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 };
-
 
 export const formatDateForApi = (date: Date): string => {
   const day = date.getDate().toString().padStart(2, '0');
@@ -255,7 +254,6 @@ export const formatDateForApi = (date: Date): string => {
   const year = date.getFullYear().toString();
   return `${day}${month}${year}`;
 };
-
 
 /**
  * Parse date from DDMMYYYY format to Date object
@@ -269,23 +267,21 @@ export const parseDateFromApi = (dateString: string): Date => {
   return new Date(year, month, day);
 };
 
+// Convert DDMMYYYY format to ISO format (yyyy-MM-dd)
+export const convertToISODate = (dateStr: string): string => {
+  if (!dateStr || dateStr.length !== 8) return '';
 
+  const day = dateStr.substring(0, 2);
+  const month = dateStr.substring(2, 4);
+  const year = dateStr.substring(4, 8);
 
-    // Convert DDMMYYYY format to ISO format (yyyy-MM-dd)
-    export const convertToISODate = (dateStr: string): string => {
-        if (!dateStr || dateStr.length !== 8) return '';
+  return `${year}-${month}-${day}`;
+};
 
-        const day = dateStr.substring(0, 2);
-        const month = dateStr.substring(2, 4);
-        const year = dateStr.substring(4, 8);
+// Convert ISO format (yyyy-MM-dd) to DDMMYYYY format
+export const convertToDDMMYYYY = (isoDate: string): string => {
+  if (!isoDate || !isoDate.includes('-')) return '';
 
-        return `${year}-${month}-${day}`;
-    };
-
-    // Convert ISO format (yyyy-MM-dd) to DDMMYYYY format
-    export const convertToDDMMYYYY = (isoDate: string): string => {
-        if (!isoDate || !isoDate.includes('-')) return '';
-
-        const [year, month, day] = isoDate.split('-');
-        return `${day}${month}${year}`;
-    };
+  const [year, month, day] = isoDate.split('-');
+  return `${day}${month}${year}`;
+};

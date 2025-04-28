@@ -6,16 +6,16 @@ export async function POST() {
     // Clear the auth cookie
     const cookieStore = await cookies();
     cookieStore.delete('admin-auth-token');
-    
+
     return NextResponse.json({
       success: true,
-      message: 'Logged out successfully'
+      message: 'Logged out successfully',
     });
   } catch (error) {
     console.error('Logout error:', error);
     return NextResponse.json(
       { success: false, message: 'Server error' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

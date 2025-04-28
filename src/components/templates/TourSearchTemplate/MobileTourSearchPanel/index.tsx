@@ -9,127 +9,131 @@ import PassengersSelect from '@/components/molecules/PassengersSelect';
 import useTourSearchParams from '@/components/templates/TourSearchTemplate/useTourSearchParams';
 
 interface MobileTourSearchPanelProps {
-    // Instead of passing values and handlers, we just need the onClose function
-    onClose?: () => void;
+  // Instead of passing values and handlers, we just need the onClose function
+  onClose?: () => void;
 }
 
 const MobileTourSearchPanel: React.FC<MobileTourSearchPanelProps> = ({
-    onClose,
+  onClose,
 }) => {
-    // Use the custom hooks directly
-    const { parseSearchParams, updateSearchParamsUrl } = useTourSearchParams();
-    const { parsedParams } = parseSearchParams();
+  // Use the custom hooks directly
+  const { parseSearchParams, updateSearchParamsUrl } = useTourSearchParams();
+  const { parsedParams } = parseSearchParams();
 
-    // Local state for form values
-    const [searchTerm, setSearchTerm] = useState(parsedParams.searchTerm);
-    const [searchParams, setSearchParams] = useState({
-        startDate: parsedParams.startDate,
-        endDate: parsedParams.endDate,
-        passengers: parsedParams.passengers
-    });
-    const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  // Local state for form values
+  const [searchTerm, setSearchTerm] = useState(parsedParams.searchTerm);
+  const [searchParams, setSearchParams] = useState({
+    startDate: parsedParams.startDate,
+    endDate: parsedParams.endDate,
+    passengers: parsedParams.passengers,
+  });
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
-    // Handle date changes for tour
-    const handleDateChange = (startDate: Date, endDate?: Date) => {
-        setSearchParams(prev => ({
-            ...prev,
-            startDate,
-            endDate: endDate || addDays(startDate, 7), // Default to 7 days if no end date selected
-        }));
-    };
+  // Handle date changes for tour
+  const handleDateChange = (startDate: Date, endDate?: Date) => {
+    setSearchParams(prev => ({
+      ...prev,
+      startDate,
+      endDate: endDate || addDays(startDate, 7), // Default to 7 days if no end date selected
+    }));
+  };
 
-    // Handle passengers count change
-    const handlePassengersChange = (passengers: { adults: number; children: number; infants: number }) => {
-        setSearchParams(prev => ({
-            ...prev,
-            passengers,
-        }));
-    };
+  // Handle passengers count change
+  const handlePassengersChange = (passengers: {
+    adults: number;
+    children: number;
+    infants: number;
+  }) => {
+    setSearchParams(prev => ({
+      ...prev,
+      passengers,
+    }));
+  };
 
-    // Toggle dropdown for passengers
-    const toggleDropdown = (dropdown: string) => {
-        if (openDropdown === dropdown) {
-            setOpenDropdown(null);
-        } else {
-            setOpenDropdown(dropdown);
-        }
-    };
+  // Toggle dropdown for passengers
+  const toggleDropdown = (dropdown: string) => {
+    if (openDropdown === dropdown) {
+      setOpenDropdown(null);
+    } else {
+      setOpenDropdown(dropdown);
+    }
+  };
 
-    // Form submit handler - update URL query params when search button is clicked
-    const handleSearch = (e: React.FormEvent): void => {
-        e.preventDefault();
+  // Form submit handler - update URL query params when search button is clicked
+  const handleSearch = (e: React.FormEvent): void => {
+    e.preventDefault();
 
-        // Update URL with search parameters
-        updateSearchParamsUrl({
-            q: searchTerm,
-            startDate: searchParams.startDate,
-            endDate: searchParams.endDate,
-            passengers: searchParams.passengers
-        }, { scroll: false });
-
-        // Close the modal if onClose is provided
-        if (onClose) onClose();
-    };
-
-    return (
-        <div className="flex flex-col h-full">
-            <div className="flex-grow p-4">
-                <form
-                    onSubmit={handleSearch}
-                    className="flex flex-col space-y-4"
-                >
-                    {/* Tour destination input */}
-                    <div>
-                        <LocationInput
-                            id="mobile-tour-destination"
-                            value={searchTerm}
-                            onChange={setSearchTerm}
-                            placeholder="Bạn muốn du lịch đến đâu?"
-                            labelText="Điểm đến"
-                        />
-                    </div>
-
-                    {/* Date picker */}
-                    <div className="relative">
-                        <DateRangePicker
-                            mode="range"
-                            startDate={searchParams.startDate}
-                            endDate={searchParams.endDate}
-                            onChange={handleDateChange}
-                            minDate={new Date()}
-                            maxDate={addMonths(new Date(), 12)}
-                            startPlaceholder="Ngày đi"
-                            endPlaceholder="Ngày về"
-                        />
-                    </div>
-
-                    {/* Passengers */}
-                    <div className="relative">
-                        <PassengersSelect
-                            passengers={searchParams.passengers}
-                            onChange={handlePassengersChange}
-                            label="Số khách"
-                            isMobileView={true}
-                            isOpen={openDropdown === 'passengers'}
-                            onToggle={() => toggleDropdown('passengers')}
-                        />
-                    </div>
-                </form>
-            </div>
-
-            {/* Bottom fixed search button */}
-            <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
-                <button
-                    type="button"
-                    onClick={handleSearch}
-                    className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg flex items-center justify-center"
-                >
-                    <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
-                    Tìm kiếm
-                </button>
-            </div>
-        </div>
+    // Update URL with search parameters
+    updateSearchParamsUrl(
+      {
+        q: searchTerm,
+        startDate: searchParams.startDate,
+        endDate: searchParams.endDate,
+        passengers: searchParams.passengers,
+      },
+      { scroll: false },
     );
+
+    // Close the modal if onClose is provided
+    if (onClose) onClose();
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-grow p-4">
+        <form onSubmit={handleSearch} className="flex flex-col space-y-4">
+          {/* Tour destination input */}
+          <div>
+            <LocationInput
+              id="mobile-tour-destination"
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="Bạn muốn du lịch đến đâu?"
+              labelText="Điểm đến"
+            />
+          </div>
+
+          {/* Date picker */}
+          <div className="relative">
+            <DateRangePicker
+              mode="range"
+              startDate={searchParams.startDate}
+              endDate={searchParams.endDate}
+              onChange={handleDateChange}
+              minDate={new Date()}
+              maxDate={addMonths(new Date(), 12)}
+              startPlaceholder="Ngày đi"
+              endPlaceholder="Ngày về"
+            />
+          </div>
+
+          {/* Passengers */}
+          <div className="relative">
+            <PassengersSelect
+              passengers={searchParams.passengers}
+              onChange={handlePassengersChange}
+              label="Số khách"
+              isMobileView={true}
+              isOpen={openDropdown === 'passengers'}
+              onToggle={() => toggleDropdown('passengers')}
+            />
+          </div>
+        </form>
+      </div>
+
+      {/* Bottom fixed search button */}
+      <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
+        <button
+          type="button"
+          onClick={handleSearch}
+          className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg flex items-center justify-center"
+        >
+          <MagnifyingGlassIcon className="h-5 w-5 mr-2" />
+          Tìm kiếm
+        </button>
+      </div>
+    </div>
+  );
 };
 
 export default MobileTourSearchPanel;

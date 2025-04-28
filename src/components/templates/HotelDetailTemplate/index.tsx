@@ -20,10 +20,8 @@ import {
 } from '@heroicons/react/24/solid';
 import { format, addDays, isValid, parseISO } from 'date-fns';
 
-
 const BookingForm = React.lazy(() => import('./BookingForm'));
 const ExploreStays = React.lazy(() => import('./ExploreStays'));
-
 
 interface HotelDetailTemplateProps {
   content: HotelContent;
@@ -86,20 +84,35 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
       });
 
       // Fix the invalid parameters
-      if (searchParams.get('checkIn') && !validateDateString(searchParams.get('checkIn'))) {
+      if (
+        searchParams.get('checkIn') &&
+        !validateDateString(searchParams.get('checkIn'))
+      ) {
         updatedParams.set('checkIn', DEFAULT_SEARCH_PARAMS.checkInDate);
       }
 
-      if (searchParams.get('checkOut') && !validateDateString(searchParams.get('checkOut'))) {
+      if (
+        searchParams.get('checkOut') &&
+        !validateDateString(searchParams.get('checkOut'))
+      ) {
         updatedParams.set('checkOut', DEFAULT_SEARCH_PARAMS.checkOutDate);
       }
 
-      if (searchParams.get('rooms') && isNaN(parseInt(searchParams.get('rooms')!))) {
+      if (
+        searchParams.get('rooms') &&
+        isNaN(parseInt(searchParams.get('rooms')!))
+      ) {
         updatedParams.set('rooms', DEFAULT_SEARCH_PARAMS.roomCount.toString());
       }
 
-      if (searchParams.get('guests') && isNaN(parseInt(searchParams.get('guests')!))) {
-        updatedParams.set('guests', DEFAULT_SEARCH_PARAMS.guestCount.toString());
+      if (
+        searchParams.get('guests') &&
+        isNaN(parseInt(searchParams.get('guests')!))
+      ) {
+        updatedParams.set(
+          'guests',
+          DEFAULT_SEARCH_PARAMS.guestCount.toString(),
+        );
       }
 
       // Replace the URL with the fixed parameters
@@ -192,7 +205,9 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
               )}
 
               <div className="border-t border-gray-100 pt-4 sm:pt-5">
-                <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Tổng quan</h2>
+                <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">
+                  Tổng quan
+                </h2>
                 {/* Sử dụng dangerouslySetInnerHTML để hỗ trợ nội dung HTML sau này */}
                 <div
                   className="prose prose-sm max-w-none text-gray-700 text-sm sm:text-base"
@@ -213,7 +228,9 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
                     <div className="h-7 w-7 sm:h-8 sm:w-8 bg-gray-50 rounded-full flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
                       <StarIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-600" />
                     </div>
-                    <span className="text-sm sm:text-base text-gray-700">{amenity}</span>
+                    <span className="text-sm sm:text-base text-gray-700">
+                      {amenity}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -226,10 +243,7 @@ function HotelDetailTemplate({ content }: HotelDetailTemplateProps) {
             />
 
             {/* Room list - Không truyền searchParams từ cha xuống nữa */}
-            <RoomList
-              rooms={content.rooms}
-              hotelName={content.title}
-            />
+            <RoomList rooms={content.rooms} hotelName={content.title} />
 
             {/* Policies section */}
             <HotelPolicies />

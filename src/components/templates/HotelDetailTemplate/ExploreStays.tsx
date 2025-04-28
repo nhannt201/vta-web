@@ -81,8 +81,12 @@ const ExploreStays: React.FC = () => {
 
               <div className="absolute inset-0 p-3 sm:p-4 md:p-5 flex flex-col justify-between">
                 <div className="text-white">
-                  <h3 className="font-bold text-lg sm:text-xl mb-0.5 sm:mb-1">{type.title}</h3>
-                  <p className="text-white/90 text-xs sm:text-sm">{type.description}</p>
+                  <h3 className="font-bold text-lg sm:text-xl mb-0.5 sm:mb-1">
+                    {type.title}
+                  </h3>
+                  <p className="text-white/90 text-xs sm:text-sm">
+                    {type.description}
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-between">

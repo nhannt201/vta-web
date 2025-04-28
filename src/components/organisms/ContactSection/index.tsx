@@ -92,8 +92,9 @@ const ContactSection = () => {
             <motion.div
               key={branch.id}
               whileHover={{ y: -5 }}
-              className={`bg-white rounded-2xl shadow-md overflow-hidden cursor-pointer ${activeBranch === branch.id ? 'ring-2 ring-blue-500' : ''
-                }`}
+              className={`bg-white rounded-2xl shadow-md overflow-hidden cursor-pointer ${
+                activeBranch === branch.id ? 'ring-2 ring-blue-500' : ''
+              }`}
               onClick={() => setActiveBranch(branch.id)}
             >
               <div className="relative h-48 overflow-hidden">

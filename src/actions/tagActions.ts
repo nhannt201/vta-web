@@ -14,10 +14,10 @@ const tagsCollection = strapiClient.collection('tags');
  * Get all tags with pagination and search
  */
 export async function getTags(
-  search?: string | null, 
-  page = 1, 
-  pageSize = 10, 
-  includeCounts = true
+  search?: string | null,
+  page = 1,
+  pageSize = 10,
+  includeCounts = true,
 ): Promise<TagResponse> {
   try {
     const queryParams: API.BaseQueryParams = {
@@ -25,18 +25,18 @@ export async function getTags(
       ...createPagination(page, pageSize),
       populate: {
         news_articles: {
-          count: includeCounts
-        }
+          count: includeCounts,
+        },
       },
-      status: 'all'
+      status: 'all',
     };
-    
+
     if (search) {
       queryParams.filters = {
-        name: { $containsi: search }
+        name: { $containsi: search },
       };
     }
-    
+
     // Use as unknown as pattern for safe type conversion
     const response = await tagsCollection.find(queryParams);
     const tagResponse = response as unknown as TagResponse;
@@ -56,17 +56,19 @@ export async function createTag(name: string): Promise<{ data: Tag }> {
     // Check user permissions
     const currentUser = await getCurrentUser();
     if (!canManageTags(currentUser)) {
-      throw new Error('Unauthorized: You do not have permission to create tags');
+      throw new Error(
+        'Unauthorized: You do not have permission to create tags',
+      );
     }
 
     // Generate a slug from the name
     const slug = createSlug(name);
-    
+
     const tagData = {
       name,
-      slug
+      slug,
     };
-    
+
     const response = await tagsCollection.create(tagData);
     return response as unknown as { data: Tag };
   } catch (error) {
@@ -78,22 +80,27 @@ export async function createTag(name: string): Promise<{ data: Tag }> {
 /**
  * Update a tag
  */
-export async function updateTag(id: string, name: string): Promise<{ data: Tag }> {
+export async function updateTag(
+  id: string,
+  name: string,
+): Promise<{ data: Tag }> {
   try {
     // Check user permissions
     const currentUser = await getCurrentUser();
     if (!canManageTags(currentUser)) {
-      throw new Error('Unauthorized: You do not have permission to update tags');
+      throw new Error(
+        'Unauthorized: You do not have permission to update tags',
+      );
     }
-    
+
     // Generate a slug from the name
     const slug = createSlug(name);
-    
+
     const tagData = {
       name,
-      slug
+      slug,
     };
-    
+
     const response = await tagsCollection.update(id, tagData);
     return response as unknown as { data: Tag };
   } catch (error) {
@@ -110,9 +117,11 @@ export async function deleteTag(id: string): Promise<{ data: Tag }> {
     // Check user permissions
     const currentUser = await getCurrentUser();
     if (!canManageTags(currentUser)) {
-      throw new Error('Unauthorized: You do not have permission to delete tags');
+      throw new Error(
+        'Unauthorized: You do not have permission to delete tags',
+      );
     }
-    
+
     const response = await tagsCollection.delete(id);
     return response as unknown as { data: Tag };
   } catch (error) {

@@ -44,7 +44,6 @@ export interface MediaFile {
   useFigure?: boolean;
 }
 
-
 export interface MediaPagination {
   page: number;
   pageSize: number;

@@ -9,7 +9,6 @@ import FlyingMask from '../../molecules/FlyingMask';
 
 import FlightSearchForm from './FlightSearchForm';
 
-
 // Main SearchForm component that serves as a container for the form variants
 const SearchForm = () => {
   const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
@@ -54,9 +53,10 @@ const SearchForm = () => {
   // Generate tab button class based on active state
   const getTabClass = (type: 'roundtrip' | 'oneway') => {
     return `cursor-pointer relative py-1.5 sm:py-2 px-2 sm:px-4 md:px-5 font-medium text-[10px] sm:text-xs rounded-xl transition-all duration-200 flex-1 
-      ${tripType === type
-        ? `bg-blue-600 text-white shadow-md`
-        : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
+      ${
+        tripType === type
+          ? `bg-blue-600 text-white shadow-md`
+          : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
       }`;
   };
 
@@ -192,8 +192,6 @@ const SearchForm = () => {
             )}
           </button> */}
       {/* </div> */}
-
-
 
       <motion.div
         className="bg-white rounded-xl shadow-xl p-3 sm:p-4 md:p-6 w-full max-w-5xl mx-auto relative z-[20]"

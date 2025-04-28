@@ -20,128 +20,126 @@ import CustomTableCell from './extensions/CustomTableCell';
 
 // Custom extension to add delete buttons to nodes
 const NodeControls = Extension.create({
-    name: 'nodeControls',
+  name: 'nodeControls',
 
-    addProseMirrorPlugins() {
-        return [];
-    },
+  addProseMirrorPlugins() {
+    return [];
+  },
 });
 
-
 interface TipTapEditorProps {
-    initialContent: string;
-    onChange?: (content: string) => void;
-    previewMode?: boolean;
-    saveAsJson?: boolean;
+  initialContent: string;
+  onChange?: (content: string) => void;
+  previewMode?: boolean;
+  saveAsJson?: boolean;
 }
 
 const TipTapEditor: React.FC<TipTapEditorProps> = ({
-    initialContent,
-    onChange,
-    previewMode = false,
-    saveAsJson = true,
+  initialContent,
+  onChange,
+  previewMode = false,
+  saveAsJson = true,
 }) => {
-    // Parse initial content - could be HTML or JSON string
-    const parseInitialContent = () => {
-        if (!initialContent) return '';
+  // Parse initial content - could be HTML or JSON string
+  const parseInitialContent = () => {
+    if (!initialContent) return '';
 
-        try {
-            if (initialContent.trim().startsWith('{')) {
-                return JSON.parse(initialContent);
-            }
-        } catch {
-            console.log('Content is not valid JSON, using as HTML');
-        }
-
-        return initialContent;
-    };
-
-    // State for media editing
-    const editorRef = useRef<HTMLDivElement>(null); const editor = useEditor({
-        extensions: [
-            StarterKit.configure({
-                blockquote: {
-                    HTMLAttributes: {
-                        class: 'border-l-4 border-gray-300 pl-4 py-2 my-4 italic text-gray-700',
-                    },
-                },
-                bulletList: {
-                    HTMLAttributes: {
-                        class: 'list-disc pl-5 my-4',
-                    },
-                },
-                orderedList: {
-                    HTMLAttributes: {
-                        class: 'list-decimal pl-5 my-4',
-                    },
-                },
-                heading: false,
-            }),
-            CustomHeading,
-            Underline,
-            TextAlign.configure({ types: ['heading', 'paragraph'] }),
-            TextStyle,
-            Color,
-            Highlight.configure({ multicolor: true }),
-            Link.configure({
-                openOnClick: false,
-                HTMLAttributes: { class: 'text-blue-600 underline' },
-            }),
-            MediaImage.configure({
-                HTMLAttributes: { class: 'mx-auto my-2 rounded-md max-w-full' },
-            }),
-            Table.configure({
-                resizable: true,
-                HTMLAttributes: { class: 'table-auto border-collapse my-4' },
-            }),
-            TableRow,
-            TableHeader.configure({
-                HTMLAttributes: { class: 'border border-gray-300 bg-gray-100 p-2 font-bold' },
-            }),
-            CustomTableCell,
-            NodeControls,
-        ],
-        content: parseInitialContent(),
-        onUpdate: ({ editor }) => {
-
-            if (onChange && !previewMode) {
-                const html = editor.getHTML();
-                const json = editor.getJSON();
-                onChange(saveAsJson ? JSON.stringify(json) : html);
-            }
-        },
-        editable: !previewMode,
-        editorProps: {
-            attributes: {
-                class: 'w-full focus:outline-none p-4 min-h-[400px]',
-            },
-        },
-        immediatelyRender: false,
-    });    // If in preview mode and we have initial content, render using TipTapView
-    if (previewMode && initialContent) {
-        return <TipTapView content={initialContent} saveAsJson={saveAsJson} />;
+    try {
+      if (initialContent.trim().startsWith('{')) {
+        return JSON.parse(initialContent);
+      }
+    } catch {
+      console.log('Content is not valid JSON, using as HTML');
     }
 
-    // Regular editor mode
-    if (!editor) {
-        return null;
-    }
+    return initialContent;
+  };
 
-    return (
-        <div className={`${previewMode ? 'border-0 rounded-0 overflow-visible' : 'border border-slate-200 rounded-lg overflow-hidden'}`}>
-            {!previewMode && (
-                <EditorToolbar
-                    editor={editor}
-                />
-            )}
+  // State for media editing
+  const editorRef = useRef<HTMLDivElement>(null);
+  const editor = useEditor({
+    extensions: [
+      StarterKit.configure({
+        blockquote: {
+          HTMLAttributes: {
+            class:
+              'border-l-4 border-gray-300 pl-4 py-2 my-4 italic text-gray-700',
+          },
+        },
+        bulletList: {
+          HTMLAttributes: {
+            class: 'list-disc pl-5 my-4',
+          },
+        },
+        orderedList: {
+          HTMLAttributes: {
+            class: 'list-decimal pl-5 my-4',
+          },
+        },
+        heading: false,
+      }),
+      CustomHeading,
+      Underline,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      TextStyle,
+      Color,
+      Highlight.configure({ multicolor: true }),
+      Link.configure({
+        openOnClick: false,
+        HTMLAttributes: { class: 'text-blue-600 underline' },
+      }),
+      MediaImage.configure({
+        HTMLAttributes: { class: 'mx-auto my-2 rounded-md max-w-full' },
+      }),
+      Table.configure({
+        resizable: true,
+        HTMLAttributes: { class: 'table-auto border-collapse my-4' },
+      }),
+      TableRow,
+      TableHeader.configure({
+        HTMLAttributes: {
+          class: 'border border-gray-300 bg-gray-100 p-2 font-bold',
+        },
+      }),
+      CustomTableCell,
+      NodeControls,
+    ],
+    content: parseInitialContent(),
+    onUpdate: ({ editor }) => {
+      if (onChange && !previewMode) {
+        const html = editor.getHTML();
+        const json = editor.getJSON();
+        onChange(saveAsJson ? JSON.stringify(json) : html);
+      }
+    },
+    editable: !previewMode,
+    editorProps: {
+      attributes: {
+        class: 'w-full focus:outline-none p-4 min-h-[400px]',
+      },
+    },
+    immediatelyRender: false,
+  }); // If in preview mode and we have initial content, render using TipTapView
+  if (previewMode && initialContent) {
+    return <TipTapView content={initialContent} saveAsJson={saveAsJson} />;
+  }
 
-            <div ref={editorRef}>
-                <EditorContent
-                    editor={editor}
-                />
-            </div>
-        </div>
-    );
+  // Regular editor mode
+  if (!editor) {
+    return null;
+  }
+
+  return (
+    <div
+      className={`${previewMode ? 'border-0 rounded-0 overflow-visible' : 'border border-slate-200 rounded-lg overflow-hidden'}`}
+    >
+      {!previewMode && <EditorToolbar editor={editor} />}
+
+      <div ref={editorRef}>
+        <EditorContent editor={editor} />
+      </div>
+    </div>
+  );
 };
 
 export default TipTapEditor;

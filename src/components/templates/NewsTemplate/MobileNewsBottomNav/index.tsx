@@ -20,7 +20,7 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
   categories,
   activeCategory,
   onCategoryChange,
-  categoryColors = {} // Default to empty object
+  categoryColors = {}, // Default to empty object
 }) => {
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -96,20 +96,21 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
         transition={{
-          type: "spring",
+          type: 'spring',
           stiffness: 300,
           damping: 30,
-          duration: 0.4
+          duration: 0.4,
         }}
       >
         <div className="grid grid-cols-3 h-16 divide-x divide-gray-700">
           {/* Hot News */}
           <button
             onClick={() => onCategoryChange('Tin hot')}
-            className={`flex flex-col items-center justify-center text-xs ${activeCategory === 'Tin hot'
-              ? 'text-red-400'
-              : 'text-gray-300 hover:text-white'
-              } transition-colors`}
+            className={`flex flex-col items-center justify-center text-xs ${
+              activeCategory === 'Tin hot'
+                ? 'text-red-400'
+                : 'text-gray-300 hover:text-white'
+            } transition-colors`}
           >
             <FireIcon className="h-5 w-5 mb-1" />
             <span>Tin hot</span>
@@ -118,12 +119,18 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
           {/* Categories Button - Changed to show active category color */}
           <button
             onClick={() => setIsCategoryModalOpen(true)}
-            className={`flex flex-col items-center justify-center text-xs ${activeCategory !== 'Tin hot'
-              ? categoryColors[activeCategory] ? 'text-blue-400' : 'text-blue-400'
-              : 'text-gray-300 hover:text-white'
-              } transition-colors`}
-            style={activeCategory !== 'Tin hot' && categoryColors[activeCategory] ? 
-              { color: categoryColors[activeCategory] } : {}}
+            className={`flex flex-col items-center justify-center text-xs ${
+              activeCategory !== 'Tin hot'
+                ? categoryColors[activeCategory]
+                  ? 'text-blue-400'
+                  : 'text-blue-400'
+                : 'text-gray-300 hover:text-white'
+            } transition-colors`}
+            style={
+              activeCategory !== 'Tin hot' && categoryColors[activeCategory]
+                ? { color: categoryColors[activeCategory] }
+                : {}
+            }
           >
             <Squares2X2Icon className="h-5 w-5 mb-1" />
             <span>Danh mục</span>
@@ -156,7 +163,9 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
                   onClick={() => handleCategorySelect(category)}
                   className={`p-3 rounded-lg text-left transition-all ${
                     activeCategory === category
-                      ? categoryColors[category] ? 'text-white' : 'bg-blue-600 text-white'
+                      ? categoryColors[category]
+                        ? 'text-white'
+                        : 'bg-blue-600 text-white'
                       : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
                   }`}
                   style={getCategoryButtonStyle(category)}

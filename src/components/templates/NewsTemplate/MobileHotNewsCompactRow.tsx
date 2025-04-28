@@ -50,9 +50,9 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
                   <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-1">
                     <div className="flex items-center gap-1 text-white/90 text-[9px]">
                       {/* Replace hardcoded blue color with NewsCategoryBadge */}
-                      <NewsCategoryBadge 
-                        category={news.category?.name || 'Tin tức'} 
-                        color={news.category?.color} 
+                      <NewsCategoryBadge
+                        category={news.category?.name || 'Tin tức'}
+                        color={news.category?.color}
                       />
                     </div>
                   </div>

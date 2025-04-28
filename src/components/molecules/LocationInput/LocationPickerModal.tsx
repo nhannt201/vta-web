@@ -186,8 +186,7 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
   const renderContent = () => {
     // Add current selection at the top if we're in results tab or all tab
     const shouldShowCurrentSelection =
-      currentSelection &&
-      (activeTab === 'results' || activeTab === 'all');
+      currentSelection && (activeTab === 'results' || activeTab === 'all');
 
     if (activeTab === 'results' && searchResults.length > 0) {
       return (
@@ -277,37 +276,41 @@ const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
           <div className="flex space-x-3 overflow-x-auto scrollbar-hide">
             <button
               onClick={() => setActiveTab('all')}
-              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${activeTab === 'all'
-                ? 'bg-blue-100 text-blue-800'
-                : 'bg-gray-100 text-gray-700'
-                }`}
+              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${
+                activeTab === 'all'
+                  ? 'bg-blue-100 text-blue-800'
+                  : 'bg-gray-100 text-gray-700'
+              }`}
             >
               Tất cả
             </button>
             <button
               onClick={() => setActiveTab('cities')}
-              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${activeTab === 'cities'
-                ? 'bg-blue-100 text-blue-800'
-                : 'bg-gray-100 text-gray-700'
-                }`}
+              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${
+                activeTab === 'cities'
+                  ? 'bg-blue-100 text-blue-800'
+                  : 'bg-gray-100 text-gray-700'
+              }`}
             >
               Thành phố
             </button>
             <button
               onClick={() => setActiveTab('hotels')}
-              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${activeTab === 'hotels'
-                ? 'bg-blue-100 text-blue-800'
-                : 'bg-gray-100 text-gray-700'
-                }`}
+              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${
+                activeTab === 'hotels'
+                  ? 'bg-blue-100 text-blue-800'
+                  : 'bg-gray-100 text-gray-700'
+              }`}
             >
               Khách sạn
             </button>
             <button
               onClick={() => setActiveTab('categories')}
-              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${activeTab === 'categories'
-                ? 'bg-blue-100 text-blue-800'
-                : 'bg-gray-100 text-gray-700'
-                }`}
+              className={`whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-full ${
+                activeTab === 'categories'
+                  ? 'bg-blue-100 text-blue-800'
+                  : 'bg-gray-100 text-gray-700'
+              }`}
             >
               Thể loại
             </button>

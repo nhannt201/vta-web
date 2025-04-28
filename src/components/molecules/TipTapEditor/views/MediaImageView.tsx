@@ -3,56 +3,68 @@ import { NodeViewContent, NodeViewProps, NodeViewWrapper } from '@tiptap/react';
 import Image from 'next/image';
 
 const MediaImageView: React.FC<NodeViewProps> = ({
-    node,
-    selected,
-    editor,
+  node,
+  selected,
+  editor,
 }) => {
-    const { src, alt, title, width, height, alignment } = node.attrs;
-    const isEditable = editor?.isEditable || false;
+  const { src, alt, title, width, height, alignment } = node.attrs;
+  const isEditable = editor?.isEditable || false;
 
-    // Determine image alignment style
-    const mediaStyle = alignment === 'center' ? { margin: '0 auto' } :
-        alignment === 'left' ? { marginRight: 'auto', marginLeft: 0 } :
-            { marginLeft: 'auto', marginRight: 0 };
+  // Determine image alignment style
+  const mediaStyle =
+    alignment === 'center'
+      ? { margin: '0 auto' }
+      : alignment === 'left'
+        ? { marginRight: 'auto', marginLeft: 0 }
+        : { marginLeft: 'auto', marginRight: 0 };
 
-    return (
-        <NodeViewWrapper
-            className={`relative my-6 w-full break-inside-avoid flex flex-col ${alignment === 'center' ? 'mx-auto text-center' :
-                alignment === 'left' ? 'mr-auto ml-0 text-left' :
-                    'ml-auto mr-0 text-right'
-                } ${selected ? 'outline outline-2 outline-blue-500/50' : ''}`}
-            data-alignment={alignment}
-            data-media-type="image"
-            data-preview-mode={!isEditable ? 'true' : 'false'}
+  return (
+    <NodeViewWrapper
+      className={`relative my-6 w-full break-inside-avoid flex flex-col ${
+        alignment === 'center'
+          ? 'mx-auto text-center'
+          : alignment === 'left'
+            ? 'mr-auto ml-0 text-left'
+            : 'ml-auto mr-0 text-right'
+      } ${selected ? 'outline outline-2 outline-blue-500/50' : ''}`}
+      data-alignment={alignment}
+      data-media-type="image"
+      data-preview-mode={!isEditable ? 'true' : 'false'}
+    >
+      {src && (
+        <div
+          style={{
+            ...mediaStyle,
+            position: 'relative',
+            width: width ? `${width}px` : '100%',
+            height: height ? `${height}px` : 'auto',
+            maxWidth: '100%',
+          }}
         >
-            {src && (
-                <div style={{
-                    ...mediaStyle,
-                    position: 'relative',
-                    width: width ? `${width}px` : '100%',
-                    height: height ? `${height}px` : 'auto',
-                    maxWidth: '100%'
-                }}>
-                    <Image
-                        src={src}
-                        alt={alt || ''}
-                        title={title || ''}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        style={{ objectFit: 'contain' }}
-                        className="max-w-full h-auto block"
-                        draggable={false}
-                    />
-                </div>
-            )}
-            <NodeViewContent
-                className={`mt-2 italic text-sm text-gray-600 min-h-6 ${alignment === 'center' ? 'mx-auto text-center' :
-                    alignment === 'left' ? 'mr-auto ml-0 text-left' :
-                        'ml-auto mr-0 text-right'}`}
-                as="figcaption"
-            />
-        </NodeViewWrapper>
-    );
+          <Image
+            src={src}
+            alt={alt || ''}
+            title={title || ''}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            style={{ objectFit: 'contain' }}
+            className="max-w-full h-auto block"
+            draggable={false}
+          />
+        </div>
+      )}
+      <NodeViewContent
+        className={`mt-2 italic text-sm text-gray-600 min-h-6 ${
+          alignment === 'center'
+            ? 'mx-auto text-center'
+            : alignment === 'left'
+              ? 'mr-auto ml-0 text-left'
+              : 'ml-auto mr-0 text-right'
+        }`}
+        as="figcaption"
+      />
+    </NodeViewWrapper>
+  );
 };
 
 export default MediaImageView;

@@ -10,7 +10,11 @@ import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import { geocodeData, GeoCodeItem } from './data';
 import { AirportInputProps, GroupedAirports } from './types';
 import HighlightMatch from './HighlightMatch';
-import { calculateSearchScore, convertToAirport, isAirportSelected } from './airportUtils';
+import {
+  calculateSearchScore,
+  convertToAirport,
+  isAirportSelected,
+} from './airportUtils';
 
 const AirportInput: React.FC<AirportInputProps> = ({
   value,
@@ -28,7 +32,9 @@ const AirportInput: React.FC<AirportInputProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [groupedResults, setGroupedResults] = useState<GroupedAirports[]>([]);
-  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(
+    null,
+  );
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [flatResults, setFlatResults] = useState<GeoCodeItem[]>([]);
 
@@ -49,7 +55,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
       if (category.dataGeoCode && category.dataGeoCode.length > 0) {
         result.push({
           title: category.title,
-          airports: [...category.dataGeoCode]
+          airports: [...category.dataGeoCode],
         });
       }
 
@@ -59,7 +65,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
           if (subCategory.dataGeoCode && subCategory.dataGeoCode.length > 0) {
             result.push({
               title: `${category.title} - ${subCategory.title}`,
-              airports: [...subCategory.dataGeoCode]
+              airports: [...subCategory.dataGeoCode],
             });
           }
         });
@@ -140,7 +146,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
 
     // Exact match with a code
     const exactCodeMatch = filteredAirports.find(
-      airport => airport.code.toLowerCase() === searchTermLower
+      airport => airport.code.toLowerCase() === searchTermLower,
     );
 
     if (exactCodeMatch) {
@@ -150,7 +156,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
 
     // Exact match with a city name
     const exactCityMatch = filteredAirports.find(
-      airport => airport.cityName.toLowerCase() === searchTermLower
+      airport => airport.cityName.toLowerCase() === searchTermLower,
     );
 
     if (exactCityMatch) {
@@ -167,7 +173,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
       const cityCodeMatch = filteredAirports.find(
         airport =>
           airport.code.toLowerCase() === code.toLowerCase() &&
-          airport.cityName.toLowerCase() === cityName.toLowerCase()
+          airport.cityName.toLowerCase() === cityName.toLowerCase(),
       );
 
       if (cityCodeMatch) {
@@ -209,7 +215,8 @@ const AirportInput: React.FC<AirportInputProps> = ({
       case 'ArrowDown':
         e.preventDefault();
         setFocusedIndex(prevIndex => {
-          const nextIndex = prevIndex < flatResults.length - 1 ? prevIndex + 1 : 0;
+          const nextIndex =
+            prevIndex < flatResults.length - 1 ? prevIndex + 1 : 0;
           scrollToItem(nextIndex);
           return nextIndex;
         });
@@ -218,7 +225,8 @@ const AirportInput: React.FC<AirportInputProps> = ({
       case 'ArrowUp':
         e.preventDefault();
         setFocusedIndex(prevIndex => {
-          const nextIndex = prevIndex > 0 ? prevIndex - 1 : flatResults.length - 1;
+          const nextIndex =
+            prevIndex > 0 ? prevIndex - 1 : flatResults.length - 1;
           scrollToItem(nextIndex);
           return nextIndex;
         });
@@ -263,13 +271,13 @@ const AirportInput: React.FC<AirportInputProps> = ({
     // Create a special group for the selected airport if it exists
     if (selectedAirport && !searchTerm.trim()) {
       const selectedAirportData = getAllAirports().find(
-        airport => airport.code === selectedAirport.code
+        airport => airport.code === selectedAirport.code,
       );
 
       if (selectedAirportData) {
         results.push({
-          title: "Đã chọn",
-          airports: [selectedAirportData]
+          title: 'Đã chọn',
+          airports: [selectedAirportData],
         });
       }
     }
@@ -296,10 +304,11 @@ const AirportInput: React.FC<AirportInputProps> = ({
             const codeLower = airport.code.toLowerCase();
             const countryNameLower = airport.countryName.toLowerCase();
 
-            return searchTerms.some(term =>
-              cityNameLower.includes(term) ||
-              codeLower.includes(term) ||
-              countryNameLower.includes(term)
+            return searchTerms.some(
+              term =>
+                cityNameLower.includes(term) ||
+                codeLower.includes(term) ||
+                countryNameLower.includes(term),
             );
           });
 
@@ -320,7 +329,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
           if (sortedAirports.length > 0) {
             results.push({
               title: group.title,
-              airports: sortedAirports
+              airports: sortedAirports,
             });
           }
         });
@@ -328,13 +337,16 @@ const AirportInput: React.FC<AirportInputProps> = ({
     } else {
       // If no search term, include all groups but filter out excluded airport
       allGroups.forEach(group => {
-        const filteredAirports = group.airports.filter(airport =>
-          !filterOutAirport || airport.code !== filterOutAirport.code
+        const filteredAirports = group.airports.filter(
+          airport =>
+            !filterOutAirport || airport.code !== filterOutAirport.code,
         );
 
         // Also filter out the selected airport as it's already shown at the top
         const airportsWithoutSelected = selectedAirport
-          ? filteredAirports.filter(airport => airport.code !== selectedAirport.code)
+          ? filteredAirports.filter(
+              airport => airport.code !== selectedAirport.code,
+            )
           : filteredAirports;
 
         // Sort by featured/popular first, then alphabetically
@@ -350,7 +362,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
         if (sortedAirports.length > 0) {
           results.push({
             title: group.title,
-            airports: sortedAirports
+            airports: sortedAirports,
           });
         }
       });
@@ -367,7 +379,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
     });
     setFlatResults(flatList);
     setFocusedIndex(-1); // Reset focused index when results change
-  };  // Update grouped results when search changes
+  }; // Update grouped results when search changes
   useEffect(() => {
     const groups = getFilteredAirportsGrouped();
     setGroupedResults(groups);
@@ -443,17 +455,16 @@ const AirportInput: React.FC<AirportInputProps> = ({
           ${isFocused ? 'bg-blue-100' : ''}`}
         onClick={() => handleSelectAirport(airport)}
       >
-        <div className={`font-medium text-xs sm:text-sm ${airport.fontWeight || isSelected ? 'font-bold' : ''}`}>
+        <div
+          className={`font-medium text-xs sm:text-sm ${airport.fontWeight || isSelected ? 'font-bold' : ''}`}
+        >
           <HighlightMatch
             text={`${airport.cityName} (${airport.code})`}
             highlight={searchTerm}
           />
         </div>
         <div className="text-xxs sm:text-xs text-gray-500">
-          <HighlightMatch
-            text={airport.countryName}
-            highlight={searchTerm}
-          />
+          <HighlightMatch text={airport.countryName} highlight={searchTerm} />
         </div>
       </div>
     );
@@ -521,8 +532,10 @@ const AirportInput: React.FC<AirportInputProps> = ({
                     <div className="px-3 py-1 bg-gray-100 text-xs font-medium text-gray-700 sticky top-0">
                       {group.title}
                     </div>
-                    {group.airports.map((airport) => {
-                      const globalIndex = flatResults.findIndex(a => a.code === airport.code);
+                    {group.airports.map(airport => {
+                      const globalIndex = flatResults.findIndex(
+                        a => a.code === airport.code,
+                      );
                       return renderAirportItem(airport, globalIndex);
                     })}
                   </div>
@@ -577,7 +590,11 @@ const AirportInput: React.FC<AirportInputProps> = ({
                       {group.title}
                     </div>
                     {group.airports.map(airport => {
-                      const isSelected = isAirportSelected(airport, selectedAirport, value);
+                      const isSelected = isAirportSelected(
+                        airport,
+                        selectedAirport,
+                        value,
+                      );
 
                       return (
                         <div
@@ -587,7 +604,9 @@ const AirportInput: React.FC<AirportInputProps> = ({
                             ${isSelected ? 'bg-blue-50' : ''}`}
                           onClick={() => handleSelectAirport(airport)}
                         >
-                          <div className={`font-medium ${airport.fontWeight || isSelected ? 'font-bold' : ''}`}>
+                          <div
+                            className={`font-medium ${airport.fontWeight || isSelected ? 'font-bold' : ''}`}
+                          >
                             <HighlightMatch
                               text={`${airport.cityName} (${airport.code})`}
                               highlight={searchTerm}

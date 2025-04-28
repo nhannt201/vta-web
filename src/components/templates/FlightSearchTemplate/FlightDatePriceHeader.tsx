@@ -5,480 +5,518 @@ import { vi } from 'date-fns/locale';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { formatAbbreviatedCurrency } from '@/utils/formatCurrency';
-import { parseFlightSearchParams, createCompactFlightQuery } from '@/utils/flightParamsUtils';
+import {
+  parseFlightSearchParams,
+  createCompactFlightQuery,
+} from '@/utils/flightParamsUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
 import { useShallow } from 'zustand/shallow';
 import FlightDatePriceHeaderSkeleton from './FlightDatePriceHeaderSkeleton';
 
 interface FlightPriceData {
-    date: string | null; // in DDMMYYYY format, can be null
-    price: number;
-    priceFormat: string;
+  date: string | null; // in DDMMYYYY format, can be null
+  price: number;
+  priceFormat: string;
 }
 
 interface FlightDatePriceHeaderProps {
-    selectedDate: string;
-    prices: FlightPriceData[];
-    isReturn?: boolean; // Đánh dấu có phải đang hiển thị cho chuyến về không
-    onDateSelected?: (date: Date, isReturn: boolean) => void; // Callback when a date is selected
-    isLoadingPrices?: boolean; // Optional loading state for each day
+  selectedDate: string;
+  prices: FlightPriceData[];
+  isReturn?: boolean; // Đánh dấu có phải đang hiển thị cho chuyến về không
+  onDateSelected?: (date: Date, isReturn: boolean) => void; // Callback when a date is selected
+  isLoadingPrices?: boolean; // Optional loading state for each day
 }
 
 // Define a specific type for the visible days array items
 interface VisibleDayData {
-    date: Date;
-    formattedDate: string;
-    dayOfWeek: string;
-    price: number;
-    priceFormatted: string;
-    isSelected: boolean;
-    hasData: boolean;
+  date: Date;
+  formattedDate: string;
+  dayOfWeek: string;
+  price: number;
+  priceFormatted: string;
+  isSelected: boolean;
+  hasData: boolean;
 }
 
 const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
-    selectedDate,
-    prices,
-    isReturn = false,
-    onDateSelected,
-    isLoadingPrices = false
+  selectedDate,
+  prices,
+  isReturn = false,
+  onDateSelected,
+  isLoadingPrices = false,
 }) => {
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const [visibleDays, setVisibleDays] = useState<VisibleDayData[]>([]);
-    const [startIndex, setStartIndex] = useState(0);
-    const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [visibleDays, setVisibleDays] = useState<VisibleDayData[]>([]);
+  const [startIndex, setStartIndex] = useState(0);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-    // Number of days to show in the slider
-    const visibleDaysCount = {
-        mobile: 3,
-        desktop: 7
-    };
+  // Number of days to show in the slider
+  const visibleDaysCount = {
+    mobile: 3,
+    desktop: 7,
+  };
 
-    const { isMobile, flightType } = useFlightBookingStore(useShallow(state => ({
-        isMobile: state.isMobileView,
-        flightType: state.flightType
-    })));
+  const { isMobile, flightType } = useFlightBookingStore(
+    useShallow(state => ({
+      isMobile: state.isMobileView,
+      flightType: state.flightType,
+    })),
+  );
 
+  const isInternationalFlightFlag = flightType === 'international';
 
-    const isInternationalFlightFlag = flightType === 'international'
+  // Get number of visible days based on screen size
+  const getVisibleCount = useCallback(() => {
+    return isMobile ? visibleDaysCount.mobile : visibleDaysCount.desktop;
+  }, [isMobile, visibleDaysCount.mobile, visibleDaysCount.desktop]);
 
-    // Get number of visible days based on screen size
-    const getVisibleCount = useCallback(() => {
-        return isMobile ? visibleDaysCount.mobile : visibleDaysCount.desktop;
-    }, [isMobile, visibleDaysCount.mobile, visibleDaysCount.desktop]);
+  // Generate the array of dates and prices to display
+  useEffect(() => {
+    const days: VisibleDayData[] = [];
 
-    // Generate the array of dates and prices to display
-    useEffect(() => {
-        const days: VisibleDayData[] = [];
+    // Xác định ngày bắt đầu và kết thúc dựa trên dữ liệu giá có sẵn
+    let initialDate: Date;
+    let daysToGenerate: number;
 
-        // Xác định ngày bắt đầu và kết thúc dựa trên dữ liệu giá có sẵn
-        let initialDate: Date;
-        let daysToGenerate: number;
+    if (prices.length > 0) {
+      // Tìm ngày đầu tiên và cuối cùng từ dữ liệu prices
+      const validDates = prices
+        .filter(p => p.date) // Lọc các giá trị ngày hợp lệ
+        .map(p => {
+          // Parse ngày từ chuỗi ddMMyyyy
+          const dateStr = p.date || '';
+          if (dateStr.length === 8) {
+            const day = parseInt(dateStr.substring(0, 2), 10);
+            const month = parseInt(dateStr.substring(2, 4), 10) - 1; // Tháng từ 0-11
+            const year = parseInt(dateStr.substring(4, 8), 10);
+            return new Date(year, month, day);
+          }
+          return null;
+        })
+        .filter(date => date !== null) as Date[];
 
-        if (prices.length > 0) {
-            // Tìm ngày đầu tiên và cuối cùng từ dữ liệu prices
-            const validDates = prices
-                .filter(p => p.date) // Lọc các giá trị ngày hợp lệ
-                .map(p => {
-                    // Parse ngày từ chuỗi ddMMyyyy
-                    const dateStr = p.date || '';
-                    if (dateStr.length === 8) {
-                        const day = parseInt(dateStr.substring(0, 2), 10);
-                        const month = parseInt(dateStr.substring(2, 4), 10) - 1; // Tháng từ 0-11
-                        const year = parseInt(dateStr.substring(4, 8), 10);
-                        return new Date(year, month, day);
-                    }
-                    return null;
-                })
-                .filter(date => date !== null) as Date[];
+      // Nếu có ngày hợp lệ trong prices
+      if (validDates.length > 0) {
+        // Sắp xếp các ngày theo thứ tự tăng dần
+        validDates.sort((a, b) => a.getTime() - b.getTime());
 
-            // Nếu có ngày hợp lệ trong prices
-            if (validDates.length > 0) {
-                // Sắp xếp các ngày theo thứ tự tăng dần
-                validDates.sort((a, b) => a.getTime() - b.getTime());
+        // Lấy ngày đầu tiên và cuối cùng
+        const firstDate = validDates[0];
+        const lastDate = validDates[validDates.length - 1];
 
-                // Lấy ngày đầu tiên và cuối cùng
-                const firstDate = validDates[0];
-                const lastDate = validDates[validDates.length - 1];
+        // Tính số ngày giữa ngày đầu và cuối
+        const daysDiff =
+          Math.floor(
+            (lastDate.getTime() - firstDate.getTime()) / (24 * 60 * 60 * 1000),
+          ) + 1;
 
-                // Tính số ngày giữa ngày đầu và cuối
-                const daysDiff = Math.floor((lastDate.getTime() - firstDate.getTime()) / (24 * 60 * 60 * 1000)) + 1;
-
-                initialDate = firstDate;
-                daysToGenerate = daysDiff;
-            } else {
-                // Mặc định nếu không có ngày hợp lệ
-                // Chuyển đổi selectedDate từ string sang Date object nếu cần
-                let selectedDateObj: Date;
-                try {
-                    // Kiểm tra nếu selectedDate là yyyy-MM-dd
-                    if (selectedDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
-                        selectedDateObj = parse(selectedDate, 'yyyy-MM-dd', new Date());
-                    } else {
-                        // Giả định là ddMMyyyy nếu không phải yyyy-MM-dd
-                        selectedDateObj = parse(selectedDate, 'ddMMyyyy', new Date());
-                    }
-                } catch {
-                    // Nếu parse lỗi, sử dụng ngày hiện tại
-                    selectedDateObj = new Date();
-                }
-
-                initialDate = new Date(selectedDateObj);
-                initialDate.setDate(initialDate.getDate() - 3);
-                daysToGenerate = 7; // Hiển thị ít ngày hơn nếu không có dữ liệu
-            }
-        } else {
-            // Mặc định nếu không có dữ liệu prices
-            // Chuyển đổi selectedDate từ string sang Date object nếu cần
-            let selectedDateObj: Date;
-            try {
-                // Kiểm tra nếu selectedDate là yyyy-MM-dd
-                if (selectedDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
-                    selectedDateObj = parse(selectedDate, 'yyyy-MM-dd', new Date());
-                } else {
-                    // Giả định là ddMMyyyy nếu không phải yyyy-MM-dd
-                    selectedDateObj = parse(selectedDate, 'ddMMyyyy', new Date());
-                }
-            } catch {
-                // Nếu parse lỗi, sử dụng ngày hiện tại
-                selectedDateObj = new Date();
-            }
-
-            initialDate = new Date(selectedDateObj);
-            initialDate.setDate(initialDate.getDate() - 3);
-            daysToGenerate = 7; // Hiển thị ít ngày hơn nếu không có dữ liệu
-        }
-
-        // Parse parameters with support for both formats
-        const flightParams = parseFlightSearchParams(searchParams);
-
-        let dateParam: string | null;
-        if (isReturn) {
-            // Nếu là chuyến về, lấy returnDate
-            dateParam = flightParams.returnDate || null;
-        } else {
-            // Nếu là chuyến đi, lấy departDate
-            dateParam = flightParams.departDate || null;
-        }
-
-        // Chuyển đổi dateParam thành định dạng ddMMyyyy nếu cần
-        let dateParamInDDMMYYYY: string | null = null;
-        if (dateParam) {
-            if (dateParam.includes('-')) { // Nếu định dạng là yyyy-MM-dd
-                try {
-                    const dateObj = parse(dateParam, 'yyyy-MM-dd', new Date());
-                    dateParamInDDMMYYYY = format(dateObj, 'ddMMyyyy');
-                } catch {
-                    dateParamInDDMMYYYY = null;
-                }
-            } else { // Đã là định dạng ddMMyyyy
-                dateParamInDDMMYYYY = dateParam;
-            }
-        }
-
-        // Chuyển đổi selectedDate thành định dạng ddMMyyyy
-        let selectedDateInDDMMYYYY: string;
+        initialDate = firstDate;
+        daysToGenerate = daysDiff;
+      } else {
+        // Mặc định nếu không có ngày hợp lệ
+        // Chuyển đổi selectedDate từ string sang Date object nếu cần
+        let selectedDateObj: Date;
         try {
-            if (selectedDate.includes('-')) { // Nếu định dạng là yyyy-MM-dd
-                const dateObj = parse(selectedDate, 'yyyy-MM-dd', new Date());
-                selectedDateInDDMMYYYY = format(dateObj, 'ddMMyyyy');
-            } else { // Đã là định dạng ddMMyyyy
-                selectedDateInDDMMYYYY = selectedDate;
-            }
+          // Kiểm tra nếu selectedDate là yyyy-MM-dd
+          if (selectedDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            selectedDateObj = parse(selectedDate, 'yyyy-MM-dd', new Date());
+          } else {
+            // Giả định là ddMMyyyy nếu không phải yyyy-MM-dd
+            selectedDateObj = parse(selectedDate, 'ddMMyyyy', new Date());
+          }
         } catch {
-            // Nếu có lỗi, sử dụng ngày hiện tại
-            selectedDateInDDMMYYYY = format(new Date(), 'ddMMyyyy');
+          // Nếu parse lỗi, sử dụng ngày hiện tại
+          selectedDateObj = new Date();
         }
 
-        // Tạo mảng ngày với giá
-        for (let i = 0; i < daysToGenerate; i++) {
-            const currentDate = addDays(initialDate, i);
-            const dateStr = format(currentDate, 'ddMMyyyy');
-            const priceData = prices.find(p => p.date === dateStr);
-
-            // Kiểm tra xem ngày hiện tại có khớp với ngày được chọn hay không
-            const isSelected = dateParamInDDMMYYYY
-                ? dateStr === dateParamInDDMMYYYY
-                : dateStr === selectedDateInDDMMYYYY;
-
-            days.push({
-                date: currentDate,
-                formattedDate: format(currentDate, 'dd/MM'),
-                dayOfWeek: format(currentDate, 'EEE', { locale: vi }),
-                price: priceData?.price || 0,
-                priceFormatted: priceData?.priceFormat || '',
-                isSelected,
-                hasData: true // Always set hasData to true to make all dates selectable
-            });
-        }
-
-        setVisibleDays(days);
-    }, [selectedDate, prices, isReturn, searchParams, getVisibleCount]);
-
-    // Separate effect to update the startIndex when visibleDays changes
-    useEffect(() => {
-        // Find the selected day index
-        const selectedIndex = visibleDays.findIndex(day => day.isSelected);
-
-        if (selectedIndex !== -1) {
-            // Adjust startIndex to center the selected day if possible
-            const visibleCount = getVisibleCount();
-            const halfVisible = Math.floor(visibleCount / 2);
-
-            // Calculate the ideal starting index to center the selected day
-            let idealStartIndex = selectedIndex - halfVisible;
-
-            // Ensure the start index is within valid bounds
-            idealStartIndex = Math.max(0, idealStartIndex);
-            idealStartIndex = Math.min(visibleDays.length - visibleCount, idealStartIndex);
-
-            setStartIndex(idealStartIndex);
-        }
-    }, [visibleDays, isMobile, getVisibleCount]);
-
-    // Can navigate to previous day?
-    const canNavigateToPrevDay = (): boolean => {
-        const selectedIndex = visibleDays.findIndex(day => day.isSelected);
-        if (selectedIndex <= 0) return false;
-        return true; // Always allow navigation to previous day
-    };
-
-    // Can navigate to next day?
-    const canNavigateToNextDay = (): boolean => {
-        const selectedIndex = visibleDays.findIndex(day => day.isSelected);
-        if (selectedIndex === -1 || selectedIndex >= visibleDays.length - 1) return false;
-        return true; // Always allow navigation to next day
-    };
-
-    // Add function to navigate to specific days
-    const navigateToAdjacentDay = (direction: 'next' | 'prev'): void => {
-        // Find the currently selected day
-        const selectedIndex = visibleDays.findIndex(day => day.isSelected);
-        if (selectedIndex === -1) return;
-
-        let newIndex: number;
-        if (direction === 'next') {
-            // Move to next day if possible
-            newIndex = selectedIndex + 1;
-            // Check if next day exists
-            if (newIndex >= visibleDays.length) return;
+        initialDate = new Date(selectedDateObj);
+        initialDate.setDate(initialDate.getDate() - 3);
+        daysToGenerate = 7; // Hiển thị ít ngày hơn nếu không có dữ liệu
+      }
+    } else {
+      // Mặc định nếu không có dữ liệu prices
+      // Chuyển đổi selectedDate từ string sang Date object nếu cần
+      let selectedDateObj: Date;
+      try {
+        // Kiểm tra nếu selectedDate là yyyy-MM-dd
+        if (selectedDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+          selectedDateObj = parse(selectedDate, 'yyyy-MM-dd', new Date());
         } else {
-            // Move to previous day if possible
-            newIndex = selectedIndex - 1;
-            // Check if previous day exists
-            if (newIndex < 0) return;
+          // Giả định là ddMMyyyy nếu không phải yyyy-MM-dd
+          selectedDateObj = parse(selectedDate, 'ddMMyyyy', new Date());
         }
+      } catch {
+        // Nếu parse lỗi, sử dụng ngày hiện tại
+        selectedDateObj = new Date();
+      }
 
-        // Select the new day
-        handleDateSelect(visibleDays[newIndex].date);
-    };
-
-
-    // Handle scrolling on mobile
-    const scrollToIndex = useCallback((index: number) => {
-        if (!scrollContainerRef.current || !isMobile) return;
-
-        const container = scrollContainerRef.current;
-        const items = Array.from(container.children) as HTMLElement[];
-
-        if (items.length <= index) return;
-
-        const item = items[index];
-        const containerWidth = container.offsetWidth;
-        const itemWidth = item.offsetWidth + 8; // width + gap
-
-        const scrollLeft = item.offsetLeft - (containerWidth - itemWidth) / 2;
-        container.scrollTo({
-            left: scrollLeft,
-            behavior: 'smooth'
-        });
-    }, [isMobile]);
-
-    // Scroll to selected day when days change
-    useEffect(() => {
-        if (isMobile) {
-            const selectedIndex = visibleDays.findIndex(day => day.isSelected);
-            if (selectedIndex !== -1) {
-                scrollToIndex(selectedIndex);
-            }
-        }
-    }, [visibleDays, isMobile, scrollToIndex]);
-
-    // Handle previous day button click
-    const handlePreviousDay = (): void => {
-        navigateToAdjacentDay('prev');
-    };
-
-    // Handle next day button click
-    const handleNextDay = (): void => {
-        navigateToAdjacentDay('next');
-    };
-
-    // Modified to return all days on mobile
-    const getCurrentlyVisibleDays = (): VisibleDayData[] => {
-        if (isMobile) {
-            return visibleDays; // Return all days for scrolling on mobile
-        }
-
-        const visibleCount = getVisibleCount();
-        return visibleDays.slice(startIndex, startIndex + visibleCount);
-    };
-
-    // Format date for display (today, tomorrow or date)
-    const getDateLabel = (date: Date): string => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-
-        if (date.getTime() === today.getTime()) {
-            return 'Hôm nay';
-        } else if (date.getTime() === tomorrow.getTime()) {
-            return 'Ngày mai';
-        } else {
-            return format(date, 'dd/MM');
-        }
-    };
-
-    // Format currency based on screen size
-    const formatPriceForDisplay = (price: number, formattedPrice: string): string => {
-        if (isMobile) {
-            // On mobile, use abbreviated format (M, K)
-            return formatAbbreviatedCurrency(price);
-        } else {
-            // On desktop, use the full formatted price if available
-            return formattedPrice || formatAbbreviatedCurrency(price);
-        }
-    };
-
-    const handleDateSelect = (date: Date): void => {
-        if (onDateSelected) {
-            onDateSelected(date, isReturn);
-        } else {
-            // Default behavior: update URL
-            const flightParams = parseFlightSearchParams(searchParams);
-            const newDateStr = format(date, 'ddMMyyyy');
-
-            // Clear time components for accurate date comparison
-            const selectedDate = new Date(date);
-            selectedDate.setHours(0, 0, 0, 0);
-
-            if (isReturn) {
-                // Nếu đang chọn ngày về
-                flightParams.returnDate = newDateStr;
-
-                // Đảm bảo ngày về >= ngày đi
-                if (flightParams.departDate) {
-                    const departDate = parse(flightParams.departDate, 'ddMMyyyy', new Date());
-                    departDate.setHours(0, 0, 0, 0);
-
-                    // Nếu ngày về nhỏ hơn ngày đi, điều chỉnh ngày về bằng ngày đi
-                    if (selectedDate.getTime() < departDate.getTime()) {
-                        flightParams.returnDate = format(departDate, 'ddMMyyyy');
-                    }
-                }
-            } else {
-                // Nếu đang chọn ngày đi
-                flightParams.departDate = newDateStr;
-
-                // Đảm bảo ngày đi <= ngày về
-                if (flightParams.returnDate) {
-                    const returnDate = parse(flightParams.returnDate, 'ddMMyyyy', new Date());
-                    returnDate.setHours(0, 0, 0, 0);
-
-                    // Nếu ngày đi lớn hơn ngày về, điều chỉnh ngày về bằng ngày đi
-                    if (selectedDate.getTime() > returnDate.getTime()) {
-                        flightParams.returnDate = format(selectedDate, 'ddMMyyyy');
-                    }
-                }
-            }
-
-            const queryString = createCompactFlightQuery(flightParams);
-            router.push(`/ve-may-bay?${queryString}`);
-        }
-    };
-
-    if (isLoadingPrices) {
-        return <FlightDatePriceHeaderSkeleton />;
+      initialDate = new Date(selectedDateObj);
+      initialDate.setDate(initialDate.getDate() - 3);
+      daysToGenerate = 7; // Hiển thị ít ngày hơn nếu không có dữ liệu
     }
 
+    // Parse parameters with support for both formats
+    const flightParams = parseFlightSearchParams(searchParams);
 
+    let dateParam: string | null;
+    if (isReturn) {
+      // Nếu là chuyến về, lấy returnDate
+      dateParam = flightParams.returnDate || null;
+    } else {
+      // Nếu là chuyến đi, lấy departDate
+      dateParam = flightParams.departDate || null;
+    }
 
-    return (
-        <div className="bg-blue-50 px-4 py-3 rounded-lg">
-            {!isInternationalFlightFlag && (
-                <div className="flex items-center justify-between mb-2">
-                    <button
-                        onClick={handlePreviousDay}
-                        className={`p-2 rounded-full transition-colors ${canNavigateToPrevDay()
-                            ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
-                            : 'text-gray-300 cursor-not-allowed'
-                            }`}
-                        disabled={!canNavigateToPrevDay()}
-                        aria-label="Previous day"
-                    >
-                        <ChevronLeftIcon className="h-5 w-5" />
-                    </button>
+    // Chuyển đổi dateParam thành định dạng ddMMyyyy nếu cần
+    let dateParamInDDMMYYYY: string | null = null;
+    if (dateParam) {
+      if (dateParam.includes('-')) {
+        // Nếu định dạng là yyyy-MM-dd
+        try {
+          const dateObj = parse(dateParam, 'yyyy-MM-dd', new Date());
+          dateParamInDDMMYYYY = format(dateObj, 'ddMMyyyy');
+        } catch {
+          dateParamInDDMMYYYY = null;
+        }
+      } else {
+        // Đã là định dạng ddMMyyyy
+        dateParamInDDMMYYYY = dateParam;
+      }
+    }
 
-                    <h3 className="text-sm font-medium text-blue-800">
-                        {isReturn ? 'Giá vé chuyến về' : 'Giá vé chuyến đi'}
-                    </h3>
+    // Chuyển đổi selectedDate thành định dạng ddMMyyyy
+    let selectedDateInDDMMYYYY: string;
+    try {
+      if (selectedDate.includes('-')) {
+        // Nếu định dạng là yyyy-MM-dd
+        const dateObj = parse(selectedDate, 'yyyy-MM-dd', new Date());
+        selectedDateInDDMMYYYY = format(dateObj, 'ddMMyyyy');
+      } else {
+        // Đã là định dạng ddMMyyyy
+        selectedDateInDDMMYYYY = selectedDate;
+      }
+    } catch {
+      // Nếu có lỗi, sử dụng ngày hiện tại
+      selectedDateInDDMMYYYY = format(new Date(), 'ddMMyyyy');
+    }
 
-                    <button
-                        onClick={handleNextDay}
-                        className={`p-2 rounded-full transition-colors ${canNavigateToNextDay()
-                            ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
-                            : 'text-gray-300 cursor-not-allowed'
-                            }`}
-                        disabled={!canNavigateToNextDay()}
-                        aria-label="Next day"
-                    >
-                        <ChevronRightIcon className="h-5 w-5" />
-                    </button>
-                </div>
-            )}
+    // Tạo mảng ngày với giá
+    for (let i = 0; i < daysToGenerate; i++) {
+      const currentDate = addDays(initialDate, i);
+      const dateStr = format(currentDate, 'ddMMyyyy');
+      const priceData = prices.find(p => p.date === dateStr);
 
-            <div>
-                <div
-                    ref={scrollContainerRef}
-                    className={`
-                        ${isMobile
+      // Kiểm tra xem ngày hiện tại có khớp với ngày được chọn hay không
+      const isSelected = dateParamInDDMMYYYY
+        ? dateStr === dateParamInDDMMYYYY
+        : dateStr === selectedDateInDDMMYYYY;
+
+      days.push({
+        date: currentDate,
+        formattedDate: format(currentDate, 'dd/MM'),
+        dayOfWeek: format(currentDate, 'EEE', { locale: vi }),
+        price: priceData?.price || 0,
+        priceFormatted: priceData?.priceFormat || '',
+        isSelected,
+        hasData: true, // Always set hasData to true to make all dates selectable
+      });
+    }
+
+    setVisibleDays(days);
+  }, [selectedDate, prices, isReturn, searchParams, getVisibleCount]);
+
+  // Separate effect to update the startIndex when visibleDays changes
+  useEffect(() => {
+    // Find the selected day index
+    const selectedIndex = visibleDays.findIndex(day => day.isSelected);
+
+    if (selectedIndex !== -1) {
+      // Adjust startIndex to center the selected day if possible
+      const visibleCount = getVisibleCount();
+      const halfVisible = Math.floor(visibleCount / 2);
+
+      // Calculate the ideal starting index to center the selected day
+      let idealStartIndex = selectedIndex - halfVisible;
+
+      // Ensure the start index is within valid bounds
+      idealStartIndex = Math.max(0, idealStartIndex);
+      idealStartIndex = Math.min(
+        visibleDays.length - visibleCount,
+        idealStartIndex,
+      );
+
+      setStartIndex(idealStartIndex);
+    }
+  }, [visibleDays, isMobile, getVisibleCount]);
+
+  // Can navigate to previous day?
+  const canNavigateToPrevDay = (): boolean => {
+    const selectedIndex = visibleDays.findIndex(day => day.isSelected);
+    if (selectedIndex <= 0) return false;
+    return true; // Always allow navigation to previous day
+  };
+
+  // Can navigate to next day?
+  const canNavigateToNextDay = (): boolean => {
+    const selectedIndex = visibleDays.findIndex(day => day.isSelected);
+    if (selectedIndex === -1 || selectedIndex >= visibleDays.length - 1)
+      return false;
+    return true; // Always allow navigation to next day
+  };
+
+  // Add function to navigate to specific days
+  const navigateToAdjacentDay = (direction: 'next' | 'prev'): void => {
+    // Find the currently selected day
+    const selectedIndex = visibleDays.findIndex(day => day.isSelected);
+    if (selectedIndex === -1) return;
+
+    let newIndex: number;
+    if (direction === 'next') {
+      // Move to next day if possible
+      newIndex = selectedIndex + 1;
+      // Check if next day exists
+      if (newIndex >= visibleDays.length) return;
+    } else {
+      // Move to previous day if possible
+      newIndex = selectedIndex - 1;
+      // Check if previous day exists
+      if (newIndex < 0) return;
+    }
+
+    // Select the new day
+    handleDateSelect(visibleDays[newIndex].date);
+  };
+
+  // Handle scrolling on mobile
+  const scrollToIndex = useCallback(
+    (index: number) => {
+      if (!scrollContainerRef.current || !isMobile) return;
+
+      const container = scrollContainerRef.current;
+      const items = Array.from(container.children) as HTMLElement[];
+
+      if (items.length <= index) return;
+
+      const item = items[index];
+      const containerWidth = container.offsetWidth;
+      const itemWidth = item.offsetWidth + 8; // width + gap
+
+      const scrollLeft = item.offsetLeft - (containerWidth - itemWidth) / 2;
+      container.scrollTo({
+        left: scrollLeft,
+        behavior: 'smooth',
+      });
+    },
+    [isMobile],
+  );
+
+  // Scroll to selected day when days change
+  useEffect(() => {
+    if (isMobile) {
+      const selectedIndex = visibleDays.findIndex(day => day.isSelected);
+      if (selectedIndex !== -1) {
+        scrollToIndex(selectedIndex);
+      }
+    }
+  }, [visibleDays, isMobile, scrollToIndex]);
+
+  // Handle previous day button click
+  const handlePreviousDay = (): void => {
+    navigateToAdjacentDay('prev');
+  };
+
+  // Handle next day button click
+  const handleNextDay = (): void => {
+    navigateToAdjacentDay('next');
+  };
+
+  // Modified to return all days on mobile
+  const getCurrentlyVisibleDays = (): VisibleDayData[] => {
+    if (isMobile) {
+      return visibleDays; // Return all days for scrolling on mobile
+    }
+
+    const visibleCount = getVisibleCount();
+    return visibleDays.slice(startIndex, startIndex + visibleCount);
+  };
+
+  // Format date for display (today, tomorrow or date)
+  const getDateLabel = (date: Date): string => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    if (date.getTime() === today.getTime()) {
+      return 'Hôm nay';
+    } else if (date.getTime() === tomorrow.getTime()) {
+      return 'Ngày mai';
+    } else {
+      return format(date, 'dd/MM');
+    }
+  };
+
+  // Format currency based on screen size
+  const formatPriceForDisplay = (
+    price: number,
+    formattedPrice: string,
+  ): string => {
+    if (isMobile) {
+      // On mobile, use abbreviated format (M, K)
+      return formatAbbreviatedCurrency(price);
+    } else {
+      // On desktop, use the full formatted price if available
+      return formattedPrice || formatAbbreviatedCurrency(price);
+    }
+  };
+
+  const handleDateSelect = (date: Date): void => {
+    if (onDateSelected) {
+      onDateSelected(date, isReturn);
+    } else {
+      // Default behavior: update URL
+      const flightParams = parseFlightSearchParams(searchParams);
+      const newDateStr = format(date, 'ddMMyyyy');
+
+      // Clear time components for accurate date comparison
+      const selectedDate = new Date(date);
+      selectedDate.setHours(0, 0, 0, 0);
+
+      if (isReturn) {
+        // Nếu đang chọn ngày về
+        flightParams.returnDate = newDateStr;
+
+        // Đảm bảo ngày về >= ngày đi
+        if (flightParams.departDate) {
+          const departDate = parse(
+            flightParams.departDate,
+            'ddMMyyyy',
+            new Date(),
+          );
+          departDate.setHours(0, 0, 0, 0);
+
+          // Nếu ngày về nhỏ hơn ngày đi, điều chỉnh ngày về bằng ngày đi
+          if (selectedDate.getTime() < departDate.getTime()) {
+            flightParams.returnDate = format(departDate, 'ddMMyyyy');
+          }
+        }
+      } else {
+        // Nếu đang chọn ngày đi
+        flightParams.departDate = newDateStr;
+
+        // Đảm bảo ngày đi <= ngày về
+        if (flightParams.returnDate) {
+          const returnDate = parse(
+            flightParams.returnDate,
+            'ddMMyyyy',
+            new Date(),
+          );
+          returnDate.setHours(0, 0, 0, 0);
+
+          // Nếu ngày đi lớn hơn ngày về, điều chỉnh ngày về bằng ngày đi
+          if (selectedDate.getTime() > returnDate.getTime()) {
+            flightParams.returnDate = format(selectedDate, 'ddMMyyyy');
+          }
+        }
+      }
+
+      const queryString = createCompactFlightQuery(flightParams);
+      router.push(`/ve-may-bay?${queryString}`);
+    }
+  };
+
+  if (isLoadingPrices) {
+    return <FlightDatePriceHeaderSkeleton />;
+  }
+
+  return (
+    <div className="bg-blue-50 px-4 py-3 rounded-lg">
+      {!isInternationalFlightFlag && (
+        <div className="flex items-center justify-between mb-2">
+          <button
+            onClick={handlePreviousDay}
+            className={`p-2 rounded-full transition-colors ${
+              canNavigateToPrevDay()
+                ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
+                : 'text-gray-300 cursor-not-allowed'
+            }`}
+            disabled={!canNavigateToPrevDay()}
+            aria-label="Previous day"
+          >
+            <ChevronLeftIcon className="h-5 w-5" />
+          </button>
+
+          <h3 className="text-sm font-medium text-blue-800">
+            {isReturn ? 'Giá vé chuyến về' : 'Giá vé chuyến đi'}
+          </h3>
+
+          <button
+            onClick={handleNextDay}
+            className={`p-2 rounded-full transition-colors ${
+              canNavigateToNextDay()
+                ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
+                : 'text-gray-300 cursor-not-allowed'
+            }`}
+            disabled={!canNavigateToNextDay()}
+            aria-label="Next day"
+          >
+            <ChevronRightIcon className="h-5 w-5" />
+          </button>
+        </div>
+      )}
+
+      <div>
+        <div
+          ref={scrollContainerRef}
+          className={`
+                        ${
+                          isMobile
                             ? 'flex overflow-x-auto space-x-2 pb-2 hide-scrollbar'
                             : 'grid grid-cols-3 md:grid-cols-7 gap-2'
                         }
                     `}
-                >
-                    {getCurrentlyVisibleDays().map((day, i) => (
-                        <button
-                            key={`day-${i}-${day.formattedDate}`}
-                            onClick={() => handleDateSelect(day.date)}
-                            className={`
+        >
+          {getCurrentlyVisibleDays().map((day, i) => (
+            <button
+              key={`day-${i}-${day.formattedDate}`}
+              onClick={() => handleDateSelect(day.date)}
+              className={`
                                 cursor-pointer p-2 rounded-lg flex flex-col items-center justify-center transition-colors
                                 ${isMobile ? 'flex-shrink-0 w-[calc(33.333%-0.5rem)]' : ''}
-                                ${day.isSelected
+                                ${
+                                  day.isSelected
                                     ? 'bg-blue-600 text-white'
                                     : 'bg-white hover:bg-blue-100'
                                 }
                             `}
-                        >
-                            <span className="text-xs font-medium capitalize">{day.dayOfWeek}</span>
-                            <span className={`text-sm ${day.isSelected ? 'font-semibold' : 'font-medium'}`}>
-                                {getDateLabel(day.date)}
-                            </span>
-                            {isInternationalFlightFlag ? <div /> : (
-                                <span className={`text-xs ${day.isSelected ? 'text-blue-200' : 'text-blue-600'}`}>
-                                    {day.price > 0
-                                        ? formatPriceForDisplay(day.price, day.priceFormatted)
-                                        : '---'}
-                                </span>
-                            )}
-                        </button>
-                    ))}
-                </div>
-            </div>
+            >
+              <span className="text-xs font-medium capitalize">
+                {day.dayOfWeek}
+              </span>
+              <span
+                className={`text-sm ${day.isSelected ? 'font-semibold' : 'font-medium'}`}
+              >
+                {getDateLabel(day.date)}
+              </span>
+              {isInternationalFlightFlag ? (
+                <div />
+              ) : (
+                <span
+                  className={`text-xs ${day.isSelected ? 'text-blue-200' : 'text-blue-600'}`}
+                >
+                  {day.price > 0
+                    ? formatPriceForDisplay(day.price, day.priceFormatted)
+                    : '---'}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
-    );
+      </div>
+    </div>
+  );
 };
 
 export default FlightDatePriceHeader;

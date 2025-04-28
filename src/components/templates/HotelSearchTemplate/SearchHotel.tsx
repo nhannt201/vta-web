@@ -13,25 +13,20 @@ interface SearchHotelProps {
   maxPrice: number;
 }
 
-const SearchHotel: React.FC<SearchHotelProps> = ({
-  minPrice,
-  maxPrice,
-}) => {
+const SearchHotel: React.FC<SearchHotelProps> = ({ minPrice, maxPrice }) => {
   const { parseSearchParams, updateSearchParamsUrl } = useHotelSearchParams();
 
   // Get filtering functionality - remove unused variables
-  const {
-    setSearchTerm,
-    setSearchParamsState,
-    filters,
-    applySearch
-  } = useHotelFiltering(minPrice, maxPrice);
+  const { setSearchTerm, setSearchParamsState, filters, applySearch } =
+    useHotelFiltering(minPrice, maxPrice);
 
   // Use useRef to store the parsed params to avoid re-renders
   const parsedParamsRef = useRef(parseSearchParams().parsedParams);
 
   // Initialize local state from URL parameters
-  const [localSearchTerm, setLocalSearchTerm] = useState(parsedParamsRef.current.searchTerm);
+  const [localSearchTerm, setLocalSearchTerm] = useState(
+    parsedParamsRef.current.searchTerm,
+  );
   const [localSearchParams, setLocalSearchParams] = useState({
     checkInDate: parsedParamsRef.current.checkInDate,
     checkOutDate: parsedParamsRef.current.checkOutDate,
@@ -46,7 +41,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
       checkInDate: localSearchParams.checkInDate,
       checkOutDate: localSearchParams.checkOutDate,
       roomCount: localSearchParams.roomCount,
-      guestCount: localSearchParams.guestCount
+      guestCount: localSearchParams.guestCount,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -64,14 +59,14 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
   const handleRoomChange = (value: number) => {
     setLocalSearchParams(prev => ({
       ...prev,
-      roomCount: value
+      roomCount: value,
     }));
   };
 
   const handleGuestChange = (value: number) => {
     setLocalSearchParams(prev => ({
       ...prev,
-      guestCount: value
+      guestCount: value,
     }));
   };
 
@@ -84,7 +79,7 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
       checkInDate: localSearchParams.checkInDate,
       checkOutDate: localSearchParams.checkOutDate,
       roomCount: localSearchParams.roomCount,
-      guestCount: localSearchParams.guestCount
+      guestCount: localSearchParams.guestCount,
     });
 
     // Update URL with new search parameters
@@ -94,15 +89,23 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
       checkInDate: localSearchParams.checkInDate,
       checkOutDate: localSearchParams.checkOutDate,
       roomCount: localSearchParams.roomCount,
-      guestCount: localSearchParams.guestCount
+      guestCount: localSearchParams.guestCount,
     });
   };
 
   // Popular hotel destinations in Vietnam
   const popularDestinations = [
-    "Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Nha Trang",
-    "Đà Lạt", "Phú Quốc", "Hội An", "Huế",
-    "Vũng Tàu", "Sapa", "Hạ Long"
+    'Hà Nội',
+    'Hồ Chí Minh',
+    'Đà Nẵng',
+    'Nha Trang',
+    'Đà Lạt',
+    'Phú Quốc',
+    'Hội An',
+    'Huế',
+    'Vũng Tàu',
+    'Sapa',
+    'Hạ Long',
   ];
 
   // Handle popular destination click
@@ -171,8 +174,10 @@ const SearchHotel: React.FC<SearchHotelProps> = ({
       {/* Popular destinations */}
       <div className="mt-5">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm font-medium text-gray-700 whitespace-nowrap">Điểm đến phổ biến:</p>
-          {popularDestinations.map((destination) => (
+          <p className="text-sm font-medium text-gray-700 whitespace-nowrap">
+            Điểm đến phổ biến:
+          </p>
+          {popularDestinations.map(destination => (
             <button
               key={destination}
               onClick={() => handleDestinationClick(destination)}

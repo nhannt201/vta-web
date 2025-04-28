@@ -15,7 +15,9 @@ const HotelSearchForm: React.FC = () => {
   // Local state management instead of using SearchFormContext
   const [hotelLocation, setHotelLocation] = useState<string>('');
   const [checkInDate, setCheckInDate] = useState<Date>(new Date());
-  const [checkOutDate, setCheckOutDate] = useState<Date>(addDays(new Date(), 2));
+  const [checkOutDate, setCheckOutDate] = useState<Date>(
+    addDays(new Date(), 2),
+  );
   const [rooms, setRooms] = useState<number>(1);
   const [guests, setGuests] = useState<number>(2);
 

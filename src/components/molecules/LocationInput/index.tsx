@@ -60,7 +60,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
     if (value) {
       // Try to find an exact match for the current value in our location data
       const exactMatch = getAllLocations().find(
-        item => item.name.toLowerCase() === value.toLowerCase()
+        item => item.name.toLowerCase() === value.toLowerCase(),
       );
 
       if (exactMatch) {
@@ -122,7 +122,10 @@ const LocationInput: React.FC<LocationInputProps> = ({
     }
   };
 
-  const handleSelect = (location: LocationItem | null, customValue?: string) => {
+  const handleSelect = (
+    location: LocationItem | null,
+    customValue?: string,
+  ) => {
     // If location is null but customValue is provided, use the custom value
     if (!location && customValue) {
       onChange(customValue);
@@ -255,8 +258,12 @@ const LocationInput: React.FC<LocationInputProps> = ({
               >
                 <MapPinIcon className="h-5 w-5 text-blue-500 mr-2" />
                 <div>
-                  <div className="text-sm text-blue-600 font-medium">Sử dụng &quot;{value}&quot;</div>
-                  <div className="text-xs text-gray-500">Tìm kiếm với địa điểm tự nhập</div>
+                  <div className="text-sm text-blue-600 font-medium">
+                    Sử dụng &quot;{value}&quot;
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    Tìm kiếm với địa điểm tự nhập
+                  </div>
                 </div>
               </div>
             )}
@@ -268,12 +275,12 @@ const LocationInput: React.FC<LocationInputProps> = ({
       <LocationPickerModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSelect={(item) => {
+        onSelect={item => {
           onChange(item.name);
           setSelectedItem(item);
           setIsModalOpen(false);
         }}
-        onUseCustomValue={(customValue) => {
+        onUseCustomValue={customValue => {
           onChange(customValue);
           setIsModalOpen(false);
         }}

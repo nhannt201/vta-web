@@ -13,7 +13,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
   startDate,
   endDate,
   onChange,
-  minDate,  // Remove default value to avoid issues with birthday mode
+  minDate, // Remove default value to avoid issues with birthday mode
   maxDate,
   placeholder = 'Chọn ngày',
   startPlaceholder = 'Ngày đi',

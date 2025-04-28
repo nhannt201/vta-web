@@ -70,10 +70,10 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
         transition={{
-          type: "spring",
+          type: 'spring',
           stiffness: 300,
           damping: 30,
-          duration: 0.4
+          duration: 0.4,
         }}
       >
         <div className="grid grid-cols-3 divide-x divide-gray-700 h-full">
@@ -121,7 +121,10 @@ const MobileHotelBottomNav: React.FC<MobileHotelBottomNavProps> = ({
         height="tall"
       >
         <MobileHotelSearchPanel
-          onClose={() => setIsSearchModalOpen(false)} minPrice={minPrice} maxPrice={maxPrice} />
+          onClose={() => setIsSearchModalOpen(false)}
+          minPrice={minPrice}
+          maxPrice={maxPrice}
+        />
       </SlideUpModal>
 
       {/* Filter Modal */}

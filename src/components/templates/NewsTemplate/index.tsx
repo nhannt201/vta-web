@@ -29,12 +29,12 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
   // Create category objects array for navigation (with "Tin hot" as first item)
   const allCategories = [
     { name: 'Tin hot', color: null }, // Special category with red color
-    ...categories.map(cat => ({ 
-      name: cat.category.name, 
-      color: cat.category.color 
-    }))
+    ...categories.map(cat => ({
+      name: cat.category.name,
+      color: cat.category.color,
+    })),
   ];
-  
+
   // Extract just the category names for components that need simple strings
   const allCategoryNames = allCategories.map(cat => cat.name);
 
@@ -174,7 +174,7 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
             scrollToCategory(category);
           }}
           categoryColors={Object.fromEntries(
-            categories.map(cat => [cat.category.name, cat.category.color])
+            categories.map(cat => [cat.category.name, cat.category.color]),
           )}
         />
       )}

@@ -30,14 +30,14 @@ export interface CompactFlightParams {
  */
 const isValidDDMMYYYYFormat = (dateStr: string): boolean => {
   if (!dateStr || dateStr.length !== 8) return false;
-  
+
   // Kiểm tra xem tất cả các ký tự có phải là số không
   if (!/^\d{8}$/.test(dateStr)) return false;
-  
+
   // Extract day, month, year from the string
   const day = parseInt(dateStr.substring(0, 2));
   const month = parseInt(dateStr.substring(2, 4));
-  
+
   // Basic validation of day and month
   return day >= 1 && day <= 31 && month >= 1 && month <= 12;
 };
@@ -50,7 +50,7 @@ const convertToDDMMYYYY = (dateStr: string): string => {
   if (isValidDDMMYYYYFormat(dateStr)) {
     return dateStr;
   }
-  
+
   // Nếu là định dạng yyyy-MM-dd, chuyển sang ddMMyyyy
   const dateParts = dateStr.split('-');
   if (dateParts.length === 3) {
@@ -63,7 +63,7 @@ const convertToDDMMYYYY = (dateStr: string): string => {
       return `${dateParts[0].padStart(2, '0')}${dateParts[1].padStart(2, '0')}${dateParts[2]}`;
     }
   }
-  
+
   // Nếu là định dạng MM/dd/yyyy hoặc dd/MM/yyyy
   const slashParts = dateStr.split('/');
   if (slashParts.length === 3) {
@@ -72,7 +72,7 @@ const convertToDDMMYYYY = (dateStr: string): string => {
       return `${slashParts[1].padStart(2, '0')}${slashParts[0].padStart(2, '0')}${slashParts[2]}`;
     }
   }
-    // Nếu là đối tượng Date, chuyển thành ddMMyyyy
+  // Nếu là đối tượng Date, chuyển thành ddMMyyyy
   if (!isNaN(new Date(dateStr).getTime())) {
     try {
       const date = new Date(dateStr);
@@ -81,14 +81,14 @@ const convertToDDMMYYYY = (dateStr: string): string => {
       // Ignore if this fails
     }
   }
-  
+
   // Trường hợp khác, loại bỏ dấu gạch ngang và khác số
   const cleanedStr = dateStr.replace(/\D/g, '');
   // If the cleaned string has 8 digits, assume it's a date in some format
   if (cleanedStr.length === 8) {
     return cleanedStr;
   }
-  
+
   // Default fallback: return today in ddMMyyyy format
   return format(new Date(), 'ddMMyyyy');
 };
@@ -98,17 +98,17 @@ const convertToDDMMYYYY = (dateStr: string): string => {
  */
 const convertToYYYYMMDD = (dateStr: string): string => {
   if (!dateStr) return format(new Date(), 'yyyy-MM-dd');
-  
+
   // Nếu đã là định dạng yyyy-MM-dd, trả về nguyên
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
     return dateStr;
   }
-  
+
   // Chuyển đổi từ ddMMyyyy sang yyyy-MM-dd
   if (isValidDDMMYYYYFormat(dateStr)) {
     return `${dateStr.substring(4, 8)}-${dateStr.substring(2, 4)}-${dateStr.substring(0, 2)}`;
   }
-  
+
   // Cố gắng chuyển đổi các định dạng khác
   try {
     // Đầu tiên chuyển thành ddMMyyyy
@@ -127,7 +127,9 @@ const convertToYYYYMMDD = (dateStr: string): string => {
  * Format: "origin.destination,departDate.returnDate,adults.children.infants"
  * Example: "HAN.SGN,18042025.21042025,1.0.0" - always using ddMMyyyy
  */
-export const parseCompactFlightParams = (compactQuery: string): FlightSearchParams => {
+export const parseCompactFlightParams = (
+  compactQuery: string,
+): FlightSearchParams => {
   try {
     const parts = compactQuery.split(',');
     if (parts.length !== 3) {
@@ -144,11 +146,11 @@ export const parseCompactFlightParams = (compactQuery: string): FlightSearchPara
     const dateParts = parts[1].split('.');
     const departDateStr = dateParts[0];
     const returnDateStr = dateParts.length > 1 ? dateParts[1] : undefined;
-    
+
     // Convert from ddMMyyyy to yyyy-MM-dd for internal use
     const departDate = convertToYYYYMMDD(departDateStr);
     let returnDate: string | undefined;
-    
+
     if (returnDateStr) {
       returnDate = convertToYYYYMMDD(returnDateStr);
     }
@@ -170,7 +172,7 @@ export const parseCompactFlightParams = (compactQuery: string): FlightSearchPara
       adults,
       children,
       infants,
-      tripType
+      tripType,
     };
   } catch (error) {
     console.error('Error parsing compact flight params:', error);
@@ -182,7 +184,7 @@ export const parseCompactFlightParams = (compactQuery: string): FlightSearchPara
       adults: 1,
       children: 0,
       infants: 0,
-      tripType: 'oneWay'
+      tripType: 'oneWay',
     };
   }
 };
@@ -192,23 +194,25 @@ export const parseCompactFlightParams = (compactQuery: string): FlightSearchPara
  * Format: "origin.destination,departDate.returnDate,adults.children.infants"
  * Example: "HAN.SGN,18042025.21042025,1.0.0" - always using ddMMyyyy
  */
-export const createCompactFlightParams = (params: FlightSearchParams): string => {
+export const createCompactFlightParams = (
+  params: FlightSearchParams,
+): string => {
   try {
     // Format locations
     const locations = `${params.origin}.${params.destination}`;
-    
+
     // Format dates (converting to DDMMYYYY)
     const departDate = convertToDDMMYYYY(params.departDate);
     let dates = departDate;
-    
+
     if (!_isEmpty(params.returnDate)) {
       const returnDate = convertToDDMMYYYY(params.returnDate as string);
       dates += `.${returnDate}`;
     }
-    
+
     // Format passenger counts
     const passengers = `${params.adults}.${params.children}.${params.infants}`;
-    
+
     // Combine all parts
     return `${locations},${dates},${passengers}`;
   } catch (error) {
@@ -223,32 +227,36 @@ export const createCompactFlightParams = (params: FlightSearchParams): string =>
  * Create a URL search params object from detailed flight parameters
  * This maintains compatibility with existing code
  */
-export const createDetailedFlightParams = (params: FlightSearchParams): URLSearchParams => {
+export const createDetailedFlightParams = (
+  params: FlightSearchParams,
+): URLSearchParams => {
   const searchParams = new URLSearchParams();
-  
+
   // Tự động xác định tripType dựa trên returnDate
   const tripType = !_isEmpty(params.returnDate) ? 'roundTrip' : 'oneWay';
-  
+
   searchParams.set('tripType', tripType);
   searchParams.set('origin', params.origin);
   searchParams.set('destination', params.destination);
   searchParams.set('departDate', params.departDate);
-  
+
   if (!_isEmpty(params.returnDate)) {
     searchParams.set('returnDate', params.returnDate as string);
   }
-  
+
   searchParams.set('adults', params.adults.toString());
   searchParams.set('children', params.children.toString());
   searchParams.set('infants', params.infants.toString());
-  
+
   return searchParams;
 };
 
 /**
  * Create compact query string for URL
  */
-export const createCompactFlightQuery = (params: FlightSearchParams): string => {
+export const createCompactFlightQuery = (
+  params: FlightSearchParams,
+): string => {
   const compactParam = createCompactFlightParams(params);
   return `q=${compactParam}`;
 };
@@ -256,25 +264,30 @@ export const createCompactFlightQuery = (params: FlightSearchParams): string => 
 /**
  * Parse URL search params into detailed flight parameters
  */
-export const parseFlightSearchParams = (searchParams: URLSearchParams): FlightSearchParams => {
+export const parseFlightSearchParams = (
+  searchParams: URLSearchParams,
+): FlightSearchParams => {
   // Check if using compact format
   const compactQuery = searchParams.get('q');
   if (!_isEmpty(compactQuery)) {
     return parseCompactFlightParams(compactQuery as string);
   }
-  
+
   // Otherwise parse the detailed format
   const origin = _defaultTo(searchParams.get('origin'), 'HAN');
   const destination = _defaultTo(searchParams.get('destination'), 'SGN');
-  const departDate = _defaultTo(searchParams.get('departDate'), format(new Date(), 'yyyy-MM-dd'));
+  const departDate = _defaultTo(
+    searchParams.get('departDate'),
+    format(new Date(), 'yyyy-MM-dd'),
+  );
   const returnDate = searchParams.get('returnDate') || undefined;
   const adults = _parseInt(_defaultTo(searchParams.get('adults'), '1'));
   const children = _parseInt(_defaultTo(searchParams.get('children'), '0'));
   const infants = _parseInt(_defaultTo(searchParams.get('infants'), '0'));
-  
+
   // Tự động xác định tripType dựa trên returnDate
   const tripType = returnDate ? 'roundTrip' : 'oneWay';
-  
+
   return {
     origin,
     destination,
@@ -283,6 +296,6 @@ export const parseFlightSearchParams = (searchParams: URLSearchParams): FlightSe
     adults,
     children,
     infants,
-    tripType
+    tripType,
   };
 };

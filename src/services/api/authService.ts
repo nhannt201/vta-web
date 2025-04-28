@@ -7,7 +7,6 @@ import { AdminUser } from '@/types/admin';
 // JWT secret key - in production, this would be an environment variable
 const JWT_SECRET = process.env.JWT_SECRET || 'vietnam-tickets-admin-secret-key';
 
-
 /**
  * Generate JWT token for authenticated user
  * @param user - Admin user object
@@ -15,23 +14,28 @@ const JWT_SECRET = process.env.JWT_SECRET || 'vietnam-tickets-admin-secret-key';
  */
 export const generateAuthToken = (user: AdminUser): string => {
   const { ...userWithoutPassword } = user;
-  
+
   // Sign token with secret key and set expiration
   return jwt.sign(userWithoutPassword, JWT_SECRET, {
     expiresIn: '7d', // 7 days
   });
-}
+};
 
 /**
  * Verify JWT token and get user data
  * @param token - JWT token
  * @returns User data if token is valid, null otherwise
  */
-export const verifyAuthToken = async (token: string): Promise<Omit<AdminUser, 'password'> | null> => {
+export const verifyAuthToken = async (
+  token: string,
+): Promise<Omit<AdminUser, 'password'> | null> => {
   try {
     // Verify token
-    const decoded = jwt.verify(token, JWT_SECRET) as Omit<AdminUser, 'password'>;
-    
+    const decoded = jwt.verify(token, JWT_SECRET) as Omit<
+      AdminUser,
+      'password'
+    >;
+
     // In a production environment, you'd verify against your database or user store
     // Since we moved user data to the API routes, we'll just return the decoded token
     return decoded;
@@ -39,4 +43,4 @@ export const verifyAuthToken = async (token: string): Promise<Omit<AdminUser, 'p
     console.error('Token verification error:', error);
     return null;
   }
-}
+};

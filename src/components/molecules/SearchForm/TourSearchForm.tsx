@@ -76,9 +76,7 @@ const TourSearchForm: React.FC = () => {
 
     // Calculate total travelers for URL
     const totalTravelers =
-      tourPassengers.adults +
-      tourPassengers.children +
-      tourPassengers.infants;
+      tourPassengers.adults + tourPassengers.children + tourPassengers.infants;
 
     // Navigate with query params in the URL
     const queryString = new URLSearchParams({

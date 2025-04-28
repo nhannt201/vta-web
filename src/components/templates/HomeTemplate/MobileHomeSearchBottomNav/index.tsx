@@ -81,9 +81,10 @@ const MobileHomeSearchBottomNav: React.FC = () => {
   // Generate tab button class based on active state
   const getTabClass = (type: 'roundtrip' | 'oneway') => {
     return `cursor-pointer relative py-1.5 px-2 sm:px-4 font-medium text-xs rounded-xl transition-all duration-200 flex-1 
-      ${tripType === type
-        ? `bg-blue-600 text-white shadow-md`
-        : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
+      ${
+        tripType === type
+          ? `bg-blue-600 text-white shadow-md`
+          : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
       }`;
   };
 
@@ -100,10 +101,10 @@ const MobileHomeSearchBottomNav: React.FC = () => {
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
         transition={{
-          type: "spring",
+          type: 'spring',
           stiffness: 300,
           damping: 30,
-          duration: 0.4
+          duration: 0.4,
         }}
       >
         <button

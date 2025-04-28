@@ -5,9 +5,6 @@ import Image from 'next/image';
 import { Paragraph } from '../../atoms/Typography';
 import { siteConfig } from '../../../config/site';
 
-
-
-
 // Define interface for payment partner
 export interface PaymentPartner {
   id: string;
@@ -43,7 +40,6 @@ export const paymentPartners: PaymentPartner[] = [
     logo: '/images/payments/vnpay.jpg',
   },
 ];
-
 
 // Compact social media icons with slash separators
 const SocialIconsInline = () => {
@@ -304,7 +300,9 @@ const Footer = () => {
 
             {/* Payment partners on the right */}
             <div className="flex flex-col items-center md:items-end">
-              <p className="text-xs text-gray-400 mb-1 text-center md:text-right">Thanh toán qua:</p>
+              <p className="text-xs text-gray-400 mb-1 text-center md:text-right">
+                Thanh toán qua:
+              </p>
               <div className="flex flex-wrap justify-center md:justify-end gap-2">
                 {paymentPartners.map(partner => (
                   <div

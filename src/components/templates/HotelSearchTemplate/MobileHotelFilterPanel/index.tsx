@@ -57,8 +57,7 @@ const MobileHotelFilterPanel: React.FC<MobileHotelFilterPanelProps> = ({
             onClick={() => {
               resetFilters();
               onClose();
-            }
-            }
+            }}
             className="flex-1 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg"
           >
             <div className="flex items-center justify-center">Xóa bộ lọc</div>

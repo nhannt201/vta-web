@@ -12,20 +12,20 @@ export type AuthUser = Omit<AdminUser, 'password'> | AdminUser;
  */
 export const hasPermission = (
   user: AuthUser | null,
-  permission: string
+  permission: string,
 ): boolean => {
   if (!user) return false;
-  
+
   // Admin can do everything
   if (user.role === 'admin') return true;
-  
+
   // Editor can do most things except user management
   if (user.role === 'editor') {
     // Restrict any user management permissions
     if (permission.startsWith('users.')) return false;
     return true;
   }
-  
+
   // Collaborator has restricted permissions
   if (user.role === 'collaborator') {
     // Define permissions for collaborator role
@@ -36,7 +36,7 @@ export const hasPermission = (
       'media.edit', // Can edit metadata but not delete
       'media.create.folder',
       'media.rename.folder',
-      
+
       // News permissions
       'news.view',
       'news.create',
@@ -44,10 +44,10 @@ export const hasPermission = (
       'news.tags.create',
       'news.tags.view',
     ];
-    
+
     return collaboratorPermissions.includes(permission);
   }
-  
+
   return false;
 };
 
@@ -127,7 +127,10 @@ export const canEditAnyNews = (user: AuthUser | null): boolean => {
  * @param article The news article to check
  * @returns Boolean indicating if the user is the creator of the article
  */
-export const isNewsOwner = (user: AuthUser | null, articleCreatorId?: number | string | null): boolean => {
+export const isNewsOwner = (
+  user: AuthUser | null,
+  articleCreatorId?: number | string | null,
+): boolean => {
   if (!user || !articleCreatorId) return false;
   return user.id === Number(articleCreatorId);
 };

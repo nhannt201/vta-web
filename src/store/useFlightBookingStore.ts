@@ -1,41 +1,51 @@
 'use client';
 
 import { create } from 'zustand';
-import { Aircraft, Airline, FlightContent, GeoCode, Flight } from '@/types/flight';
-import { BaggageOption, BookingPassenger, ContactInfo, PaymentMethodType } from '@/types/bookingTypes';
+import {
+  Aircraft,
+  Airline,
+  FlightContent,
+  GeoCode,
+  Flight,
+} from '@/types/flight';
+import {
+  BaggageOption,
+  BookingPassenger,
+  ContactInfo,
+  PaymentMethodType,
+} from '@/types/bookingTypes';
 import { getBaggageOptions } from '@/actions/baggageActions';
-
 
 interface FlightBookingState {
   flightType: 'domestic' | 'international';
-  
+
   // Modal state
   isOpen: boolean;
   isMobileView: boolean;
   currentStep: number;
-  
+
   // Flight data - add selected flight items
   departFlight: FlightContent | null;
   returnFlight: FlightContent | null;
   selectedDepartFlightItem: Flight | null; // For international flights
   selectedReturnFlightItem: Flight | null; // For international flights
 
-  isReturnFlight: boolean;     
-  
+  isReturnFlight: boolean;
+
   // Passengers state
-  passengers: BookingPassenger[]; 
-  
+  passengers: BookingPassenger[];
+
   // Contact info state
   contactInfo: ContactInfo;
-  
+
   // Payment state
   paymentMethod: PaymentMethodType;
-  
+
   // Baggage state
   baggageOptions: BaggageOption[];
   returnBaggageOptions: BaggageOption[];
   isLoadingBaggage: boolean;
-  
+
   // Submission state
   isSubmitting: boolean;
   submissionSuccess: boolean;
@@ -43,7 +53,7 @@ interface FlightBookingState {
   listAirline: Airline[];
   listAircraft: Aircraft[];
   geoCodeList: GeoCode[];
-  stopNums: number[]
+  stopNums: number[];
 
   // Actions
   setListAirline: (listAirline: Airline[] | []) => void;
@@ -53,8 +63,14 @@ interface FlightBookingState {
 
   openModal: (flight: FlightContent) => void;
   closeModal: () => void;
-  setDepartFlight: (flight: FlightContent | null, flightItem?: Flight | null) => void;
-  setReturnFlight: (flight: FlightContent | null, flightItem?: Flight | null) => void;
+  setDepartFlight: (
+    flight: FlightContent | null,
+    flightItem?: Flight | null,
+  ) => void;
+  setReturnFlight: (
+    flight: FlightContent | null,
+    flightItem?: Flight | null,
+  ) => void;
   setCurrentStep: (step: number) => void;
   nextStep: () => void;
   prevStep: () => void;
@@ -62,7 +78,10 @@ interface FlightBookingState {
   setMobileView: (mobileView: boolean) => void;
   initializePassengers: () => void;
   updatePassenger: (updatedPassengers: BookingPassenger[]) => void;
-  updatePassengerBaggage: (passengerId: string | number, baggage: BaggageOption | null) => void;
+  updatePassengerBaggage: (
+    passengerId: string | number,
+    baggage: BaggageOption | null,
+  ) => void;
   updateContactInfo: (data: ContactInfo) => void;
   setPaymentMethod: (method: PaymentMethodType) => void;
   startSubmission: () => void;
@@ -80,7 +99,7 @@ const initialContactInfo: ContactInfo = {
   Phone: '',
   Email: '',
   Address: '',
-  Description: ''
+  Description: '',
 };
 
 const TOTAL_STEPS = 6;
@@ -95,7 +114,7 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
   selectedDepartFlightItem: null,
   selectedReturnFlightItem: null,
   isReturnTrip: false,
-  isReturnFlight: false,   // For backward compatibility
+  isReturnFlight: false, // For backward compatibility
   passengers: [],
   contactInfo: { ...initialContactInfo },
   paymentMethod: 'bank_transfer',
@@ -111,62 +130,66 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
   stopNums: [0],
 
   // Actions
-  openModal: (flight) => {
-    set({ 
-      isOpen: true, 
+  openModal: flight => {
+    set({
+      isOpen: true,
       departFlight: flight,
       currentStep: 1,
       submissionSuccess: false,
-      isSubmitting: false
+      isSubmitting: false,
     });
-    
+
     // Initialize passengers based on flight data
     setTimeout(() => {
       get().initializePassengers();
       get().loadBaggageOptions();
     }, 0);
   },
-  
+
   closeModal: () => {
     get().resetStore(); // Reset store to initial state
   },
-  
+
   setDepartFlight: (departFlight, flightItem = null) => {
-    set({ 
+    set({
       departFlight,
-      selectedDepartFlightItem: flightItem
+      selectedDepartFlightItem: flightItem,
     });
   },
-  
+
   setReturnFlight: (returnFlight, flightItem = null) => {
-    set({ 
+    set({
       returnFlight,
       selectedReturnFlightItem: flightItem,
-      isReturnFlight: returnFlight !== null  // For backward compatibility
+      isReturnFlight: returnFlight !== null, // For backward compatibility
     });
   },
-  
-  setCurrentStep: (step) => {
+
+  setCurrentStep: step => {
     if (step >= 1 && step <= TOTAL_STEPS) {
       set({ currentStep: step });
     }
   },
-  
+
   nextStep: () => {
-    set((state) => ({ 
-      currentStep: Math.min(state.currentStep + 1, TOTAL_STEPS) 
+    set(state => ({
+      currentStep: Math.min(state.currentStep + 1, TOTAL_STEPS),
     }));
   },
-  
+
   prevStep: () => {
-    set((state) => ({ 
-      currentStep: Math.max(state.currentStep - 1, 1) 
+    set(state => ({
+      currentStep: Math.max(state.currentStep - 1, 1),
     }));
   },
-  
-  goToStep: (step) => {
+
+  goToStep: step => {
     // Fix: Allow always navigating to step 6 (the final step) for completion/error screens
-    if ((step >= 1 && step <= TOTAL_STEPS) && (step <= get().currentStep || step === 6)) {
+    if (
+      step >= 1 &&
+      step <= TOTAL_STEPS &&
+      (step <= get().currentStep || step === 6)
+    ) {
       set({ currentStep: step });
     }
   },
@@ -174,15 +197,15 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
   setMobileView: (mobileView: boolean) => {
     set({ isMobileView: mobileView });
   },
-  
+
   initializePassengers: () => {
     const { departFlight } = get();
-    
+
     if (!departFlight) {
-        console.error("Cannot initialize passengers: departFlight is null");
-        return;
+      console.error('Cannot initialize passengers: departFlight is null');
+      return;
     }
-    
+
     const newPassengers: BookingPassenger[] = [];
     let passengerIndex = 0;
 
@@ -199,7 +222,7 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
         Nationality: 'VNM',
         PassportNumber: '',
         IssueCountry: 'VNM',
-        PassportExpiry: ''
+        PassportExpiry: '',
       });
     }
 
@@ -216,7 +239,7 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
         Nationality: 'VNM',
         PassportNumber: '',
         IssueCountry: 'VNM',
-        PassportExpiry: ''
+        PassportExpiry: '',
       });
     }
 
@@ -233,38 +256,42 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
         Nationality: 'VNM',
         PassportNumber: '',
         IssueCountry: 'VNM',
-        PassportExpiry: ''
+        PassportExpiry: '',
       });
     }
-    
+
     set({ passengers: newPassengers });
   },
-  
-  updatePassenger: (updatedPassengers) => {
+
+  updatePassenger: updatedPassengers => {
     set({ passengers: updatedPassengers });
   },
-  
+
   updatePassengerBaggage: (passengerId, baggage) => {
-    set((state) => {
+    set(state => {
       const updatedPassengers = [...state.passengers];
       let index: number;
-      
+
       // Handle both string and number id types
       if (typeof passengerId === 'string') {
         const idParts = passengerId.split('-');
-        index = updatedPassengers.findIndex(p => p.Index === parseInt(idParts[1]));
+        index = updatedPassengers.findIndex(
+          p => p.Index === parseInt(idParts[1]),
+        );
       } else {
         index = updatedPassengers.findIndex(p => p.Index === passengerId);
       }
-      
+
       if (index >= 0) {
         const passenger = { ...updatedPassengers[index] };
         const updatedBaggage = [...passenger.ListBaggage];
-        
+
         if (baggage) {
           // Find if there's already baggage for this leg
-          const existingIndex = updatedBaggage.findIndex(b => b.Leg === baggage.Leg);
-          
+          const existingIndex = updatedBaggage.findIndex(
+            b => b.Leg === baggage.Leg,
+          );
+
           if (existingIndex >= 0) {
             // Replace existing baggage
             updatedBaggage[existingIndex] = baggage;
@@ -272,43 +299,43 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
             // Add new baggage
             updatedBaggage.push(baggage);
           }
-          
+
           passenger.ListBaggage = updatedBaggage;
         } else {
           // Remove all baggage
           passenger.ListBaggage = [];
         }
-        
+
         updatedPassengers[index] = passenger;
       }
-      
+
       return { passengers: updatedPassengers };
     });
   },
-  
-  updateContactInfo: (data) => {
+
+  updateContactInfo: data => {
     set({ contactInfo: data });
   },
-  
-  setPaymentMethod: (method) => {
+
+  setPaymentMethod: method => {
     set({ paymentMethod: method });
   },
-  
+
   startSubmission: () => {
     set({ isSubmitting: true });
   },
-  
+
   completeSubmission: () => {
-    set({ 
+    set({
       isSubmitting: false,
-      submissionSuccess: true
+      submissionSuccess: true,
     });
   },
-  
+
   failSubmission: () => {
     set({ isSubmitting: false });
   },
-  
+
   resetStore: () => {
     set({
       currentStep: 1,
@@ -323,20 +350,20 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
       selectedReturnFlightItem: null,
       isReturnFlight: false, // For backward compatibility
       baggageOptions: [],
-      returnBaggageOptions: []
+      returnBaggageOptions: [],
     });
   },
-    loadBaggageOptions: async () => {
+  loadBaggageOptions: async () => {
     const { departFlight, returnFlight } = get();
     if (!departFlight) return;
-    
+
     try {
       set({ isLoadingBaggage: true });
-      
+
       // Fetch baggage options for departure flight using server action
       const departOptions = await getBaggageOptions(departFlight);
       set({ baggageOptions: departOptions });
-      
+
       // If there's a return flight, fetch its baggage options too
       if (returnFlight) {
         const returnOptions = await getBaggageOptions(returnFlight);
@@ -344,20 +371,20 @@ export const useFlightBookingStore = create<FlightBookingState>((set, get) => ({
       }
     } catch (error) {
       console.error('Failed to load baggage options:', error);
-      set({ 
+      set({
         baggageOptions: [],
-        returnBaggageOptions: []
+        returnBaggageOptions: [],
       });
     } finally {
       set({ isLoadingBaggage: false });
     }
   },
 
-  setFlightType: (type) => {
+  setFlightType: type => {
     set({ flightType: type });
   },
 
-  setListAircraft: (listAircraft:Aircraft[]) => {
+  setListAircraft: (listAircraft: Aircraft[]) => {
     set({ listAircraft });
   },
   setListAirline: (listAirline: Airline[]) => {

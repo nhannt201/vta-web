@@ -41,7 +41,8 @@ const useHotelFiltering = (minPrice: number, maxPrice: number) => {
     if (filters.stars.length > 0) count++;
     if (filters.amenities.length > 0) count++;
     if (filters.accommodationTypes.length > 0) count++;
-    if (filters.priceRange[0] > minPrice || filters.priceRange[1] < maxPrice) count++;
+    if (filters.priceRange[0] > minPrice || filters.priceRange[1] < maxPrice)
+      count++;
     if (filters.type) count++;
     return count;
   }, [filters, minPrice, maxPrice]);
@@ -60,82 +61,105 @@ const useHotelFiltering = (minPrice: number, maxPrice: number) => {
   }, [minPrice, maxPrice]);
 
   // Filter hotels based on current filters and search parameters
-  const filterHotels = useCallback((hotels: HotelContent[]) => {
-    return hotels.filter(hotel => {
-      // Search term filtering
-      if (appliedSearchTerm) {
-        const searchTerms = appliedSearchTerm.toLowerCase().split(',').map(t => t.trim());
-        const matchesSearch = searchTerms.some(term => {
+  const filterHotels = useCallback(
+    (hotels: HotelContent[]) => {
+      return hotels.filter(hotel => {
+        // Search term filtering
+        if (appliedSearchTerm) {
+          const searchTerms = appliedSearchTerm
+            .toLowerCase()
+            .split(',')
+            .map(t => t.trim());
+          const matchesSearch = searchTerms.some(term => {
+            return (
+              hotel.keywords.some(k => k.toLowerCase().includes(term)) ||
+              hotel.location.toLowerCase().includes(term) ||
+              hotel.title.toLowerCase().includes(term) ||
+              hotel.description.toLowerCase().includes(term)
+            );
+          });
+
+          if (!matchesSearch) return false;
+        }
+
+        // Star rating filter
+        if (
+          filters.stars.length > 0 &&
+          !filters.stars.includes(hotel.starHotel)
+        ) {
+          return false;
+        }
+
+        // Amenities filter
+        if (
+          filters.amenities.length > 0 &&
+          !filters.amenities.every(a => hotel.amenities.includes(a))
+        ) {
+          return false;
+        }
+
+        // Accommodation type filter
+        if (filters.accommodationTypes.length > 0) {
+          const hotelAccommodationTypes = hotel.keywords.filter(keyword =>
+            filters.accommodationTypes.includes(
+              keyword.toLowerCase().replace(/\s+/g, ''),
+            ),
+          );
+          if (hotelAccommodationTypes.length === 0) {
+            return false;
+          }
+        }
+
+        // Price range filter
+        if (
+          hotel.priceRange.min > filters.priceRange[1] ||
+          hotel.priceRange.max < filters.priceRange[0]
+        ) {
+          return false;
+        }
+
+        // Type filter
+        if (filters.type && !hotel.keywords.includes(filters.type)) {
+          return false;
+        }
+
+        // Room availability check
+        const hasEnoughRooms = hotel.rooms.some(room => {
           return (
-            hotel.keywords.some(k => k.toLowerCase().includes(term)) ||
-            hotel.location.toLowerCase().includes(term) ||
-            hotel.title.toLowerCase().includes(term) ||
-            hotel.description.toLowerCase().includes(term)
+            room.maxGuests * appliedSearchParams.roomCount >=
+            appliedSearchParams.guestCount
           );
         });
 
-        if (!matchesSearch) return false;
-      }
-
-      // Star rating filter
-      if (filters.stars.length > 0 && !filters.stars.includes(hotel.starHotel)) {
-        return false;
-      }
-
-      // Amenities filter
-      if (filters.amenities.length > 0 &&
-        !filters.amenities.every(a => hotel.amenities.includes(a))) {
-        return false;
-      }
-
-      // Accommodation type filter
-      if (filters.accommodationTypes.length > 0) {
-        const hotelAccommodationTypes = hotel.keywords.filter(keyword =>
-          filters.accommodationTypes.includes(keyword.toLowerCase().replace(/\s+/g, ''))
-        );
-        if (hotelAccommodationTypes.length === 0) {
-          return false;
-        }
-      }
-
-      // Price range filter
-      if (hotel.priceRange.min > filters.priceRange[1] ||
-        hotel.priceRange.max < filters.priceRange[0]) {
-        return false;
-      }
-
-      // Type filter
-      if (filters.type && !hotel.keywords.includes(filters.type)) {
-        return false;
-      }
-
-      // Room availability check
-      const hasEnoughRooms = hotel.rooms.some(room => {
-        return room.maxGuests * appliedSearchParams.roomCount >= appliedSearchParams.guestCount;
+        return hasEnoughRooms;
       });
-
-      return hasEnoughRooms;
-    });
-  }, [
-    appliedSearchTerm,
-    filters.stars,
-    filters.amenities,
-    filters.accommodationTypes,
-    filters.priceRange,
-    filters.type,
-    appliedSearchParams.roomCount,
-    appliedSearchParams.guestCount
-  ]);
+    },
+    [
+      appliedSearchTerm,
+      filters.stars,
+      filters.amenities,
+      filters.accommodationTypes,
+      filters.priceRange,
+      filters.type,
+      appliedSearchParams.roomCount,
+      appliedSearchParams.guestCount,
+    ],
+  );
 
   // Apply search parameters (when search button is clicked)
   // Allow overriding parameters for more flexibility
-  const applySearch = useCallback((
-    overrideSearchTerm?: string,
-    overrideSearchParams?: typeof searchParamsState
-  ) => {
-    setAppliedSearchTerm(overrideSearchTerm !== undefined ? overrideSearchTerm : searchTerm);
-    setAppliedSearchParams(overrideSearchParams || searchParamsState);
-  }, [searchTerm, searchParamsState]);
+  const applySearch = useCallback(
+    (
+      overrideSearchTerm?: string,
+      overrideSearchParams?: typeof searchParamsState,
+    ) => {
+      setAppliedSearchTerm(
+        overrideSearchTerm !== undefined ? overrideSearchTerm : searchTerm,
+      );
+      setAppliedSearchParams(overrideSearchParams || searchParamsState);
+    },
+    [searchTerm, searchParamsState],
+  );
 
   return {
     filters,
@@ -151,7 +175,7 @@ const useHotelFiltering = (minPrice: number, maxPrice: number) => {
     activeFilterCount,
     resetFilters,
     filterHotels,
-    applySearch
+    applySearch,
   };
 };
 

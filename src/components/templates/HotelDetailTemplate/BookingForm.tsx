@@ -1,9 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import {
-  CalendarDaysIcon,
-  TagIcon,
-} from '@heroicons/react/24/outline';
+import { CalendarDaysIcon, TagIcon } from '@heroicons/react/24/outline';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import { calculateNights, formatToISODate, parseDate } from '@/utils/dateUtils';
 import RoomsGuestPicker from '@/components/molecules/RoomsGuestPicker';
@@ -37,10 +34,10 @@ const BookingForm: React.FC<BookingFormProps> = ({
   // Setup state directly from URL search params
   const [internalDates, setInternalDates] = useState({
     checkInDate: parseDate(
-      urlSearchParams.get('checkIn') || DEFAULT_SEARCH_PARAMS.checkInDate
+      urlSearchParams.get('checkIn') || DEFAULT_SEARCH_PARAMS.checkInDate,
     ),
     checkOutDate: parseDate(
-      urlSearchParams.get('checkOut') || DEFAULT_SEARCH_PARAMS.checkOutDate
+      urlSearchParams.get('checkOut') || DEFAULT_SEARCH_PARAMS.checkOutDate,
     ),
   });
 
@@ -127,7 +124,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
     // Thay đổi URL mà không tải lại trang và không thay đổi vị trí cuộn
     router.replace(url.pathname + url.search + url.hash, {
-      scroll: false // Quan trọng: ngăn Next.js tự động cuộn trang
+      scroll: false, // Quan trọng: ngăn Next.js tự động cuộn trang
     });
   };
   // Handle date changes

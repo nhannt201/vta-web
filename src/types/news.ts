@@ -66,7 +66,7 @@ export interface Tag {
   updatedAt: string;
   news_articles: {
     count: number;
-  }
+  };
 }
 
 export interface ImageFormat {

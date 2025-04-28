@@ -3,5 +3,9 @@ import PromotionCreateTemplate from '@/components/templates/AdminPromotionTempla
 import AdminTemplate from '@/components/templates/AdminTemplate';
 
 export default function AdminNewsCreatePage() {
-    return <AdminTemplate><PromotionCreateTemplate /></AdminTemplate>;
+  return (
+    <AdminTemplate>
+      <PromotionCreateTemplate />
+    </AdminTemplate>
+  );
 }

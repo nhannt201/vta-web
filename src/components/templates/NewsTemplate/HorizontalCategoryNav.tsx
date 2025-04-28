@@ -14,14 +14,17 @@ const HorizontalCategoryNav: React.FC<HorizontalCategoryNavProps> = ({
   onCategoryClick,
 }) => {
   // Function to determine button style based on active state and category color
-  const getCategoryStyle = (categoryName: string, categoryColor: string | null | undefined) => {
+  const getCategoryStyle = (
+    categoryName: string,
+    categoryColor: string | null | undefined,
+  ) => {
     if (activeCategory === categoryName) {
       if (categoryName === 'Tin hot') {
         return 'bg-red-600 text-white';
       } else {
         // Use the category color if available, otherwise default to blue
-        return categoryColor 
-          ? `bg-[${categoryColor}] text-white` 
+        return categoryColor
+          ? `bg-[${categoryColor}] text-white`
           : 'bg-blue-600 text-white';
       }
     } else {
@@ -42,11 +45,11 @@ const HorizontalCategoryNav: React.FC<HorizontalCategoryNavProps> = ({
               className={`cursor-pointer flex items-center whitespace-nowrap px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 flex-shrink-0 
                 ${getCategoryStyle(category.name, category.color)}`}
               style={
-                activeCategory === category.name && 
-                category.name !== 'Tin hot' && 
-                category.color && 
-                !category.color.startsWith('bg-') 
-                  ? { backgroundColor: category.color } 
+                activeCategory === category.name &&
+                category.name !== 'Tin hot' &&
+                category.color &&
+                !category.color.startsWith('bg-')
+                  ? { backgroundColor: category.color }
                   : {}
               }
             >

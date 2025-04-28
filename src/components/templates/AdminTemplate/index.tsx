@@ -5,540 +5,580 @@ import Link from 'next/link';
 import Image from 'next/image';
 import useAdminStore from '@/store/useAdminStore';
 import { AdminMenuItem } from '@/types/admin';
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/atoms/Popover';
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from '@/components/atoms/Popover';
 // Import Lucide icons
 import {
-    Home,
-    FileText,
-    Users,
-    Settings,
-    ChevronLeft,
-    ChevronRight,
-    ChevronDown,
-    Image as ImageIcon,
-    Copy,
-    MessageSquare,
-    User,
-    LogOut,
-    Ticket,
-    Compass,
-    Building,
-    Tag,
-    UserPen
+  Home,
+  FileText,
+  Users,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Image as ImageIcon,
+  Copy,
+  MessageSquare,
+  User,
+  LogOut,
+  Ticket,
+  Compass,
+  Building,
+  Tag,
+  UserPen,
 } from 'lucide-react';
 
 // Create a custom hook for sidebar state
 const useSidebarState = () => {
-    // Default to true, but we'll initialize from localStorage in useLayoutEffect
-    const [sidebarOpen, setSidebarOpen] = useState(true);
-    const [initialized, setInitialized] = useState(false);
+  // Default to true, but we'll initialize from localStorage in useLayoutEffect
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [initialized, setInitialized] = useState(false);
 
-    // Use useLayoutEffect to prevent flickering
-    // This runs synchronously before browser paint
-    useLayoutEffect(() => {
-        try {
-            const savedState = localStorage.getItem('adminSidebarOpen');
-            if (savedState !== null) {
-                setSidebarOpen(savedState === 'true');
-            }
-        } catch (error) {
-            // Ignore any localStorage errors
-            console.warn('Failed to access localStorage:', error);
-        }
-        setInitialized(true);
-    }, []);
+  // Use useLayoutEffect to prevent flickering
+  // This runs synchronously before browser paint
+  useLayoutEffect(() => {
+    try {
+      const savedState = localStorage.getItem('adminSidebarOpen');
+      if (savedState !== null) {
+        setSidebarOpen(savedState === 'true');
+      }
+    } catch (error) {
+      // Ignore any localStorage errors
+      console.warn('Failed to access localStorage:', error);
+    }
+    setInitialized(true);
+  }, []);
 
-    const toggleSidebar = () => {
-        const newState = !sidebarOpen;
-        setSidebarOpen(newState);
+  const toggleSidebar = () => {
+    const newState = !sidebarOpen;
+    setSidebarOpen(newState);
 
-        try {
-            localStorage.setItem('adminSidebarOpen', String(newState));
-        } catch (error) {
-            console.warn('Failed to save to localStorage:', error);
-        }
-    };
+    try {
+      localStorage.setItem('adminSidebarOpen', String(newState));
+    } catch (error) {
+      console.warn('Failed to save to localStorage:', error);
+    }
+  };
 
-    return { sidebarOpen, toggleSidebar, initialized };
+  return { sidebarOpen, toggleSidebar, initialized };
 };
 
 // Define admin menu items with Lucide icon names
 const menuItems: AdminMenuItem[] = [
-    {
-        id: 'dashboard',
-        title: 'Trang quản trị',
-        icon: 'home',
-        path: '/admin',
-    },
-    // {
-    //     id: 'promotions',
-    //     title: 'Khuyến mãi',
-    //     icon: 'tag',
-    //     path: '/admin/promotions',
-    //     children: [
-    //         {
-    //             id: 'promotions-list',
-    //             title: 'Tất cả khuyến mãi',
-    //             path: '/admin/promotions',
-    //         },
-    //         {
-    //             id: 'promotions-create',
-    //             title: 'Thêm khuyến mãi',
-    //             path: '/admin/promotions/create',
-    //         },
-    //         {
-    //             id: 'promotions-categories',
-    //             title: 'Danh mục khuyến mãi',
-    //             path: '/admin/promotions/categories',
-    //         }
-    //     ],
-    // },
-    // {
-    //     id: 'tours',
-    //     title: 'Tour du lịch',
-    //     icon: 'compass',
-    //     path: '/admin/tours',
-    //     children: [
-    //         {
-    //             id: 'tours-list',
-    //             title: 'Tất cả tour',
-    //             path: '/admin/tours',
-    //         },
-    //         {
-    //             id: 'tours-create',
-    //             title: 'Thêm tour',
-    //             path: '/admin/tours/create',
-    //         },
-    //         {
-    //             id: 'tours-categories',
-    //             title: 'Danh mục tour',
-    //             path: '/admin/tours/categories',
-    //         },
-    //         {
-    //             id: 'tours-locations',
-    //             title: 'Địa điểm',
-    //             path: '/admin/tours/locations',
-    //         }
-    //     ],
-    // },
-    // {
-    //     id: 'hotels',
-    //     title: 'Khách sạn',
-    //     icon: 'building',
-    //     path: '/admin/hotels',
-    //     children: [
-    //         {
-    //             id: 'hotels-list',
-    //             title: 'Tất cả khách sạn',
-    //             path: '/admin/hotels',
-    //         },
-    //         {
-    //             id: 'hotels-create',
-    //             title: 'Thêm khách sạn',
-    //             path: '/admin/hotels/create',
-    //         },
-    //         {
-    //             id: 'hotels-categories',
-    //             title: 'Loại phòng',
-    //             path: '/admin/hotels/room-types',
-    //         },
-    //         {
-    //             id: 'hotels-amenities',
-    //             title: 'Tiện nghi',
-    //             path: '/admin/hotels/amenities',
-    //         }
-    //     ],
-    // },
-    {
-        id: 'news',
-        title: 'Tin tức',
-        icon: 'document',
+  {
+    id: 'dashboard',
+    title: 'Trang quản trị',
+    icon: 'home',
+    path: '/admin',
+  },
+  // {
+  //     id: 'promotions',
+  //     title: 'Khuyến mãi',
+  //     icon: 'tag',
+  //     path: '/admin/promotions',
+  //     children: [
+  //         {
+  //             id: 'promotions-list',
+  //             title: 'Tất cả khuyến mãi',
+  //             path: '/admin/promotions',
+  //         },
+  //         {
+  //             id: 'promotions-create',
+  //             title: 'Thêm khuyến mãi',
+  //             path: '/admin/promotions/create',
+  //         },
+  //         {
+  //             id: 'promotions-categories',
+  //             title: 'Danh mục khuyến mãi',
+  //             path: '/admin/promotions/categories',
+  //         }
+  //     ],
+  // },
+  // {
+  //     id: 'tours',
+  //     title: 'Tour du lịch',
+  //     icon: 'compass',
+  //     path: '/admin/tours',
+  //     children: [
+  //         {
+  //             id: 'tours-list',
+  //             title: 'Tất cả tour',
+  //             path: '/admin/tours',
+  //         },
+  //         {
+  //             id: 'tours-create',
+  //             title: 'Thêm tour',
+  //             path: '/admin/tours/create',
+  //         },
+  //         {
+  //             id: 'tours-categories',
+  //             title: 'Danh mục tour',
+  //             path: '/admin/tours/categories',
+  //         },
+  //         {
+  //             id: 'tours-locations',
+  //             title: 'Địa điểm',
+  //             path: '/admin/tours/locations',
+  //         }
+  //     ],
+  // },
+  // {
+  //     id: 'hotels',
+  //     title: 'Khách sạn',
+  //     icon: 'building',
+  //     path: '/admin/hotels',
+  //     children: [
+  //         {
+  //             id: 'hotels-list',
+  //             title: 'Tất cả khách sạn',
+  //             path: '/admin/hotels',
+  //         },
+  //         {
+  //             id: 'hotels-create',
+  //             title: 'Thêm khách sạn',
+  //             path: '/admin/hotels/create',
+  //         },
+  //         {
+  //             id: 'hotels-categories',
+  //             title: 'Loại phòng',
+  //             path: '/admin/hotels/room-types',
+  //         },
+  //         {
+  //             id: 'hotels-amenities',
+  //             title: 'Tiện nghi',
+  //             path: '/admin/hotels/amenities',
+  //         }
+  //     ],
+  // },
+  {
+    id: 'news',
+    title: 'Tin tức',
+    icon: 'document',
+    path: '/admin/news',
+    children: [
+      {
+        id: 'news-list',
+        title: 'Tất cả bài viết',
         path: '/admin/news',
-        children: [
-            {
-                id: 'news-list',
-                title: 'Tất cả bài viết',
-                path: '/admin/news',
-            },
-            {
-                id: 'news-create',
-                title: 'Thêm Bài Viết',
-                path: '/admin/news/create',
-            },
-            {
-                id: 'news-categories',
-                title: 'Danh mục',
-                path: '/admin/news/categories',
-            },
-            {
-                id: 'news-tags',
-                title: 'Thẻ',
-                path: '/admin/news/tags',
-            }
-        ],
-    },
-    {
-        id: 'media',
-        title: 'Media',
-        icon: 'photo',
-        path: '/admin/media',
-    },
-    {
-        id: 'users',
-        title: 'Người dùng',
-        icon: 'users',
+      },
+      {
+        id: 'news-create',
+        title: 'Thêm Bài Viết',
+        path: '/admin/news/create',
+      },
+      {
+        id: 'news-categories',
+        title: 'Danh mục',
+        path: '/admin/news/categories',
+      },
+      {
+        id: 'news-tags',
+        title: 'Thẻ',
+        path: '/admin/news/tags',
+      },
+    ],
+  },
+  {
+    id: 'media',
+    title: 'Media',
+    icon: 'photo',
+    path: '/admin/media',
+  },
+  {
+    id: 'users',
+    title: 'Người dùng',
+    icon: 'users',
+    path: '/admin/users',
+    children: [
+      {
+        id: 'users-list',
+        title: 'Tất cả người dùng',
         path: '/admin/users',
-        children: [
-            {
-                id: 'users-list',
-                title: 'Tất cả người dùng',
-                path: '/admin/users'
-            },
-            {
-                id: 'users-create',
-                title: 'Thêm người dùng mới',
-                path: '/admin/users/create',
-            },
-
-        ],
-    },
-    {
-        id: 'profile',
-        title: 'Hồ sơ',
-        icon: 'profile',
-        path: '/admin/profile',
-    },
+      },
+      {
+        id: 'users-create',
+        title: 'Thêm người dùng mới',
+        path: '/admin/users/create',
+      },
+    ],
+  },
+  {
+    id: 'profile',
+    title: 'Hồ sơ',
+    icon: 'profile',
+    path: '/admin/profile',
+  },
 ];
 
 // Helper function to get the correct Lucide icon component
 const getIconComponent = (iconName: string | undefined) => {
-    if (!iconName) return <FileText size={18} />;
+  if (!iconName) return <FileText size={18} />;
 
-    switch (iconName) {
-        case 'home':
-            return <Home size={18} />;
-        case 'document':
-            return <FileText size={18} />;
-        case 'users':
-            return <Users size={18} />;
-        case 'cog':
-            return <Settings size={18} />;
-        case 'photo':
-            return <ImageIcon size={18} />;
-        case 'document-duplicate':
-            return <Copy size={18} />;
-        case 'chat':
-            return <MessageSquare size={18} />;
-        case 'tag':
-            return <Tag size={18} />;
-        case 'compass':
-            return <Compass size={18} />;
-        case 'building':
-            return <Building size={18} />;
-        case 'ticket':
-            return <Ticket size={18} />;
-        case 'profile':
-            return <UserPen size={18} />;
-        default:
-            return <FileText size={18} />;
-    }
+  switch (iconName) {
+    case 'home':
+      return <Home size={18} />;
+    case 'document':
+      return <FileText size={18} />;
+    case 'users':
+      return <Users size={18} />;
+    case 'cog':
+      return <Settings size={18} />;
+    case 'photo':
+      return <ImageIcon size={18} />;
+    case 'document-duplicate':
+      return <Copy size={18} />;
+    case 'chat':
+      return <MessageSquare size={18} />;
+    case 'tag':
+      return <Tag size={18} />;
+    case 'compass':
+      return <Compass size={18} />;
+    case 'building':
+      return <Building size={18} />;
+    case 'ticket':
+      return <Ticket size={18} />;
+    case 'profile':
+      return <UserPen size={18} />;
+    default:
+      return <FileText size={18} />;
+  }
 };
 
 interface AdminTemplateProps {
-    children: React.ReactNode;
+  children: React.ReactNode;
 }
 
 const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
-    const pathname = usePathname();
-    const router = useRouter();
-    const { logout, user } = useAdminStore();
-    const { sidebarOpen, toggleSidebar, initialized } = useSidebarState(); const [isScrolled, setIsScrolled] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const { logout, user } = useAdminStore();
+  const { sidebarOpen, toggleSidebar, initialized } = useSidebarState();
+  const [isScrolled, setIsScrolled] = useState(false);
 
-    // Danh sách trang chỉ dành cho admin
-    const adminOnlyPages = ['/admin/users', '/admin/users/create'];
-    const isAdminOnlyPage = adminOnlyPages.some(page => pathname.startsWith(page));
+  // Danh sách trang chỉ dành cho admin
+  const adminOnlyPages = ['/admin/users', '/admin/users/create'];
+  const isAdminOnlyPage = adminOnlyPages.some(page =>
+    pathname.startsWith(page),
+  );
 
-    // Danh sách trang Category chỉ dành cho admin và editor
-    const categoriesPages = [
-        '/admin/news/categories',
-        '/admin/hotels/room-types',
-        '/admin/tours/categories',
-        '/admin/promotions/categories'
-    ];
-    const isCategoryPage = categoriesPages.some(page => pathname.startsWith(page));
+  // Danh sách trang Category chỉ dành cho admin và editor
+  const categoriesPages = [
+    '/admin/news/categories',
+    '/admin/hotels/room-types',
+    '/admin/tours/categories',
+    '/admin/promotions/categories',
+  ];
+  const isCategoryPage = categoriesPages.some(page =>
+    pathname.startsWith(page),
+  );
 
-    useEffect(() => {
-        // Nếu trang chỉ dành cho admin và user không phải admin
-        if (isAdminOnlyPage && user?.role !== 'admin') {
-            router.push('/admin');
-            return;
-        }
-
-        // Nếu trang là category và user là collaborator, redirect về trang admin
-        if (isCategoryPage && user?.role === 'collaborator') {
-            router.push('/admin');
-            return;
-        }// Hàm kiểm tra vai trò của người dùng hiện tại
-        async function checkUserRoleFromServer() {
-            try {
-                const isValidRole = await useAdminStore.getState().verifyUserRole();
-                const currentUser = useAdminStore.getState().user;
-
-                if (!isValidRole) {
-                    // Nếu vai trò không hợp lệ hoặc đã thay đổi
-                    if (isAdminOnlyPage) {
-                        // Nếu đang ở trang admin thì chuyển về dashboard
-                        router.push('/admin');
-                    }
-                } else if (currentUser?.role === 'collaborator') {
-                    // Nếu user là collaborator và đang ở trang category, redirect
-                    if (isCategoryPage) {
-                        router.push('/admin');
-                    }
-                }
-            } catch (error) {
-                console.error('Error checking user role:', error);
-            }
-        }
-
-        // Kiểm tra vai trò ngay khi component mount hoặc route thay đổi
-        checkUserRoleFromServer();
-
-        // Thiết lập kiểm tra định kỳ mỗi 20 giây
-        const roleCheckInterval = setInterval(() => {
-            checkUserRoleFromServer();
-        }, 20000); // 20 giây        // Xóa interval khi component unmount
-        return () => {
-            clearInterval(roleCheckInterval);
-        };
-    }, [user, pathname, router, logout, isAdminOnlyPage, isCategoryPage]);
-
-    // Listen for scroll to add shadow to header when scrolled
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 10);
-        };
-
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);    // Check if menu item is active    
-    const isMenuActive = (item: AdminMenuItem): boolean => {
-        // Check if current path matches this item's path exactly
-        if (item.path === pathname) {
-            return true;
-        }
-
-        // Special case for news edit pages - activate the news parent menu
-        if (item.id === 'news' && (
-            pathname.startsWith('/admin/news/edit/') ||
-            (pathname.match(/\/admin\/news\/[a-zA-Z0-9-]+$/) &&
-                !pathname.match(/\/(create|categories|tags)$/))
-        )) {
-            return true;
-        }
-
-        // For items with children, check if any child or grandchild is active
-        if (item.children) {
-            return item.children.some(child => {
-                if (child.path === pathname) {
-                    return true;
-                }
-                // Recursively check grandchildren
-                if (child.children) {
-                    return child.children.some(grandchild => grandchild.path === pathname);
-                }
-                return false;
-            });
-        }
-
-        return false;
-    };// Determine whether a submenu should be shown
-    const shouldShowSubmenu = (item: AdminMenuItem): boolean => {
-        // Only show submenu if the item or one of its children is active        
-        return isMenuActive(item);
-    };
-
-    const handleLogout = () => {
-        logout();
-        router.push('/admin');
-    };    // Render menu items recursively to handle nested menus
-    const renderMenuItems = (items: AdminMenuItem[], level = 0) => {
-        return items.map((item) => {
-            // Skip users menu for non-admin users
-            if (item.id === 'users' && user?.role !== 'admin') {
-                return null;
-            }
-
-            const isActive = isMenuActive(item);
-            const hasChildren = item.children && item.children.length > 0;
-            const showSubmenu = hasChildren && sidebarOpen && shouldShowSubmenu(item);
-
-            // For parent items (level 0)
-            if (level === 0) {
-                return (
-                    <div key={item.id} className="mb-0.5">
-                        {/* Main menu item with blue highlight when active */}
-                        <Link
-                            href={item.path}
-                            className={`block py-2 px-3 text-sm group ${isActive
-                                ? 'bg-blue-600 text-white'
-                                : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'}`}
-                        >
-                            <div className="flex items-center">
-                                <div className="w-5 h-5 flex items-center justify-center">
-                                    {getIconComponent(item.icon)}
-                                </div>
-                                {sidebarOpen && <span className="ml-2">{item.title}</span>}
-                            </div>
-                        </Link>                        {/* Show children only if the item is active or a child is active */}
-                        {showSubmenu && (
-                            <div className="bg-gray-900">
-                                {item.children?.map(child => {
-                                    // Skip categories menu for collaborator users
-                                    if (user?.role === 'collaborator' &&
-                                        (child.id === 'news-categories' || child.id === 'hotels-categories' ||
-                                            child.id === 'tours-categories' || child.id === 'promotions-categories')) {
-                                        return null;
-                                    }
-
-                                    return (
-                                        <Link
-                                            key={child.id}
-                                            href={child.path}
-                                            className={`block pl-5 pr-3 py-1.5 text-sm border-l-2 ${child.path === pathname
-                                                ? 'border-blue-500 bg-gray-700 text-white'
-                                                : 'border-transparent text-gray-300 hover:border-gray-400 hover:bg-gray-700 hover:text-white'}`}
-                                        >
-                                            {child.title}
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </div>
-                );
-            }
-
-            // For any nested children beyond the first level
-            return (
-                <Link
-                    key={item.id}
-                    href={item.path}
-                    className={`block pl-8 pr-3 py-1.5 text-sm ${item.path === pathname
-                        ? 'bg-gray-700 text-white'
-                        : 'text-gray-300 hover:bg-gray-700 hover:text-white'}`}
-                >
-                    {item.title}
-                </Link>
-            );
-        });
-    };
-
-    // Only render the UI once we've read the stored sidebar state
-    // This prevents layout shifts between server and client render
-    if (!initialized) {
-        return <div className="bg-gray-100 min-h-screen"></div>;
+  useEffect(() => {
+    // Nếu trang chỉ dành cho admin và user không phải admin
+    if (isAdminOnlyPage && user?.role !== 'admin') {
+      router.push('/admin');
+      return;
     }
 
-    return (
-        <div className="min-h-screen bg-gray-50">
-            {/* Fixed sidebar - removed transition class */}
-            <div
-                className={`fixed top-0 left-0 h-screen bg-gray-800 z-30 ${sidebarOpen ? 'w-48' : 'w-12'}`}
+    // Nếu trang là category và user là collaborator, redirect về trang admin
+    if (isCategoryPage && user?.role === 'collaborator') {
+      router.push('/admin');
+      return;
+    } // Hàm kiểm tra vai trò của người dùng hiện tại
+    async function checkUserRoleFromServer() {
+      try {
+        const isValidRole = await useAdminStore.getState().verifyUserRole();
+        const currentUser = useAdminStore.getState().user;
+
+        if (!isValidRole) {
+          // Nếu vai trò không hợp lệ hoặc đã thay đổi
+          if (isAdminOnlyPage) {
+            // Nếu đang ở trang admin thì chuyển về dashboard
+            router.push('/admin');
+          }
+        } else if (currentUser?.role === 'collaborator') {
+          // Nếu user là collaborator và đang ở trang category, redirect
+          if (isCategoryPage) {
+            router.push('/admin');
+          }
+        }
+      } catch (error) {
+        console.error('Error checking user role:', error);
+      }
+    }
+
+    // Kiểm tra vai trò ngay khi component mount hoặc route thay đổi
+    checkUserRoleFromServer();
+
+    // Thiết lập kiểm tra định kỳ mỗi 20 giây
+    const roleCheckInterval = setInterval(() => {
+      checkUserRoleFromServer();
+    }, 20000); // 20 giây        // Xóa interval khi component unmount
+    return () => {
+      clearInterval(roleCheckInterval);
+    };
+  }, [user, pathname, router, logout, isAdminOnlyPage, isCategoryPage]);
+
+  // Listen for scroll to add shadow to header when scrolled
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []); // Check if menu item is active
+  const isMenuActive = (item: AdminMenuItem): boolean => {
+    // Check if current path matches this item's path exactly
+    if (item.path === pathname) {
+      return true;
+    }
+
+    // Special case for news edit pages - activate the news parent menu
+    if (
+      item.id === 'news' &&
+      (pathname.startsWith('/admin/news/edit/') ||
+        (pathname.match(/\/admin\/news\/[a-zA-Z0-9-]+$/) &&
+          !pathname.match(/\/(create|categories|tags)$/)))
+    ) {
+      return true;
+    }
+
+    // For items with children, check if any child or grandchild is active
+    if (item.children) {
+      return item.children.some(child => {
+        if (child.path === pathname) {
+          return true;
+        }
+        // Recursively check grandchildren
+        if (child.children) {
+          return child.children.some(
+            grandchild => grandchild.path === pathname,
+          );
+        }
+        return false;
+      });
+    }
+
+    return false;
+  }; // Determine whether a submenu should be shown
+  const shouldShowSubmenu = (item: AdminMenuItem): boolean => {
+    // Only show submenu if the item or one of its children is active
+    return isMenuActive(item);
+  };
+
+  const handleLogout = () => {
+    logout();
+    router.push('/admin');
+  }; // Render menu items recursively to handle nested menus
+  const renderMenuItems = (items: AdminMenuItem[], level = 0) => {
+    return items.map(item => {
+      // Skip users menu for non-admin users
+      if (item.id === 'users' && user?.role !== 'admin') {
+        return null;
+      }
+
+      const isActive = isMenuActive(item);
+      const hasChildren = item.children && item.children.length > 0;
+      const showSubmenu = hasChildren && sidebarOpen && shouldShowSubmenu(item);
+
+      // For parent items (level 0)
+      if (level === 0) {
+        return (
+          <div key={item.id} className="mb-0.5">
+            {/* Main menu item with blue highlight when active */}
+            <Link
+              href={item.path}
+              className={`block py-2 px-3 text-sm group ${
+                isActive
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
+              }`}
             >
-                {/* Logo and toggle */}
-                <div className="h-10 flex items-center justify-between px-3 border-b border-gray-700 bg-gray-800">
-                    {sidebarOpen && (
-                        <Link href="/admin" className="flex items-center">
-                            <Image
-                                src="/images/vietnam-tickets-logo.png"
-                                alt="Logo"
-                                width={120}
-                                height={30}
-                                className="h-7 w-auto"
-                            />
-                        </Link>
-                    )}
-                    <button
-                        onClick={toggleSidebar}
-                        className="p-1 text-gray-400 hover:text-white flex items-center justify-center"
+              <div className="flex items-center">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  {getIconComponent(item.icon)}
+                </div>
+                {sidebarOpen && <span className="ml-2">{item.title}</span>}
+              </div>
+            </Link>{' '}
+            {/* Show children only if the item is active or a child is active */}
+            {showSubmenu && (
+              <div className="bg-gray-900">
+                {item.children?.map(child => {
+                  // Skip categories menu for collaborator users
+                  if (
+                    user?.role === 'collaborator' &&
+                    (child.id === 'news-categories' ||
+                      child.id === 'hotels-categories' ||
+                      child.id === 'tours-categories' ||
+                      child.id === 'promotions-categories')
+                  ) {
+                    return null;
+                  }
+
+                  return (
+                    <Link
+                      key={child.id}
+                      href={child.path}
+                      className={`block pl-5 pr-3 py-1.5 text-sm border-l-2 ${
+                        child.path === pathname
+                          ? 'border-blue-500 bg-gray-700 text-white'
+                          : 'border-transparent text-gray-300 hover:border-gray-400 hover:bg-gray-700 hover:text-white'
+                      }`}
                     >
-                        {sidebarOpen ? (
-                            <ChevronLeft size={16} />
-                        ) : (
-                            <ChevronRight size={16} />
-                        )}
-                    </button>
-                </div>
+                      {child.title}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      }
 
-                {/* Menu items */}
-                <div className="overflow-y-auto h-[calc(100vh-2.5rem)]">
-                    <nav>
-                        {renderMenuItems(menuItems)}
-                    </nav>
-                </div>
-            </div>
+      // For any nested children beyond the first level
+      return (
+        <Link
+          key={item.id}
+          href={item.path}
+          className={`block pl-8 pr-3 py-1.5 text-sm ${
+            item.path === pathname
+              ? 'bg-gray-700 text-white'
+              : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+          }`}
+        >
+          {item.title}
+        </Link>
+      );
+    });
+  };
 
-            {/* Main content with left margin to account for sidebar - removed transition class */}
-            <div className={`${sidebarOpen ? 'ml-48' : 'ml-12'}`}>
-                {/* Fixed top navbar - removed transition class */}
-                <header className={`fixed top-0 right-0 left-0 ${sidebarOpen ? 'pl-48' : 'pl-12'} z-20 
-                    ${isScrolled ? 'shadow-md' : ''}`}>
-                    <div className="h-10 bg-white border-b border-gray-200 flex items-center justify-between px-4">
-                        <div className="flex items-center">
-                            <h1 className="text-base font-medium text-gray-800">
-                                Vietnam Tickets Admin
-                            </h1>
-                        </div>
+  // Only render the UI once we've read the stored sidebar state
+  // This prevents layout shifts between server and client render
+  if (!initialized) {
+    return <div className="bg-gray-100 min-h-screen"></div>;
+  }
 
-                        {/* Right side elements */}
-                        <div className="flex items-center space-x-4">
-                            <Link href="/" className="text-xs text-gray-600 hover:text-gray-900 flex items-center">
-                                <Home size={16} className="mr-1" />
-                                <span>Xem trang</span>
-                            </Link>                            {/* User dropdown */}
-                            <div className="relative">
-                                <Popover>
-                                    <PopoverTrigger>
-                                        <div className="flex items-center space-x-2 cursor-pointer">
-                                            <div className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs">
-                                                {(user?.fullName || user?.username || user?.name || 'A').charAt(0)}
-                                            </div>
-                                            <span className="hidden md:block text-xs text-gray-600">
-                                                {user?.fullName || user?.username || user?.name || 'Unknown'}
-                                            </span>
-                                            <ChevronDown size={12} className="text-gray-500" />
-                                        </div>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-56 p-0" align="end">
-                                        <div className="px-4 py-3 text-xs text-gray-700 border-b border-gray-100">
-                                            Đã đăng nhập với <strong>{user?.username || user?.name || 'Unknown'}</strong>
-                                        </div>
-                                        <Link href="/admin/profile" className="block px-4 py-2 text-xs text-gray-700 hover:bg-gray-100">
-                                            <User size={12} className="inline mr-2" />
-                                            Hồ sơ
-                                        </Link>
-                                        <button
-                                            onClick={handleLogout}
-                                            className="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100 cursor-pointer"
-                                        >
-                                            <LogOut size={12} className="inline mr-2" />
-                                            Đăng xuất
-                                        </button>
-                                    </PopoverContent>
-                                </Popover>
-                            </div>
-                        </div>
-                    </div>
-                </header>
-
-                {/* Page content with padding for header */}
-                <main className="pt-16 px-6 pb-6 bg-gray-50 min-h-screen">
-                    {children}
-                </main>
-            </div>
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Fixed sidebar - removed transition class */}
+      <div
+        className={`fixed top-0 left-0 h-screen bg-gray-800 z-30 ${sidebarOpen ? 'w-48' : 'w-12'}`}
+      >
+        {/* Logo and toggle */}
+        <div className="h-10 flex items-center justify-between px-3 border-b border-gray-700 bg-gray-800">
+          {sidebarOpen && (
+            <Link href="/admin" className="flex items-center">
+              <Image
+                src="/images/vietnam-tickets-logo.png"
+                alt="Logo"
+                width={120}
+                height={30}
+                className="h-7 w-auto"
+              />
+            </Link>
+          )}
+          <button
+            onClick={toggleSidebar}
+            className="p-1 text-gray-400 hover:text-white flex items-center justify-center"
+          >
+            {sidebarOpen ? (
+              <ChevronLeft size={16} />
+            ) : (
+              <ChevronRight size={16} />
+            )}
+          </button>
         </div>
-    );
+
+        {/* Menu items */}
+        <div className="overflow-y-auto h-[calc(100vh-2.5rem)]">
+          <nav>{renderMenuItems(menuItems)}</nav>
+        </div>
+      </div>
+
+      {/* Main content with left margin to account for sidebar - removed transition class */}
+      <div className={`${sidebarOpen ? 'ml-48' : 'ml-12'}`}>
+        {/* Fixed top navbar - removed transition class */}
+        <header
+          className={`fixed top-0 right-0 left-0 ${sidebarOpen ? 'pl-48' : 'pl-12'} z-20 
+                    ${isScrolled ? 'shadow-md' : ''}`}
+        >
+          <div className="h-10 bg-white border-b border-gray-200 flex items-center justify-between px-4">
+            <div className="flex items-center">
+              <h1 className="text-base font-medium text-gray-800">
+                Vietnam Tickets Admin
+              </h1>
+            </div>
+
+            {/* Right side elements */}
+            <div className="flex items-center space-x-4">
+              <Link
+                href="/"
+                className="text-xs text-gray-600 hover:text-gray-900 flex items-center"
+              >
+                <Home size={16} className="mr-1" />
+                <span>Xem trang</span>
+              </Link>{' '}
+              {/* User dropdown */}
+              <div className="relative">
+                <Popover>
+                  <PopoverTrigger>
+                    <div className="flex items-center space-x-2 cursor-pointer">
+                      <div className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs">
+                        {(
+                          user?.fullName ||
+                          user?.username ||
+                          user?.name ||
+                          'A'
+                        ).charAt(0)}
+                      </div>
+                      <span className="hidden md:block text-xs text-gray-600">
+                        {user?.fullName ||
+                          user?.username ||
+                          user?.name ||
+                          'Unknown'}
+                      </span>
+                      <ChevronDown size={12} className="text-gray-500" />
+                    </div>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-56 p-0" align="end">
+                    <div className="px-4 py-3 text-xs text-gray-700 border-b border-gray-100">
+                      Đã đăng nhập với{' '}
+                      <strong>
+                        {user?.username || user?.name || 'Unknown'}
+                      </strong>
+                    </div>
+                    <Link
+                      href="/admin/profile"
+                      className="block px-4 py-2 text-xs text-gray-700 hover:bg-gray-100"
+                    >
+                      <User size={12} className="inline mr-2" />
+                      Hồ sơ
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100 cursor-pointer"
+                    >
+                      <LogOut size={12} className="inline mr-2" />
+                      Đăng xuất
+                    </button>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Page content with padding for header */}
+        <main className="pt-16 px-6 pb-6 bg-gray-50 min-h-screen">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
 };
 
 export default AdminTemplate;

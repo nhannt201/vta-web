@@ -10,12 +10,12 @@ interface NewsCardProps {
 }
 
 // Extract NewsCategoryBadge as a separate component for reuse
-export const NewsCategoryBadge: React.FC<{ 
-  category: string; 
+export const NewsCategoryBadge: React.FC<{
+  category: string;
   color?: string | null;
 }> = ({ category, color }) => (
   <div className="flex items-center">
-    <span 
+    <span
       className={`inline-block px-1.5 py-0.5 rounded-sm text-xs font-medium text-white ${!color ? 'bg-blue-600' : ''}`}
       style={color ? { backgroundColor: color } : {}}
     >
@@ -49,9 +49,9 @@ const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
           </div>
 
           <div className="absolute bottom-3 left-3">
-            <NewsCategoryBadge 
-              category={news.category?.name || 'Tin tức'} 
-              color={news.category?.color} 
+            <NewsCategoryBadge
+              category={news.category?.name || 'Tin tức'}
+              color={news.category?.color}
             />
           </div>
         </div>

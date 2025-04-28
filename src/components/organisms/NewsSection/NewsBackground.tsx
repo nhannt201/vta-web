@@ -15,7 +15,9 @@ interface NewsBackgroundProps {
   activeColor?: string; // Add prop for active category color
 }
 
-export const NewsBackground: React.FC<NewsBackgroundProps> = ({ activeColor = '#2563eb' }) => {
+export const NewsBackground: React.FC<NewsBackgroundProps> = ({
+  activeColor = '#2563eb',
+}) => {
   // Create dynamic color classes based on the active color
   const colorLight = `${activeColor}10`; // 10% opacity
   const colorMedium = `${activeColor}20`; // 20% opacity
@@ -252,8 +254,7 @@ export const NewsBackground: React.FC<NewsBackgroundProps> = ({ activeColor = '#
         className="absolute inset-0 bg-gradient-to-b from-transparent to-white/10 opacity-30 z-0"
         style={{
           backgroundSize: '30px 30px',
-          backgroundImage:
-            `linear-gradient(to right, ${colorLight} 1px, transparent 1px), linear-gradient(to bottom, ${colorLight} 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(to right, ${colorLight} 1px, transparent 1px), linear-gradient(to bottom, ${colorLight} 1px, transparent 1px)`,
         }}
       />
     </div>

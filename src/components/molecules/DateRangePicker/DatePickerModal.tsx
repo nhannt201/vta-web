@@ -30,7 +30,7 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
   if (!isOpen) return null;
 
   // Provide a default implementation for onViewModeChange if it's not provided
-  const handleViewModeChange = onViewModeChange || (() => { });
+  const handleViewModeChange = onViewModeChange || (() => {});
 
   // Common calendar props with default implementations for optional callbacks
   const calendarProps = {
@@ -45,8 +45,8 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
     selectionState,
     hoveredDate,
     onSelectDay,
-    onMouseEnter: onMouseEnter || (() => { }),
-    onMouseLeave: onMouseLeave || (() => { }),
+    onMouseEnter: onMouseEnter || (() => {}),
+    onMouseLeave: onMouseLeave || (() => {}),
     onQuickSelect,
     onClose: closeModal,
     viewMode,

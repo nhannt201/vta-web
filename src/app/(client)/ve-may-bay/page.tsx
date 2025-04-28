@@ -7,106 +7,109 @@ import { parseFlightSearchParams } from '@/utils/flightParamsUtils';
 import { Metadata } from 'next';
 
 // Generate metadata for the page
-export async function generateMetadata(
-    { searchParams }: { searchParams?: Promise<{ [key: string]: string | string[] }> }
-): Promise<Metadata> {
-    // Parse parameters
-    const searchParamsObj = new URLSearchParams();
-    const params = await searchParams || {};
-    Object.entries(params).forEach(([key, value]) => {
-        if (typeof value === 'string') {
-            searchParamsObj.set(key, value);
-        } else if (Array.isArray(value)) {
-            searchParamsObj.set(key, value[0] || '');
-        }
-    });
-
-    const flightParams = parseFlightSearchParams(searchParamsObj);
-
-    // Get origin and destination
-    const origin = flightParams.origin || 'HAN';
-    const destination = flightParams.destination || 'SGN';
-
-    // Create title with airport codes
-    let title = `Vé máy bay ${origin} đi ${destination}`;
-
-    if (flightParams.returnDate) {
-        title += ` - Khứ hồi`;
-    } else {
-        title += ` - Một chiều`;
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Promise<{ [key: string]: string | string[] }>;
+}): Promise<Metadata> {
+  // Parse parameters
+  const searchParamsObj = new URLSearchParams();
+  const params = (await searchParams) || {};
+  Object.entries(params).forEach(([key, value]) => {
+    if (typeof value === 'string') {
+      searchParamsObj.set(key, value);
+    } else if (Array.isArray(value)) {
+      searchParamsObj.set(key, value[0] || '');
     }
+  });
 
-    return {
-        title,
-        description: `Tìm vé máy bay giá rẻ từ ${origin} đến ${destination}. So sánh giá vé, đặt vé nhanh chóng và tiện lợi.`,
-    };
+  const flightParams = parseFlightSearchParams(searchParamsObj);
+
+  // Get origin and destination
+  const origin = flightParams.origin || 'HAN';
+  const destination = flightParams.destination || 'SGN';
+
+  // Create title with airport codes
+  let title = `Vé máy bay ${origin} đi ${destination}`;
+
+  if (flightParams.returnDate) {
+    title += ` - Khứ hồi`;
+  } else {
+    title += ` - Một chiều`;
+  }
+
+  return {
+    title,
+    description: `Tìm vé máy bay giá rẻ từ ${origin} đến ${destination}. So sánh giá vé, đặt vé nhanh chóng và tiện lợi.`,
+  };
 }
 
 export default async function FlightSearchPage({
-    searchParams
+  searchParams,
 }: {
-    searchParams?: Promise<{ [key: string]: string | string[] }>
+  searchParams?: Promise<{ [key: string]: string | string[] }>;
 }) {
-    // Xử lý searchParams
-    const params = await searchParams || {};
+  // Xử lý searchParams
+  const params = (await searchParams) || {};
 
-    const searchParamsObj = new URLSearchParams();
-    Object.entries(params).forEach(([key, value]) => {
-        if (typeof value === 'string') {
-            searchParamsObj.set(key, value);
-        } else if (Array.isArray(value)) {
-            searchParamsObj.set(key, value[0] || '');
-        }
-    });
+  const searchParamsObj = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (typeof value === 'string') {
+      searchParamsObj.set(key, value);
+    } else if (Array.isArray(value)) {
+      searchParamsObj.set(key, value[0] || '');
+    }
+  });
 
+  // Parse parameters
+  const flightParams = parseFlightSearchParams(searchParamsObj);
 
-    // Parse parameters
-    const flightParams = parseFlightSearchParams(searchParamsObj);
+  // Lấy thông tin tìm kiếm
+  const origin = flightParams.origin || 'HAN';
+  const destination = flightParams.destination || 'SGN';
 
-    // Lấy thông tin tìm kiếm
-    const origin = flightParams.origin || 'HAN';
-    const destination = flightParams.destination || 'SGN';
+  // Parse dates
+  let departDate: Date;
+  try {
+    departDate = flightParams.departDate
+      ? parseISO(flightParams.departDate)
+      : new Date();
+    if (isNaN(departDate.getTime())) {
+      departDate = new Date();
+    }
+  } catch {
+    departDate = new Date();
+  }
 
-    // Parse dates
-    let departDate: Date;
+  // Lấy ngày về nếu có
+  let returnDate: Date | undefined;
+  if (flightParams.returnDate) {
     try {
-        departDate = flightParams.departDate ? parseISO(flightParams.departDate) : new Date();
-        if (isNaN(departDate.getTime())) {
-            departDate = new Date();
-        }
+      returnDate = parseISO(flightParams.returnDate);
+      if (isNaN(returnDate.getTime())) {
+        returnDate = undefined;
+      }
     } catch {
-        departDate = new Date();
+      returnDate = undefined;
     }
+  }
 
-    // Lấy ngày về nếu có
-    let returnDate: Date | undefined;
-    if (flightParams.returnDate) {
-        try {
-            returnDate = parseISO(flightParams.returnDate);
-            if (isNaN(returnDate.getTime())) {
-                returnDate = undefined;
-            }
-        } catch {
-            returnDate = undefined;
-        }
-    }
-
-    return (
-        <Suspense fallback={<Loading />}>
-            <LayoutWrapper>
-                <FlightSearchTemplate
-                    initialSearchParams={{
-                        origin,
-                        destination,
-                        departDate,
-                        returnDate: returnDate,
-                        adults: flightParams.adults || 1,
-                        children: flightParams.children || 0,
-                        infants: flightParams.infants || 0,
-                        tripType: returnDate ? 'roundTrip' : 'oneWay'
-                    }}
-                />
-            </LayoutWrapper>
-        </Suspense>
-    );
+  return (
+    <Suspense fallback={<Loading />}>
+      <LayoutWrapper>
+        <FlightSearchTemplate
+          initialSearchParams={{
+            origin,
+            destination,
+            departDate,
+            returnDate: returnDate,
+            adults: flightParams.adults || 1,
+            children: flightParams.children || 0,
+            infants: flightParams.infants || 0,
+            tripType: returnDate ? 'roundTrip' : 'oneWay',
+          }}
+        />
+      </LayoutWrapper>
+    </Suspense>
+  );
 }

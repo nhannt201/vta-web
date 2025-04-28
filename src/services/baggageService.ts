@@ -1,4 +1,8 @@
-import { FlightContent, DomesticFlightContent, InternationalFlightContent } from '@/types/flight';
+import {
+  FlightContent,
+  DomesticFlightContent,
+  InternationalFlightContent,
+} from '@/types/flight';
 import { BaggageOption } from '@/types/bookingTypes';
 
 interface FlightBaggageRequest {
@@ -9,26 +13,28 @@ interface FlightBaggageRequest {
     FareDataId: number;
     ListFlight: {
       FlightValue: string;
-    }[]; 
+    }[];
   }[];
 }
 
 interface BaggageResponse {
-  ListBaggage: {
-    Session: string | null;
-    Airline: string;
-    Value: string;
-    Code: string;
-    Name: string;
-    Price: number;
-    Currency: string;
-    StartPoint: string;
-    EndPoint: string;
-    Route: string;
-    Leg: number;
-    StatusCode: string | null;
-    Confirmed: boolean;
-  }[] | null;
+  ListBaggage:
+    | {
+        Session: string | null;
+        Airline: string;
+        Value: string;
+        Code: string;
+        Name: string;
+        Price: number;
+        Currency: string;
+        StartPoint: string;
+        EndPoint: string;
+        Route: string;
+        Leg: number;
+        StatusCode: string | null;
+        Confirmed: boolean;
+      }[]
+    | null;
   StatusCode: number;
   StatusDes: string;
 }
@@ -39,15 +45,20 @@ interface BaggageResponse {
  * @param flight The flight content object containing flight details
  * @returns List of baggage options for the flight
  */
-export async function fetchBaggageOptions(flight: FlightContent): Promise<BaggageOption[]> {
+export async function fetchBaggageOptions(
+  flight: FlightContent,
+): Promise<BaggageOption[]> {
   try {
     // Check if flight is international based on the structure
-    const isInternational = 'ListFlight' in flight && Array.isArray(flight.ListFlight) && flight.ListFlight.length > 0;
+    const isInternational =
+      'ListFlight' in flight &&
+      Array.isArray(flight.ListFlight) &&
+      flight.ListFlight.length > 0;
     const flightType = isInternational ? 'international' : 'domestic';
-    
+
     // Create request data with proper FareDataId based on flight type    // Get the appropriate FlightValue based on flight type
     let flightValue: string;
-    
+
     if (isInternational) {
       // For international flights, extract FlightValue from the first flight in ListFlight
       const internationalFlight = flight as InternationalFlightContent;
@@ -57,9 +68,9 @@ export async function fetchBaggageOptions(flight: FlightContent): Promise<Baggag
       const domesticFlight = flight as DomesticFlightContent;
       flightValue = domesticFlight.FlightValue;
     }
-    
+
     const requestData: FlightBaggageRequest = {
-      ProductKey: "nuyewgk1l2gybkl",
+      ProductKey: 'nuyewgk1l2gybkl',
       FlightType: flightType,
       ListFareData: [
         {
@@ -68,24 +79,24 @@ export async function fetchBaggageOptions(flight: FlightContent): Promise<Baggag
           FareDataId: 'FareDataId' in flight ? flight.FareDataId || 0 : 0,
           ListFlight: [
             {
-              FlightValue: flightValue
-            }
-          ]
-        }
-      ]
+              FlightValue: flightValue,
+            },
+          ],
+        },
+      ],
     };
 
     const response = await fetch('https://plugin.datacom.vn/flightbaggage', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': '*/*',
-        'Origin': 'https://vietnam-tickets.web4s.com.vn',
-        'Referer': 'https://vietnam-tickets.web4s.com.vn/'
+        Accept: '*/*',
+        Origin: 'https://vietnam-tickets.web4s.com.vn',
+        Referer: 'https://vietnam-tickets.web4s.com.vn/',
       },
       body: JSON.stringify(requestData),
       // Next.js fetch configuration
-      cache: 'no-store'
+      cache: 'no-store',
     });
 
     if (!response.ok) {
@@ -96,13 +107,14 @@ export async function fetchBaggageOptions(flight: FlightContent): Promise<Baggag
 
     // Handle case where ListBaggage is null (no baggage options available)
     if (!data.ListBaggage) {
-      console.log(`No baggage options available. Status: ${data.StatusCode}, Message: ${data.StatusDes}`);
+      console.log(
+        `No baggage options available. Status: ${data.StatusCode}, Message: ${data.StatusDes}`,
+      );
       return [];
     }
 
     // Return the baggage options
     return data.ListBaggage;
-    
   } catch (error) {
     console.error('Error fetching baggage options:', error);
     return [];

@@ -33,8 +33,7 @@ const HotelCardSkeleton: React.FC = () => {
         </div>
 
         {/* Star rating - top right */}
-        <div className="absolute top-2 right-2 bg-gray-300 px-2 py-1 rounded-lg flex items-center w-14 h-6">
-        </div>
+        <div className="absolute top-2 right-2 bg-gray-300 px-2 py-1 rounded-lg flex items-center w-14 h-6"></div>
 
         {/* Discount tag - shown based on state instead of inline Math.random() */}
         {showDiscount && (

@@ -2,7 +2,10 @@ import { GeoCodeItem } from './data';
 import { Airport } from './types';
 
 // Calculate search score for each airport based on multiple criteria
-export const calculateSearchScore = (airport: GeoCodeItem, searchTerms: string[]): number => {
+export const calculateSearchScore = (
+  airport: GeoCodeItem,
+  searchTerms: string[],
+): number => {
   if (!searchTerms.length) return 0;
 
   let score = 0;
@@ -52,12 +55,16 @@ export const convertToAirport = (item: GeoCodeItem): Airport => {
     name: item.cityName,
     city: item.cityName,
     country: item.countryName,
-    countryCode: item.countryCode
+    countryCode: item.countryCode,
   };
 };
 
 // Check if an airport is selected
-export const isAirportSelected = (airport: GeoCodeItem, selectedAirport: Airport | null, value: string): boolean => {
+export const isAirportSelected = (
+  airport: GeoCodeItem,
+  selectedAirport: Airport | null,
+  value: string,
+): boolean => {
   if (selectedAirport) {
     return selectedAirport.code === airport.code;
   }

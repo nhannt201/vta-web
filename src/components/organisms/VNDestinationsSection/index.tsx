@@ -559,11 +559,11 @@ const VNDestinationsSection = () => {
                       ? { opacity: 0, scale: 0.9 }
                       : mapFocus.isZoomed
                         ? {
-                          opacity: 1,
-                          scale: mapFocus.scale,
-                          x: mapFocus.position.x * 800 * -1, // Invert for correct movement
-                          y: mapFocus.position.y * 800 * -1,
-                        }
+                            opacity: 1,
+                            scale: mapFocus.scale,
+                            x: mapFocus.position.x * 800 * -1, // Invert for correct movement
+                            y: mapFocus.position.y * 800 * -1,
+                          }
                         : { opacity: 1, scale: 1, x: 0, y: 0 }
                   }
                   transition={{
@@ -707,16 +707,16 @@ const VNDestinationsSection = () => {
                         ? { opacity: 0, x: index % 2 === 0 ? -30 : 30 }
                         : otherIsHovered
                           ? {
-                            opacity: 0.4,
-                            scale: 0.95,
-                            filter: 'grayscale(70%)',
-                          }
+                              opacity: 0.4,
+                              scale: 0.95,
+                              filter: 'grayscale(70%)',
+                            }
                           : {
-                            opacity: 1,
-                            x: 0,
-                            scale: 1,
-                            filter: 'grayscale(0%)',
-                          }
+                              opacity: 1,
+                              x: 0,
+                              scale: 1,
+                              filter: 'grayscale(0%)',
+                            }
                     }
                     transition={{
                       duration: 0.4,
@@ -735,19 +735,20 @@ const VNDestinationsSection = () => {
                     {/* Add glass effect to non-hovered cards */}
                     <div
                       className={`bg-white rounded-lg overflow-hidden transition-all duration-100 
-                      ${isHovered
+                      ${
+                        isHovered
                           ? 'shadow-xl ring-2 ring-blue-400'
                           : otherIsHovered
                             ? 'backdrop-blur-sm bg-opacity-90 shadow-md'
                             : 'hover:shadow-xl shadow-lg'
-                        }`}
+                      }`}
                     >
                       <div className="relative h-32 w-full">
                         <Image
                           src={
                             destination.image ||
                             'https://picsum.photos/400/200?random=' +
-                            destination.id
+                              destination.id
                           }
                           alt={destination.title}
                           fill

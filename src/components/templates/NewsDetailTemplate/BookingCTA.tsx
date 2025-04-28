@@ -16,13 +16,15 @@ const BookingCTA: React.FC<BookingCTAProps> = ({
 }) => {
   return (
     <div
-      className={`bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200 ${compact ? 'p-4' : 'p-6'
-        }`}
+      className={`bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200 ${
+        compact ? 'p-4' : 'p-6'
+      }`}
     >
       <div className="flex flex-col">
         <div
-          className={`font-bold ${compact ? 'text-lg' : 'text-xl'
-            } mb-2 text-blue-700`}
+          className={`font-bold ${
+            compact ? 'text-lg' : 'text-xl'
+          } mb-2 text-blue-700`}
         >
           {title}
         </div>

@@ -38,7 +38,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
                 key={tag.id}
                 href={`/tim-kiem?q=${encodeURIComponent(tag.name)}`}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm transition-colors"
-                rel='noopener noreferrer'
+                rel="noopener noreferrer"
               >
                 {tag.name}
               </Link>

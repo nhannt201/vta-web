@@ -65,7 +65,8 @@ export interface AdminState {
   isLoading: boolean;
   strapiJwt?: string;
   initialize: () => void;
-  setLoading: (isLoading: boolean) => void;  login: (username: string, password: string) => Promise<boolean>;
+  setLoading: (isLoading: boolean) => void;
+  login: (username: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<boolean>;
   verifyUserRole: () => Promise<boolean>;

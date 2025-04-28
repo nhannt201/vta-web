@@ -49,27 +49,32 @@ const Input = ({
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
+        <label
+          htmlFor={id}
+          className="block text-sm font-medium text-gray-700 mb-1"
+        >
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
         </label>
       )}
-      <div className="relative">        <input
-        id={id}
-        name={name}
-        type={actualType}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        className={`${baseStyle} ${errorStyle} ${readOnlyStyle} ${className} ${type === 'password' ? 'pr-10' : ''}`}
-        required={required}
-        min={min}
-        max={max}
-        maxLength={maxLength}
-        onKeyDown={onKeyDown}
-        readOnly={readOnly}
-        autoComplete={autoComplete}
-      />
+      <div className="relative">
+        {' '}
+        <input
+          id={id}
+          name={name}
+          type={actualType}
+          placeholder={placeholder}
+          value={value}
+          onChange={onChange}
+          className={`${baseStyle} ${errorStyle} ${readOnlyStyle} ${className} ${type === 'password' ? 'pr-10' : ''}`}
+          required={required}
+          min={min}
+          max={max}
+          maxLength={maxLength}
+          onKeyDown={onKeyDown}
+          readOnly={readOnly}
+          autoComplete={autoComplete}
+        />
         {type === 'password' && !readOnly && (
           <button
             type="button"

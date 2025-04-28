@@ -1,6 +1,4 @@
-import { 
-  DomesticFlightContent
-} from "@/types/flight";
+import { DomesticFlightContent } from '@/types/flight';
 
 /**
  * Helper function to get the total number of stops for a domestic flight
@@ -13,14 +11,16 @@ export const getStopCount = (flight: DomesticFlightContent): number => {
  * Helper function to format time (e.g., "05:45")
  */
 export const formatTime = (timeString?: string): string => {
-  if (!timeString) return "";
+  if (!timeString) return '';
   return timeString;
 };
 
 /**
  * Calculate price breakdown
  */
-export const calculateFlightPrice = (flight: DomesticFlightContent): {
+export const calculateFlightPrice = (
+  flight: DomesticFlightContent,
+): {
   basePrice: number;
   taxes: number;
   totalPrice: number;
@@ -45,6 +45,6 @@ export const calculateFlightPrice = (flight: DomesticFlightContent): {
     basePrice,
     taxes,
     totalPrice,
-    priceFormat: flight.TotalPriceFormat
+    priceFormat: flight.TotalPriceFormat,
   };
 };

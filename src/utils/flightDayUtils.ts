@@ -44,14 +44,22 @@ export function formatDateYYYYMMDD(date: Date): string {
 export function getVietnameseDayOfWeek(date: Date): string {
   const dayOfWeek = date.getDay();
   switch (dayOfWeek) {
-    case 0: return 'Chủ nhật';
-    case 1: return 'Thứ 2';
-    case 2: return 'Thứ 3';
-    case 3: return 'Thứ 4';
-    case 4: return 'Thứ 5';
-    case 5: return 'Thứ 6';
-    case 6: return 'Thứ 7';
-    default: return '';
+    case 0:
+      return 'Chủ nhật';
+    case 1:
+      return 'Thứ 2';
+    case 2:
+      return 'Thứ 3';
+    case 3:
+      return 'Thứ 4';
+    case 4:
+      return 'Thứ 5';
+    case 5:
+      return 'Thứ 6';
+    case 6:
+      return 'Thứ 7';
+    default:
+      return '';
   }
 }
 
@@ -61,7 +69,10 @@ export function getVietnameseDayOfWeek(date: Date): string {
  * @param isFocused Có phải là ngày được chọn hay không
  * @returns Thông tin ngày bay
  */
-export function createFlightDayOption(date: Date, isFocused: boolean = false): FlightDayOption {
+export function createFlightDayOption(
+  date: Date,
+  isFocused: boolean = false,
+): FlightDayOption {
   return {
     day: formatDateDDMMYYYY(date),
     dayddMMyyyy: formatDateDDMMYYYYNoHyphen(date),
@@ -70,9 +81,9 @@ export function createFlightDayOption(date: Date, isFocused: boolean = false): F
     focus: isFocused,
     active: true,
     price: 0,
-    priceFormat: "-",
+    priceFormat: '-',
     priceFull: 0,
-    priceFullFormat: "-"
+    priceFullFormat: '-',
   };
 }
 
@@ -83,26 +94,26 @@ export function createFlightDayOption(date: Date, isFocused: boolean = false): F
  */
 export function createWeekDaysOptions(selectedDate: Date): FlightDayOption[] {
   const result: FlightDayOption[] = [];
-  
+
   // Tạo một bản sao của ngày được chọn để tránh thay đổi ngày ban đầu
   const currentDate = new Date(selectedDate);
-  
+
   // Lùi về 3 ngày
   currentDate.setDate(currentDate.getDate() - 3);
-  
+
   // Tạo 7 ngày (3 ngày trước + ngày hiện tại + 3 ngày sau)
   for (let i = 0; i < 7; i++) {
     const day = new Date(currentDate);
-    
+
     // Ngày thứ 4 là ngày được chọn (0-indexed, nên 3 là index thứ 4)
     const isFocused = i === 3;
-    
+
     result.push(createFlightDayOption(day, isFocused));
-    
+
     // Tăng ngày lên 1
     currentDate.setDate(currentDate.getDate() + 1);
   }
-  
+
   return result;
 }
 
@@ -120,11 +131,11 @@ export function createFlightInfoWithDays(
   destination: string,
   departDate: Date,
   leg: number = 0,
-  airline: string = ""
+  airline: string = '',
 ): FlightInfoWithDays {
   const dayOfWeek = getVietnameseDayOfWeek(departDate);
   const formattedDay = formatDateDDMMYYYY(departDate);
-  
+
   return {
     Leg: leg,
     LabelDay: formattedDay,
@@ -133,7 +144,7 @@ export function createFlightInfoWithDays(
     StartPoint: origin,
     EndPoint: destination,
     DepartDate: formatDateDDMMYYYYNoHyphen(departDate),
-    Airline: airline
+    Airline: airline,
   };
 }
 
@@ -151,18 +162,18 @@ export function createInternationalFlightInfo(
   destination: string,
   departDate: Date,
   returnDate?: Date,
-  airline: string = ""
+  airline: string = '',
 ): FlightInfoWithDays[] {
   const result: FlightInfoWithDays[] = [
-    createFlightInfoWithDays(origin, destination, departDate, 0, airline)
+    createFlightInfoWithDays(origin, destination, departDate, 0, airline),
   ];
-  
+
   // Thêm chuyến về nếu là khứ hồi
   if (returnDate) {
     result.push(
-      createFlightInfoWithDays(destination, origin, returnDate, 1, airline)
+      createFlightInfoWithDays(destination, origin, returnDate, 1, airline),
     );
   }
-  
+
   return result;
 }

@@ -1,7 +1,6 @@
 'use server';
 
-import { MediaFile } from "./media";
-
+import { MediaFile } from './media';
 
 // Định nghĩa kiểu cho thư mục ảo
 export interface MediaVirtualFolder {
@@ -32,7 +31,7 @@ export interface VirtualFolderResponse {
       pageSize: number;
       pageCount: number;
       total: number;
-    }
+    };
   };
 }
 

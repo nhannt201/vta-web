@@ -21,15 +21,21 @@ const Pagination: React.FC<PaginationProps> = ({
   if (totalPages <= 1) return null;
 
   return (
-    <div className={`px-6 py-4 flex items-center justify-between border-t border-gray-200 bg-gray-50 ${containerClassName}`}>
+    <div
+      className={`px-6 py-4 flex items-center justify-between border-t border-gray-200 bg-gray-50 ${containerClassName}`}
+    >
       <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-medium text-gray-700">
-            Trang <span className="font-bold text-blue-600">{currentPage}</span> / <span className="font-medium">{totalPages}</span>
+            Trang <span className="font-bold text-blue-600">{currentPage}</span>{' '}
+            / <span className="font-medium">{totalPages}</span>
           </p>
         </div>
         <div>
-          <nav className={`relative z-0 inline-flex rounded-lg overflow-hidden ${className}`} aria-label="Pagination">
+          <nav
+            className={`relative z-0 inline-flex rounded-lg overflow-hidden ${className}`}
+            aria-label="Pagination"
+          >
             {/* Previous page */}
             <Button
               variant="outline"
@@ -65,14 +71,15 @@ const Pagination: React.FC<PaginationProps> = ({
               return (
                 <Button
                   key={pageNumber}
-                  variant={isCurrentPage ? "primary" : "outline"}
+                  variant={isCurrentPage ? 'primary' : 'outline'}
                   size="sm"
                   onClick={() => onPageChange(pageNumber)}
                   aria-current={isCurrentPage ? 'page' : undefined}
-                  className={`min-w-[40px] px-4 py-2 border ${isCurrentPage
-                    ? 'bg-blue-600 text-white border-blue-600 font-medium'
-                    : 'bg-white text-gray-700 border-gray-300 hover:bg-blue-50 hover:text-blue-600'
-                    }`}
+                  className={`min-w-[40px] px-4 py-2 border ${
+                    isCurrentPage
+                      ? 'bg-blue-600 text-white border-blue-600 font-medium'
+                      : 'bg-white text-gray-700 border-gray-300 hover:bg-blue-50 hover:text-blue-600'
+                  }`}
                 >
                   {pageNumber}
                 </Button>
@@ -83,7 +90,9 @@ const Pagination: React.FC<PaginationProps> = ({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+              onClick={() =>
+                onPageChange(Math.min(totalPages, currentPage + 1))
+              }
               disabled={currentPage >= totalPages}
               className={`flex items-center px-3 py-2 border border-gray-300 bg-white ${currentPage >= totalPages ? 'opacity-50 cursor-not-allowed text-gray-400' : 'hover:bg-blue-50 text-blue-600'}`}
             >
@@ -107,7 +116,8 @@ const Pagination: React.FC<PaginationProps> = ({
           Trước
         </Button>
         <div className="text-sm font-medium text-gray-700">
-          <span className="font-bold text-blue-600">{currentPage}</span> / <span className="font-medium">{totalPages}</span>
+          <span className="font-bold text-blue-600">{currentPage}</span> /{' '}
+          <span className="font-medium">{totalPages}</span>
         </div>
         <Button
           variant="outline"

@@ -140,13 +140,15 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
                 <div className="absolute bottom-0 left-0 p-3 sm:p-4 w-full">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-white/90 text-xs mb-1.5 sm:mb-2">
                     {/* Replace hardcoded blue with category color */}
-                    <NewsCategoryBadge 
-                      category={news.category?.name || 'Tin tức'} 
-                      color={news.category?.color} 
+                    <NewsCategoryBadge
+                      category={news.category?.name || 'Tin tức'}
+                      color={news.category?.color}
                     />
                     <div className="flex items-center">
                       <CalendarIcon className="h-2.5 w-2.5 mr-0.5" />
-                      <span>{formatDate(news.publishedAt || news.updatedAt)}</span>
+                      <span>
+                        {formatDate(news.publishedAt || news.updatedAt)}
+                      </span>
                     </div>
                   </div>
 
@@ -181,9 +183,10 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
               onClick={() => goToSlide(index)}
               className={`
                 transition-all rounded-sm
-                ${activeIndex === index
-                  ? 'w-5 h-1 bg-white'
-                  : 'w-1.5 h-1 bg-white/40 hover:bg-white/60'
+                ${
+                  activeIndex === index
+                    ? 'w-5 h-1 bg-white'
+                    : 'w-1.5 h-1 bg-white/40 hover:bg-white/60'
                 }
               `}
               aria-label={`Go to slide ${index + 1}`}

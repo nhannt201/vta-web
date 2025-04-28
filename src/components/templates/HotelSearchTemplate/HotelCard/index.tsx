@@ -4,7 +4,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
-import { UserIcon as UserIconOutline, MapPinIcon } from '@heroicons/react/24/outline';
+import {
+  UserIcon as UserIconOutline,
+  MapPinIcon,
+} from '@heroicons/react/24/outline';
 import { StarIcon } from '@heroicons/react/24/solid';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { HotelContent } from '@/types/content';
@@ -36,12 +39,14 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
   }, [hotel.rooms]);
 
   // Get the first available room (for image, pricing, etc.)
-  const firstRoom = hotel.rooms && hotel.rooms.length > 0 ? hotel.rooms[0] : null;
+  const firstRoom =
+    hotel.rooms && hotel.rooms.length > 0 ? hotel.rooms[0] : null;
 
   // Calculate discounted price based on the room's discount, not hotel's discount
   const roomDiscount = firstRoom?.discount || 0;
   const basePrice = hotel.priceRange.min;
-  const discountedPrice = roomDiscount > 0 ? basePrice * (1 - roomDiscount / 100) : basePrice;
+  const discountedPrice =
+    roomDiscount > 0 ? basePrice * (1 - roomDiscount / 100) : basePrice;
 
   // Get the first available room image or use a placeholder
   const mainImage = firstRoom?.image || null; // Changed to null instead of placeholder path
@@ -141,7 +146,7 @@ const HotelCard: React.FC<HotelCardProps> = ({ hotel, onQuickView }) => {
         <Link
           href={detailUrl}
           className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 text-sm rounded-lg flex items-center justify-center transition-colors shadow-sm w-full"
-          onClick={(e) => e.stopPropagation()} // Prevent triggering the card's onClick
+          onClick={e => e.stopPropagation()} // Prevent triggering the card's onClick
         >
           Xem chi tiết
         </Link>

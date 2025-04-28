@@ -142,8 +142,9 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed w-full top-0 z-50 transition-all duration-300 ${isHeaderTransparent ? 'bg-transparent' : 'bg-gray-900 shadow-lg'
-        }`}
+      className={`fixed w-full top-0 z-50 transition-all duration-300 ${
+        isHeaderTransparent ? 'bg-transparent' : 'bg-gray-900 shadow-lg'
+      }`}
     >
       <div className="container mx-auto px-3 sm:px-4 lg:px-6">
         <div className="flex justify-between items-center h-16 md:h-20">

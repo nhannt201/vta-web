@@ -115,10 +115,11 @@ const TermsTemplate: NextPage = () => {
                 <li key={section.id}>
                   <button
                     onClick={() => scrollToSection(section.id)}
-                    className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${activeSection === section.id
-                      ? 'bg-blue-50 text-blue-600 font-medium'
-                      : 'text-gray-600 hover:bg-gray-100'
-                      }`}
+                    className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${
+                      activeSection === section.id
+                        ? 'bg-blue-50 text-blue-600 font-medium'
+                        : 'text-gray-600 hover:bg-gray-100'
+                    }`}
                   >
                     <span className="mr-2">{section.icon}</span>
                     <span className="text-sm">{section.title}</span>
@@ -135,10 +136,11 @@ const TermsTemplate: NextPage = () => {
                 <button
                   key={section.id}
                   onClick={() => scrollToSection(section.id)}
-                  className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${activeSection === section.id
-                    ? 'bg-blue-50 text-blue-600 font-medium'
-                    : 'text-gray-600 hover:bg-gray-100'
-                    }`}
+                  className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${
+                    activeSection === section.id
+                      ? 'bg-blue-50 text-blue-600 font-medium'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
                 >
                   <span className="mb-2">{section.icon}</span>
                   <span className="text-xs text-center">{section.title}</span>

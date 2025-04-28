@@ -38,8 +38,9 @@ const DropdownSuggestions: React.FC<DropdownSuggestionsProps> = ({
         {items.map(item => (
           <div
             key={item.id}
-            className={`p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${isItemSelected(item) ? 'bg-blue-50' : ''
-              }`}
+            className={`p-2 sm:p-3 hover:bg-gray-100 cursor-pointer ${
+              isItemSelected(item) ? 'bg-blue-50' : ''
+            }`}
             onClick={() => onSelect(item)}
           >
             <div className="font-medium text-xs sm:text-sm">{item.title}</div>
