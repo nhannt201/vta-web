@@ -1,5 +1,6 @@
 // Types related to news articles and related entities
 import { StrapiUser } from '@/types/admin';
+import { MediaFile } from './media';
 
 export interface NewsPagination {
   page: number;
@@ -37,7 +38,7 @@ export interface NewsItem {
   location?: string;
   category: Category | null;
   tags: Tag[];
-  image: MediaImage | null;
+  image: MediaFile | null;
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
@@ -60,30 +61,6 @@ export interface Tag {
   documentId: string;
   name: string;
   slug: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface MediaImage {
-  id: number;
-  documentId: string;
-  name: string;
-  alternativeText: string | null;
-  caption: string | null;
-  width: number;
-  height: number;
-  formats: {
-    thumbnail?: ImageFormat;
-    small?: ImageFormat;
-    medium?: ImageFormat;
-    large?: ImageFormat;
-  } | null;
-  hash: string;
-  ext: string;
-  mime: string;
-  size: number;
-  url: string;
-  previewUrl: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -32,26 +32,28 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
   // Format the last updated date with time
   const formattedUpdateTime = formatDateTime(article.updatedAt);
 
-  // Always show update time - we'll display it as "Đăng ngày X, Cập nhật lúc Y"
-  // For gallery, use the article image if available
-  const galleryImages = article.image
-    ? [article.image.url]
-    : [];
+  // Helper function to check if image exists and has valid URL
+  const hasValidImage = () => {
+    return article.image && article.image.url && article.image.url.trim() !== '';
+  };
+
+  // For gallery, use the article image if available and valid
+  const galleryImages = hasValidImage() ? [article.image!.url] : [];
 
   return (
     <>
-      {(!article.hideImage && article.image) ? (
+      {(!article.hideImage && hasValidImage()) ? (
         <div
-          className="relative h-[200px] xs:h-[250px] sm:h-[300px] md:h-[350px] w-full overflow-hidden cursor-pointer"
+          className="relative h-[200px] xs:h-[250px] sm:h-[300px] md:h-[350px] lg:h-[400px] w-full overflow-hidden cursor-pointer"
           onClick={() => setShowGallery(true)}
         >
           <Image
-            src={article.image.url}
-            alt={article.image.alternativeText || article.title}
+            src={article.image!.url}
+            alt={article.image!.alternativeText || article.title}
             fill
             className="object-cover"
             priority
-            sizes="(max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 100vw, 66vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 100vw, 1024px"
           />
 
           {/* Overlay with gradient and text */}
@@ -112,9 +114,8 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
         </div>
       )}
 
-      {/* Article metadata section */}
       {/* Image Gallery Viewer */}
-      {!article.hideImage && article.image && showGallery && (
+      {!article.hideImage && hasValidImage() && showGallery && (
         <ImageGalleryViewer
           images={galleryImages}
           title={article.title}

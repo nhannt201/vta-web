@@ -30,7 +30,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
         <div className="flex flex-wrap gap-2 mt-6 md:mt-8 pt-4 md:pt-6 border-t border-gray-100">
           <span className="text-gray-700 font-medium flex items-center mb-1 mr-2">
             <TagIcon className="h-4 w-4 mr-1" />
-            Tags:
+            Thẻ:
           </span>
           <div className="flex flex-wrap gap-2">
             {article.tags.map(tag => (

@@ -95,6 +95,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                 section: newsItem.category?.name,
                 tags: newsItem.tags?.map(tag => tag.name),
                 url: `https://vietnam-tickets.com/${newsItem.slug}`,
+
             },
 
             // Twitter card metadata
