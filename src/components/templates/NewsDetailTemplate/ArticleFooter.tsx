@@ -47,9 +47,9 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
         </div>
       )}
 
-      {/* Share buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center mt-8 md:mt-10 pt-5 md:pt-7 border-t border-gray-100">
-        <span className="text-gray-700 font-medium flex items-center mb-3 sm:mb-0 sm:mr-4">
+      {/* Share buttons - hidden on mobile and tablet, visible on lg screens and up */}
+      <div className="hidden lg:flex flex-row items-center mt-8 md:mt-10 pt-5 md:pt-7 border-t border-gray-100">
+        <span className="text-gray-700 font-medium flex items-center mr-4">
           <ShareIcon className="h-4 w-4 mr-1.5" />
           Chia sẻ bài viết:
         </span>
