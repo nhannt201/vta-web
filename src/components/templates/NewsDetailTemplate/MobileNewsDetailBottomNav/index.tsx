@@ -76,13 +76,13 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
           duration: 0.4,
         }}
       >
-        <div className="grid grid-cols-2 h-16 divide-x divide-gray-700">
+        <div className="grid grid-cols-2 h-[60px] divide-x divide-gray-700">
           {/* Share Button */}
           <button
             onClick={() => setIsShareModalOpen(true)}
             className="flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white transition-colors"
           >
-            <ShareIcon className="h-5 w-5 mb-1" />
+            <ShareIcon className="h-5 w-5 mb-1.5" />
             <span>Chia sẻ</span>
           </button>
 
@@ -91,7 +91,7 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
             onClick={handleContactClick}
             className="flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white transition-colors"
           >
-            <PhoneIcon className="h-5 w-5 mb-1" />
+            <PhoneIcon className="h-5 w-5 mb-1.5" />
             <span>Liên hệ</span>
           </button>
         </div>
@@ -105,8 +105,8 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
         height="short"
       >
         <div className="flex flex-col h-full">
-          <div className="flex-grow p-4 overflow-y-auto">
-            <p className="text-gray-700 mb-4 text-sm">
+          <div className="flex-grow px-5 py-6 overflow-y-auto">
+            <p className="text-gray-700 mb-5 text-sm sm:text-base">
               Chia sẻ bài viết &quot;{title}&quot; với bạn bè
             </p>
 
@@ -116,10 +116,10 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
           </div>
 
           {/* Bottom fixed apply button for better UX - same style as MobileNewsBottomNav */}
-          <div className="sticky bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200">
+          <div className="sticky bottom-0 left-0 right-0 p-4 sm:p-5 bg-white border-t border-gray-200">
             <button
               onClick={() => setIsShareModalOpen(false)}
-              className="w-full py-3 bg-blue-600 text-white font-medium rounded-lg"
+              className="w-full py-3 sm:py-3.5 bg-blue-600 text-white font-medium rounded-lg"
             >
               Đóng
             </button>

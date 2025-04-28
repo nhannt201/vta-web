@@ -63,10 +63,10 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
           />
 
           {/* Overlay with gradient and text */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent flex flex-col justify-end p-3 sm:p-4 md:p-5">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent flex flex-col justify-end p-4 sm:p-5 md:p-6 lg:p-8">
             {article.category && (
               <div
-                className={`text-white px-2 py-1 text-xs sm:text-sm font-medium rounded-md inline-block mb-2 md:mb-3 max-w-max ${!article.category.color ? 'bg-blue-600' : ''}`}
+                className={`text-white px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md inline-block mb-2 md:mb-3 max-w-max ${!article.category.color ? 'bg-blue-600' : ''}`}
                 style={
                   article.category.color
                     ? { backgroundColor: article.category.color }
@@ -100,10 +100,10 @@ const ArticleHeader: React.FC<ArticleHeaderProps> = ({ article }) => {
         </div>
       ) : (
         // Display article header information without the image (for hideImage=true or no image)
-        <div className="py-4 px-3 sm:px-4 md:px-5 border-b border-gray-200">
+        <div className="py-5 sm:py-6 px-4 sm:px-5 md:px-6 lg:px-8 border-b border-gray-200">
           {article.category && (
             <div
-              className={`text-white px-2 py-1 text-xs sm:text-sm font-medium rounded-md inline-block mb-2 md:mb-3 max-w-max ${!article.category.color ? 'bg-blue-600' : ''}`}
+              className={`text-white px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md inline-block mb-3 md:mb-4 max-w-max ${!article.category.color ? 'bg-blue-600' : ''}`}
               style={
                 article.category.color
                   ? { backgroundColor: article.category.color }

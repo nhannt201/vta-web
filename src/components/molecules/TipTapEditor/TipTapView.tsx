@@ -20,9 +20,8 @@ function TipTapView({ content, saveAsJson = true }: TipTapViewProps) {
   }
 
   return (
-    <div className="border-0 rounded-0 overflow-visible">
+    <div className="border-0 rounded-0 overflow-visible prose prose-lg md:prose-xl max-w-none">
       <article
-        className="p-4"
         dangerouslySetInnerHTML={{ __html: contentToRender }}
       />
     </div>

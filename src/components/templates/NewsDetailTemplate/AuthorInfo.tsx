@@ -24,25 +24,25 @@ const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
   const authorImage = '/favicon.ico';
 
   return (
-    <div className="py-4 border-t border-b border-gray-100 my-6 md:my-8">
+    <div className="py-5 md:py-6 border-t border-b border-gray-100 my-8 md:my-10">
       <div className="flex items-center">
-        <div className="flex-shrink-0 mr-3">
+        <div className="flex-shrink-0 mr-4">
           {authorImage ? (
             <Image
               src={authorImage}
               alt={creatorName}
-              width={40}
-              height={40}
+              width={48}
+              height={48}
               className="rounded-full object-cover"
             />
           ) : (
-            <UserCircleIcon className="h-10 w-10 text-gray-400" />
+            <UserCircleIcon className="h-12 w-12 text-gray-400" />
           )}
         </div>
         <div>
-          <div className="font-medium text-gray-900">{creatorName}</div>
+          <div className="font-medium text-gray-900 text-base md:text-lg">{creatorName}</div>
           {creatorIntroduce && (
-            <div className="text-sm italic text-gray-600 mt-1">
+            <div className="text-sm md:text-base italic text-gray-600 mt-1.5">
               &quot;{creatorIntroduce}&quot;
             </div>
           )}

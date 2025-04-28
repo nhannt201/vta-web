@@ -46,11 +46,11 @@ const ShareButtons: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 md:gap-3">
+    <div className="flex flex-wrap items-center gap-2.5 md:gap-3.5">
       {/* Facebook */}
       <button
         onClick={() => handleShare('facebook')}
-        className="cursor-pointer inline-flex items-center sm:items-center justify-center sm:justify-start gap-1.5 sm:gap-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-xs sm:text-sm px-2.5 py-1.5 sm:px-3 sm:py-2 min-w-[32px] sm:min-w-auto"
+        className="cursor-pointer inline-flex items-center sm:items-center justify-center sm:justify-start gap-1.5 sm:gap-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-xs sm:text-sm px-3 py-1.5 sm:px-3.5 sm:py-2 min-w-[36px] sm:min-w-auto"
         aria-label="Chia sẻ lên Facebook"
       >
         <svg
@@ -71,7 +71,7 @@ const ShareButtons: React.FC = () => {
       {/* Twitter/X */}
       <button
         onClick={() => handleShare('twitter')}
-        className="cursor-pointer inline-flex items-center sm:items-center justify-center sm:justify-start gap-1.5 sm:gap-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors text-xs sm:text-sm px-2.5 py-1.5 sm:px-3 sm:py-2 min-w-[32px] sm:min-w-auto"
+        className="cursor-pointer inline-flex items-center sm:items-center justify-center sm:justify-start gap-1.5 sm:gap-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors text-xs sm:text-sm px-3 py-1.5 sm:px-3.5 sm:py-2 min-w-[36px] sm:min-w-auto"
         aria-label="Chia sẻ lên Twitter/X"
       >
         <svg
@@ -88,7 +88,7 @@ const ShareButtons: React.FC = () => {
       {/* Email */}
       <button
         onClick={() => handleShare('email')}
-        className="cursor-pointer inline-flex items-center sm:items-center justify-center sm:justify-start gap-1.5 sm:gap-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-xs sm:text-sm px-2.5 py-1.5 sm:px-3 sm:py-2 min-w-[32px] sm:min-w-auto"
+        className="cursor-pointer inline-flex items-center sm:items-center justify-center sm:justify-start gap-1.5 sm:gap-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-xs sm:text-sm px-3 py-1.5 sm:px-3.5 sm:py-2 min-w-[36px] sm:min-w-auto"
         aria-label="Chia sẻ qua Email"
       >
         <svg

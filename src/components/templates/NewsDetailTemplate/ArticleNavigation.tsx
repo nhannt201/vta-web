@@ -13,36 +13,34 @@ const ArticleNavigation: React.FC<ArticleNavigationProps> = ({
   nextArticle,
 }) => {
   if (!prevArticle && !nextArticle) return null;
-
   return (
-    <div className="border-t border-gray-100 pt-4 mt-6">
+    <div className="border-t border-gray-100 pt-5 md:pt-6 mt-8">
       <div className="flex justify-between">
         {prevArticle ? (
           <Link
             href={`/${prevArticle.slug}`}
-            className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors"
+            className="flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors"
             title={prevArticle.title}
             prefetch
           >
-            <ChevronLeftIcon className="h-4 w-4 mr-1.5" />
+            <ChevronLeftIcon className="h-4 w-4 mr-2" />
             <span>Bài trước</span>
           </Link>
-        ) : (
-          <div className="w-24"></div> /* Placeholder to maintain layout */
+        ) : (          <div className="w-28"></div> /* Placeholder to maintain layout */
         )}
 
         {nextArticle ? (
           <Link
             href={`/${nextArticle.slug}`}
-            className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors"
+            className="flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors"
             title={nextArticle.title}
             prefetch
           >
             <span>Bài tiếp</span>
-            <ChevronRightIcon className="h-4 w-4 ml-1.5" />
+            <ChevronRightIcon className="h-4 w-4 ml-2" />
           </Link>
         ) : (
-          <div className="w-24"></div> /* Placeholder to maintain layout */
+          <div className="w-28"></div> /* Placeholder to maintain layout */
         )}
       </div>
     </div>

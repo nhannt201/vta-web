@@ -471,6 +471,9 @@ export async function getNewsArticleBySlug(
             // Fetch full details for prevArticle
             const prevFullArticle = await getNewsArticleById(
               prevArticleBasic.documentId,
+              {
+                  status: 'published',
+              }
             );
             result.prevArticle = prevFullArticle.data;
           }
@@ -481,6 +484,9 @@ export async function getNewsArticleBySlug(
             // Fetch full details for nextArticle
             const nextFullArticle = await getNewsArticleById(
               nextArticleBasic.documentId,
+                {
+                  status: 'published',
+              }
             );
             result.nextArticle = nextFullArticle.data;
           }

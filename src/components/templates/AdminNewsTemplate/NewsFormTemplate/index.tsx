@@ -422,7 +422,6 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
       <div className="flex gap-6">
         {/* Main editor area */}
         <div className={`${previewMode ? 'w-full' : 'w-3/4'}`}>
-          {' '}
           <AdminCard noPadding={true} className="bg-white">
             <TipTapEditor
               key={editorKey}

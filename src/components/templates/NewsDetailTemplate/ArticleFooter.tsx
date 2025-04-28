@@ -27,9 +27,9 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
 
       {/* Tags */}
       {article.tags && article.tags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mt-6 md:mt-8 pt-4 md:pt-6 border-t border-gray-100">
+        <div className="flex flex-wrap gap-2 mt-8 md:mt-10 pt-5 md:pt-7 border-t border-gray-100">
           <span className="text-gray-700 font-medium flex items-center mb-1 mr-2">
-            <TagIcon className="h-4 w-4 mr-1" />
+            <TagIcon className="h-4 w-4 mr-1.5" />
             Thẻ:
           </span>
           <div className="flex flex-wrap gap-2">
@@ -48,7 +48,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
       )}
 
       {/* Share buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center mt-6 md:mt-8 pt-4 md:pt-6 border-t border-gray-100">
+      <div className="flex flex-col sm:flex-row sm:items-center mt-8 md:mt-10 pt-5 md:pt-7 border-t border-gray-100">
         <span className="text-gray-700 font-medium flex items-center mb-3 sm:mb-0 sm:mr-4">
           <ShareIcon className="h-4 w-4 mr-1.5" />
           Chia sẻ bài viết:
@@ -58,7 +58,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
 
       {/* Article Navigation Component */}
       {(prevArticle || nextArticle) && (
-        <div className="mt-8">
+        <div className="mt-10 md:mt-12">
           <ArticleNavigation
             prevArticle={prevArticle || null}
             nextArticle={nextArticle || null}

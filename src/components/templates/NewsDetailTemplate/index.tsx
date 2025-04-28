@@ -76,29 +76,37 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
       resizeObserver.disconnect();
     };
   }, []);
-
   return (
     <MainLayout>
-      <div className="bg-white pt-2 sm:pt-3 md:pt-5 lg:mb-5">
-        <div className="container mx-auto px-3 sm:px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6">
+      <div className="bg-white pt-2 sm:pt-3 md:pt-5 lg:mb-5">        <div className="container mx-auto px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-8">
             {/* Main content area - Comes first in HTML for SEO */}
             <div
-              className="lg:col-span-8 xl:col-span-9 order-1"
+              className="lg:col-span-8 order-1"
               ref={contentRef}
-            >
-              <div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden">
+            ><div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden">
                 <ArticleHeader article={article} />
 
-                <div className="p-3 sm:p-4 md:p-5">
-                  {/* Article excerpt */}
-                  <div className="border-l-4 border-blue-600 pl-3 md:pl-4 italic mb-4 md:mb-6 text-gray-700 text-sm md:text-base">
+                <div className="p-4 sm:p-5 md:p-6 lg:p-8">                  {/* Article excerpt */}
+                  <div className="border-l-4 border-blue-600 pl-4 md:pl-5 italic mb-5 md:mb-7 text-gray-700 text-sm md:text-base">
                     {article.excerpt}
                   </div>
 
                   {/* Article content */}
+                 
+                {children}
+                 
 
-                  {children}
+                  {/* Inline BookingCTA */}
+                  <div className="my-8 md:my-10">
+                    <BookingCTA
+                      title="Đặt vé máy bay ngay"
+                      subtitle="Tìm chuyến bay phù hợp với giá tốt nhất"
+                      compact={false}
+                    />
+                  </div>
+
+                
 
                   <ArticleFooter
                     article={article}
@@ -107,11 +115,10 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
                     showAuthor={true}
                   />
                 </div>
-              </div>
-            </div>
+              </div>            </div>
 
             {/* Right sidebar */}
-            <div className="lg:col-span-4 xl:col-span-3 order-2">
+            <div className="lg:col-span-4 order-2">
               <div
                 className="lg:sticky lg:top-24"
                 style={{
@@ -125,15 +132,8 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
                     (typeof window !== 'undefined' ? window.innerHeight : 0)
                       ? 'auto'
                       : 'visible',
-                }}
-              >
-                <div className="space-y-4 md:space-y-6">
-                  <BookingCTA
-                    title="Đặt vé máy bay ngay"
-                    subtitle="Tìm chuyến bay phù hợp với giá tốt nhất"
-                    compact={true}
-                  />
-
+                }}              >
+                <div className="space-y-5 md:space-y-7">
                   {/* Related Articles Sidebar */}
                   {relatedArticles && relatedArticles.length > 0 && (
                     <RelatedArticlesSidebar articles={relatedArticles} />
