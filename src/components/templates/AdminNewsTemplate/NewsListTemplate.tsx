@@ -217,11 +217,6 @@ const NewsListTemplate: React.FC = () => {
         setCurrentPage(1);
     };
 
-    const toggleOnlyMine = () => {
-        setOnlyMine(!onlyMine);
-        setCurrentPage(1);
-    };
-
     // Define the columns with proper typing
     const columns: TableColumn<NewsItemWithIndex>[] = [
         {
@@ -430,19 +425,6 @@ const NewsListTemplate: React.FC = () => {
                     onPageChange: handlePageChange
                 }}
                 idField="documentId"
-                filters={{
-                    categories,
-                    onCategoryChange: handleCategoryChange,
-                    selectedCategory,
-                    statuses: STATUS_OPTIONS,
-                    onStatusChange: handleStatusChange,
-                    selectedStatus,
-                    sortOptions: SORT_OPTIONS,
-                    onSortChange: handleSortChange,
-                    selectedSort,
-                    onlyMine,
-                    onToggleOnlyMine: toggleOnlyMine
-                }}
             />
 
             {/* Confirmation Modal for delete action */}

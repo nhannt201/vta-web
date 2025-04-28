@@ -249,28 +249,47 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
     const pathname = usePathname();
     const router = useRouter();
     const { logout, user } = useAdminStore();
-    const { sidebarOpen, toggleSidebar, initialized } = useSidebarState();
-    const [isScrolled, setIsScrolled] = useState(false);
-    useEffect(() => {
-        // Danh sách trang chỉ dành cho admin
-        const adminOnlyPages = ['/admin/users', '/admin/users/create'];
-        const isAdminOnlyPage = adminOnlyPages.some(page => pathname.startsWith(page));
+    const { sidebarOpen, toggleSidebar, initialized } = useSidebarState(); const [isScrolled, setIsScrolled] = useState(false);
 
+    // Danh sách trang chỉ dành cho admin
+    const adminOnlyPages = ['/admin/users', '/admin/users/create'];
+    const isAdminOnlyPage = adminOnlyPages.some(page => pathname.startsWith(page));
+
+    // Danh sách trang Category chỉ dành cho admin và editor
+    const categoriesPages = [
+        '/admin/news/categories',
+        '/admin/hotels/room-types',
+        '/admin/tours/categories',
+        '/admin/promotions/categories'
+    ];
+    const isCategoryPage = categoriesPages.some(page => pathname.startsWith(page));
+
+    useEffect(() => {
         // Nếu trang chỉ dành cho admin và user không phải admin
         if (isAdminOnlyPage && user?.role !== 'admin') {
             router.push('/admin');
             return;
         }
 
-        // Hàm kiểm tra vai trò của người dùng hiện tại
+        // Nếu trang là category và user là collaborator, redirect về trang admin
+        if (isCategoryPage && user?.role === 'collaborator') {
+            router.push('/admin');
+            return;
+        }// Hàm kiểm tra vai trò của người dùng hiện tại
         async function checkUserRoleFromServer() {
             try {
                 const isValidRole = await useAdminStore.getState().verifyUserRole();
+                const currentUser = useAdminStore.getState().user;
 
                 if (!isValidRole) {
                     // Nếu vai trò không hợp lệ hoặc đã thay đổi
                     if (isAdminOnlyPage) {
                         // Nếu đang ở trang admin thì chuyển về dashboard
+                        router.push('/admin');
+                    }
+                } else if (currentUser?.role === 'collaborator') {
+                    // Nếu user là collaborator và đang ở trang category, redirect
+                    if (isCategoryPage) {
                         router.push('/admin');
                     }
                 }
@@ -285,13 +304,11 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
         // Thiết lập kiểm tra định kỳ mỗi 20 giây
         const roleCheckInterval = setInterval(() => {
             checkUserRoleFromServer();
-        }, 20000); // 20 giây
-
-        // Xóa interval khi component unmount
+        }, 20000); // 20 giây        // Xóa interval khi component unmount
         return () => {
             clearInterval(roleCheckInterval);
         };
-    }, [user, pathname, router, logout]);
+    }, [user, pathname, router, logout, isAdminOnlyPage, isCategoryPage]);
 
     // Listen for scroll to add shadow to header when scrolled
     useEffect(() => {
@@ -301,12 +318,19 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
 
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    // Check if menu item is active
+    }, []);    // Check if menu item is active    
     const isMenuActive = (item: AdminMenuItem): boolean => {
         // Check if current path matches this item's path exactly
         if (item.path === pathname) {
+            return true;
+        }
+
+        // Special case for news edit pages - activate the news parent menu
+        if (item.id === 'news' && (
+            pathname.startsWith('/admin/news/edit/') ||
+            (pathname.match(/\/admin\/news\/[a-zA-Z0-9-]+$/) &&
+                !pathname.match(/\/(create|categories|tags)$/))
+        )) {
             return true;
         }
 
@@ -325,7 +349,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
         }
 
         return false;
-    };    // Determine whether a submenu should be shown
+    };// Determine whether a submenu should be shown
     const shouldShowSubmenu = (item: AdminMenuItem): boolean => {
         // Only show submenu if the item or one of its children is active        
         return isMenuActive(item);
@@ -363,22 +387,29 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                                 </div>
                                 {sidebarOpen && <span className="ml-2">{item.title}</span>}
                             </div>
-                        </Link>
-
-                        {/* Show children only if the item is active or a child is active */}
+                        </Link>                        {/* Show children only if the item is active or a child is active */}
                         {showSubmenu && (
                             <div className="bg-gray-900">
-                                {item.children?.map(child => (
-                                    <Link
-                                        key={child.id}
-                                        href={child.path}
-                                        className={`block pl-5 pr-3 py-1.5 text-sm border-l-2 ${child.path === pathname
-                                            ? 'border-blue-500 bg-gray-700 text-white'
-                                            : 'border-transparent text-gray-300 hover:border-gray-400 hover:bg-gray-700 hover:text-white'}`}
-                                    >
-                                        {child.title}
-                                    </Link>
-                                ))}
+                                {item.children?.map(child => {
+                                    // Skip categories menu for collaborator users
+                                    if (user?.role === 'collaborator' &&
+                                        (child.id === 'news-categories' || child.id === 'hotels-categories' ||
+                                            child.id === 'tours-categories' || child.id === 'promotions-categories')) {
+                                        return null;
+                                    }
+
+                                    return (
+                                        <Link
+                                            key={child.id}
+                                            href={child.path}
+                                            className={`block pl-5 pr-3 py-1.5 text-sm border-l-2 ${child.path === pathname
+                                                ? 'border-blue-500 bg-gray-700 text-white'
+                                                : 'border-transparent text-gray-300 hover:border-gray-400 hover:bg-gray-700 hover:text-white'}`}
+                                        >
+                                            {child.title}
+                                        </Link>
+                                    );
+                                })}
                             </div>
                         )}
                     </div>

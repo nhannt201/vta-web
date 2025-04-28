@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast';
 import NewsMetadataForm from '../NewsCreateTemplate/NewsMetadataForm';
 import TipTapEditor from '@/components/molecules/TipTapEditor';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
-import { PencilSquareIcon, EyeIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { PencilSquareIcon, EyeIcon } from '@heroicons/react/24/outline';
 import useAdminStore from '@/store/useAdminStore';
 import AdminCard from '@/components/molecules/AdminCard';
 import { updateNewsArticle, getNewsArticleById } from '@/actions/newsActions';
@@ -382,9 +382,8 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                     // Only show Publish button if user has permission
                     ...(canPublish ? [{
                         label: "Xuất bản",
-                        icon: <CheckIcon className="h-4 w-4" />,
-                        variant: "primary",
-                        onClick: () => handleSave('publish'),
+                        variant: "primary" as const,
+                        onClick: () => { void handleSave('publish'); },
                         loading: isSaving && currentAction === 'publish',
                         disabled: !isFormValid || isSaving,
                     }] : [])
