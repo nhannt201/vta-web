@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { Eye } from 'lucide-react';
 import { getNewsArticles, deleteNewsArticle } from '@/actions/newsActions';
 import { getCategories } from '@/actions/categoryActions';
 import { NewsItem } from '@/types/news';
@@ -16,6 +17,7 @@ import Input from '@/components/atoms/Input';
 import Select from '@/components/atoms/Select';
 import Button from '@/components/atoms/Button';
 import ConfirmationModal from '@/components/atoms/Modal/ConfirmationModal';
+import NewsPreviewModal from './NewsPreviewModal';
 
 // Create a type that extends NewsItem and satisfies DataItem constraint
 type NewsItemWithIndex = NewsItem & { [key: string]: unknown };
@@ -65,6 +67,10 @@ const NewsListTemplate: React.FC = () => {
     // State for confirmation modal
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
     const [newsToDelete, setNewsToDelete] = useState<string | null>(null);
+
+    // State for article preview
+    const [previewArticleId, setPreviewArticleId] = useState<string | null>(null);
+    const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
 
     const { user } = useAdminStore();
     const canDelete = canDeleteNews(user);
@@ -198,6 +204,12 @@ const NewsListTemplate: React.FC = () => {
         setCurrentPage(1); // Reset to first page when changing filter
     };
 
+    // Function to handle opening the preview modal
+    const handleOpenPreview = (articleId: string) => {
+        setPreviewArticleId(articleId);
+        setIsPreviewModalOpen(true);
+    };
+
     // Define the columns with proper typing
     const columns: TableColumn<NewsItemWithIndex>[] = [
         {
@@ -282,6 +294,14 @@ const NewsListTemplate: React.FC = () => {
                     (isUserCollaborator && news.createdByUser && user?.id === news.createdByUser.id);
                 return (
                     <div className="flex justify-end space-x-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleOpenPreview(news.documentId)}
+                        >
+                            <Eye className="h-4 w-4 mr-1" />
+                            Xem
+                        </Button>
                         {canEditThisArticle && (
                             <Button
                                 variant="outline"
@@ -429,6 +449,13 @@ const NewsListTemplate: React.FC = () => {
                 message="Bạn có chắc chắn muốn xóa bài viết này? Hành động này không thể hoàn tác."
                 variant="danger"
                 confirmLabel="Xóa bài viết"
+            />
+
+            {/* Preview Modal */}
+            <NewsPreviewModal
+                isOpen={isPreviewModalOpen}
+                onClose={() => setIsPreviewModalOpen(false)}
+                articleId={previewArticleId}
             />
         </div>
     );
