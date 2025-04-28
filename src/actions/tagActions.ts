@@ -13,7 +13,8 @@ const tagsCollection = strapiClient.collection('tags');
 /**
  * Get all tags with pagination and search
  */
-export async function getTags(search?: string | null, page = 1, pageSize = 30): Promise<TagResponse> {  try {
+export async function getTags(search?: string | null, page = 1, pageSize = 10): Promise<TagResponse> {
+  try {
     const queryParams: API.BaseQueryParams = {
       sort: ['name:asc'],
       ...createPagination(page, pageSize)
