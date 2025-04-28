@@ -2,22 +2,74 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import NewsMetadataForm from './NewsMetadataForm';
 import TipTapEditor from '@/components/molecules/TipTapEditor';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import { PencilSquareIcon, EyeIcon } from '@heroicons/react/24/outline';
 import useAdminStore from '@/store/useAdminStore';
 import AdminCard from '@/components/molecules/AdminCard';
-import { createNewsArticle, generateUniqueSlug } from '@/actions/newsActions';
 import { canPublishNews } from '@/utils/roleUtils';
+import { Loader2 } from 'lucide-react';
+import NewsMetadataForm from './components/NewsMetadataForm';
 
 // Define a type for custom onChange events
-interface CustomChangeEvent {
+export interface CustomChangeEvent {
     name: string;
     value: string | boolean | string[];
 }
 
-const NewsCreateTemplate: React.FC = () => {
+// Define news data interface to be shared
+export interface NewsFormData {
+    title: string;
+    excerpt: string;
+    categoryId: string;
+    tagIds: string[];
+    isHot: boolean;
+    hideAuthor: boolean;
+    hideImage: boolean;
+    image: string;
+    imageId: string;
+    slug: string;
+    status: string;
+    content?: string;
+    id?: string;
+    createdById?: string;
+}
+
+// Define form errors shape
+export interface NewsFormErrors {
+    title: boolean;
+    excerpt: boolean;
+    categoryId: boolean;
+    imageId: boolean;
+    slug: boolean;
+    content: boolean;
+}
+
+// Props for the base component
+export interface NewsFormTemplateProps {
+    // Mode can be 'create' or 'edit'
+    mode: 'create' | 'edit';
+    // Initial data (optional, used if passed instead of articleId)
+    initialData?: NewsFormData;
+    // Page title
+    pageTitle: string;
+    // Handler for saving the form
+    onSave: (
+        data: NewsFormData,
+        content: string,
+        status: 'draft' | 'publish'
+    ) => Promise<{ success: boolean, message?: string, documentId?: string }>;
+    // Loading indicator for initial data
+    isLoading?: boolean;
+}
+
+const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
+    mode,
+    initialData,
+    pageTitle,
+    onSave,
+    isLoading = false
+}) => {
     const router = useRouter();
     const { isAuthenticated, user } = useAdminStore();
     const [isSaving, setIsSaving] = useState(false);
@@ -27,25 +79,27 @@ const NewsCreateTemplate: React.FC = () => {
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const initialRender = useRef(true);
     const [currentAction, setCurrentAction] = useState<'draft' | 'publish' | null>(null);
-    const canPublish = canPublishNews(user);
+    const canPublish = canPublishNews(user); const [loading, setLoading] = useState(isLoading);
 
     // Form state for news metadata
-    const [newsData, setNewsData] = useState({
-        title: '',
-        excerpt: '',
-        categoryId: '',
-        tagIds: [] as string[],
-        isHot: false,
-        hideAuthor: false,
-        hideImage: false,
-        image: '',
-        imageId: '',
-        slug: '',
-        status: 'draft' // Add status property with default value
+    const [newsData, setNewsData] = useState<NewsFormData>(() => {
+        return initialData || {
+            title: '',
+            excerpt: '',
+            categoryId: '',
+            tagIds: [],
+            isHot: false,
+            hideAuthor: false,
+            hideImage: false,
+            image: '',
+            imageId: '',
+            slug: '',
+            status: 'draft'
+        };
     });
 
-    // Add form validation state
-    const [formErrors, setFormErrors] = useState({
+    // Form validation state
+    const [formErrors, setFormErrors] = useState<NewsFormErrors>({
         title: false,
         excerpt: false,
         categoryId: false,
@@ -54,20 +108,49 @@ const NewsCreateTemplate: React.FC = () => {
         content: false
     });
 
-    // Simplified form validation state
+    // Validation states
     const [metadataIsValid, setMetadataIsValid] = useState(false);
     const [contentIsValid, setContentIsValid] = useState(false);
 
     // Check if form is valid - simplified approach
     const isFormValid = useMemo(() => {
         return metadataIsValid && contentIsValid;
-    }, [metadataIsValid, contentIsValid]);
+    }, [metadataIsValid, contentIsValid]);    // Set loading state from props
+    useEffect(() => {
+        setLoading(isLoading);
+    }, [isLoading]);
+
+    // Update form data if initialData changes
+    useEffect(() => {
+        if (initialData) {
+            console.log('Updating form with initial data:', initialData);
+            setNewsData(initialData);
+
+            // Initialize content validation if content is provided
+            if (initialData.content) {
+                // Set the HTML content directly
+                setHtmlContent(initialData.content);
+
+                // Validate the content
+                const isValid = initialData.content.trim() !== '' && initialData.content !== '<p></p>';
+                setContentIsValid(isValid);
+                setFormErrors(prev => ({
+                    ...prev,
+                    content: !isValid
+                }));
+
+                // Reset editor key to ensure content is refreshed when in edit mode
+                if (mode === 'edit') {
+                    setEditorKey(prev => prev + 1);
+                }
+            }
+        }
+    }, [initialData, mode]);
 
     // Callback to receive validation state from metadata form
     const handleMetadataValidationChange = (isValid: boolean) => {
         setMetadataIsValid(isValid);
     };
-
 
     // Handle metadata form changes
     const handleMetadataChange = (
@@ -79,18 +162,16 @@ const NewsCreateTemplate: React.FC = () => {
 
         // Handle custom onChange events (e.g., from ImageSelector or tag selection)
         if ('name' in e && 'value' in e) {
-            const { name, value } = e;
-
             setNewsData(prev => ({
                 ...prev,
-                [name]: value
+                [e.name]: e.value
             }));
 
             // Update form errors based on field validation
-            if (name === 'title' || name === 'excerpt' || name === 'categoryId' || name === 'imageId' || name === 'slug') {
+            if (e.name === 'title' || e.name === 'excerpt' || e.name === 'categoryId' || e.name === 'imageId' || e.name === 'slug') {
                 setFormErrors(prev => ({
                     ...prev,
-                    [name]: value === '' || (typeof value === 'string' && value.trim() === '')
+                    [e.name]: e.value === '' || (typeof e.value === 'string' && e.value.trim() === '')
                 }));
             }
 
@@ -114,11 +195,6 @@ const NewsCreateTemplate: React.FC = () => {
                 [name]: value === '' || value.trim() === ''
             }));
         }
-
-        // If title changes, auto-generate slug
-        if (name === 'title' && value && !newsData.slug) {
-            generateSlug(value);
-        }
     };
 
     // Handle content changes with validation
@@ -137,20 +213,7 @@ const NewsCreateTemplate: React.FC = () => {
         }));
     };
 
-    // Generate slug from title
-    const generateSlug = async (title: string) => {
-        try {
-            const generatedSlug = await generateUniqueSlug(title);
-            setNewsData(prev => ({
-                ...prev,
-                slug: generatedSlug
-            }));
-        } catch (error) {
-            console.error('Error generating slug:', error);
-        }
-    };
-
-    // Handle save
+    // Handle save action
     const handleSave = async (status: 'draft' | 'publish' = 'draft') => {
         setIsSaving(true);
         setCurrentAction(status);
@@ -179,14 +242,14 @@ const NewsCreateTemplate: React.FC = () => {
             }
 
             if (!newsData.categoryId) {
-                toast.error('Vui lòng chọn danh mục cho bài viết');
+                toast.error('Vui lòng chọn danh mục');
                 setIsSaving(false);
                 setCurrentAction(null);
                 return;
             }
 
             if (!newsData.imageId) {
-                toast.error('Vui lòng chọn ảnh đại diện cho bài viết');
+                toast.error('Vui lòng chọn ảnh đại diện');
                 setIsSaving(false);
                 setCurrentAction(null);
                 return;
@@ -198,41 +261,19 @@ const NewsCreateTemplate: React.FC = () => {
                 setIsSaving(false);
                 setCurrentAction(null);
                 return;
-            }            // Prepare data for API
-            const articleData = {
-                title: newsData.title.trim(),
-                excerpt: newsData.excerpt.trim(),
-                content: htmlContent,
-                categoryId: newsData.categoryId,
-                tagIds: newsData.tagIds.length > 0 ? newsData.tagIds : undefined,
-                imageId: newsData.imageId ? newsData.imageId : undefined,
-                isHot: newsData.isHot,
-                hideAuthor: newsData.hideAuthor,
-                hideImage: newsData.hideImage,
-                slug: newsData.slug.trim() || undefined
-                // Remove createdByUserId as it will be automatically handled by the server action
-            };
-
-            // Update newsData status based on the action
-            setNewsData(prev => ({
-                ...prev,
-                status: status === 'publish' ? 'published' : 'draft'
-            }));
-
-            // Send to Strapi with appropriate publishing status
-            const statusParam = {
-                status: status === 'publish' ? 'published' as const : 'draft' as const
-            };
+            }
 
             // Show saving notification
             const toastId = toast.loading(status === 'publish'
                 ? 'Đang xuất bản bài viết...'
                 : 'Đang lưu bản nháp...');
 
-            const response = await createNewsArticle(articleData, statusParam);
+            // Save the article using the provided onSave function
+            const result = await onSave(newsData, htmlContent, status);
 
-            if (response) {
-                // Update the loading toast with success message
+            // Handle the result
+            if (result.success) {
+                // Success
                 toast.success(status === 'publish'
                     ? 'Bài viết đã được xuất bản thành công!'
                     : 'Bài viết đã được lưu nháp thành công!',
@@ -244,10 +285,13 @@ const NewsCreateTemplate: React.FC = () => {
                 // Redirect based on action status
                 if (status === 'publish') {
                     router.push('/admin/news');
-                } else if (status === 'draft' && response.data && response.data.documentId) {
+                } else if (status === 'draft' && result.documentId) {
                     // For drafts, redirect to the edit page with the ID
-                    router.push(`/admin/news/edit/${response.data.documentId}`);
+                    router.push(`/admin/news/edit/${result.documentId}`);
                 }
+            } else {
+                // Error
+                toast.error(result.message || 'Có lỗi xảy ra khi lưu bài viết', { id: toastId });
             }
         } catch (error) {
             console.error('Error saving news:', error);
@@ -291,11 +335,20 @@ const NewsCreateTemplate: React.FC = () => {
         return null;
     }
 
+    if (loading && mode === 'edit') {
+        return (
+            <div className="flex justify-center items-center h-64">
+                <Loader2 className="h-8 w-8 text-blue-500 animate-spin" />
+                <span className="ml-3 text-gray-600">Đang tải bài viết...</span>
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-6">
             {/* Header section */}
             <AdminPageHeader
-                title="Tạo bài viết mới"
+                title={pageTitle}
                 actionButtons={[
                     {
                         label: previewMode ? "Chỉnh sửa" : "Xem trước",
@@ -327,21 +380,20 @@ const NewsCreateTemplate: React.FC = () => {
             {/* Main content area with editor and metadata */}
             <div className="flex gap-6">
                 {/* Main editor area */}
-                <div className={`${previewMode ? 'w-full' : 'w-3/4'}`}>
-                    <AdminCard noPadding={true} className="bg-white">
-                        <TipTapEditor
-                            key={editorKey}
-                            initialContent={htmlContent}
-                            onChange={handleContentChange}
-                            previewMode={previewMode}
-                            saveAsJson={false}
-                        />
-                        {formErrors.content && !previewMode && (
-                            <div className="px-4 py-2 bg-red-50 text-red-700 text-sm">
-                                Vui lòng nhập nội dung bài viết
-                            </div>
-                        )}
-                    </AdminCard>
+                <div className={`${previewMode ? 'w-full' : 'w-3/4'}`}>                    <AdminCard noPadding={true} className="bg-white">
+                    <TipTapEditor
+                        key={editorKey}
+                        initialContent={htmlContent}
+                        onChange={handleContentChange}
+                        previewMode={previewMode}
+                        saveAsJson={false}
+                    />
+                    {formErrors.content && !previewMode && (
+                        <div className="px-4 py-2 bg-red-50 text-red-700 text-sm">
+                            Vui lòng nhập nội dung bài viết
+                        </div>
+                    )}
+                </AdminCard>
                 </div>
 
                 {/* Right sidebar - metadata form */}
@@ -376,9 +428,8 @@ const NewsCreateTemplate: React.FC = () => {
                     <p className="text-sm font-medium">Bạn có thay đổi chưa được lưu</p>
                 </div>
             )}
-
         </div>
     );
 };
 
-export default NewsCreateTemplate;
+export default NewsFormTemplate;

@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { mainNavItems, NavItem } from '@/config/site';
-import { findContentBySlug } from '@/data/mockData';
 import useActiveMenuStore from '@/store/useActiveMenuStore';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -138,18 +137,6 @@ const isMenuItemActive = (itemPath: string, itemType: string, currentPath: strin
     // Nếu không khớp với path, kiểm tra type từ zustand store
     if (activeMenuType && activeMenuType === itemType) {
         return true;
-    }
-
-    // For content pages, check if the content type matches the menu item type
-    const pathParts = currentPath.split('/').filter(Boolean);
-    if (pathParts.length > 0) {
-        // Use findContentBySlug to get the content
-        const content = findContentBySlug(pathParts);
-
-        // If content exists and its type matches the menu item type, consider it active
-        if (content && content.contentType === itemType) {
-            return true;
-        }
     }
 
     return false;

@@ -127,7 +127,7 @@ export const canEditAnyNews = (user: AuthUser | null): boolean => {
  * @param article The news article to check
  * @returns Boolean indicating if the user is the creator of the article
  */
-export const isNewsOwner = (user: AuthUser | null, articleCreatorId?: number | null): boolean => {
+export const isNewsOwner = (user: AuthUser | null, articleCreatorId?: number | string | null): boolean => {
   if (!user || !articleCreatorId) return false;
-  return user.id === articleCreatorId;
+  return user.id === Number(articleCreatorId);
 };
