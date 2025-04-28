@@ -4,6 +4,8 @@ import strapiClient from '@/services/api/strapiClient';
 import { Category, CategoryResponse } from '@/types/news';
 import { createSlug, createPagination } from '@/utils/strapiUtils';
 import { API } from '@strapi/client';
+import { canManageCategories } from '@/utils/roleUtils';
+import { getCurrentUser } from '@/utils/authUtils';
 
 // Create collection instance
 const categoriesCollection = strapiClient.collection('categories');
@@ -36,6 +38,12 @@ export async function getCategories(search?: string | null, page = 1, pageSize =
  */
 export async function createCategory(name: string, order?: number): Promise<{ data: Category }> {
   try {
+    // Check user permissions
+    const currentUser = await getCurrentUser();
+    if (!canManageCategories(currentUser)) {
+      throw new Error('Unauthorized: You do not have permission to create categories');
+    }
+    
     // Generate a slug from the name
     const slug = createSlug(name);
     
@@ -76,6 +84,12 @@ export async function createCategory(name: string, order?: number): Promise<{ da
  */
 export async function updateCategory(id: string, data: { name?: string; order?: number; slug?: string }): Promise<{ data: Category }> {
   try {
+    // Check user permissions
+    const currentUser = await getCurrentUser();
+    if (!canManageCategories(currentUser)) {
+      throw new Error('Unauthorized: You do not have permission to update categories');
+    }
+    
     const categoryData: Record<string, string | number> = {};
     
     if (data.name !== undefined) {
@@ -106,7 +120,14 @@ export async function updateCategory(id: string, data: { name?: string; order?: 
  * Delete a category
  */
 export async function deleteCategory(id: string): Promise<{ data: Category }> {
-  try {    const response = await categoriesCollection.delete(id);
+  try {
+    // Check user permissions
+    const currentUser = await getCurrentUser();
+    if (!canManageCategories(currentUser)) {
+      throw new Error('Unauthorized: You do not have permission to delete categories');
+    }
+    
+    const response = await categoriesCollection.delete(id);
     return response as unknown as { data: Category };
   } catch (error) {
     console.error(`Error deleting category ${id}:`, error);
@@ -131,6 +152,12 @@ export async function getCategoryById(id: string): Promise<{ data: Category }> {
  */
 export async function updateCategoryOrder(categories: Array<{ id: string; order: number }>): Promise<Array<{ data: Category }>> {
   try {
+    // Check user permissions
+    const currentUser = await getCurrentUser();
+    if (!canManageCategories(currentUser)) {
+      throw new Error('Unauthorized: You do not have permission to update category order');
+    }
+    
     // Create an array of promises for each category update
     const updatePromises = categories.map(category => 
       categoriesCollection.update(category.id, { order: category.order })

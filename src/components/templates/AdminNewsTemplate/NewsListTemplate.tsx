@@ -3,26 +3,43 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { getNewsArticles, deleteNewsArticle } from '@/actions/newsActions';
+import { getCategories } from '@/actions/categoryActions';
 import { NewsItem } from '@/types/news';
 import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 import NewsListComponent from './NewsListComponent';
 import useAdminStore from '@/store/useAdminStore';
-import { canDeleteNews } from '@/utils/roleUtils';
+import { canDeleteNews, canEditAnyNews } from '@/utils/roleUtils';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import AdminFilterCard from '@/components/molecules/AdminFilterCard';
 import Input from '@/components/atoms/Input';
+import Select from '@/components/atoms/Select';
+import Button from '@/components/atoms/Button';
+import ConfirmationModal from '@/components/atoms/Modal/ConfirmationModal';
 
 // Create a type that extends NewsItem and satisfies DataItem constraint
 type NewsItemWithIndex = NewsItem & { [key: string]: unknown };
-
-// Define TableColumn interface for our custom implementation
 interface TableColumn<T> {
     key: string;
     header: string;
     renderCell?: (item: T, index?: number) => React.ReactNode;
     width?: string;
 }
+
+// Sort options
+const SORT_OPTIONS = [
+    { value: 'newest', label: 'Mới nhất' },
+    { value: 'oldest', label: 'Cũ nhất' },
+    { value: 'title-asc', label: 'Tiêu đề A-Z' },
+    { value: 'title-desc', label: 'Tiêu đề Z-A' }
+];
+
+// Status options
+const STATUS_OPTIONS = [
+    { value: '', label: 'Tất cả' },
+    { value: 'published', label: 'Đã xuất bản' },
+    { value: 'draft', label: 'Bản nháp' }
+];
 
 const NewsListTemplate: React.FC = () => {
     // State for news articles - update type to use the adapter type
@@ -31,37 +48,106 @@ const NewsListTemplate: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [categories, setCategories] = useState<{ id: string, name: string }[]>([]);
+    const [selectedCategory, setSelectedCategory] = useState('');
+    const [selectedStatus, setSelectedStatus] = useState('');
+    const [selectedSort, setSelectedSort] = useState('newest');
+    const [onlyMine, setOnlyMine] = useState(false);
+
+    // State for confirmation modal
+    const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+    const [newsToDelete, setNewsToDelete] = useState<string | null>(null);
+
     const { user } = useAdminStore();
     const canDelete = canDeleteNews(user);
+    const isUserCollaborator = user?.role === 'collaborator';
 
-    // Fetch news articles
+    // Fetch categories for the filter
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const response = await getCategories();
+                if (response && response.data) {
+                    const categoriesData = response.data.map(cat => ({
+                        id: cat.documentId,
+                        name: cat.name
+                    }));
+                    setCategories(categoriesData);
+                }
+            } catch (error) {
+                console.error('Error fetching categories:', error);
+            }
+        };
+
+        fetchCategories();
+    }, []);
+
+    // Fetch news articles with filters
     useEffect(() => {
         const fetchNewsArticles = async () => {
             setIsLoading(true);
-            try {                // API call with pagination and search term (if provided)
+            try {
                 const response = await getNewsArticles(
                     currentPage,
-                    10  // Giảm số bài viết trên mỗi trang để tăng số trang
+                    10
                 );
 
                 if (response && response.data) {
-                    // Filter results by search term if provided (client-side search)
                     let filteredData = response.data;
+
+                    // Client-side filtering for search term
                     if (searchTerm) {
-                        filteredData = response.data.filter(article =>
+                        filteredData = filteredData.filter(article =>
                             article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                             article.excerpt.toLowerCase().includes(searchTerm.toLowerCase()) ||
                             article.content.toLowerCase().includes(searchTerm.toLowerCase())
                         );
                     }
 
+                    // Client-side filtering for category
+                    if (selectedCategory) {
+                        filteredData = filteredData.filter(article =>
+                            article.category && article.category.documentId === selectedCategory
+                        );
+                    }
+
+                    // Client-side filtering for status
+                    if (selectedStatus === 'published') {
+                        filteredData = filteredData.filter(article => !!article.publishedAt);
+                    } else if (selectedStatus === 'draft') {
+                        filteredData = filteredData.filter(article => !article.publishedAt);
+                    }
+
+                    // Client-side filtering for user's own articles if collaborator
+                    if (onlyMine && user) {
+                        filteredData = filteredData.filter(article =>
+                            article.createdByUser && article.createdByUser.id === user.id
+                        );
+                    }
+
+                    // Client-side sorting
+                    switch (selectedSort) {
+                        case 'newest':
+                            filteredData.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+                            break;
+                        case 'oldest':
+                            filteredData.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+                            break;
+                        case 'title-asc':
+                            filteredData.sort((a, b) => a.title.localeCompare(b.title));
+                            break;
+                        case 'title-desc':
+                            filteredData.sort((a, b) => b.title.localeCompare(a.title));
+                            break;
+                        default:
+                            break;
+                    }
+
                     // Cast the NewsItem[] to NewsItemWithIndex[]
                     setNewsArticles(filteredData as NewsItemWithIndex[]);
 
-                    // Set pagination
-                    if (response.meta && response.meta.pagination) {
-                        setTotalPages(response.meta.pagination.pageCount || 1);
-                    }
+                    // Calculate total pages based on filtered data
+                    setTotalPages(Math.ceil(filteredData.length / 10) || 1);
                 }
             } catch (error) {
                 console.error('Error fetching news articles:', error);
@@ -72,7 +158,7 @@ const NewsListTemplate: React.FC = () => {
         };
 
         fetchNewsArticles();
-    }, [currentPage, searchTerm]);
+    }, [currentPage, searchTerm, selectedCategory, selectedStatus, selectedSort, onlyMine, user]);
 
     // Format date for display
     const formatDate = (dateString: string) => {
@@ -83,18 +169,24 @@ const NewsListTemplate: React.FC = () => {
         }
     };
 
-    // Handle delete
-    const handleDeleteNews = async (newsId: string) => {
-        if (confirm('Bạn có chắc chắn muốn xóa bài viết này?')) {
-            try {
-                await deleteNewsArticle(newsId);
-                // Update the list after deletion
-                setNewsArticles(prevNews => prevNews.filter(article => article.documentId !== newsId));
-                toast.success('Đã xóa bài viết thành công!');
-            } catch (error) {
-                console.error('Error deleting news article:', error);
-                toast.error('Không thể xóa bài viết. Vui lòng thử lại sau.');
-            }
+    // Handle delete confirmation
+    const openDeleteConfirmation = (newsId: string) => {
+        setNewsToDelete(newsId);
+        setIsConfirmModalOpen(true);
+    };
+
+    // Handle delete after confirmation
+    const handleDeleteConfirmed = async () => {
+        if (!newsToDelete) return;
+
+        try {
+            await deleteNewsArticle(newsToDelete);
+            // Update the list after deletion
+            setNewsArticles(prevNews => prevNews.filter(article => article.documentId !== newsToDelete));
+            toast.success('Đã xóa bài viết thành công!');
+        } catch (error) {
+            console.error('Error deleting news article:', error);
+            toast.error('Không thể xóa bài viết. Vui lòng thử lại sau.');
         }
     };
 
@@ -107,6 +199,27 @@ const NewsListTemplate: React.FC = () => {
     // Handle pagination
     const handlePageChange = (page: number) => {
         setCurrentPage(page);
+    };
+
+    // Handle filter changes
+    const handleCategoryChange = (categoryId: string) => {
+        setSelectedCategory(categoryId);
+        setCurrentPage(1);
+    };
+
+    const handleStatusChange = (status: string) => {
+        setSelectedStatus(status);
+        setCurrentPage(1);
+    };
+
+    const handleSortChange = (sortOption: string) => {
+        setSelectedSort(sortOption);
+        setCurrentPage(1);
+    };
+
+    const toggleOnlyMine = () => {
+        setOnlyMine(!onlyMine);
+        setCurrentPage(1);
     };
 
     // Define the columns with proper typing
@@ -187,29 +300,37 @@ const NewsListTemplate: React.FC = () => {
         {
             key: "actions",
             header: "Thao tác",
-            renderCell: (news: NewsItemWithIndex) => (
-                <div className="flex justify-end space-x-2">                    <button
-                    className="p-1 rounded-full text-blue-600 hover:bg-blue-50"
-                    onClick={() => window.location.href = `/admin/news/edit/${news.documentId}`}
-                    title="Chỉnh sửa"
-                >
-                    <PencilIcon className="h-5 w-5" />
-                </button>
-                    {canDelete && (
-                        <button
-                            className="p-1 rounded-full text-red-600 hover:bg-red-50"
-                            onClick={() => handleDeleteNews(news.documentId)}
-                            title="Xóa"
-                        >
-                            <TrashIcon className="h-5 w-5" />
-                        </button>
-                    )}
-                </div>
-            )
+            renderCell: (news: NewsItemWithIndex) => {
+                // For collaborators, check if they are the owner of the article
+                const canEditThisArticle = canEditAnyNews(user) ||
+                    (isUserCollaborator && news.createdByUser && user?.id === news.createdByUser.id);
+                return (
+                    <div className="flex justify-end space-x-2">
+                        {canEditThisArticle && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => window.location.href = `/admin/news/edit/${news.documentId}`}
+                            >
+                                <PencilIcon className="h-4 w-4 mr-1" />
+                                Sửa
+                            </Button>
+                        )}
+                        {canDelete && !isUserCollaborator && (
+                            <Button
+                                variant="danger"
+                                size="sm"
+                                onClick={() => openDeleteConfirmation(news.documentId)}
+                            >
+                                <TrashIcon className="h-4 w-4 mr-1" />
+                                Xóa
+                            </Button>
+                        )}
+                    </div>
+                );
+            }
         }
-    ];
-
-    return (
+    ]; return (
         <div className="space-y-6">
             {/* Header section */}
             <AdminPageHeader
@@ -217,7 +338,7 @@ const NewsListTemplate: React.FC = () => {
                 actionButtons={[
                     {
                         label: "Tạo bài viết mới",
-                        icon: <PlusIcon className="h-5 w-5" />,
+                        icon: <PlusIcon className="h-4 w-4" />,
                         href: "/admin/news/create",
                         variant: "primary"
                     }
@@ -226,23 +347,78 @@ const NewsListTemplate: React.FC = () => {
 
             {/* Filters */}
             <AdminFilterCard>
-                <div>
-                    <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
-                        Tìm kiếm
-                    </label>
-                    <div className="relative">
-                        <Input
-                            id="search"
-                            name="search"
-                            placeholder="Tìm kiếm theo tiêu đề, nội dung..."
-                            value={searchTerm}
-                            onChange={(e) => handleSearch(e.target.value)}
+                <div className="lg:col-span-1">
+                    <Input
+                        id="search"
+                        name="search"
+                        label="Tìm kiếm"
+                        placeholder="Tiêu đề, nội dung..."
+                        value={searchTerm}
+                        onChange={(e) => handleSearch(e.target.value)}
+                    />
+                </div>
+                <div className="flex space-x-4 md:col-span-2 lg:col-span-2">
+                    <div className="flex-1">
+                        <Select
+                            id="category-filter"
+                            name="category"
+                            label="Danh mục"
+                            value={selectedCategory}
+                            onChange={(e) => handleCategoryChange(e.target.value)}
+                            options={[
+                                { value: '', label: 'Tất cả danh mục' },
+                                ...categories.map(category => ({
+                                    value: category.id,
+                                    label: category.name
+                                }))
+                            ]}
+                        />
+                    </div>
+                    <div className="flex-1">
+                        <Select
+                            id="status-filter"
+                            name="status"
+                            label="Trạng thái"
+                            value={selectedStatus}
+                            onChange={(e) => handleStatusChange(e.target.value)}
+                            options={STATUS_OPTIONS}
                         />
                     </div>
                 </div>
+                <div className="flex items-end space-x-4 md:col-span-2 lg:col-span-1">
+                    <div className="flex-1">
+                        <Select
+                            id="sort-options"
+                            name="sort"
+                            label="Sắp xếp"
+                            value={selectedSort}
+                            onChange={(e) => handleSortChange(e.target.value)}
+                            options={SORT_OPTIONS}
+                        />
+                    </div>
+                    {user && (
+                        <div className="flex-1">
+                            <Select
+                                id="author-filter"
+                                name="authorFilter"
+                                label="Người tạo"
+                                value={onlyMine ? "mine" : "all"}
+                                onChange={(e) => {
+                                    const isOnlyMine = e.target.value === "mine";
+                                    setOnlyMine(isOnlyMine);
+                                    setCurrentPage(1);
+                                }}
+                                options={[
+                                    { value: "all", label: "Tất cả" },
+                                    { value: "mine", label: "Tôi" }
+                                ]}
+                            />
+                        </div>
+                    )}
+                </div>
             </AdminFilterCard>
 
-            {/* Custom News List Component with pagination */}
+            {/* News List Component with pagination and filters */}
             <NewsListComponent
                 columns={columns}
                 data={newsArticles}
@@ -254,6 +430,30 @@ const NewsListTemplate: React.FC = () => {
                     onPageChange: handlePageChange
                 }}
                 idField="documentId"
+                filters={{
+                    categories,
+                    onCategoryChange: handleCategoryChange,
+                    selectedCategory,
+                    statuses: STATUS_OPTIONS,
+                    onStatusChange: handleStatusChange,
+                    selectedStatus,
+                    sortOptions: SORT_OPTIONS,
+                    onSortChange: handleSortChange,
+                    selectedSort,
+                    onlyMine,
+                    onToggleOnlyMine: toggleOnlyMine
+                }}
+            />
+
+            {/* Confirmation Modal for delete action */}
+            <ConfirmationModal
+                isOpen={isConfirmModalOpen}
+                onClose={() => setIsConfirmModalOpen(false)}
+                onConfirm={handleDeleteConfirmed}
+                title="Xác nhận xóa bài viết"
+                message="Bạn có chắc chắn muốn xóa bài viết này? Hành động này không thể hoàn tác."
+                variant="danger"
+                confirmLabel="Xóa bài viết"
             />
         </div>
     );

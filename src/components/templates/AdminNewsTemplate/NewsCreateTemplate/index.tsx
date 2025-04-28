@@ -5,10 +5,11 @@ import { toast } from 'react-hot-toast';
 import NewsMetadataForm from './NewsMetadataForm';
 import TipTapEditor from '@/components/molecules/TipTapEditor';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
-import { PencilSquareIcon, EyeIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { PencilSquareIcon, EyeIcon } from '@heroicons/react/24/outline';
 import useAdminStore from '@/store/useAdminStore';
 import AdminCard from '@/components/molecules/AdminCard';
 import { createNewsArticle, generateUniqueSlug } from '@/actions/newsActions';
+import { canPublishNews } from '@/utils/roleUtils';
 
 // Define a type for custom onChange events
 interface CustomChangeEvent {
@@ -18,7 +19,7 @@ interface CustomChangeEvent {
 
 const NewsCreateTemplate: React.FC = () => {
     const router = useRouter();
-    const { isAuthenticated } = useAdminStore();
+    const { isAuthenticated, user } = useAdminStore();
     const [isSaving, setIsSaving] = useState(false);
     const [previewMode, setPreviewMode] = useState(false);
     const [htmlContent, setHtmlContent] = useState<string>('');
@@ -26,6 +27,7 @@ const NewsCreateTemplate: React.FC = () => {
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const initialRender = useRef(true);
     const [currentAction, setCurrentAction] = useState<'draft' | 'publish' | null>(null);
+    const canPublish = canPublishNews(user);
 
     // Form state for news metadata
     const [newsData, setNewsData] = useState({
@@ -306,19 +308,19 @@ const NewsCreateTemplate: React.FC = () => {
                     },
                     {
                         label: "Lưu nháp",
-                        variant: "outline",
-                        onClick: () => handleSave('draft'),
+                        variant: "outline" as const,
+                        onClick: () => { void handleSave('draft'); },
                         loading: isSaving && currentAction === 'draft',
                         disabled: !isFormValid || isSaving,
                     },
-                    {
+                    // Only show publish button for admins and editors
+                    ...(canPublish ? [{
                         label: "Xuất bản",
-                        icon: <CheckIcon className="h-4 w-4" />,
-                        variant: "primary",
-                        onClick: () => handleSave('publish'),
+                        variant: "primary" as const,
+                        onClick: () => { void handleSave('publish'); },
                         loading: isSaving && currentAction === 'publish',
                         disabled: !isFormValid || isSaving,
-                    }
+                    }] : [])
                 ]}
             />
 

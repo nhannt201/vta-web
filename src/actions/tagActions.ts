@@ -4,6 +4,8 @@ import strapiClient from '@/services/api/strapiClient';
 import { Tag, TagResponse } from '@/types/news';
 import { createSlug, createPagination } from '@/utils/strapiUtils';
 import { API } from '@strapi/client';
+import { canManageTags } from '@/utils/roleUtils';
+import { getCurrentUser } from '@/utils/authUtils';
 
 // Create collection instance
 const tagsCollection = strapiClient.collection('tags');
@@ -37,6 +39,12 @@ export async function getTags(search?: string | null, page = 1, pageSize = 30): 
  */
 export async function createTag(name: string): Promise<{ data: Tag }> {
   try {
+    // Check user permissions
+    const currentUser = await getCurrentUser();
+    if (!canManageTags(currentUser)) {
+      throw new Error('Unauthorized: You do not have permission to create tags');
+    }
+
     // Generate a slug from the name
     const slug = createSlug(name);
     
@@ -58,6 +66,12 @@ export async function createTag(name: string): Promise<{ data: Tag }> {
  */
 export async function updateTag(id: string, name: string): Promise<{ data: Tag }> {
   try {
+    // Check user permissions
+    const currentUser = await getCurrentUser();
+    if (!canManageTags(currentUser)) {
+      throw new Error('Unauthorized: You do not have permission to update tags');
+    }
+    
     // Generate a slug from the name
     const slug = createSlug(name);
     
@@ -79,6 +93,12 @@ export async function updateTag(id: string, name: string): Promise<{ data: Tag }
  */
 export async function deleteTag(id: string): Promise<{ data: Tag }> {
   try {
+    // Check user permissions
+    const currentUser = await getCurrentUser();
+    if (!canManageTags(currentUser)) {
+      throw new Error('Unauthorized: You do not have permission to delete tags');
+    }
+    
     const response = await tagsCollection.delete(id);
     return response as unknown as { data: Tag };
   } catch (error) {

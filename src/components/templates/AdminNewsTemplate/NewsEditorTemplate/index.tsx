@@ -9,6 +9,7 @@ import { PencilSquareIcon, EyeIcon, CheckIcon } from '@heroicons/react/24/outlin
 import useAdminStore from '@/store/useAdminStore';
 import AdminCard from '@/components/molecules/AdminCard';
 import { updateNewsArticle, getNewsArticleById } from '@/actions/newsActions';
+import { canPublishNews, isNewsOwner } from '@/utils/roleUtils';
 // Thay thế component LoadingSpinner bằng một giải pháp loading tạm thời
 import { Loader2 } from 'lucide-react';
 
@@ -24,7 +25,7 @@ interface CustomChangeEvent {
 
 const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) => {
     const router = useRouter();
-    const { isAuthenticated } = useAdminStore();
+    const { isAuthenticated, user } = useAdminStore();
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [previewMode, setPreviewMode] = useState(false);
@@ -34,6 +35,8 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
     const initialRender = useRef(true);
     const [currentAction, setCurrentAction] = useState<'draft' | 'publish'>('draft');
     const [notFound, setNotFound] = useState(false);
+    const [accessDenied, setAccessDenied] = useState(false);
+    const canPublish = canPublishNews(user);
 
     // Add form validation state
     const [metadataIsValid, setMetadataIsValid] = useState(false);
@@ -65,9 +68,7 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
         imageId: '',
         slug: '',
         status: 'draft'
-    });
-
-    // Fetch article data on component mount
+    });    // Fetch article data on component mount
     useEffect(() => {
         const fetchArticle = async () => {
             try {
@@ -82,7 +83,21 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                     return;
                 }
 
-                const article = response.data;                // Update form state with article data based on the actual API response structure
+                const article = response.data;
+
+                // Check permissions for collaborators
+                if (user?.role === 'collaborator') {
+                    const creatorId = article.createdByUser?.id;
+
+                    // Collaborators can only edit their own articles
+                    if (!isNewsOwner(user, creatorId)) {
+                        console.error('Permission denied: Collaborators can only edit their own articles');
+                        setAccessDenied(true);
+                        return;
+                    }
+                }
+
+                // Update form state with article data based on the actual API response structure
                 setNewsData({
                     title: article.title || '',
                     excerpt: article.excerpt || '',
@@ -126,7 +141,7 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
             setNotFound(true);
             setLoading(false);
         }
-    }, [articleId]);
+    }, [articleId, user]);
 
     // Callback to receive validation state from metadata form
     const handleMetadataValidationChange = (isValid: boolean) => {
@@ -173,9 +188,7 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
             ...prev,
             content: !isContentValid
         }));
-    };
-
-    // Handle save
+    };    // Handle save
     const handleSave = async (status: 'draft' | 'publish' = 'draft') => {
         setIsSaving(true);
         setCurrentAction(status);
@@ -198,7 +211,12 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                 toast.error('Vui lòng nhập nội dung bài viết');
                 setIsSaving(false);
                 return;
-            }            // Prepare data for API
+            }
+
+            // Enforce collaborators can only save as draft
+            const actualStatus = (!canPublish && status === 'publish') ? 'draft' : status;
+
+            // Prepare data for API
             const articleData = {
                 title: newsData.title,
                 excerpt: newsData.excerpt,
@@ -215,16 +233,16 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
             // Update newsData status based on the action
             setNewsData(prev => ({
                 ...prev,
-                status: status === 'publish' ? 'published' : 'draft'
+                status: actualStatus === 'publish' ? 'published' : 'draft'
             }));
 
             // Send to Strapi with appropriate publishing status
             const statusParam = {
-                status: status === 'publish' ? 'published' as const : 'draft' as const
+                status: actualStatus === 'publish' ? 'published' as const : 'draft' as const
             };
 
             // Show saving notification
-            const toastId = toast.loading(status === 'publish'
+            const toastId = toast.loading(actualStatus === 'publish'
                 ? 'Đang cập nhật và xuất bản bài viết...'
                 : 'Đang cập nhật và lưu nháp...');
 
@@ -233,7 +251,7 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
 
             if (response) {
                 // Show success message
-                toast.success(status === 'publish'
+                toast.success(actualStatus === 'publish'
                     ? 'Bài viết đã được cập nhật và xuất bản!'
                     : 'Bài viết đã được cập nhật và lưu nháp!',
                     { id: toastId });
@@ -242,7 +260,7 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                 setHasUnsavedChanges(false);
 
                 // Redirect to news list for published articles
-                if (status === 'publish') {
+                if (actualStatus === 'publish') {
                     router.push('/admin/news');
                 }
             }
@@ -289,10 +307,46 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
             toast.error('Không tìm thấy bài viết hoặc bạn không có quyền truy cập');
             router.push('/admin/news/create');
         }
-    }, [notFound, loading, router]);
-
-    if (!isAuthenticated) {
+    }, [notFound, loading, router]); if (!isAuthenticated) {
         return null;
+    }
+
+    // Show access denied message for collaborators trying to edit others' articles
+    if (accessDenied) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-[60vh] bg-white rounded-lg p-8 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-red-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <h2 className="text-xl font-semibold text-gray-700 mb-2">Không có quyền chỉnh sửa</h2>
+                <p className="text-gray-500 mb-6">Bạn chỉ có thể chỉnh sửa bài viết do chính bạn tạo ra.</p>
+                <button
+                    onClick={() => router.push('/admin/news')}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+                >
+                    Quay lại danh sách bài viết
+                </button>
+            </div>
+        );
+    }
+
+    // Show error state if article not found
+    if (notFound) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-[60vh] bg-white rounded-lg p-8 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M12 14h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <h2 className="text-xl font-semibold text-gray-700 mb-2">Không tìm thấy bài viết</h2>
+                <p className="text-gray-500 mb-6">Bài viết bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.</p>
+                <button
+                    onClick={() => router.push('/admin/news')}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+                >
+                    Quay lại danh sách bài viết
+                </button>
+            </div>
+        );
     }
 
     if (loading) {
@@ -305,8 +359,7 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
     }
 
     return (
-        <div className="space-y-6">
-            {/* Header section */}
+        <div className="space-y-6">            {/* Header section */}
             <AdminPageHeader
                 title="Chỉnh sửa bài viết"
                 actionButtons={[
@@ -326,14 +379,15 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({ articleId }) =>
                         loading: isSaving && currentAction === 'draft',
                         disabled: !isFormValid || isSaving,
                     },
-                    {
+                    // Only show Publish button if user has permission
+                    ...(canPublish ? [{
                         label: "Xuất bản",
                         icon: <CheckIcon className="h-4 w-4" />,
                         variant: "primary",
                         onClick: () => handleSave('publish'),
                         loading: isSaving && currentAction === 'publish',
                         disabled: !isFormValid || isSaving,
-                    }
+                    }] : [])
                 ]}
             />
 

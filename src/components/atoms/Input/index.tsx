@@ -14,6 +14,7 @@ interface InputProps {
   label?: string;
   min?: string | number;
   max?: string | number;
+  maxLength?: number;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   readOnly?: boolean;
   autoComplete?: string;
@@ -32,6 +33,7 @@ const Input = ({
   label,
   min,
   max,
+  maxLength,
   onKeyDown,
   readOnly = false,
   autoComplete,
@@ -63,6 +65,7 @@ const Input = ({
         required={required}
         min={min}
         max={max}
+        maxLength={maxLength}
         onKeyDown={onKeyDown}
         readOnly={readOnly}
         autoComplete={autoComplete}

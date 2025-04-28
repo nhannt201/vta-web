@@ -1,6 +1,9 @@
 // Role-based access control utilities
 import { AdminUser } from '@/types/admin';
 
+// Define type for actual user data in the system (without password)
+export type AuthUser = Omit<AdminUser, 'password'> | AdminUser;
+
 /**
  * Check if the current user has permission for a specific action
  * @param user The current user
@@ -8,7 +11,7 @@ import { AdminUser } from '@/types/admin';
  * @returns Boolean indicating if the user has permission
  */
 export const hasPermission = (
-  user: AdminUser | null,
+  user: AuthUser | null,
   permission: string
 ): boolean => {
   if (!user) return false;
@@ -53,7 +56,7 @@ export const hasPermission = (
  * @param user The current user
  * @returns Boolean indicating if the user can delete media
  */
-export const canDeleteMedia = (user: AdminUser | null): boolean => {
+export const canDeleteMedia = (user: AuthUser | null): boolean => {
   if (!user) return false;
   return user.role === 'admin' || user.role === 'editor';
 };
@@ -63,7 +66,7 @@ export const canDeleteMedia = (user: AdminUser | null): boolean => {
  * @param user The current user
  * @returns Boolean indicating if the user can delete/move folders
  */
-export const canManageFolders = (user: AdminUser | null): boolean => {
+export const canManageFolders = (user: AuthUser | null): boolean => {
   if (!user) return false;
   return user.role === 'admin' || user.role === 'editor';
 };
@@ -73,7 +76,7 @@ export const canManageFolders = (user: AdminUser | null): boolean => {
  * @param user The current user
  * @returns Boolean indicating if the user can manage categories
  */
-export const canManageCategories = (user: AdminUser | null): boolean => {
+export const canManageCategories = (user: AuthUser | null): boolean => {
   if (!user) return false;
   return user.role === 'admin' || user.role === 'editor';
 };
@@ -83,7 +86,7 @@ export const canManageCategories = (user: AdminUser | null): boolean => {
  * @param user The current user
  * @returns Boolean indicating if the user can manage tags
  */
-export const canManageTags = (user: AdminUser | null): boolean => {
+export const canManageTags = (user: AuthUser | null): boolean => {
   if (!user) return false;
   return user.role === 'admin' || user.role === 'editor';
 };
@@ -93,7 +96,38 @@ export const canManageTags = (user: AdminUser | null): boolean => {
  * @param user The current user
  * @returns Boolean indicating if the user can delete articles
  */
-export const canDeleteNews = (user: AdminUser | null): boolean => {
+export const canDeleteNews = (user: AuthUser | null): boolean => {
   if (!user) return false;
   return user.role === 'admin' || user.role === 'editor';
+};
+
+/**
+ * Checks if the user can publish news articles
+ * @param user The current user
+ * @returns Boolean indicating if the user can publish articles
+ */
+export const canPublishNews = (user: AuthUser | null): boolean => {
+  if (!user) return false;
+  return user.role === 'admin' || user.role === 'editor';
+};
+
+/**
+ * Checks if the user can edit any news article (vs. just their own)
+ * @param user The current user
+ * @returns Boolean indicating if the user can edit any article
+ */
+export const canEditAnyNews = (user: AuthUser | null): boolean => {
+  if (!user) return false;
+  return user.role === 'admin' || user.role === 'editor';
+};
+
+/**
+ * Checks if the user owns a news article
+ * @param user The current user
+ * @param article The news article to check
+ * @returns Boolean indicating if the user is the creator of the article
+ */
+export const isNewsOwner = (user: AuthUser | null, articleCreatorId?: number | null): boolean => {
+  if (!user || !articleCreatorId) return false;
+  return user.id === articleCreatorId;
 };

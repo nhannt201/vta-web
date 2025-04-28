@@ -2,6 +2,7 @@
 import React from 'react';
 import AdminCard from '@/components/molecules/AdminCard';
 import { NewsItem } from '@/types/news';
+import Button from '@/components/atoms/Button';
 
 // Type for news items with index
 type NewsItemWithIndex = NewsItem & { [key: string]: unknown };
@@ -32,7 +33,7 @@ const NewsListComponent: React.FC<NewsListComponentProps> = ({
     isLoading,
     emptyMessage,
     idField,
-    pagination
+    pagination,
 }) => {
     return (
         <AdminCard noPadding>
@@ -87,7 +88,8 @@ const NewsListComponent: React.FC<NewsListComponentProps> = ({
                             </tr>
                         )}
                     </tbody>
-                </table>            </div>
+                </table>
+            </div>
 
             {/* Pagination controls */}
             {pagination && (
@@ -101,19 +103,18 @@ const NewsListComponent: React.FC<NewsListComponentProps> = ({
                         <div>
                             <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
                                 {/* Previous page */}
-                                <button
+                                <Button
+                                    variant="outline"
+                                    size="sm"
                                     onClick={() => pagination.onPageChange(Math.max(1, pagination.currentPage - 1))}
                                     disabled={pagination.currentPage <= 1}
-                                    className={`relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium ${pagination.currentPage <= 1
-                                        ? 'text-gray-300 cursor-not-allowed'
-                                        : 'text-gray-500 hover:bg-gray-50'
-                                        }`}
+                                    className={`rounded-l-md ${pagination.currentPage <= 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
                                 >
                                     <span className="sr-only">Trang trước</span>
                                     <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                         <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
                                     </svg>
-                                </button>
+                                </Button>
 
                                 {/* Page numbers - We'll show 5 page numbers at most */}
                                 {Array.from({ length: Math.min(5, pagination.totalPages) }).map((_, i) => {
@@ -136,63 +137,59 @@ const NewsListComponent: React.FC<NewsListComponentProps> = ({
                                     const isCurrentPage = pageNumber === pagination.currentPage;
 
                                     return (
-                                        <button
+                                        <Button
                                             key={pageNumber}
+                                            variant={isCurrentPage ? "primary" : "outline"}
+                                            size="sm"
                                             onClick={() => pagination.onPageChange(pageNumber)}
                                             aria-current={isCurrentPage ? 'page' : undefined}
-                                            className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${isCurrentPage
-                                                ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
-                                                : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
-                                                }`}
+                                            className="rounded-none"
                                         >
                                             {pageNumber}
-                                        </button>
+                                        </Button>
                                     );
                                 })}
 
                                 {/* Next page */}
-                                <button
+                                <Button
+                                    variant="outline"
+                                    size="sm"
                                     onClick={() => pagination.onPageChange(Math.min(pagination.totalPages, pagination.currentPage + 1))}
                                     disabled={pagination.currentPage >= pagination.totalPages}
-                                    className={`relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium ${pagination.currentPage >= pagination.totalPages
-                                        ? 'text-gray-300 cursor-not-allowed'
-                                        : 'text-gray-500 hover:bg-gray-50'
-                                        }`}
+                                    className={`rounded-r-md ${pagination.currentPage >= pagination.totalPages ? 'opacity-50 cursor-not-allowed' : ''}`}
                                 >
                                     <span className="sr-only">Trang sau</span>
                                     <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                         <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                                     </svg>
-                                </button>
+                                </Button>
                             </nav>
                         </div>
                     </div>
 
                     {/* Mobile pagination */}
                     <div className="flex w-full items-center justify-between sm:hidden">
-                        <button
+                        <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => pagination.onPageChange(Math.max(1, pagination.currentPage - 1))}
                             disabled={pagination.currentPage <= 1}
-                            className={`relative inline-flex items-center px-4 py-2 text-sm font-medium rounded-md ${pagination.currentPage <= 1
-                                ? 'text-gray-300 bg-white cursor-not-allowed'
-                                : 'text-gray-700 bg-white hover:bg-gray-50'
-                                }`}
+                            className={pagination.currentPage <= 1 ? 'opacity-50 cursor-not-allowed' : ''}
                         >
                             Trước
-                        </button>
+                        </Button>
                         <div className="text-sm text-gray-700">
                             <span className="font-medium">{pagination.currentPage}</span> / <span className="font-medium">{pagination.totalPages}</span>
                         </div>
-                        <button
+                        <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => pagination.onPageChange(Math.min(pagination.totalPages, pagination.currentPage + 1))}
                             disabled={pagination.currentPage >= pagination.totalPages}
-                            className={`relative inline-flex items-center px-4 py-2 text-sm font-medium rounded-md ${pagination.currentPage >= pagination.totalPages
-                                ? 'text-gray-300 bg-white cursor-not-allowed'
-                                : 'text-gray-700 bg-white hover:bg-gray-50'
-                                }`}
+                            className={pagination.currentPage >= pagination.totalPages ? 'opacity-50 cursor-not-allowed' : ''}
                         >
                             Tiếp
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}

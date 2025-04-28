@@ -12,10 +12,19 @@ import {
 } from '@/types/news';
 import { createSlug, createPagination } from '@/utils/strapiUtils';
 import { getCategories } from './categoryActions';
-import { getCurrentUserId } from '@/utils/authUtils';
+import {  getCurrentUser } from '@/utils/authUtils';
+import { canDeleteNews, canPublishNews, isNewsOwner } from '@/utils/roleUtils';
 
 // Create collection instance
 const newsCollection = strapiClient.collection('news-articles');
+
+// Custom error for permission issues
+class PermissionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PermissionError';
+  }
+}
 
 /**
  * Validate a slug for uniqueness
@@ -203,7 +212,7 @@ export async function getNewsArticleById(
       status: statusOptions.status === 'draft' ? 'draft' : 'published'
     };    // Always include these relations
     const response = await newsCollection.findOne(id, {
-      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
+      populate: ['category', 'tags', 'image', 'createdByUser'],
       ...queryOptions
     });
     
@@ -229,7 +238,7 @@ export async function getHotNewsArticles(limit = 5): Promise<NewsResponse> {
         isHot: { $eq: true }
       },
       sort: ['publishedAt:desc'],
-      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
+      populate: ['category', 'tags', 'image', 'createdByUser'],
       pagination: {
         limit
       }
@@ -253,7 +262,7 @@ export async function getNewsByCategory(categoryId: string, page = 1, pageSize =
         }
       },
       sort: ['publishedAt:desc'],
-      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
+      populate: ['category', 'tags', 'image', 'createdByUser'],
       ...createPagination(page, pageSize)
     }) as NewsResponse;
     
@@ -275,7 +284,7 @@ export async function getNewsByTag(tagId: string, page = 1, pageSize = 10): Prom
         }
       },
       sort: ['publishedAt:desc'],
-      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
+      populate: ['category', 'tags', 'image', 'createdByUser'],
       ...createPagination(page, pageSize)
     }) as NewsResponse;
     
@@ -296,7 +305,7 @@ export async function getNewsArticleBySlug(slug: string): Promise<SingleNewsResp
       filters: {
         slug: { $eq: slug }
       },
-      populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser']
+      populate: ['category', 'tags', 'image', 'createdByUser']
     }) as NewsResponse;
     
     if (!response?.data || response.data.length === 0) {
@@ -377,8 +386,20 @@ export async function createNewsArticle(
   data: NewsCreateRequest, 
   statusOptions: { status: 'draft' | 'published' } = { status: 'draft' }
 ): Promise<{ data: NewsItem }> {  try {
-    // Get current user ID from auth context
-    const userId = await getCurrentUserId();
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+    
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new PermissionError('Bạn cần đăng nhập để thực hiện thao tác này');
+    }
+    
+    // If trying to publish, check if user has permission
+    if (statusOptions.status === 'published' && !canPublishNews(currentUser)) {
+      // If collaborator, force draft status
+      statusOptions.status = 'draft';
+    }
 
     // Create object with all the received fields
     const newsData: Record<string, string | number | boolean | string[] | null> = {
@@ -431,9 +452,31 @@ export async function updateNewsArticle(
   id: string,
   data: NewsUpdateRequest,
   statusOptions: { status: 'draft' | 'published' } = { status: 'draft' }
-): Promise<{ data: NewsItem }> {  try {
-    // Get current user ID from auth context
-    const userId = await getCurrentUserId();
+): Promise<{ data: NewsItem }> {
+  try {
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+    
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new PermissionError('Bạn cần đăng nhập để thực hiện thao tác này');
+    }
+    
+    // Check article ownership for collaborators
+    if (currentUser.role === 'collaborator') {
+      // Fetch the article to check ownership
+      const article = await getNewsArticleById(id);
+      const creatorId = article.data.createdByUser?.id;
+      
+      // Collaborators can only edit their own articles
+      if (!isNewsOwner(currentUser, creatorId)) {
+        throw new PermissionError('Bạn không có quyền chỉnh sửa bài viết này');
+      }
+      
+      // Collaborators cannot publish articles, force draft status
+      statusOptions.status = 'draft';
+    }
 
     // Create object with all the received fields
     const newsData: Record<string, string | number | boolean | string[] | null | undefined> = {};
@@ -480,15 +523,24 @@ export async function updateNewsArticle(
  */
 export async function publishDraftArticle(id: string): Promise<{ data: NewsItem }> {
   try {
-    // Get current user ID from auth context
-    const userId = await getCurrentUserId();
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+    
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new PermissionError('Bạn cần đăng nhập để thực hiện thao tác này');
+    }
+    
+    // Check if user has permission to publish news
+    if (!canPublishNews(currentUser)) {
+      throw new PermissionError('Bạn không có quyền xuất bản bài viết');
+    }
     
     const updateData: Record<string, unknown> = {};
     
-    // Add user who updated the article if available
-    if (userId) {
-      updateData.updatedByUser = userId;
-    }
+    // Add user who updated the article
+    updateData.updatedByUser = userId;
     
     const response = await newsCollection.update(
       id,
@@ -507,15 +559,24 @@ export async function publishDraftArticle(id: string): Promise<{ data: NewsItem 
  */
 export async function unpublishArticle(id: string): Promise<{ data: NewsItem }> {
   try {
-    // Get current user ID from auth context
-    const userId = await getCurrentUserId();
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+    
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new PermissionError('Bạn cần đăng nhập để thực hiện thao tác này');
+    }
+    
+    // Check if user has permission to publish/unpublish news
+    if (!canPublishNews(currentUser)) {
+      throw new PermissionError('Bạn không có quyền thay đổi trạng thái xuất bản của bài viết');
+    }
     
     const updateData: Record<string, unknown> = {};
     
-    // Add user who updated the article if available
-    if (userId) {
-      updateData.updatedByUser = userId;
-    }
+    // Add user who updated the article
+    updateData.updatedByUser = userId;
     
     const response = await newsCollection.update(
       id,
@@ -534,6 +595,19 @@ export async function unpublishArticle(id: string): Promise<{ data: NewsItem }> 
  */
 export async function deleteNewsArticle(id: string): Promise<{ data: NewsItem }> {
   try {
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    
+    // Check if user exists
+    if (!currentUser) {
+      throw new PermissionError('Bạn cần đăng nhập để thực hiện thao tác này');
+    }
+    
+    // Check if user has permission to delete news
+    if (!canDeleteNews(currentUser)) {
+      throw new PermissionError('Bạn không có quyền xóa bài viết');
+    }
+    
     const response = await newsCollection.delete(id);
     return response as unknown as { data: NewsItem };
   } catch (error) {

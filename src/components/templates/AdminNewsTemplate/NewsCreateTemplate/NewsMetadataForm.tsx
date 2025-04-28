@@ -1,6 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { FireIcon } from '@heroicons/react/24/outline';
 import Select from '@/components/atoms/Select';
+import Input from '@/components/atoms/Input';
+import TextArea from '@/components/atoms/TextArea';
+import Checkbox from '@/components/atoms/Checkbox';
 import ImageSelector from '@/components/molecules/ImageSelector/ImageSelector';
 import { getCategories } from '@/actions/categoryActions';
 import { validateNewsSlug } from '@/actions/newsActions';
@@ -286,74 +289,63 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
             {isLoading ? (
                 <div className="py-4 text-center">Đang tải dữ liệu...</div>
             ) : (
-                <>
-                    {/* Title */}
+                <>                    {/* Title */}
                     <div>
-                        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
-                            Tiêu đề <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="text"
+                        <Input
                             id="title"
                             name="title"
+                            label="Tiêu đề"
                             value={newsData.title}
                             onChange={handleTitleChange}
                             required
                             maxLength={SEO_TITLE_MAX_LENGTH}
-                            className={`w-full px-3 py-2 border ${!newsData.title.trim() ? 'border-red-300' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
                             placeholder="Nhập tiêu đề bài viết"
+                            error={!newsData.title.trim() ?
+                                'Tiêu đề là bắt buộc' :
+                                titleLength > SEO_TITLE_MAX_LENGTH * 0.9 ?
+                                    `${titleLength}/${SEO_TITLE_MAX_LENGTH} ký tự - Tiêu đề tốt nhất dưới ${SEO_TITLE_MAX_LENGTH} ký tự để tối ưu SEO` :
+                                    undefined}
                         />
-                        <p className={`mt-1 text-xs ${titleLength > SEO_TITLE_MAX_LENGTH * 0.9 ? 'text-orange-500' : !newsData.title.trim() ? 'text-red-500' : 'text-gray-500'}`}>
-                            {!newsData.title.trim() ? 'Tiêu đề là bắt buộc' : `${titleLength}/${SEO_TITLE_MAX_LENGTH} ký tự - Tiêu đề tốt nhất dưới ${SEO_TITLE_MAX_LENGTH} ký tự để tối ưu SEO`}
-                        </p>
-                    </div>
-
-                    {/* Slug */}
+                    </div>{/* Slug */}
                     <div>
-                        <label htmlFor="slug" className="block text-sm font-medium text-gray-700 mb-1">
-                            Slug <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="text"
+                        <Input
                             id="slug"
                             name="slug"
+                            label="Slug"
                             value={newsData.slug || ''}
                             onChange={handleSlugChange}
                             required
                             maxLength={SLUG_MAX_LENGTH}
-                            className={`w-full px-3 py-2 border ${slugErrorMessage ? 'border-red-500' : !newsData.slug ? 'border-red-300' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                            className={slugErrorMessage ? 'border-red-500' : !newsData.slug ? 'border-red-300' : ''}
                             placeholder="Slug URL sẽ được tạo tự động từ tiêu đề"
+                            error={
+                                slugErrorMessage ? slugErrorMessage :
+                                    !newsData.slug ? "Slug là bắt buộc" : undefined
+                            }
                         />
-                        {slugErrorMessage ? (
-                            <p className="mt-1 text-xs text-red-500">{slugErrorMessage}</p>
-                        ) : !newsData.slug ? (
-                            <p className="mt-1 text-xs text-red-500">Slug là bắt buộc</p>
-                        ) : (
+                        {!slugErrorMessage && newsData.slug && (
                             <p className="mt-1 text-xs text-gray-500">
                                 URL thân thiện cho bài viết. {isSlugManuallyEdited ? 'Đã chỉnh sửa thủ công.' : titleChanged ? 'Đang cập nhật...' : 'Tự động tạo từ tiêu đề.'}
                             </p>
                         )}
-                    </div>
-
-                    {/* Excerpt */}
+                    </div>                    {/* Excerpt */}
                     <div>
-                        <label htmlFor="excerpt" className="block text-sm font-medium text-gray-700 mb-1">
-                            Tóm tắt <span className="text-red-500">*</span>
-                        </label>
-                        <textarea
+                        <TextArea
                             id="excerpt"
                             name="excerpt"
+                            label="Tóm tắt"
                             value={newsData.excerpt}
                             onChange={handleExcerptChange}
                             required
                             rows={3}
                             maxLength={SEO_EXCERPT_MAX_LENGTH}
-                            className={`w-full px-3 py-2 border ${!newsData.excerpt.trim() ? 'border-red-300' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                            className={!newsData.excerpt.trim() ? 'border-red-300' : ''}
                             placeholder="Nhập tóm tắt nội dung bài viết"
+                            error={!newsData.excerpt.trim() ? 'Tóm tắt là bắt buộc' :
+                                excerptLength > SEO_EXCERPT_MAX_LENGTH * 0.9 ?
+                                    `${excerptLength}/${SEO_EXCERPT_MAX_LENGTH} ký tự - Mô tả tốt nhất dưới ${SEO_EXCERPT_MAX_LENGTH} ký tự để tối ưu SEO` :
+                                    undefined}
                         />
-                        <p className={`mt-1 text-xs ${excerptLength > SEO_EXCERPT_MAX_LENGTH * 0.9 ? 'text-orange-500' : !newsData.excerpt.trim() ? 'text-red-500' : 'text-gray-500'}`}>
-                            {!newsData.excerpt.trim() ? 'Tóm tắt là bắt buộc' : `${excerptLength}/${SEO_EXCERPT_MAX_LENGTH} ký tự - Mô tả tốt nhất dưới ${SEO_EXCERPT_MAX_LENGTH} ký tự để tối ưu SEO`}
-                        </p>
                     </div>
 
                     {/* Category */}
@@ -379,53 +371,37 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
                         onChange={handleTagsChange}
                         label="Tags"
                         helpText="Thêm các từ khóa liên quan đến bài viết. Nhập để tìm kiếm hoặc tạo tag mới."
+                    />                    {/* Hot News Toggle */}
+                    <Checkbox
+                        id="isHot"
+                        name="isHot"
+                        checked={newsData.isHot}
+                        onChange={onChange}
+                        label={
+                            <span className="flex items-center">
+                                <FireIcon className="h-4 w-4 text-red-500 mr-1" />
+                                Đánh dấu là tin nổi bật
+                            </span>
+                        }
                     />
 
-                    {/* Hot News Toggle */}
-                    <div className="flex items-center">
-                        <input
-                            type="checkbox"
-                            id="isHot"
-                            name="isHot"
-                            checked={newsData.isHot}
-                            onChange={onChange}
-                            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                        />
-                        <label htmlFor="isHot" className="ml-2 flex items-center text-sm text-gray-700">
-                            <FireIcon className="h-4 w-4 text-red-500 mr-1" />
-                            Đánh dấu là tin nổi bật
-                        </label>
-                    </div>
-
                     {/* Hide Author Toggle */}
-                    <div className="flex items-center">
-                        <input
-                            type="checkbox"
-                            id="hideAuthor"
-                            name="hideAuthor"
-                            checked={newsData.hideAuthor || false}
-                            onChange={onChange}
-                            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                        />
-                        <label htmlFor="hideAuthor" className="ml-2 flex items-center text-sm text-gray-700">
-                            Ẩn thông tin tác giả bài viết
-                        </label>
-                    </div>
+                    <Checkbox
+                        id="hideAuthor"
+                        name="hideAuthor"
+                        checked={newsData.hideAuthor || false}
+                        onChange={onChange}
+                        label="Ẩn thông tin tác giả bài viết"
+                    />
 
                     {/* Hide Image Toggle */}
-                    <div className="flex items-center">
-                        <input
-                            type="checkbox"
-                            id="hideImage"
-                            name="hideImage"
-                            checked={newsData.hideImage || false}
-                            onChange={onChange}
-                            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                        />
-                        <label htmlFor="hideImage" className="ml-2 flex items-center text-sm text-gray-700">
-                            Ẩn ảnh đại diện trên bài viết
-                        </label>
-                    </div>
+                    <Checkbox
+                        id="hideImage"
+                        name="hideImage"
+                        checked={newsData.hideImage || false}
+                        onChange={onChange}
+                        label="Ẩn ảnh đại diện trên bài viết"
+                    />
 
                     {/* Featured Image - Using updated ImageSelector */}
                     <ImageSelector
