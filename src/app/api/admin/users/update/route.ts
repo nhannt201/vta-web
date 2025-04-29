@@ -40,7 +40,7 @@ export async function PUT(request: NextRequest) {
 
       // Lấy thông tin người dùng cần cập nhật từ request body
       const body = await request.json();
-      const { id, username, email, role, blocked } = body;
+      const { id, username, email, role, blocked, fullName } = body;
 
       // Xác thực dữ liệu đầu vào
       if (!id) {
@@ -54,12 +54,14 @@ export async function PUT(request: NextRequest) {
         email?: string;
         role?: number;
         blocked?: boolean;
+        fullName?: string;
       } = {};
 
       if (username !== undefined) updateData.username = username;
       if (email !== undefined) updateData.email = email;
       if (role !== undefined) updateData.role = role;
       if (blocked !== undefined) updateData.blocked = blocked;
+      if (fullName !== undefined) updateData.fullName = fullName;
 
       // Cập nhật người dùng trong Strapi
       const updatedUser = await updateUser(id, updateData, strapiJwt);
