@@ -80,7 +80,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
       }),
       CustomHeading,
       Underline,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      TextAlign.configure({ types: ['heading', 'paragraph', 'customHeading'] }),
       TextStyle,
       Color,
       Highlight.configure({ multicolor: true }),
