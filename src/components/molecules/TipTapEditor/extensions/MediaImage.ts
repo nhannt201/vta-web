@@ -35,9 +35,12 @@ export const MediaImage = Node.create<MediaImageOptions>({
 
   content: 'inline*',
 
-  draggable: true,
+  draggable: false,
 
   isolating: true,
+  
+  selectable: true, // Ensure the node is selectable
+  
   addOptions() {
     return {
       HTMLAttributes: {
@@ -197,6 +200,14 @@ export const MediaImage = Node.create<MediaImageOptions>({
               .run()
           );
         },
+    };
+  },
+
+  // Add keyboard shortcuts to ensure proper deletion
+  addKeyboardShortcuts() {
+    return {
+      Backspace: () => this.editor.commands.deleteSelection(),
+      Delete: () => this.editor.commands.deleteSelection(),
     };
   },
 
