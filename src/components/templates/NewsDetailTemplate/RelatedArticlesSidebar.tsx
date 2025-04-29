@@ -13,12 +13,6 @@ interface RelatedArticlesSidebarProps {
 const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
   articles,
 }) => {
-  // Function to estimate read time (roughly 200 words per minute)
-  const getReadTime = (content: string) => {
-    const words = content.split(/\s+/).length;
-    const minutes = Math.ceil(words / 200);
-    return `${minutes} phút đọc`;
-  };
 
   // Helper function to check if image URL is valid and has thumbnail
   const hasValidThumbnail = (item: NewsItem) => {
@@ -45,23 +39,6 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
     return null;
   };
 
-  // Helper to get aspect ratio based on image dimensions
-  const getAspectRatio = (item: NewsItem) => {
-    if (
-      hasValidThumbnail(item) &&
-      item.image!.formats!.thumbnail!.width &&
-      item.image!.formats!.thumbnail!.height
-    ) {
-      const thumbnail = item.image!.formats!.thumbnail!;
-      return `${thumbnail.width} / ${thumbnail.height}`;
-    } else if (hasValidImage(item) && item.image!.width && item.image!.height) {
-      return `${item.image!.width} / ${item.image!.height}`;
-    }
-
-    // Default square aspect ratio if dimensions are not available
-    return '1 / 1';
-  };
-
   return (
     <div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden z-10 relative border border-gray-200 mb-16">
       <div className="border-b border-gray-200">
@@ -71,7 +48,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
           </div>
         </div>
       </div>
-      
+
       <div className="p-3 sm:p-5">
         {/* Card layout with text overlay on image for all screens */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
@@ -95,10 +72,10 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                       <NewspaperIcon className="h-10 w-10 text-gray-400" />
                     </div>
                   )}
-                  
+
                   {/* Dark gradient overlay for better text readability */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-                  
+
                   {/* Text content overlay */}
                   <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
                     <Link
@@ -122,11 +99,11 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
           })}
         </div>
       </div>
-      
+
       {articles.length > 3 && (
         <div className="px-3 sm:px-5 pb-3 sm:pb-5">
-          <Link href={`/tim-kiem?q=${articles[0]?.category?.name || ''}`} 
-                className="block w-full text-center text-sm text-blue-600 hover:text-blue-800 py-2.5 border border-blue-200 rounded-md hover:bg-blue-50 transition-colors">
+          <Link href={`/tim-kiem?q=${articles[0]?.category?.name || ''}`}
+            className="block w-full text-center text-sm text-blue-600 hover:text-blue-800 py-2.5 border border-blue-200 rounded-md hover:bg-blue-50 transition-colors">
             Xem thêm bài viết
           </Link>
         </div>

@@ -121,7 +121,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
     immediatelyRender: false,
   }); // If in preview mode and we have initial content, render using TipTapView
   if (previewMode && initialContent) {
-    return <TipTapView content={initialContent} saveAsJson={saveAsJson} />;
+    return <div className="h-[calc(100vh-180px)] overflow-y-auto"><TipTapView content={initialContent} saveAsJson={saveAsJson} /></div>;
   }
 
   // Regular editor mode
@@ -131,12 +131,25 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
 
   return (
     <div
-      className={`${previewMode ? 'border-0 rounded-0 overflow-visible' : 'border border-slate-200 rounded-lg overflow-hidden'}`}
+      className={`${previewMode
+        ? 'border-0 rounded-0 overflow-visible'
+        : 'border border-slate-200 rounded-lg flex flex-col h-[calc(100vh-180px)]'
+        }`}
     >
-      {!previewMode && <EditorToolbar editor={editor} />}
-
-      <div ref={editorRef}>
-        <EditorContent editor={editor} />
+      {!previewMode && (
+        <div className="sticky top-0 z-10 bg-white dark:bg-gray-800">
+          <EditorToolbar editor={editor} />
+        </div>
+      )}
+      <div
+        className="overflow-y-auto flex-grow"
+      >
+        <div
+          ref={editorRef}
+          className="prose prose-sm sm:prose md:prose-lg lg:prose-xl xl:prose-2xl dark:prose-invert max-w-prose mx-auto"
+        >
+          <EditorContent editor={editor} />
+        </div>
       </div>
     </div>
   );

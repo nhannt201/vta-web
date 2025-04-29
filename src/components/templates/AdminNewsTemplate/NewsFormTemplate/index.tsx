@@ -163,8 +163,8 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
   const handleMetadataChange = (
     e:
       | React.ChangeEvent<
-          HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-        >
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >
       | CustomChangeEvent,
   ) => {
     // Mark that we have unsaved changes
@@ -404,16 +404,16 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
           // Only show publish button for admins and editors
           ...(canPublish
             ? [
-                {
-                  label: 'Xuất bản',
-                  variant: 'primary' as const,
-                  onClick: () => {
-                    void handleSave('publish');
-                  },
-                  loading: isSaving && currentAction === 'publish',
-                  disabled: !isFormValid || isSaving,
+              {
+                label: 'Xuất bản',
+                variant: 'primary' as const,
+                onClick: () => {
+                  void handleSave('publish');
                 },
-              ]
+                loading: isSaving && currentAction === 'publish',
+                disabled: !isFormValid || isSaving,
+              },
+            ]
             : []),
         ]}
       />
@@ -441,7 +441,7 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
         {/* Right sidebar - metadata form */}
         {!previewMode && (
           <div className="w-1/4">
-            <AdminCard title="Thông tin bài viết" className="bg-white">
+            <AdminCard title="Thông tin bài viết" className="bg-white h-[calc(100vh-180px)] overflow-y-auto">
               <NewsMetadataForm
                 newsData={newsData}
                 onChange={handleMetadataChange}

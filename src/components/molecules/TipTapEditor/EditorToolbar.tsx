@@ -27,7 +27,7 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
   }
 
   return (
-    <div className="editor-toolbar flex flex-wrap items-center p-1 gap-1 border-b border-gray-200 sticky top-0 bg-white z-10">
+    <div className="flex flex-wrap items-center p-1 gap-1 border-b border-gray-200 bg-white">
       <HeadingToolbar
         editor={editor}
         activeHeading={activeHeading}

@@ -163,13 +163,7 @@ const FlightBookingModal: React.FC<FlightBookingModalProps> = ({
       if (flightType === 'domestic' || (!isDepartInter && !isReturnInter)) {
         // For domestic flights, remove passport-related fields
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const {
-          PassportNumber,
-          Nationality,
-          IssueCountry,
-          PassportExpiry,
-          ...domesticPassenger
-        } = passengerCopy;
+        const { PassportNumber, Nationality, IssueCountry, PassportExpiry, ...domesticPassenger } = passengerCopy;;
         return domesticPassenger;
       }
       // For international flights, keep all fields
