@@ -17,8 +17,10 @@ const RoleStatisticsCards: React.FC<RoleStatisticsCardsProps> = ({
     return null;
   }
 
+  roles.sort((a, b) => a.name.localeCompare(b.name)); // Sort roles alphabetically
+
   return (
-    <div className="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {roles.map(role => (
         <div
           key={role.id}
@@ -27,31 +29,27 @@ const RoleStatisticsCards: React.FC<RoleStatisticsCardsProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <div
-                className={`p-2 rounded-full ${
-                  role.type === 'admin'
-                    ? 'bg-indigo-100'
-                    : role.type === 'editor'
-                      ? 'bg-green-100'
-                      : role.type === 'collaborator'
-                        ? 'bg-amber-100'
-                        : role.type === 'authenticated'
-                          ? 'bg-blue-100'
-                          : 'bg-gray-100'
-                }`}
+                className={`p-2 rounded-full ${role.type === 'admin'
+                  ? 'bg-indigo-100'
+                  : role.type === 'editor'
+                    ? 'bg-green-100'
+                    : role.type === 'collaborator'
+                      ? 'bg-amber-100'
+                      : 'bg-gray-100'
+                  }`}
               >
                 <Users
                   size={18}
-                  className={`${
-                    role.type === 'admin'
-                      ? 'text-indigo-600'
-                      : role.type === 'editor'
-                        ? 'text-green-600'
-                        : role.type === 'collaborator'
-                          ? 'text-amber-600'
-                          : role.type === 'authenticated'
-                            ? 'text-blue-600'
-                            : 'text-gray-600'
-                  }`}
+                  className={`${role.type === 'admin'
+                    ? 'text-indigo-600'
+                    : role.type === 'editor'
+                      ? 'text-green-600'
+                      : role.type === 'collaborator'
+                        ? 'text-amber-600'
+                        : role.type === 'authenticated'
+                          ? 'text-blue-600'
+                          : 'text-gray-600'
+                    }`}
                 />
               </div>
               <div>
