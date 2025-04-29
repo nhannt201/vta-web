@@ -17,15 +17,28 @@ export default async function NewsListPage() {
   // Get current user to check role
   const currentUser = await getCurrentUser();
 
+
+  const currentUserEntry = {
+    id: String(currentUser?.id),
+    name: `Tôi (${currentUser?.fullName || currentUser?.username})`,
+  };
+
   // Only fetch users for admin and editor roles
-  let users: Array<{ id: string; name: string }> = [];
+  const users: Array<{ id: string; name: string }> = [currentUserEntry];
   if (currentUser && ['admin', 'editor'].includes(currentUser.role)) {
     const usersResponse = await getFilterableUsers();
     if (usersResponse) {
-      users = usersResponse.map(user => ({
-        id: String(user.id),
-        name: user.fullName || user.username,
-      }));
+
+      const otherUsers = usersResponse
+        .filter(user => user.id !== currentUser.id) // Filter out current user
+        .map(user => ({
+          id: String(user.id),
+          name: user.fullName || user.username,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name)); // Sort others alphabetically
+
+      // Combine with current user at the beginning
+      users.push(...otherUsers);
     }
   }
 

@@ -192,13 +192,7 @@ const NewsListTemplate: React.FC<NewsListTemplateProps> = ({
   };
   // Handle user filter change
   const handleUserChange = (userId: string) => {
-    // Nếu người dùng chọn "Tôi", sử dụng ID người dùng hiện tại
-    if (userId.startsWith('current-')) {
-      setSelectedUser(String(user?.id || ''));
-    } else {
-      setSelectedUser(userId);
-    }
-    setCurrentPage(1);
+    setSelectedUser(userId);
   };
 
   // Handle Hot filter changes
@@ -424,10 +418,10 @@ const NewsListTemplate: React.FC<NewsListTemplateProps> = ({
                 name="authorFilter"
                 label="Người tạo"
                 value={selectedUser}
-                onChange={e => handleUserChange(e.target.value)} options={[
+                onChange={e => handleUserChange(e.target.value)}
+                options={[
                   { value: '', label: 'Tất cả' },
-                  { value: `current-${String(user?.id || '')}`, label: 'Tôi' },
-                  ...users.filter(u => u.id !== String(user?.id || '')).map(u => ({
+                  ...users.map(u => ({
                     value: u.id,
                     label: u.name,
                   })),
