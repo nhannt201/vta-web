@@ -36,7 +36,7 @@ const NewsTagsTemplate: React.FC = () => {
     setIsLoading(true);
     try {
       const searchParam = searchTerm.trim() !== '' ? searchTerm : null;
-      const response = await getTags(searchParam, currentPage, pageSize, true); // Ensure includeCounts is true
+      const response = await getTags({ search: searchParam, page: currentPage, pageSize, includeCounts: true }); // Ensure includeCounts is true
       if (response && response.data) {
         // Use counts directly from API response
         const tagsData = response.data.map(tag => ({

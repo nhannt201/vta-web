@@ -14,13 +14,21 @@ const categoriesCollection = strapiClient.collection('categories');
  * Get all categories with pagination and optional search
  */
 export async function getCategories(
-  search?: string | null,
+{
+  search = null,
   page = 1,
   pageSize = 30,
+  sort = ['order:asc', 'name:asc'],
+} : {
+  search?: string | null,
+  page?: number,
+  pageSize?: number,
+  sort?: string[]
+} = {}
 ): Promise<CategoryResponse> {
   try {
     const queryParams: API.BaseQueryParams = {
-      sort: ['order:asc', 'name:asc'],
+      sort,
       ...createPagination(page, pageSize),
     };
 

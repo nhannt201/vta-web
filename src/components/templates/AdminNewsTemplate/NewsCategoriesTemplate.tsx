@@ -59,7 +59,7 @@ const NewsCategoriesTemplate: React.FC = () => {
     try {
       // Only pass search param if it's not empty
       const searchParam = searchKeyword.trim() !== '' ? searchKeyword : null;
-      const response = await getCategories(searchParam);
+      const response = await getCategories({ search: searchParam });
       if (response && response.data) {
         // Transform API response to our internal format
         const categoriesWithOrder = response.data.map(cat => ({
@@ -178,11 +178,11 @@ const NewsCategoriesTemplate: React.FC = () => {
           prev.map(cat =>
             cat.documentId === currentCategory.documentId
               ? {
-                  ...cat,
-                  name: response.data.name,
-                  slug: response.data.slug,
-                  color: response.data.color,
-                }
+                ...cat,
+                name: response.data.name,
+                slug: response.data.slug,
+                color: response.data.color,
+              }
               : cat,
           ),
         );
@@ -419,34 +419,34 @@ const NewsCategoriesTemplate: React.FC = () => {
         headerActions={
           isOrderEditMode
             ? [
-                {
-                  label: 'Lưu thứ tự',
-                  icon: <CheckIcon className="h-5 w-5" />,
-                  variant: 'primary',
-                  onClick: handleSaveOrder,
-                },
-                {
-                  label: 'Hủy',
-                  icon: <XMarkIcon className="h-5 w-5" />,
-                  variant: 'outline',
-                  onClick: () => setIsOrderEditMode(false),
-                },
-              ]
+              {
+                label: 'Lưu thứ tự',
+                icon: <CheckIcon className="h-5 w-5" />,
+                variant: 'primary',
+                onClick: handleSaveOrder,
+              },
+              {
+                label: 'Hủy',
+                icon: <XMarkIcon className="h-5 w-5" />,
+                variant: 'outline',
+                onClick: () => setIsOrderEditMode(false),
+              },
+            ]
             : canManage
               ? [
-                  {
-                    label: 'Thêm danh mục',
-                    icon: <PlusIcon className="h-5 w-5" />,
-                    variant: 'primary',
-                    onClick: () => setIsAddModalOpen(true),
-                  },
-                  {
-                    label: 'Sắp xếp thứ tự',
-                    icon: <Cog6ToothIcon className="h-5 w-5" />,
-                    variant: 'outline',
-                    onClick: () => setIsOrderEditMode(true),
-                  },
-                ]
+                {
+                  label: 'Thêm danh mục',
+                  icon: <PlusIcon className="h-5 w-5" />,
+                  variant: 'primary',
+                  onClick: () => setIsAddModalOpen(true),
+                },
+                {
+                  label: 'Sắp xếp thứ tự',
+                  icon: <Cog6ToothIcon className="h-5 w-5" />,
+                  variant: 'outline',
+                  onClick: () => setIsOrderEditMode(true),
+                },
+              ]
               : []
         }
         filterOptions={[

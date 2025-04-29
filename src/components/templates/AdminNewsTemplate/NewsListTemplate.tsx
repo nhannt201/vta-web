@@ -104,7 +104,7 @@ const NewsListTemplate: React.FC<NewsListTemplateProps> = ({
           apiFilters.isHot = false;
         }
 
-        const response = await getNewsArticles(currentPage, 10, apiFilters);
+        const response = await getNewsArticles({ page: currentPage, pageSize: 10, filters: apiFilters });
 
         if (response && response.data) {
           // Cast the NewsItem[] to NewsItemWithIndex[]

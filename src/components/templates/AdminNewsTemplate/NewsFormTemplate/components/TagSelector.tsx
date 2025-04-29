@@ -48,7 +48,7 @@ const TagSelector: React.FC<TagSelectorProps> = ({
 
       setIsLoading(true);
       try {
-        const response = await getTags(searchTerm, 1, 10);
+        const response = await getTags({ search: searchTerm, page: 1, pageSize: 10 });
         if (response?.data) {
           const options = response.data.map(tag => ({
             value: tag.documentId,
@@ -106,7 +106,7 @@ const TagSelector: React.FC<TagSelectorProps> = ({
         );
 
         if (unknownTagIds.length > 0) {
-          const response = await getTags(null, 1, 100);
+          const response = await getTags({ search: null, page: 1, pageSize: 100 })
           if (response?.data) {
             const fetchedTags = response.data
               .filter(tag => unknownTagIds.includes(tag.documentId))
@@ -286,11 +286,10 @@ const TagSelector: React.FC<TagSelectorProps> = ({
             className={`
                             inline-flex items-center justify-center px-4 py-2 h-10
                             border border-gray-300 rounded-md text-xs
-                            ${
-                              isCreatingTag || !searchInput.trim()
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                : 'bg-blue-600 text-white hover:bg-blue-700'
-                            }
+                            ${isCreatingTag || !searchInput.trim()
+                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                : 'bg-blue-600 text-white hover:bg-blue-700'
+              }
                             transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500
                         `}
           >
@@ -363,9 +362,8 @@ const TagSelector: React.FC<TagSelectorProps> = ({
                     setSearchInput('');
                     setDropdownOpen(false);
                   }}
-                  className={`cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gray-100 ${
-                    selectedTags.includes(tag.value) ? 'bg-blue-50' : ''
-                  }`}
+                  className={`cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gray-100 ${selectedTags.includes(tag.value) ? 'bg-blue-50' : ''
+                    }`}
                 >
                   <div className="flex items-center">
                     <TagIcon className="h-4 w-4 mr-2 text-gray-400" />

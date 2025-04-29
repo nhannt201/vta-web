@@ -93,22 +93,31 @@ export async function generateUniqueSlug(
  * This function fetches both draft and published articles
  */
 export async function getNewsArticles(
+ {
   page = 1,
   pageSize = 10,
-  filters?: {
-    searchTerm?: string;
-    categoryId?: string;
-    status?: string;
-    creatorId?: string;
-    sort?: string;
-    isHot?: boolean;
-  },
+  filters,
+  sort = ['updatedAt:desc'],
+ } : {
+     page?: number,
+    pageSize?: number,
+    filters?: {
+      searchTerm?: string;
+      categoryId?: string;
+      status?: string;
+      creatorId?: string;
+      sort?: string;
+      isHot?: boolean;
+    },
+    sort?: string[]
+  }
 ): Promise<NewsResponse> {
   try {
     // Prepare base query parameters
     const baseQueryParams: Record<string, unknown> = {
       populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
       pagination: { limit: 100 }, // Get enough records for potential filtering
+      sort
     };
 
     // Add sorting based on filters
@@ -130,7 +139,7 @@ export async function getNewsArticles(
           baseQueryParams.sort = ['updatedAt:desc'];
       }
     } else {
-      baseQueryParams.sort = ['updatedAt:desc']; // Default sort
+      baseQueryParams.sort = sort; // Default sort
     }
 
     // Apply filters to API

@@ -78,7 +78,7 @@ const SearchTemplate = ({ query }: { query: string }) => {
         setTotalPages(Math.ceil(newsResponse.meta.pagination.total / 10));
 
         // Tìm các danh mục liên quan đến từ khóa
-        const categoriesResponse = await getCategories(query);
+        const categoriesResponse = await getCategories({ search: query },);
         setRelatedCategories(categoriesResponse.data);
       } catch (error) {
         console.error('Error searching:', error);
