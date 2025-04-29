@@ -211,6 +211,12 @@ const menuItems: AdminMenuItem[] = [
     icon: 'profile',
     path: '/admin/profile',
   },
+  {
+    id: 'site-config',
+    title: 'Cấu hình trang web',
+    icon: 'settings',
+    path: '/admin/site-config',
+  },
 ];
 
 // Helper function to get the correct Lucide icon component
@@ -223,8 +229,9 @@ const getIconComponent = (iconName: string | undefined) => {
     case 'document':
       return <FileText size={18} />;
     case 'users':
-      return <Users size={18} />;
-    case 'cog':
+      return <Users size={18} />; case 'cog':
+      return <Settings size={18} />;
+    case 'settings':
       return <Settings size={18} />;
     case 'photo':
       return <ImageIcon size={18} />;
@@ -239,9 +246,10 @@ const getIconComponent = (iconName: string | undefined) => {
     case 'building':
       return <Building size={18} />;
     case 'ticket':
-      return <Ticket size={18} />;
-    case 'profile':
+      return <Ticket size={18} />; case 'profile':
       return <UserPen size={18} />;
+    case 'settings':
+      return <Settings size={18} />;
     default:
       return <FileText size={18} />;
   }
@@ -255,11 +263,10 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { logout, user } = useAdminStore();
-  const { sidebarOpen, toggleSidebar, initialized } = useSidebarState();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const { sidebarOpen, toggleSidebar, initialized } = useSidebarState(); const [isScrolled, setIsScrolled] = useState(false);
 
   // Danh sách trang chỉ dành cho admin
-  const adminOnlyPages = ['/admin/users', '/admin/users/create'];
+  const adminOnlyPages = ['/admin/users', '/admin/users/create', '/admin/site-config'];
   const isAdminOnlyPage = adminOnlyPages.some(page =>
     pathname.startsWith(page),
   );
@@ -391,11 +398,10 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
             {/* Main menu item with blue highlight when active */}
             <Link
               href={item.path}
-              className={`block py-2 px-3 text-sm group ${
-                isActive
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
-              }`}
+              className={`block py-2 px-3 text-sm group ${isActive
+                ? 'bg-blue-600 text-white'
+                : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
+                }`}
             >
               <div className="flex items-center">
                 <div className="w-5 h-5 flex items-center justify-center">
@@ -423,11 +429,10 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                     <Link
                       key={child.id}
                       href={child.path}
-                      className={`block pl-5 pr-3 py-1.5 text-sm border-l-2 ${
-                        child.path === pathname
-                          ? 'border-blue-500 bg-gray-700 text-white'
-                          : 'border-transparent text-gray-300 hover:border-gray-400 hover:bg-gray-700 hover:text-white'
-                      }`}
+                      className={`block pl-5 pr-3 py-1.5 text-sm border-l-2 ${child.path === pathname
+                        ? 'border-blue-500 bg-gray-700 text-white'
+                        : 'border-transparent text-gray-300 hover:border-gray-400 hover:bg-gray-700 hover:text-white'
+                        }`}
                     >
                       {child.title}
                     </Link>
@@ -444,11 +449,10 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
         <Link
           key={item.id}
           href={item.path}
-          className={`block pl-8 pr-3 py-1.5 text-sm ${
-            item.path === pathname
-              ? 'bg-gray-700 text-white'
-              : 'text-gray-300 hover:bg-gray-700 hover:text-white'
-          }`}
+          className={`block pl-8 pr-3 py-1.5 text-sm ${item.path === pathname
+            ? 'bg-gray-700 text-white'
+            : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+            }`}
         >
           {item.title}
         </Link>
@@ -550,8 +554,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                       <strong>
                         {user?.username || user?.name || 'Unknown'}
                       </strong>
-                    </div>
-                    <Link
+                    </div>                    <Link
                       href="/admin/profile"
                       className="block px-4 py-2 text-xs text-gray-700 hover:bg-gray-100"
                     >
@@ -560,7 +563,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100 cursor-pointer"
+                      className="block w-full text-left px-4 py-2 text-xs text-gray-700 hover:bg-gray-100"
                     >
                       <LogOut size={12} className="inline mr-2" />
                       Đăng xuất

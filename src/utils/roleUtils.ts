@@ -134,3 +134,13 @@ export const isNewsOwner = (
   if (!user || !articleCreatorId) return false;
   return user.id === Number(articleCreatorId);
 };
+
+/**
+ * Checks if the user can manage site configuration
+ * @param user The current user
+ * @returns Boolean indicating if the user can manage site config
+ */
+export const canManageSiteConfig = (user: AuthUser | null): boolean => {
+  if (!user) return false;
+  return user.role === 'admin';
+};

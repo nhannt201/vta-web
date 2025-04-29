@@ -24,8 +24,7 @@ const TextArea = ({
   className = '',
   required = false,
   error,
-  label,
-  rows = 3,
+  label, rows = 3,
   readOnly = false,
   maxLength,
 }: TextAreaProps) => {
