@@ -28,7 +28,7 @@ export async function getTags(
           count: includeCounts,
         },
       },
-      status: 'all',
+      status: 'draft',
     };
 
     if (search) {

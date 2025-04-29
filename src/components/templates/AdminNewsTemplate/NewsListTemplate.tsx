@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { Eye } from 'lucide-react';
 import { getNewsArticles, deleteNewsArticle } from '@/actions/newsActions';
-import { getCategories } from '@/actions/categoryActions';
 import { NewsItem } from '@/types/news';
 import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
@@ -50,21 +49,28 @@ const HOT_OPTIONS = [
   { value: 'no', label: 'Tin thường' },
 ];
 
-const NewsListTemplate: React.FC = () => {
+type NewsListTemplateProps = {
+  initialCategories: { id: string; name: string }[];
+  initialUsers: { id: string; name: string }[];
+};
+
+const NewsListTemplate: React.FC<NewsListTemplateProps> = ({
+  initialCategories,
+  initialUsers,
+}) => {
   // State for news articles - update type to use the adapter type
   const [newsArticles, setNewsArticles] = useState<NewsItemWithIndex[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>(
-    [],
-  );
+  const [categories] = useState<{ id: string; name: string }[]>(initialCategories);
+  const [users] = useState<{ id: string; name: string }[]>(initialUsers);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
   const [selectedSort, setSelectedSort] = useState('newest');
-  const [onlyMine, setOnlyMine] = useState(false);
-  const [showHotOnly, setShowHotOnly] = useState(''); // Add state for Hot filter
+  const [selectedUser, setSelectedUser] = useState('');
+  const [showHotOnly, setShowHotOnly] = useState('');
 
   // State for confirmation modal
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
@@ -78,38 +84,17 @@ const NewsListTemplate: React.FC = () => {
   const canDelete = canDeleteNews(user);
   const isUserCollaborator = user?.role === 'collaborator';
 
-  // Fetch categories for the filter
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await getCategories();
-        if (response && response.data) {
-          const categoriesData = response.data.map(cat => ({
-            id: cat.documentId,
-            name: cat.name,
-          }));
-          setCategories(categoriesData);
-        }
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-      }
-    };
-
-    fetchCategories();
-  }, []);
-
   // Fetch news articles with filters
   useEffect(() => {
     const fetchNewsArticles = async () => {
       setIsLoading(true);
-      try {
-        // Build filters object for API call
+      try {        // Build filters object for API call
         const apiFilters: Record<string, unknown> = {
           searchTerm: searchTerm,
           categoryId: selectedCategory,
           status: selectedStatus,
           sort: selectedSort,
-          creatorId: onlyMine && user ? user.id : undefined,
+          creatorId: selectedUser || undefined,
         };
 
         // Add isHot filter
@@ -143,8 +128,7 @@ const NewsListTemplate: React.FC = () => {
     selectedCategory,
     selectedStatus,
     selectedSort,
-    onlyMine,
-    user,
+    selectedUser,
     showHotOnly,
   ]);
 
@@ -204,6 +188,16 @@ const NewsListTemplate: React.FC = () => {
 
   const handleSortChange = (sortOption: string) => {
     setSelectedSort(sortOption);
+    setCurrentPage(1);
+  };
+  // Handle user filter change
+  const handleUserChange = (userId: string) => {
+    // Nếu người dùng chọn "Tôi", sử dụng ID người dùng hiện tại
+    if (userId.startsWith('current-')) {
+      setSelectedUser(String(user?.id || ''));
+    } else {
+      setSelectedUser(userId);
+    }
     setCurrentPage(1);
   };
 
@@ -429,15 +423,14 @@ const NewsListTemplate: React.FC = () => {
                 id="author-filter"
                 name="authorFilter"
                 label="Người tạo"
-                value={onlyMine ? 'mine' : 'all'}
-                onChange={e => {
-                  const isOnlyMine = e.target.value === 'mine';
-                  setOnlyMine(isOnlyMine);
-                  setCurrentPage(1);
-                }}
-                options={[
-                  { value: 'all', label: 'Tất cả' },
-                  { value: 'mine', label: 'Tôi' },
+                value={selectedUser}
+                onChange={e => handleUserChange(e.target.value)} options={[
+                  { value: '', label: 'Tất cả' },
+                  { value: `current-${String(user?.id || '')}`, label: 'Tôi' },
+                  ...users.filter(u => u.id !== String(user?.id || '')).map(u => ({
+                    value: u.id,
+                    label: u.name,
+                  })),
                 ]}
               />
             </div>
