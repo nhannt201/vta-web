@@ -16,29 +16,34 @@ const AdminSiteConfigTemplate: React.FC = () => {
     const router = useRouter();
     const { user } = useAdminStore();
     const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-    // Site configuration state
+    const [error, setError] = useState<string | null>(null);    // Site configuration state
     const [robotsContent, setRobotsContent] = useState('');
     const [siteConfig, setSiteConfig] = useState({
         siteName: '',
-        siteTitle: '',
         siteDescription: '',
         siteKeywords: '',
         siteUrl: '',
         siteAuthor: '',
-        siteLocale: 'vi-VN',
-        socialImageUrl: '',
-        socialImageWidth: 1200,
-        socialImageHeight: 630,
-        socialImageAlt: ''
+        useTitleTemplate: true,
+        titleTemplate: '%s | Vietnam Tickets',
+        allowIndexing: true,
+        thumbnailUrl: '',
+        thumbnailId: undefined as number | undefined
     });
 
     // Helper function to update site config
-    const handleUpdateSiteConfig = (field: string, value: string | number) => {
+    const handleUpdateSiteConfig = (field: string, value: string | number | boolean | object) => {
         setSiteConfig(prev => ({
             ...prev,
             [field]: value
+        }));
+    };
+
+    // Helper function to update thumbnail image
+    const setThumbnailImage = (mediaId: number) => {
+        setSiteConfig(prev => ({
+            ...prev,
+            thumbnailId: mediaId
         }));
     };
 
@@ -66,16 +71,15 @@ const AdminSiteConfigTemplate: React.FC = () => {
                 const seoData = data.seoConfig || {} as SeoConfig;
                 setSiteConfig({
                     siteName: seoData.siteName || '',
-                    siteTitle: seoData.siteTitle || '',
                     siteDescription: seoData.siteDescription || '',
                     siteKeywords: seoData.siteKeywords || '',
                     siteUrl: seoData.siteUrl || '',
                     siteAuthor: seoData.siteAuthor || '',
-                    siteLocale: seoData.siteLocale || 'vi-VN',
-                    socialImageUrl: seoData.socialImage?.url || '',
-                    socialImageWidth: seoData.socialImage?.width || 1200,
-                    socialImageHeight: seoData.socialImage?.height || 630,
-                    socialImageAlt: seoData.socialImage?.alt || ''
+                    useTitleTemplate: seoData.useTitleTemplate ?? true,
+                    titleTemplate: seoData.titleTemplate || '%s | Vietnam Tickets',
+                    allowIndexing: seoData.allowIndexing !== false, // Mặc định là true nếu không có giá trị
+                    thumbnailUrl: data.thumbnail?.url || '',
+                    thumbnailId: data.thumbnail?.id
                 });
             } catch (err) {
                 console.error('Error loading site configuration:', err);
@@ -116,13 +120,13 @@ const AdminSiteConfigTemplate: React.FC = () => {
                     SEO & Metadata
                 </div>
             ),
-            content: (
-                <SeoTab
-                    siteConfig={siteConfig}
-                    setSiteConfig={handleUpdateSiteConfig}
-                    isLoading={isLoading}
-                    onSaveComplete={() => toast.success('Đã lưu cấu hình SEO thành công')}
-                />
+            content: (<SeoTab
+                siteConfig={siteConfig}
+                setSiteConfig={handleUpdateSiteConfig}
+                setThumbnailImage={setThumbnailImage}
+                isLoading={isLoading}
+                onSaveComplete={() => toast.success('Đã lưu cấu hình SEO thành công')}
+            />
             )
         }
     ];

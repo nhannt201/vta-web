@@ -28,14 +28,19 @@ export async function generateMetadata({
   // Get origin and destination
   const origin = flightParams.origin || 'HAN';
   const destination = flightParams.destination || 'SGN';
-
   // Create title with airport codes
-  let title = `Vé máy bay ${origin} đi ${destination}`;
+  let title = "";
 
-  if (flightParams.returnDate) {
-    title += ` - Khứ hồi`;
+  if (origin && destination && origin !== destination) {
+    title = `Vé máy bay ${origin} đi ${destination}`;
+
+    if (flightParams.returnDate) {
+      title += ` - Khứ hồi`;
+    } else {
+      title += ` - Một chiều`;
+    }
   } else {
-    title += ` - Một chiều`;
+    title = "Vé máy bay - Tìm kiếm và đặt vé máy bay giá rẻ";
   }
 
   return {

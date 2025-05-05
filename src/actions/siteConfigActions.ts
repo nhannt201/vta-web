@@ -1,7 +1,7 @@
 'use server';
 
 import strapiClient from '@/services/api/strapiClient';
-import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig } from '@/types/siteConfig';
+import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig, PageMetadata } from '@/types/siteConfig';
 import { getCurrentUser } from '@/utils/authUtils';
 import { canManageSiteConfig } from '@/utils/roleUtils';
 
@@ -13,29 +13,38 @@ const siteConfigSingle = strapiClient.single('site-config');
  */
 export async function getSiteConfig(): Promise<SiteConfigResponse> {
   try {
-    const response = await siteConfigSingle.find();
-    
-    // If we don't have a response, initialize empty seoConfig
+    const response = await siteConfigSingle.find({populate: ['thumbnail']});
     if (!response.data) {
+      const currentDate = new Date().toISOString();
       response.data = {
         id: 0,
+        documentId: '0',
         robots: '',
         seoConfig: {
           siteName: '',
           siteTitle: '',
-          siteDescription: '',
-          siteKeywords: '',
+          siteDescription: '',          siteKeywords: '',
           siteUrl: '',
           siteAuthor: '',
-          siteLocale: 'vi-VN',
-          socialImage: {
-            url: '',
-            width: 1200,
-            height: 630,
-            alt: ''
+          useTitleTemplate: true,
+          titleTemplate: '%s | Site Name',
+          allowIndexing: true,
+          openGraph: {
+            type: 'website',
+            locale: 'vi_VN',
+            site_name: ''
+          },
+          twitter: {
+            handle: '',
+            site: '',
+            cardType: 'summary_large_image'
           }
-        }
-      };
+        },
+        thumbnail: null,
+        createdAt: currentDate,
+        updatedAt: currentDate,
+        publishedAt: null
+      } as SiteConfig;
     }
     
     return response as SiteConfigResponse;
@@ -126,6 +135,91 @@ export async function updateRobotsTxt(
     return await updateSiteConfig({ robots: robotsContent });
   } catch (error) {
     console.error('Error updating robots.txt:', error);
+    throw error;
+  }
+}
+
+
+/**
+ * Update the SEO configuration and thumbnail image in a single request
+ * Cập nhật cấu hình SEO và hình ảnh thumbnail trong cùng một request để giảm số lần gọi API
+ * 
+ * @param seoConfig Dữ liệu cấu hình SEO cần cập nhật
+ * @param thumbnailId ID của hình ảnh thumbnail, undefined nếu không cập nhật thumbnail, null để xóa thumbnail
+ */
+export async function updateSeoConfigWithThumbnail(
+  seoConfig: Partial<SeoConfig>,
+  thumbnailId?: number | null
+): Promise<{ data: SiteConfig }> {
+  try {
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new Error('User not authenticated');
+    }
+
+    // Check if user has permission to manage site configuration
+    if (!canManageSiteConfig(currentUser)) {
+      throw new Error('You do not have permission to update site configuration');
+    }
+    
+    const updateData: Record<string, unknown> = {};
+    
+    // First get the current config
+    const currentConfig = await getSiteConfig();
+    const currentSeoConfig = currentConfig.data?.seoConfig || {};
+    
+    // Add SEO config if provided
+    updateData.seoConfig = {
+      ...currentSeoConfig,
+      ...seoConfig
+    };
+    
+    // Add thumbnail if provided in params (undefined = don't update, null = remove thumbnail)
+    if (thumbnailId !== undefined) {
+      updateData.thumbnail = thumbnailId;
+    }
+    
+    // Update the site configuration with a single API call
+    const response = await siteConfigSingle.update(updateData);    
+    return response as unknown as { data: SiteConfig };
+  } catch (error) {
+    console.error('Error updating site configuration and thumbnail:', error);
+    throw error;
+  }
+}
+
+/**
+ * Cập nhật metadata cho các trang cụ thể
+ * @param pageMetadata Array of page metadata objects
+ */
+export async function updatePageMetadata(pageMetadata: PageMetadata[]): Promise<{ data: SiteConfig }> {
+  try {
+    // Check permissions
+    const user = await getCurrentUser();
+    if (!user || !canManageSiteConfig(user)) {
+      throw new Error('Không có quyền quản lý cấu hình trang web');
+    }
+    
+    // Get existing config
+    const existingConfig = await getSiteConfig();
+    if (!existingConfig.data) {
+      throw new Error('Không tìm thấy cấu hình trang web');
+    }
+    
+    // Update the page metadata
+    const updateData = {
+      pageMetadata: pageMetadata
+    };
+    
+    // Update the site configuration
+    const response = await siteConfigSingle.update(updateData);
+    return response as unknown as { data: SiteConfig };
+  } catch (error) {
+    console.error('Error updating page metadata:', error);
     throw error;
   }
 }

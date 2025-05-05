@@ -7,25 +7,24 @@ import AdminCard from '@/components/molecules/AdminCard';
 import ImageSelector from '@/components/molecules/ImageSelector/ImageSelector';
 import { SaveIcon } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { updateSeoConfig } from '@/actions/siteConfigActions';
 import { MediaFile } from '@/types/media';
 import SaveStatusIndicator from '@/components/atoms/SaveStatusIndicator';
 
 interface SeoTabProps {
     siteConfig: {
         siteName: string;
-        siteTitle: string;
         siteDescription: string;
         siteKeywords: string;
         siteUrl: string;
         siteAuthor: string;
-        siteLocale: string;
-        socialImageUrl: string;
-        socialImageWidth: number;
-        socialImageHeight: number;
-        socialImageAlt: string;
+        useTitleTemplate: boolean;
+        titleTemplate: string;
+        allowIndexing?: boolean;
+        thumbnailId?: number;
+        thumbnailUrl?: string;
     };
-    setSiteConfig: (field: string, value: string | number) => void;
+    setSiteConfig: (field: string, value: string | number | boolean | object) => void;
+    setThumbnailImage: (mediaId: number) => void;
     isLoading: boolean;
     onSaveComplete?: () => void;
 }
@@ -33,6 +32,7 @@ interface SeoTabProps {
 const SeoTab: React.FC<SeoTabProps> = ({
     siteConfig,
     setSiteConfig,
+    setThumbnailImage,
     isLoading,
     onSaveComplete
 }) => {
@@ -40,6 +40,7 @@ const SeoTab: React.FC<SeoTabProps> = ({
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
     const [errors, setErrors] = useState<Record<string, string>>({});
 
+    // Handle text input changes
     const handleInputChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         // Clear any error for this field
         if (errors[field]) {
@@ -49,28 +50,22 @@ const SeoTab: React.FC<SeoTabProps> = ({
         setSiteConfig(field, e.target.value);
     };
 
-    const handleNumberInputChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value ? parseInt(e.target.value, 10) : 0;
-        setSiteConfig(field, value);
-    }; const handleImageSelect = (url: string, metadata: MediaFile) => {
-        // Set the social image URL
-        setSiteConfig('socialImageUrl', url);
+    // Handle checkbox changes
+    const handleCheckboxChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+        setSiteConfig(field, e.target.checked);
+    };    // Handle image selection
+    const handleImageSelect = (url: string, metadata: MediaFile) => {
+        // Store the media ID directly to link to Strapi's media library
+        if (metadata && metadata.id) {
+            console.log('Selected image for SEO with ID:', metadata.id);
 
-        // Use metadata from the selected image directly
-        if (metadata.width) {
-            setSiteConfig('socialImageWidth', metadata.width);
-        }
+            // Set the media reference using the ID
+            // Lưu vào state của component cha để khi submit form sẽ gửi lên server
+            setThumbnailImage(metadata.id);
 
-        if (metadata.height) {
-            setSiteConfig('socialImageHeight', metadata.height);
-        }
-
-        // Use the alternative text if provided, or generate one from the filename
-        if (metadata.alternativeText) {
-            setSiteConfig('socialImageAlt', metadata.alternativeText);
-        } else if (!siteConfig.socialImageAlt) {
-            const fileName = metadata.name || url.split('/').pop() || 'Social Image';
-            setSiteConfig('socialImageAlt', fileName);
+            // Cập nhật giao diện người dùng để hiển thị hình ảnh đã chọn
+            setSiteConfig('thumbnailId', metadata.id);
+            setSiteConfig('thumbnailUrl', url);
         }
     };
 
@@ -80,10 +75,6 @@ const SeoTab: React.FC<SeoTabProps> = ({
 
         if (!siteConfig.siteName) {
             newErrors.siteName = 'Tên trang web không được để trống';
-        }
-
-        if (!siteConfig.siteTitle) {
-            newErrors.siteTitle = 'Tiêu đề trang web không được để trống';
         }
 
         if (!siteConfig.siteDescription) {
@@ -98,7 +89,8 @@ const SeoTab: React.FC<SeoTabProps> = ({
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
-    }; const handleSubmit = async (e: React.FormEvent) => {
+    };    // Handle form submission
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         if (!validateForm()) {
@@ -112,30 +104,22 @@ const SeoTab: React.FC<SeoTabProps> = ({
         try {
             setIsSaving(true);
 
-            // Tạo đối tượng socialImage từ dữ liệu riêng lẻ
-            const socialImage = {
-                url: siteConfig.socialImageUrl,
-                width: siteConfig.socialImageWidth,
-                height: siteConfig.socialImageHeight,
-                alt: siteConfig.socialImageAlt
-            };
-
-            // Cập nhật cấu hình SEO với cấu trúc mới
-            await updateSeoConfig({
+            // Động import hàm updateSeoConfigWithThumbnail để tối ưu bundle size
+            const { updateSeoConfigWithThumbnail } = await import('@/actions/siteConfigActions');            // Cập nhật cấu hình SEO và hình ảnh thumbnail trong cùng một request
+            // Sử dụng hàm này giúp giảm số lần gọi API và tránh tình trạng không đồng bộ
+            await updateSeoConfigWithThumbnail({
                 siteName: siteConfig.siteName,
-                siteTitle: siteConfig.siteTitle,
                 siteDescription: siteConfig.siteDescription,
                 siteKeywords: siteConfig.siteKeywords,
                 siteUrl: siteConfig.siteUrl,
                 siteAuthor: siteConfig.siteAuthor,
-                siteLocale: siteConfig.siteLocale,
-                socialImage
-            });
+                useTitleTemplate: siteConfig.useTitleTemplate,
+                titleTemplate: siteConfig.titleTemplate
+            }, siteConfig.thumbnailId);// Truyền thumbnailId lấy từ state
 
             toast.success('Đã cập nhật cấu hình SEO thành công', { id: saveToastId });
             setSaveStatus('success');
 
-            // Call onSaveComplete callback if provided
             if (onSaveComplete) {
                 onSaveComplete();
             }
@@ -146,12 +130,18 @@ const SeoTab: React.FC<SeoTabProps> = ({
         } finally {
             setIsSaving(false);
         }
-    }; return (
+    };
+
+    return (
         <form onSubmit={handleSubmit}>
-            <AdminCard title="Cấu hình SEO" description="Thiết lập thông tin SEO cho trang web">
-                <div className="space-y-6">
-                    {/* Basic site information */}
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <AdminCard title="Cấu hình SEO" description="Thiết lập thông tin SEO cho trang web">                <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                    {/* Cột 1: Thông tin cơ bản */}
+                    <div className="space-y-5">
+                        <div className="border-b pb-2 mb-3">
+                            <h3 className="text-lg font-medium">Thông tin trang web cơ bản</h3>
+                        </div>
+
                         <div>
                             <Input
                                 label="Tên trang web"
@@ -164,66 +154,60 @@ const SeoTab: React.FC<SeoTabProps> = ({
                                 error={errors.siteName}
                                 className="mb-1"
                             />
+                            <p className="text-xs text-gray-500">Tên ngắn gọn của trang web</p>
                         </div>
 
                         <div>
-                            <Input
-                                label="Tiêu đề trang web"
-                                id="siteTitle"
-                                name="siteTitle"
-                                value={siteConfig.siteTitle}
-                                onChange={handleInputChange('siteTitle')}
-                                placeholder="VietNam Tickets - Đặt vé máy bay, tour và khách sạn"
-                                required
-                                error={errors.siteTitle}
+                            <TextArea
+                                label="Mô tả trang web"
+                                id="siteDescription"
+                                name="siteDescription"
+                                value={siteConfig.siteDescription}
+                                onChange={handleInputChange('siteDescription')}
+                                placeholder="Hệ thống đặt vé máy bay, khách sạn và tour du lịch hàng đầu Việt Nam"
+                                rows={3}
+                                error={errors.siteDescription}
                                 className="mb-1"
                             />
+                            <p className="text-xs text-gray-500">Mô tả ngắn gọn về trang web, được sử dụng trong kết quả tìm kiếm</p>
+                        </div>
+
+                        <div>
+                            <TextArea
+                                label="Từ khóa"
+                                id="siteKeywords"
+                                name="siteKeywords"
+                                value={siteConfig.siteKeywords}
+                                onChange={handleInputChange('siteKeywords')}
+                                placeholder="đặt vé máy bay, đặt phòng khách sạn, tour du lịch"
+                                rows={2}
+                                className="mb-1"
+                            />
+                            <p className="text-xs text-gray-500">Các từ khóa chính cho trang web, ngăn cách bởi dấu phẩy</p>
                         </div>
                     </div>
 
-                    <div>
-                        <TextArea
-                            label="Mô tả trang web"
-                            id="siteDescription"
-                            name="siteDescription"
-                            value={siteConfig.siteDescription}
-                            onChange={handleInputChange('siteDescription')}
-                            placeholder="Hệ thống đặt vé máy bay, khách sạn và tour du lịch hàng đầu Việt Nam."
-                            required
-                            error={errors.siteDescription}
-                            rows={3}
-                        />
-                    </div>
+                    {/* Cột 2: URL và thông tin nâng cao */}
+                    <div className="space-y-5">
+                        <div className="border-b pb-2 mb-3">
+                            <h3 className="text-lg font-medium">Thông tin metadata</h3>
+                        </div>
 
-                    <div>
-                        <TextArea
-                            label="Từ khóa (cách nhau bởi dấu phẩy)"
-                            id="siteKeywords"
-                            name="siteKeywords"
-                            value={siteConfig.siteKeywords}
-                            onChange={handleInputChange('siteKeywords')}
-                            placeholder="đặt vé máy bay, đặt phòng khách sạn, tour du lịch, vietnam tickets, vé máy bay giá rẻ"
-                            rows={2}
-                        />
-                        <p className="mt-1 text-xs text-gray-500">Danh sách các từ khóa chính cho trang web, cách nhau bằng dấu phẩy</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
                             <Input
                                 label="URL trang web"
                                 id="siteUrl"
                                 name="siteUrl"
+                                type="url"
                                 value={siteConfig.siteUrl}
                                 onChange={handleInputChange('siteUrl')}
-                                placeholder="https://vietnamtickets.com"
+                                placeholder="https://vietnamtickets.vn"
                                 required
                                 error={errors.siteUrl}
                                 className="mb-1"
                             />
-                        </div>
-
-                        <div>
+                            <p className="text-xs text-gray-500">Địa chỉ đầy đủ của trang web, bắt đầu bằng https://</p>
+                        </div>                        <div>
                             <Input
                                 label="Tác giả"
                                 id="siteAuthor"
@@ -233,94 +217,90 @@ const SeoTab: React.FC<SeoTabProps> = ({
                                 placeholder="VietNam Tickets Team"
                                 className="mb-1"
                             />
+                            <p className="text-xs text-gray-500">Tên tác giả hoặc tổ chức sở hữu trang web</p>
                         </div>
-                    </div>
 
-                    <div>
-                        <Input
-                            label="Ngôn ngữ"
-                            id="siteLocale"
-                            name="siteLocale"
-                            value={siteConfig.siteLocale}
-                            onChange={handleInputChange('siteLocale')}
-                            placeholder="vi_VN"
-                            className="mb-1"
-                        />
-                        <p className="mt-1 text-xs text-gray-500">Mã ngôn ngữ và địa phương (ví dụ: vi_VN, en_US)</p>
-                    </div>
+                        <div>
+                            <div className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    id="allowIndexing"
+                                    checked={siteConfig.allowIndexing !== false}
+                                    onChange={handleCheckboxChange('allowIndexing')}
+                                    className="mr-2 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                />
+                                <label htmlFor="allowIndexing" className="text-sm font-medium text-gray-700">
+                                    Cho phép công cụ tìm kiếm đánh index
+                                </label>
+                            </div>
+                            <p className="mt-1 text-xs text-gray-500">Khi tắt tùy chọn này, các trang web sẽ không được đánh index bởi Google và các công cụ tìm kiếm khác</p>
+                        </div>
 
-                    {/* Social Image */}
-                    <div className="border-t pt-6">
-                        <h3 className="text-lg font-medium mb-4">Ảnh chia sẻ mạng xã hội</h3>
+                        <div>
+                            <div className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    id="useTitleTemplate"
+                                    checked={siteConfig.useTitleTemplate}
+                                    onChange={handleCheckboxChange('useTitleTemplate')}
+                                    className="mr-2 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                />
+                                <label htmlFor="useTitleTemplate" className="text-sm font-medium text-gray-700">
+                                    Sử dụng mẫu tiêu đề
+                                </label>
+                            </div>
+                            <p className="mt-1 text-xs text-gray-500">Tự động thêm tên trang web vào tiêu đề các trang</p>
+                        </div>
 
-                        <div className="mb-4">
+                        {siteConfig.useTitleTemplate && (
+                            <div>
+                                <Input
+                                    label="Mẫu tiêu đề"
+                                    id="titleTemplate"
+                                    name="titleTemplate"
+                                    value={siteConfig.titleTemplate}
+                                    onChange={handleInputChange('titleTemplate')}
+                                    placeholder="%s | VietNam Tickets"
+                                    className="mb-1"
+                                />
+                                <p className="text-xs text-gray-500">%s sẽ được thay thế bằng tiêu đề của từng trang</p>
+                            </div>
+                        )}
+                        <div className="mt-5 pt-5 border-t">
+                            <h3 className="text-base font-medium mb-3">Ảnh chia sẻ mạng xã hội</h3>
                             <ImageSelector
-                                imageUrl={siteConfig.socialImageUrl}
+                                imageUrl={siteConfig.thumbnailUrl || ''}
+                                imageId={siteConfig.thumbnailId?.toString()}
                                 onImageSelect={handleImageSelect}
-                                thumbnailHeight={200}
-                                label="Ảnh chia sẻ mạng xã hội"
+                                thumbnailHeight={120}
+                                label="Chọn ảnh chia sẻ"
+                                required={false}
+                                errorMessage={errors.thumbnail}
                             />
-                            <p className="mt-1 text-xs text-gray-500">Ảnh được hiển thị khi chia sẻ trang web lên mạng xã hội. Kích thước tối ưu: 1200x630px</p>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                            <div>
-                                <Input
-                                    label="Chiều rộng ảnh"
-                                    id="socialImageWidth"
-                                    name="socialImageWidth"
-                                    type="number"
-                                    value={siteConfig.socialImageWidth.toString()}
-                                    onChange={handleNumberInputChange('socialImageWidth')}
-                                    placeholder="1200"
-                                    className="mb-1"
-                                />
-                            </div>
-
-                            <div>
-                                <Input
-                                    label="Chiều cao ảnh"
-                                    id="socialImageHeight"
-                                    name="socialImageHeight"
-                                    type="number"
-                                    value={siteConfig.socialImageHeight.toString()}
-                                    onChange={handleNumberInputChange('socialImageHeight')}
-                                    placeholder="630"
-                                    className="mb-1"
-                                />
-                            </div>
-
-                            <div>
-                                <Input
-                                    label="Alt text cho ảnh"
-                                    id="socialImageAlt"
-                                    name="socialImageAlt"
-                                    value={siteConfig.socialImageAlt}
-                                    onChange={handleInputChange('socialImageAlt')}
-                                    placeholder="VietNam Tickets - Đặt vé máy bay, tour và khách sạn"
-                                    className="mb-1"
-                                />
-                            </div>
+                            <p className="mt-2 text-xs text-gray-600">
+                                Kích thước tối ưu: 1200x630px. Hệ thống sẽ tự động điều chỉnh kích thước.
+                            </p>
                         </div>
                     </div>
-
-                    <div className="flex justify-end">
-                        <Button
-                            variant="primary"
-                            type="submit"
-                            disabled={isLoading || isSaving}
-                            className="flex items-center"
-                        >
-                            {isSaving ? (
-                                <>Đang lưu...</>
-                            ) : (
-                                <>
-                                    <SaveIcon size={16} className="mr-1" />
-                                    Lưu thay đổi
-                                </>
-                            )}
-                        </Button>                    </div>
+                </div>                    {/* Submit button */}
+                <div className="flex justify-end pt-5 border-t mt-4">
+                    <Button
+                        variant="primary"
+                        type="submit"
+                        disabled={isLoading || isSaving}
+                        className="flex items-center"
+                    >
+                        {isSaving ? (
+                            <>Đang lưu...</>
+                        ) : (
+                            <>
+                                <SaveIcon size={16} className="mr-1" />
+                                Lưu thay đổi
+                            </>
+                        )}
+                    </Button>
                 </div>
+            </div>
             </AdminCard>
 
             {/* Save status indicator */}

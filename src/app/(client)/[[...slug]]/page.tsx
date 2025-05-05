@@ -9,6 +9,8 @@ import {
   getNewsArticleBySlug,
   getNewsHomepageData,
 } from '@/actions/newsActions';
+import { getSiteConfig } from '@/actions/siteConfigActions';
+import { siteConfig } from '@/config/site';
 import NewsDetailTemplate from '@/components/templates/NewsDetailTemplate';
 import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
 import { headers } from 'next/headers';
@@ -28,16 +30,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
   const baseUrl = `${protocol}://${host}`;
 
-  // If no slug or homepage
+  // If no slug or homepage - sử dụng thông tin SEO từ site config
   if (!slug || slug.length === 0) {
+    // Lấy cấu hình site từ Strapi
+    const response = await getSiteConfig();
+
+    const seoData = response.data?.seoConfig || {
+      siteName: siteConfig.name,
+      siteDescription: siteConfig.description,
+      siteKeywords: 'đặt vé máy bay,đặt phòng khách sạn,tour du lịch,vietnam tickets,vé máy bay giá rẻ',
+    };
+    // Đặt tiêu đề trang chủ là "Trang chủ" kết hợp với tên trang web
+    const pageTitle = `Trang chủ`;
+
     return {
-      title: 'Vietnam Tickets',
-      description: 'Trang web đặt vé tại Việt Nam',
+      title: pageTitle,
+      description: seoData.siteDescription,
+      keywords: seoData.siteKeywords?.split(',').map(k => k.trim()),
       openGraph: {
-        title: 'Vietnam Tickets',
-        description: 'Trang web đặt vé tại Việt Nam',
+        title: pageTitle,
+        description: seoData.siteDescription,
         locale: 'vi_VN',
         type: 'website',
+        images: response.data?.thumbnail ? [
+          {
+            url: response.data.thumbnail.url,
+            width: response.data.thumbnail.width || 1200,
+            height: response.data.thumbnail.height || 630,
+            alt: seoData.siteName || 'Vietnam Tickets'
+          }
+        ] : undefined
       },
     };
   }
@@ -110,11 +132,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       // Twitter card metadata
       twitter: newsItem.image
         ? {
-            card: 'summary_large_image',
-            title: newsItem.title,
-            description: newsItem.excerpt,
-            images: [newsItem.image.url],
-          }
+          card: 'summary_large_image',
+          title: newsItem.title,
+          description: newsItem.excerpt,
+          images: [newsItem.image.url],
+        }
         : undefined,
 
       // Additional metadata

@@ -114,7 +114,6 @@ interface NewsSectionProps {
 }
 
 const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
-  console.log('dtests: ', propNewsData);
   // State để lưu trữ dữ liệu tin tức từ API
   const [newsData, setNewsData] = useState<{
     categories: CategoryWithNews[];
@@ -169,7 +168,7 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
     activeCategory === 'Tất cả'
       ? '#2563eb' // Default blue for "All" category
       : allCategories.find(cat => cat.name === activeCategory)?.color ||
-        '#2563eb';
+      '#2563eb';
 
   // Hiển thị trạng thái loading hoặc có lỗi
   if (loading) {
@@ -220,19 +219,18 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
           {allCategories.map(category => (
             <button
               key={category.name}
-              className={`cursor-pointer px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                activeCategory === category.name
+              className={`cursor-pointer px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeCategory === category.name
                   ? 'text-white shadow-md'
                   : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
-              }`}
+                }`}
               style={
                 activeCategory === category.name
                   ? { backgroundColor: category.color }
                   : ({
-                      borderColor: '#e5e7eb', // Default gray-200
-                      '--hover-bg-color': `${category.color}10`,
-                      '--hover-text-color': category.color,
-                    } as React.CSSProperties)
+                    borderColor: '#e5e7eb', // Default gray-200
+                    '--hover-bg-color': `${category.color}10`,
+                    '--hover-text-color': category.color,
+                  } as React.CSSProperties)
               }
               onClick={() => setActiveCategory(category.name)}
             >
