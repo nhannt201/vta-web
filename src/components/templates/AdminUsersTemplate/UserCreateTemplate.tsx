@@ -264,7 +264,7 @@ const AdminUserCreateTemplate: React.FC = () => {
                 maxLength={500}
               />
 
-              <div className="pt-4">
+              <div className="pt-4 flex justify-end">
                 <Button
                   type="submit"
                   loading={isLoading}

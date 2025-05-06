@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import React from 'react';
 import AdminTemplate from '@/components/templates/AdminTemplate';
 import AdminUsersTemplate from '@/components/templates/AdminUsersTemplate';
@@ -9,7 +11,7 @@ import { cookies } from 'next/headers';
 async function fetchRoles(): Promise<StrapiRole[]> {
   try {
     // Lấy cookie để có thể gửi các yêu cầu được xác thực từ server
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
 
     // Sử dụng fetch tương đối vì chúng ta đang ở phía server
     const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/users/roles`, {

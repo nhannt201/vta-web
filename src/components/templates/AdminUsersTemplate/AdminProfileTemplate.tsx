@@ -174,22 +174,20 @@ const AdminProfileTemplate: React.FC = () => {
         <div className="border-b border-gray-200">
           <nav className="flex">
             <button
-              className={`px-6 py-4 text-sm font-medium border-b-2 ${
-                activeTab === 'info'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
+              className={`px-6 py-4 text-sm font-medium border-b-2 ${activeTab === 'info'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
               onClick={() => setActiveTab('info')}
             >
               <UserIcon className="inline-block h-4 w-4 mr-2" />
               Thông tin cơ bản
             </button>
             <button
-              className={`px-6 py-4 text-sm font-medium border-b-2 ${
-                activeTab === 'password'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
+              className={`px-6 py-4 text-sm font-medium border-b-2 ${activeTab === 'password'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
               onClick={() => setActiveTab('password')}
             >
               <LockIcon className="inline-block h-4 w-4 mr-2" />
@@ -264,7 +262,7 @@ const AdminProfileTemplate: React.FC = () => {
                   maxLength={500}
                 />
 
-                <div className="pt-4">
+                <div className="pt-4 flex justify-end">
                   <Button
                     type="submit"
                     loading={isLoading}
@@ -317,13 +315,13 @@ const AdminProfileTemplate: React.FC = () => {
                   required
                   error={
                     formData.confirmPassword &&
-                    formData.newPassword !== formData.confirmPassword
+                      formData.newPassword !== formData.confirmPassword
                       ? 'Mật khẩu xác nhận không khớp'
                       : undefined
                   }
                 />
 
-                <div className="pt-4">
+                <div className="pt-4 flex justify-end">
                   <Button
                     type="submit"
                     loading={isLoading}
