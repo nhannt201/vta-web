@@ -7,9 +7,8 @@ import {
   SingleStaticPageResponse,
   StaticPageCreateRequest,
   StaticPageUpdateRequest,
-  StaticPageConfig,
 } from '@/types/staticPage';
-import { createSlug, createPagination } from '@/utils/strapiUtils';
+import { createSlug } from '@/utils/strapiUtils';
 import { getCurrentUser } from '@/utils/authUtils';
 import { canManageStaticPages } from '@/utils/roleUtils';
 import { API } from '@strapi/client';

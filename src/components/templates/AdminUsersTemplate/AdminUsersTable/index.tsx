@@ -162,7 +162,7 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
                 placeholder="Tìm kiếm theo tên, email..."
                 value={searchTerm}
                 onChange={handleSearch}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               {searchTerm && (
@@ -188,7 +188,7 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
                 id="roleFilter"
                 value={roleFilter}
                 onChange={e => setRoleFilter(e.target.value)}
-                className="py-1.5 px-3 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="py-1.5 px-3 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="all">Tất cả</option>
                 <option value="admin">Quản trị viên</option>
@@ -208,7 +208,7 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
                 id="statusFilter"
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
-                className="py-1.5 px-3 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="py-1.5 px-3 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="all">Tất cả</option>
                 <option value="active">Hoạt động</option>
@@ -234,46 +234,46 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
           statusFilter !== 'all' ||
           sortField !== 'id' ||
           sortDirection !== 'desc') && (
-          <div className="mt-3 flex items-center">
-            <FilterIcon className="h-4 w-4 text-indigo-500 mr-2" />
-            <span className="text-xs text-gray-600">
-              Đang lọc: {filteredUsers.length} kết quả
-              {searchTerm && (
-                <span className="ml-1">
-                  • Tìm kiếm: &quot;{searchTerm}&quot;
-                </span>
-              )}
-              {roleFilter !== 'all' && (
-                <span className="ml-1">
-                  • Vai trò: {getRoleLabel(roleFilter) || roleFilter}
-                </span>
-              )}
-              {statusFilter !== 'all' && (
-                <span className="ml-1">
-                  • Trạng thái:{' '}
-                  {statusFilter === 'active'
-                    ? 'Hoạt động'
-                    : statusFilter === 'blocked'
-                      ? 'Đã chặn'
-                      : 'Chưa xác thực'}
-                </span>
-              )}
-              {(sortField !== 'id' || sortDirection !== 'desc') && (
-                <span className="ml-1">
-                  • Sắp xếp:{' '}
-                  {sortField === 'id'
-                    ? 'ID'
-                    : sortField === 'username'
-                      ? 'Tên người dùng'
-                      : sortField === 'email'
-                        ? 'Email'
-                        : 'Vai trò'}{' '}
-                  {sortDirection === 'asc' ? '↑' : '↓'}
-                </span>
-              )}
-            </span>
-          </div>
-        )}
+            <div className="mt-3 flex items-center">
+              <FilterIcon className="h-4 w-4 text-blue-500 mr-2" />
+              <span className="text-xs text-gray-600">
+                Đang lọc: {filteredUsers.length} kết quả
+                {searchTerm && (
+                  <span className="ml-1">
+                    • Tìm kiếm: &quot;{searchTerm}&quot;
+                  </span>
+                )}
+                {roleFilter !== 'all' && (
+                  <span className="ml-1">
+                    • Vai trò: {getRoleLabel(roleFilter) || roleFilter}
+                  </span>
+                )}
+                {statusFilter !== 'all' && (
+                  <span className="ml-1">
+                    • Trạng thái:{' '}
+                    {statusFilter === 'active'
+                      ? 'Hoạt động'
+                      : statusFilter === 'blocked'
+                        ? 'Đã chặn'
+                        : 'Chưa xác thực'}
+                  </span>
+                )}
+                {(sortField !== 'id' || sortDirection !== 'desc') && (
+                  <span className="ml-1">
+                    • Sắp xếp:{' '}
+                    {sortField === 'id'
+                      ? 'ID'
+                      : sortField === 'username'
+                        ? 'Tên người dùng'
+                        : sortField === 'email'
+                          ? 'Email'
+                          : 'Vai trò'}{' '}
+                    {sortDirection === 'asc' ? '↑' : '↓'}
+                  </span>
+                )}
+              </span>
+            </div>
+          )}
       </div>
 
       {/* Table section */}
@@ -284,7 +284,7 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
               <th className="px-4 py-3 whitespace-nowrap">
                 <button
                   onClick={() => handleSort('id')}
-                  className="flex items-center font-semibold text-left focus:outline-none hover:text-indigo-500"
+                  className="flex items-center font-semibold text-left focus:outline-none hover:text-blue-500"
                 >
                   ID
                   {renderSortIcon('id')}
@@ -293,7 +293,7 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
               <th className="px-4 py-3 whitespace-nowrap">
                 <button
                   onClick={() => handleSort('username')}
-                  className="flex items-center font-semibold text-left focus:outline-none hover:text-indigo-500"
+                  className="flex items-center font-semibold text-left focus:outline-none hover:text-blue-500"
                 >
                   Tên người dùng
                   {renderSortIcon('username')}
@@ -302,7 +302,7 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
               <th className="px-4 py-3 whitespace-nowrap">
                 <button
                   onClick={() => handleSort('email')}
-                  className="flex items-center font-semibold text-left focus:outline-none hover:text-indigo-500"
+                  className="flex items-center font-semibold text-left focus:outline-none hover:text-blue-500"
                 >
                   Email
                   {renderSortIcon('email')}
@@ -311,7 +311,7 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
               <th className="px-4 py-3 whitespace-nowrap">
                 <button
                   onClick={() => handleSort('role')}
-                  className="flex items-center font-semibold text-left focus:outline-none hover:text-indigo-500"
+                  className="flex items-center font-semibold text-left focus:outline-none hover:text-blue-500"
                 >
                   Vai trò
                   {renderSortIcon('role')}
@@ -329,7 +329,7 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
             {isLoading ? (
               <tr>
                 <td colSpan={6} className="px-4 py-8 text-center">
-                  <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-indigo-500 border-r-transparent"></div>
+                  <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-500 border-r-transparent"></div>
                   <p className="mt-2 text-gray-500">Đang tải dữ liệu...</p>
                 </td>
               </tr>
@@ -415,7 +415,7 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
                         <Button
                           variant="text"
                           onClick={() => onEditClick(user)}
-                          className="p-1 text-indigo-600 hover:text-indigo-900"
+                          className="p-1 text-blue-600 hover:text-blue-900"
                         >
                           <EditIcon className="h-4 w-4" />
                         </Button>

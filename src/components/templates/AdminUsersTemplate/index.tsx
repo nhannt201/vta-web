@@ -11,14 +11,28 @@ import RoleStatisticsCards from './RoleStatisticsCards';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import AdminUsersTable from './AdminUsersTable';
 
-const AdminUsersTemplate: React.FC = () => {
+interface AdminUsersTemplateProps {
+  initialUsers: StrapiUser[];
+  initialRoles: StrapiRole[];
+  initialIsLoading: boolean;
+  initialIsLoadingRoles: boolean;
+  initialError: string | null;
+}
+
+const AdminUsersTemplate: React.FC<AdminUsersTemplateProps> = ({
+  initialUsers,
+  initialRoles,
+  initialIsLoading,
+  initialIsLoadingRoles,
+  initialError,
+}) => {
   const { user } = useAdminStore(useShallow(state => ({ user: state.user })));
   const router = useRouter();
-  const [users, setUsers] = useState<StrapiUser[]>([]);
-  const [roles, setRoles] = useState<StrapiRole[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingRoles, setIsLoadingRoles] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [users, setUsers] = useState<StrapiUser[]>(initialUsers);
+  const [roles, setRoles] = useState<StrapiRole[]>(initialRoles);
+  const [isLoading, setIsLoading] = useState(initialIsLoading);
+  const [isLoadingRoles, setIsLoadingRoles] = useState(initialIsLoadingRoles);
+  const [error, setError] = useState<string | null>(initialError);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<StrapiUser | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -30,7 +44,6 @@ const AdminUsersTemplate: React.FC = () => {
   );
   const [isDeleting, setIsDeleting] = useState(false);
   const [isToggleBlocking, setIsToggleBlocking] = useState(false);
-
   // Kiểm tra ban đầu dựa trên dữ liệu đã lưu trong store
   useEffect(() => {
     if (user && user.role !== 'admin') {
@@ -38,66 +51,14 @@ const AdminUsersTemplate: React.FC = () => {
     }
   }, [user, router]);
 
-  // Lấy danh sách vai trò
+  // Cập nhật state khi props thay đổi
   useEffect(() => {
-    async function fetchRoles() {
-      try {
-        setIsLoadingRoles(true);
-
-        const response = await fetch('/api/admin/users/roles');
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-          // Lọc bỏ vai trò 'authenticated' và 'public'
-          const filteredRoles = data.roles.filter(
-            (role: StrapiRole) =>
-              !['authenticated', 'public'].includes(role.name.toLowerCase()),
-          );
-
-          setRoles(filteredRoles);
-        } else {
-          console.error('Failed to load roles:', data.message);
-        }
-      } catch (err) {
-        console.error('Error fetching roles:', err);
-      } finally {
-        setIsLoadingRoles(false);
-      }
-    }
-
-    fetchRoles();
-  }, []);
-
-  // Lấy danh sách người dùng
-  useEffect(() => {
-    async function fetchUsers() {
-      try {
-        setIsLoading(true);
-        setError(null);
-
-        const response = await fetch('/api/admin/users');
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-          // Lọc bỏ người dùng có vai trò 'authenticated' và 'public'
-          const filteredUsers = data.users.filter(
-            (user: StrapiUser) =>
-              !['authenticated', 'public'].includes(user.role?.type),
-          );
-          setUsers(filteredUsers);
-        } else {
-          setError(data.message || 'Failed to fetch users');
-        }
-      } catch (err) {
-        setError('An error occurred while fetching users');
-        console.error(err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchUsers();
-  }, []);
+    setUsers(initialUsers);
+    setRoles(initialRoles);
+    setIsLoading(initialIsLoading);
+    setIsLoadingRoles(initialIsLoadingRoles);
+    setError(initialError);
+  }, [initialUsers, initialRoles, initialIsLoading, initialIsLoadingRoles, initialError]);
 
   // Xử lý khi click vào nút chỉnh sửa
   const handleEditClick = (user: StrapiUser) => {
