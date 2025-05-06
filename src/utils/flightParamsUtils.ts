@@ -132,7 +132,9 @@ export const parseCompactFlightParams = (
 ): FlightSearchParams => {
   try {
     const parts = compactQuery.split(',');
-    if (parts.length !== 3) {
+    
+    // Check if we have at least the origin and destination
+    if (parts.length === 0) {
       throw new Error('Invalid compact query format');
     }
 
@@ -142,24 +144,38 @@ export const parseCompactFlightParams = (
       throw new Error('Invalid origin or destination');
     }
 
-    // Parse dates
-    const dateParts = parts[1].split('.');
-    const departDateStr = dateParts[0];
-    const returnDateStr = dateParts.length > 1 ? dateParts[1] : undefined;
-
-    // Convert from ddMMyyyy to yyyy-MM-dd for internal use
-    const departDate = convertToYYYYMMDD(departDateStr);
+    // Default values - set tomorrow as default for departure date
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowFormatted = format(tomorrow, 'yyyy-MM-dd');
+    
+    // Default values
+    let departDate = tomorrowFormatted;
     let returnDate: string | undefined;
+    let adults = 1;
+    let children = 0;
+    let infants = 0;
+    
+    // Parse dates if provided
+    if (parts.length > 1 && parts[1]) {
+      const dateParts = parts[1].split('.');
+      const departDateStr = dateParts[0];
+      const returnDateStr = dateParts.length > 1 ? dateParts[1] : undefined;
 
-    if (returnDateStr) {
-      returnDate = convertToYYYYMMDD(returnDateStr);
+      // Convert from ddMMyyyy to yyyy-MM-dd for internal use
+      departDate = departDateStr ? convertToYYYYMMDD(departDateStr) : tomorrowFormatted;
+      if (returnDateStr) {
+        returnDate = convertToYYYYMMDD(returnDateStr);
+      }
     }
 
-    // Parse passenger counts
-    const passengerParts = parts[2].split('.');
-    const adults = _parseInt(_get(passengerParts, 0, '1'));
-    const children = _parseInt(_get(passengerParts, 1, '0'));
-    const infants = _parseInt(_get(passengerParts, 2, '0'));
+    // Parse passenger counts if provided
+    if (parts.length > 2 && parts[2]) {
+      const passengerParts = parts[2].split('.');
+      adults = _parseInt(_get(passengerParts, 0, '1'));
+      children = _parseInt(_get(passengerParts, 1, '0'));
+      infants = _parseInt(_get(passengerParts, 2, '0'));
+    }
 
     // Tự động xác định tripType dựa trên returnDate
     const tripType = returnDate ? 'roundTrip' : 'oneWay';
@@ -176,11 +192,14 @@ export const parseCompactFlightParams = (
     };
   } catch (error) {
     console.error('Error parsing compact flight params:', error);
-    // Return default values on error
+    // Return default values on error with tomorrow as default departure date
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
     return {
       origin: 'HAN',
       destination: 'SGN',
-      departDate: format(new Date(), 'yyyy-MM-dd'),
+      departDate: format(tomorrow, 'yyyy-MM-dd'),
       adults: 1,
       children: 0,
       infants: 0,

@@ -215,28 +215,30 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
         </div>
 
         {/* Category filter buttons */}
-        <div className="flex flex-wrap items-center gap-2 mb-8">
-          {allCategories.map(category => (
-            <button
-              key={category.name}
-              className={`cursor-pointer px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeCategory === category.name
+        <div className="flex overflow-x-auto pb-3 px-1 -mx-1 mb-6 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+          <div className="flex flex-nowrap gap-2 min-w-full px-1">
+            {allCategories.map(category => (
+              <button
+                key={category.name}
+                className={`cursor-pointer px-4 py-2 rounded-full text-sm font-medium transition-colors flex-shrink-0 ${activeCategory === category.name
                   ? 'text-white shadow-md'
                   : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
-                }`}
-              style={
-                activeCategory === category.name
-                  ? { backgroundColor: category.color }
-                  : ({
-                    borderColor: '#e5e7eb', // Default gray-200
-                    '--hover-bg-color': `${category.color}10`,
-                    '--hover-text-color': category.color,
-                  } as React.CSSProperties)
-              }
-              onClick={() => setActiveCategory(category.name)}
-            >
-              {category.name}
-            </button>
-          ))}
+                  }`}
+                style={
+                  activeCategory === category.name
+                    ? { backgroundColor: category.color }
+                    : ({
+                      borderColor: '#e5e7eb', // Default gray-200
+                      '--hover-bg-color': `${category.color}10`,
+                      '--hover-text-color': category.color,
+                    } as React.CSSProperties)
+                }
+                onClick={() => setActiveCategory(category.name)}
+              >
+                {category.name}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* News grid in a single row with max 4 items */}

@@ -3,90 +3,77 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import {
   MapPinIcon,
-  GlobeAsiaAustraliaIcon,
   ArrowRightIcon,
 } from '@heroicons/react/24/solid';
-import CarouselSection from '../../molecules/CarouselSection';
-import Button from '../../atoms/Button';
-import {
-  BaseCard,
-  ContentRow,
-  RatingDisplay,
-  TagsRow,
-  FeatureBadge,
-  BottomImageBar,
-  IconContent,
-} from '../../molecules/CardTemplates';
-import { DestinationCardData } from '@/types/components';
 import Link from 'next/link';
 import { Paragraph, Subtitle, Title } from '@/components/atoms/Typography';
 import Image from 'next/image';
 
 // Enhanced mock data for destinations
-const destinations: DestinationCardData[] = [
-  {
-    id: 1,
-    image: 'https://picsum.photos/800/600?random=20',
-    title: 'Hạ Long Bay',
-    location: 'Quảng Ninh, Việt Nam',
-    description:
-      'Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới, nổi tiếng với hàng nghìn hòn đảo đá vôi và vùng biển xanh trong.',
-    rating: 4.8,
-    activities: ['Thăm động', 'Chèo thuyền', 'Lặn biển', 'Câu cá', 'Leo núi'],
-    featured: true,
-  },
-  {
-    id: 2,
-    image: 'https://picsum.photos/800/600?random=21',
-    title: 'Hội An',
-    location: 'Quảng Nam, Việt Nam',
-    description:
-      'Thành phố cổ Hội An là điểm đến được UNESCO công nhận với kiến trúc độc đáo và không khí yên bình đầy mê hoặc.',
-    rating: 4.9,
-    activities: ['Phố cổ', 'Đèn lồng', 'Ẩm thực'],
-    featured: true,
-  },
-  {
-    id: 3,
-    image: 'https://picsum.photos/800/600?random=22',
-    title: 'Phú Quốc',
-    location: 'Kiên Giang, Việt Nam',
-    description:
-      'Hòn đảo thiên đường với bãi biển cát trắng, nước biển trong xanh và ẩm thực hải sản phong phú.',
-    rating: 4.7,
-    activities: ['Tắm biển', 'Lặn ngắm san hô', 'Tour đảo'],
-  },
-  {
-    id: 4,
-    image: 'https://picsum.photos/800/600?random=23',
-    title: 'Sapa',
-    location: 'Lào Cai, Việt Nam',
-    description:
-      'Thị trấn miền núi nổi tiếng với ruộng bậc thang, bản làng dân tộc thiểu số và cảnh quan hùng vĩ.',
-    rating: 4.6,
-    activities: ['Trekking', 'Homestay', 'Thăm bản'],
-  },
-  {
-    id: 5,
-    image: 'https://picsum.photos/800/600?random=24',
-    title: 'Đà Lạt',
-    location: 'Lâm Đồng, Việt Nam',
-    description:
-      'Thành phố ngàn hoa với khí hậu mát mẻ quanh năm, đồi thông, hồ nước và kiến trúc Pháp cổ điển.',
-    rating: 4.8,
-    activities: ['Vườn hoa', 'Chèo thuyền', 'Cắm trại'],
-  },
-  {
-    id: 6,
-    image: 'https://picsum.photos/800/600?random=25',
-    title: 'Ninh Bình',
-    location: 'Ninh Bình, Việt Nam',
-    description:
-      'Được mệnh danh là "Hạ Long trên cạn" với những danh lam thắng cảnh nổi tiếng như Tam Cốc - Bích Động, Tràng An.',
-    rating: 4.7,
-    activities: ['Đi thuyền', 'Leo núi', 'Khám phá đền'],
-  },
-];
+// const destinations: DestinationCardData[] = [
+//   {
+//     id: 1,
+//     image: 'https://picsum.photos/800/600?random=20',
+//     title: 'Hạ Long Bay',
+//     location: 'Quảng Ninh, Việt Nam',
+//     description:
+//       'Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới, nổi tiếng với hàng nghìn hòn đảo đá vôi và vùng biển xanh trong.',
+//     rating: 4.8,
+//     activities: ['Thăm động', 'Chèo thuyền', 'Lặn biển', 'Câu cá', 'Leo núi'],
+//     featured: true,
+//   },
+//   {
+//     id: 2,
+//     image: 'https://picsum.photos/800/600?random=21',
+//     title: 'Hội An',
+//     location: 'Quảng Nam, Việt Nam',
+//     description:
+//       'Thành phố cổ Hội An là điểm đến được UNESCO công nhận với kiến trúc độc đáo và không khí yên bình đầy mê hoặc.',
+//     rating: 4.9,
+//     activities: ['Phố cổ', 'Đèn lồng', 'Ẩm thực'],
+//     featured: true,
+//   },
+//   {
+//     id: 3,
+//     image: 'https://picsum.photos/800/600?random=22',
+//     title: 'Phú Quốc',
+//     location: 'Kiên Giang, Việt Nam',
+//     description:
+//       'Hòn đảo thiên đường với bãi biển cát trắng, nước biển trong xanh và ẩm thực hải sản phong phú.',
+//     rating: 4.7,
+//     activities: ['Tắm biển', 'Lặn ngắm san hô', 'Tour đảo'],
+//   },
+//   {
+//     id: 4,
+//     image: 'https://picsum.photos/800/600?random=23',
+//     title: 'Sapa',
+//     location: 'Lào Cai, Việt Nam',
+//     description:
+//       'Thị trấn miền núi nổi tiếng với ruộng bậc thang, bản làng dân tộc thiểu số và cảnh quan hùng vĩ.',
+//     rating: 4.6,
+//     activities: ['Trekking', 'Homestay', 'Thăm bản'],
+//   },
+//   {
+//     id: 5,
+//     image: 'https://picsum.photos/800/600?random=24',
+//     title: 'Đà Lạt',
+//     location: 'Lâm Đồng, Việt Nam',
+//     description:
+//       'Thành phố ngàn hoa với khí hậu mát mẻ quanh năm, đồi thông, hồ nước và kiến trúc Pháp cổ điển.',
+//     rating: 4.8,
+//     activities: ['Vườn hoa', 'Chèo thuyền', 'Cắm trại'],
+//   },
+//   {
+//     id: 6,
+//     image: 'https://picsum.photos/800/600?random=25',
+//     title: 'Ninh Bình',
+//     location: 'Ninh Bình, Việt Nam',
+//     description:
+//       'Được mệnh danh là "Hạ Long trên cạn" với những danh lam thắng cảnh nổi tiếng như Tam Cốc - Bích Động, Tràng An.',
+//     rating: 4.7,
+//     activities: ['Đi thuyền', 'Leo núi', 'Khám phá đền'],
+//   },
+// ];
 
 // Top destinations to be displayed around the map
 const topDestinations = [
@@ -101,6 +88,7 @@ const topDestinations = [
     boxPosition: 'top-left', // Box position relative to map
     color: 'bg-yellow-500',
     image: '/images/destinations/sapa.png', // Mock image path
+    href: '/ve-may-bay?q=SGN.HAN'
   },
   {
     id: 2,
@@ -114,6 +102,7 @@ const topDestinations = [
     boxPosition: 'top-right', // Box position relative to map
     color: 'bg-blue-500',
     image: '/images/destinations/halong.jpg', // Mock image path
+    href: '/ve-may-bay?q=SGN.HPH'
   },
   {
     id: 3,
@@ -126,6 +115,7 @@ const topDestinations = [
     boxPosition: 'bottom-left', // Box position relative to map
     color: 'bg-green-500',
     image: '/images/destinations/phuquoc.jpg', // Mock image path
+    href: '/ve-may-bay?q=HAN.PQC'
   },
   {
     id: 4,
@@ -138,129 +128,130 @@ const topDestinations = [
     boxPosition: 'bottom-right', // Box position relative to
     color: 'bg-red-500',
     image: '/images/destinations/hoian.jpg', // Mock image path
+    href: '/ve-may-bay?q=SGN.DAD'
   },
 ];
 
 // Create an animated location icon component
-const AnimatedLocationIcon = () => {
-  return (
-    <div className="relative w-24 h-24 flex items-center justify-center">
-      {/* Pulsing circle background */}
-      <motion.div
-        className="absolute w-16 h-16 bg-blue-100 rounded-full"
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.7, 0.5, 0.7],
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      />
+// const AnimatedLocationIcon = () => {
+//   return (
+//     <div className="relative w-24 h-24 flex items-center justify-center">
+//       {/* Pulsing circle background */}
+//       <motion.div
+//         className="absolute w-16 h-16 bg-blue-100 rounded-full"
+//         animate={{
+//           scale: [1, 1.2, 1],
+//           opacity: [0.7, 0.5, 0.7],
+//         }}
+//         transition={{
+//           duration: 2,
+//           repeat: Infinity,
+//           ease: 'easeInOut',
+//         }}
+//       />
 
-      {/* Smaller pulsing circle */}
-      <motion.div
-        className="absolute w-12 h-12 bg-blue-200 rounded-full"
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.5, 0.8, 0.5],
-        }}
-        transition={{
-          duration: 2.5,
-          repeat: Infinity,
-          ease: 'easeInOut',
-          delay: 0.3,
-        }}
-      />
+//       {/* Smaller pulsing circle */}
+//       <motion.div
+//         className="absolute w-12 h-12 bg-blue-200 rounded-full"
+//         animate={{
+//           scale: [1, 1.3, 1],
+//           opacity: [0.5, 0.8, 0.5],
+//         }}
+//         transition={{
+//           duration: 2.5,
+//           repeat: Infinity,
+//           ease: 'easeInOut',
+//           delay: 0.3,
+//         }}
+//       />
 
-      {/* Globe icon with rotation */}
-      <motion.div
-        className="relative z-10"
-        animate={{ rotate: [0, 10, -10, 0] }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      >
-        <GlobeAsiaAustraliaIcon className="h-10 w-10 text-blue-600" />
-      </motion.div>
+//       {/* Globe icon with rotation */}
+//       <motion.div
+//         className="relative z-10"
+//         animate={{ rotate: [0, 10, -10, 0] }}
+//         transition={{
+//           duration: 4,
+//           repeat: Infinity,
+//           ease: 'easeInOut',
+//         }}
+//       >
+//         <GlobeAsiaAustraliaIcon className="h-10 w-10 text-blue-600" />
+//       </motion.div>
 
-      {/* Bouncing pin */}
-      <motion.div
-        className="absolute bottom-2 right-2"
-        animate={{ y: [0, -5, 0] }}
-        transition={{
-          duration: 1.5,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      >
-        <MapPinIcon className="h-8 w-8 text-red-500" />
-      </motion.div>
-    </div>
-  );
-};
+//       {/* Bouncing pin */}
+//       <motion.div
+//         className="absolute bottom-2 right-2"
+//         animate={{ y: [0, -5, 0] }}
+//         transition={{
+//           duration: 1.5,
+//           repeat: Infinity,
+//           ease: 'easeInOut',
+//         }}
+//       >
+//         <MapPinIcon className="h-8 w-8 text-red-500" />
+//       </motion.div>
+//     </div>
+//   );
+// };
 
-const DestinationCard = ({
-  destination,
-  index,
-}: {
-  destination: DestinationCardData;
-  index: number;
-}) => {
-  return (
-    <BaseCard
-      id={destination.id}
-      image={destination.image}
-      title={destination.title}
-      description={destination.description}
-      index={index}
-      actionLink=""
-      actionText=""
-      cardHeight="h-[420px] sm:h-[480px] lg:h-[500px]"
-    >
-      {/* Featured badge */}
-      {destination.featured && <FeatureBadge />}
+// const DestinationCard = ({
+//   destination,
+//   index,
+// }: {
+//   destination: DestinationCardData;
+//   index: number;
+// }) => {
+//   return (
+//     <BaseCard
+//       id={destination.id}
+//       image={destination.image}
+//       title={destination.title}
+//       description={destination.description}
+//       index={index}
+//       actionLink=""
+//       actionText=""
+//       cardHeight="h-[420px] sm:h-[480px] lg:h-[500px]"
+//     >
+//       {/* Featured badge */}
+//       {destination.featured && <FeatureBadge />}
 
-      {/* Location info */}
-      <BottomImageBar>
-        <IconContent
-          icon={<MapPinIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />}
-          text={destination.location}
-        />
-      </BottomImageBar>
+//       {/* Location info */}
+//       <BottomImageBar>
+//         <IconContent
+//           icon={<MapPinIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />}
+//           text={destination.location}
+//         />
+//       </BottomImageBar>
 
-      <ContentRow
-        fixedHeight="min-h-[1.5rem] sm:min-h-[1.75rem]"
-        className="mb-2"
-      >
-        <RatingDisplay rating={destination.rating} />
-      </ContentRow>
+//       <ContentRow
+//         fixedHeight="min-h-[1.5rem] sm:min-h-[1.75rem]"
+//         className="mb-2"
+//       >
+//         <RatingDisplay rating={destination.rating} />
+//       </ContentRow>
 
-      {/* Activities with improved overflow handling */}
-      <ContentRow className="mb-3">
-        <TagsRow
-          tags={destination.activities}
-          maxTags={3}
-          className="flex-wrap"
-        />
-      </ContentRow>
+//       {/* Activities with improved overflow handling */}
+//       <ContentRow className="mb-3">
+//         <TagsRow
+//           tags={destination.activities}
+//           maxTags={3}
+//           className="flex-wrap"
+//         />
+//       </ContentRow>
 
-      {/* Button with proper spacing for all screen sizes */}
-      <ContentRow className="mt-auto pb-2 sm:pb-3 lg:pb-4">
-        <Button
-          variant="primary"
-          href={`/tour-du-lich`}
-          className="w-full text-center justify-center text-xs sm:text-sm py-1.5 sm:py-2 lg:py-2.5"
-        >
-          Khám phá ngay
-        </Button>
-      </ContentRow>
-    </BaseCard>
-  );
-};
+//       {/* Button with proper spacing for all screen sizes */}
+//       <ContentRow className="mt-auto pb-2 sm:pb-3 lg:pb-4">
+//         <Button
+//           variant="primary"
+//           href={`/tour-du-lich`}
+//           className="w-full text-center justify-center text-xs sm:text-sm py-1.5 sm:py-2 lg:py-2.5"
+//         >
+//           Khám phá ngay
+//         </Button>
+//       </ContentRow>
+//     </BaseCard>
+//   );
+// };
 
 const VNDestinationsSection = () => {
   // Calculate arrow paths on component mount and window resize
@@ -559,11 +550,11 @@ const VNDestinationsSection = () => {
                       ? { opacity: 0, scale: 0.9 }
                       : mapFocus.isZoomed
                         ? {
-                            opacity: 1,
-                            scale: mapFocus.scale,
-                            x: mapFocus.position.x * 800 * -1, // Invert for correct movement
-                            y: mapFocus.position.y * 800 * -1,
-                          }
+                          opacity: 1,
+                          scale: mapFocus.scale,
+                          x: mapFocus.position.x * 800 * -1, // Invert for correct movement
+                          y: mapFocus.position.y * 800 * -1,
+                        }
                         : { opacity: 1, scale: 1, x: 0, y: 0 }
                   }
                   transition={{
@@ -707,16 +698,16 @@ const VNDestinationsSection = () => {
                         ? { opacity: 0, x: index % 2 === 0 ? -30 : 30 }
                         : otherIsHovered
                           ? {
-                              opacity: 0.4,
-                              scale: 0.95,
-                              filter: 'grayscale(70%)',
-                            }
+                            opacity: 0.4,
+                            scale: 0.95,
+                            filter: 'grayscale(70%)',
+                          }
                           : {
-                              opacity: 1,
-                              x: 0,
-                              scale: 1,
-                              filter: 'grayscale(0%)',
-                            }
+                            opacity: 1,
+                            x: 0,
+                            scale: 1,
+                            filter: 'grayscale(0%)',
+                          }
                     }
                     transition={{
                       duration: 0.4,
@@ -735,20 +726,19 @@ const VNDestinationsSection = () => {
                     {/* Add glass effect to non-hovered cards */}
                     <div
                       className={`bg-white rounded-lg overflow-hidden transition-all duration-100 
-                      ${
-                        isHovered
+                      ${isHovered
                           ? 'shadow-xl ring-2 ring-blue-400'
                           : otherIsHovered
                             ? 'backdrop-blur-sm bg-opacity-90 shadow-md'
                             : 'hover:shadow-xl shadow-lg'
-                      }`}
+                        }`}
                     >
                       <div className="relative h-32 w-full">
                         <Image
                           src={
                             destination.image ||
                             'https://picsum.photos/400/200?random=' +
-                              destination.id
+                            destination.id
                           }
                           alt={destination.title}
                           fill
@@ -779,7 +769,7 @@ const VNDestinationsSection = () => {
                           ))}
                         </div>
                         <div className="flex justify-end">
-                          <Link href={`/tour-du-lich`}>
+                          <Link href={destination.href} rel="nofollow" target='_blank'>
                             <span
                               className={`bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded-full hover:shadow-md transition-all flex items-center`}
                             >
@@ -854,7 +844,7 @@ const VNDestinationsSection = () => {
                     ))}
                   </div>
                   <div className="flex justify-end">
-                    <Link href={`/tour-du-lich`}>
+                    <Link href={destination.href} rel="nofollow" target='_blank'>
                       <span
                         className={`bg-blue-500 text-white text-xs font-medium px-3 py-1.5 rounded-full hover:shadow-md transition-all flex items-center`}
                       >
@@ -869,7 +859,7 @@ const VNDestinationsSection = () => {
           </div>
         </div>
 
-        {/* All destinations carousel */}
+        {/* All destinations carousel - temporarily commented out
         <CarouselSection
           id="vietnam-destinations"
           title="Tất cả điểm đến Việt Nam"
@@ -889,6 +879,7 @@ const VNDestinationsSection = () => {
           backgroundStyle="bg-white"
           decorativeStyle="location"
         />
+        */}
       </div>
     </div>
   );

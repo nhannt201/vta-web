@@ -2,11 +2,11 @@
 import React, { useEffect } from 'react';
 import HeroSection from '../../organisms/HeroSection';
 import TrustSection from '../../organisms/TrustSection';
-import PromotionsSection from '../../organisms/PromotionsSection';
+// import PromotionsSection from '../../organisms/PromotionsSection';
 import VNDestinationsSection from '../../organisms/VNDestinationsSection';
 import GlobalDestinationsSection from '../../organisms/GlobalDestinationsSection';
-import FeaturedStaysSection from '../../organisms/FeaturedStaysSection';
-import ExploreStaysSection from '../../organisms/ExploreStaysSection';
+// import FeaturedStaysSection from '../../organisms/FeaturedStaysSection';
+// import ExploreStaysSection from '../../organisms/ExploreStaysSection';
 import Testimonials from '../../organisms/Testimonials';
 import PartnersSections from '../../organisms/PartnersSections';
 import NewsSection from '../../organisms/NewsSection';
@@ -47,10 +47,10 @@ const HomeTemplate: React.FC<HomeTemplateProps> = ({ newsData }) => {
       <HeroSection />
       <TrustSection />
       <GlobalDestinationsSection />
-      <PromotionsSection />
+      {/* <PromotionsSection /> */}
       <VNDestinationsSection />
-      <FeaturedStaysSection />
-      <ExploreStaysSection />
+      {/* <FeaturedStaysSection /> */}
+      {/* <ExploreStaysSection /> */}
       <Testimonials />
       <NewsSection newsData={newsData} />
       <Newsletter />

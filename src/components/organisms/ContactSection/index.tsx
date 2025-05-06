@@ -21,17 +21,17 @@ const branches = [
     name: 'Trụ sở chính',
     address: '69 Võ Thị Sáu, P.6, Q.3, Hồ Chí Minh',
     phone: '028 3936 2020',
-    email: 'hcm@vietnam-tickets.com',
+    email: 'info@vietnam-tickets.com',
     hours: '8:00 - 22:00 (T2-T7)',
     image: 'https://picsum.photos/600/400?random=201',
     mapUrl: 'https://maps.google.com/?q=69+Vo+Thi+Sau+Ho+Chi+Minh',
   },
   {
     id: 2,
-    name: 'Chi nhánh 1',
+    name: 'Chi nhánh',
     address: '173 Nguyễn Thị Minh Khai, P.Phạm Ngũ Lão, Q.1, Hồ Chí Minh',
     phone: '028 3925 6479',
-    email: 'hcm1@vietnam-tickets.com',
+    email: 'lienhe@vemaybay123.vn',
     hours: '8:00 - 20:00 (T2-T7)',
     image: 'https://picsum.photos/600/400?random=202',
     mapUrl: 'https://maps.google.com/?q=173+Nguyen+Thi+Minh+Khai+Ho+Chi+Minh',
@@ -86,15 +86,32 @@ const ContactSection = () => {
           </Paragraph>
         </div>
 
-        {/* Branch offices - displayed side by side for only 2 branches */}
-        <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto mb-12">
+        {/* Tab navigation for mobile view */}
+        <div className="md:hidden mb-6 max-w-5xl mx-auto">
+          <div className="flex bg-gray-100 rounded-lg p-1">
+            {branches.map(branch => (
+              <button
+                key={branch.id}
+                className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors ${activeBranch === branch.id
+                  ? 'bg-white text-blue-600 shadow-sm'
+                  : 'text-gray-600 hover:text-blue-600'
+                  }`}
+                onClick={() => setActiveBranch(branch.id)}
+              >
+                {branch.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Branch offices - tab view for mobile, side by side for desktop */}
+        <div className="hidden md:grid md:grid-cols-2 gap-6 max-w-5xl mx-auto mb-12">
           {branches.map(branch => (
             <motion.div
               key={branch.id}
               whileHover={{ y: -5 }}
-              className={`bg-white rounded-2xl shadow-md overflow-hidden cursor-pointer ${
-                activeBranch === branch.id ? 'ring-2 ring-blue-500' : ''
-              }`}
+              className={`bg-white rounded-2xl shadow-md overflow-hidden cursor-pointer ${activeBranch === branch.id ? 'ring-2 ring-blue-500' : ''
+                }`}
               onClick={() => setActiveBranch(branch.id)}
             >
               <div className="relative h-48 overflow-hidden">
@@ -211,8 +228,8 @@ const ContactSection = () => {
                 Tìm câu trả lời nhanh cho các câu hỏi phổ biến về dịch vụ của
                 chúng tôi.
               </p>
-              <Link
-                href="/faq"
+              <div
+                // href="/faq"
                 className="inline-flex items-center text-blue-600 hover:text-blue-800"
               >
                 Xem câu hỏi thường gặp
@@ -228,7 +245,7 @@ const ContactSection = () => {
                     clipRule="evenodd"
                   ></path>
                 </svg>
-              </Link>
+              </div>
             </div>
 
             {/* Live Chat Support */}
@@ -241,10 +258,10 @@ const ContactSection = () => {
                 Nhận hỗ trợ trực tiếp từ đội ngũ chăm sóc khách hàng của chúng
                 tôi.
               </p>
-              <button className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors">
+              <Link href="https://m.me/VietnamTicketsGlobal/" target='_blank' rel="nofollow" className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors">
                 <ChatBubbleLeftEllipsisIcon className="w-5 h-5" />
                 <span>Chat với tư vấn viên</span>
-              </button>
+              </Link>
             </div>
           </div>
         </div>

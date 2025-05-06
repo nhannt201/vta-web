@@ -19,6 +19,7 @@ const featuredDestinations = [
     country: 'Pháp',
     hotel: 'Từ 350 khách sạn',
     price: 'Từ 12,500,000 VND',
+    href: '/ve-may-bay?q=HAN.CDG',
     image:
       'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
   },
@@ -28,6 +29,7 @@ const featuredDestinations = [
     country: 'Hoa Kỳ',
     hotel: 'Từ 510 khách sạn',
     price: 'Từ 25,800,000 VND',
+    href: '/ve-may-bay?q=HAN.NYC',
     image:
       'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
   },
@@ -37,6 +39,7 @@ const featuredDestinations = [
     country: 'Anh Quốc',
     hotel: 'Từ 480 khách sạn',
     price: 'Từ 21,300,000 VND',
+    href: '/ve-may-bay?q=HAN.LON',
     image:
       'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
   },
@@ -46,6 +49,7 @@ const featuredDestinations = [
     country: 'UAE',
     hotel: 'Từ 320 khách sạn',
     price: 'Từ 18,900,000 VND',
+    href: '/ve-may-bay?q=HAN.DXB',
     image:
       'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
   },
@@ -307,9 +311,11 @@ const DestinationCard = ({
       </div>
 
       <div className="p-4 flex flex-col flex-grow">
-        <h3 className="font-bold text-lg group-hover:text-blue-600 transition-colors mb-1">
-          {destination.name}
-        </h3>
+        <Link href={destination.href} prefetch target='_blank' rel="nofollow">
+          <h3 className="font-bold text-lg group-hover:text-blue-600 transition-colors mb-1">
+            {destination.name}
+          </h3>
+        </Link>
         <div className="flex flex-col gap-1 mb-4">
           <p className="text-gray-600 flex items-center text-sm">
             <MapPinIcon className="w-4 h-4 mr-1 text-blue-500 flex-shrink-0" />
@@ -322,7 +328,7 @@ const DestinationCard = ({
         </div>
 
         <div className="mt-auto">
-          <Link href={`/tour-du-lich`}>
+          <Link href={destination.href} prefetch target='_blank' rel="nofollow">
             <Button
               variant="primary"
               className="w-full py-2 text-sm justify-center cursor-pointer"
@@ -401,13 +407,13 @@ const GlobalDestinationsSection = () => {
                 Đặt vé ngay
               </Button>
 
-              <Button
+              {/* <Button
                 variant="outline"
                 href="/tour-du-lich"
                 className="px-6 py-3 text-base font-medium border-blue-500 text-blue-600 hover:bg-blue-50"
               >
                 Khám phá điểm đến
-              </Button>
+              </Button> */}
             </motion.div>
           </motion.div>
 
@@ -447,13 +453,13 @@ const GlobalDestinationsSection = () => {
             </Title>
           </div>
 
-          <Link
+          {/* <Link
             href="/tour-du-lich"
             className="hidden md:inline-flex items-center px-5 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-md"
           >
             Xem tất cả
             <ArrowRightIcon className="w-4 h-4 ml-2" />
-          </Link>
+          </Link> */}
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
@@ -620,7 +626,7 @@ const GlobalDestinationsSection = () => {
             </div>
 
             {/* Mobile view "See all" button */}
-            <motion.div
+            {/* <motion.div
               className="mt-6 text-center md:hidden"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -635,7 +641,7 @@ const GlobalDestinationsSection = () => {
                 Xem tất cả điểm đến
                 <ArrowRightIcon className="ml-2 h-4 w-4" />
               </Button>
-            </motion.div>
+            </motion.div> */}
           </motion.div>
         </div>
       </motion.div>

@@ -17,7 +17,7 @@ const testimonials = [
   {
     id: 1,
     content:
-      'VietNam Tickets mang đến trải nghiệm đặt vé máy bay tuyệt vời nhất mà tôi từng có. Giao diện trực quan, thanh toán nhanh chóng và luôn tìm được giá tốt nhất cho mọi chuyến đi của tôi.',
+      'Vietnam Tickets mang đến trải nghiệm đặt vé máy bay tuyệt vời nhất mà tôi từng có. Giao diện trực quan, thanh toán nhanh chóng và luôn tìm được giá tốt nhất cho mọi chuyến đi của tôi.',
     author: 'Nguyễn Thị Minh',
     position: 'Product Manager, FPT Software',
     avatar: 'https://picsum.photos/100/100?random=1',
@@ -28,7 +28,7 @@ const testimonials = [
   {
     id: 2,
     content:
-      'Chuyến du lịch gia đình đến Đà Nẵng của chúng tôi thành công rực rỡ nhờ VietNam Tickets. Từ vé máy bay đến phòng khách sạn và tour tham quan, mọi thứ đều được sắp xếp hoàn hảo, không một sai sót.',
+      'Chuyến du lịch gia đình đến Đà Nẵng của chúng tôi thành công rực rỡ nhờ Vietnam Tickets. Từ vé máy bay đến phòng khách sạn và tour tham quan, mọi thứ đều được sắp xếp hoàn hảo, không một sai sót.',
     author: 'Trần Văn Hùng',
     position: 'Giảng viên Đại học',
     avatar: 'https://picsum.photos/100/100?random=2',
@@ -39,7 +39,7 @@ const testimonials = [
   {
     id: 3,
     content:
-      'Tôi đã tiết kiệm được hơn 35% chi phí cho chuyến du lịch châu Âu nhờ đặt combo qua VietNam Tickets. Dịch vụ hỗ trợ khách hàng 24/7 thực sự đáng tin cậy, đặc biệt khi tôi gặp vấn đề về lịch bay.',
+      'Tôi đã tiết kiệm được hơn 35% chi phí cho chuyến du lịch châu Âu nhờ đặt combo qua Vietnam Tickets. Dịch vụ hỗ trợ khách hàng 24/7 thực sự đáng tin cậy, đặc biệt khi tôi gặp vấn đề về lịch bay.',
     author: 'Phạm Thị Lan',
     position: 'Marketing Director, Shopee',
     avatar: 'https://picsum.photos/100/100?random=3',
@@ -50,7 +50,7 @@ const testimonials = [
   {
     id: 4,
     content:
-      'VietNam Tickets không chỉ giúp tôi tìm được những chuyến bay giá rẻ mà còn gợi ý những điểm đến tuyệt vời phù hợp với ngân sách. Đặc biệt ấn tượng với tính năng so sánh giá và đặt phòng nhanh chóng.',
+      'Vietnam Tickets không chỉ giúp tôi tìm được những chuyến bay giá rẻ mà còn gợi ý những điểm đến tuyệt vời phù hợp với ngân sách. Đặc biệt ấn tượng với tính năng so sánh giá và đặt phòng nhanh chóng.',
     author: 'Lê Thanh Tùng',
     position: 'Freelance Photographer',
     avatar: 'https://picsum.photos/100/100?random=4',
@@ -145,7 +145,7 @@ const Testimonials = () => {
                 <div className="w-16 h-1 bg-blue-500 mb-4 rounded-full"></div>
                 <Paragraph className="text-gray-600 text-sm sm:text-base">
                   Khám phá những trải nghiệm thực tế từ hàng nghìn khách hàng đã
-                  sử dụng dịch vụ của VietNam Tickets. Chúng tôi tự hào mang đến
+                  sử dụng dịch vụ của Vietnam Tickets. Chúng tôi tự hào mang đến
                   dịch vụ đặt vé và hỗ trợ du lịch tốt nhất cho mọi hành trình
                   của bạn.
                 </Paragraph>
@@ -210,11 +210,10 @@ const Testimonials = () => {
                               {[...Array(5)].map((_, i) => (
                                 <StarIcon
                                   key={i}
-                                  className={`w-4 h-4 ${
-                                    i < testimonials[activeIndex].rating
-                                      ? 'text-yellow-500'
-                                      : 'text-gray-300'
-                                  }`}
+                                  className={`w-4 h-4 ${i < testimonials[activeIndex].rating
+                                    ? 'text-yellow-500'
+                                    : 'text-gray-300'
+                                    }`}
                                 />
                               ))}
                             </div>
@@ -277,11 +276,10 @@ const Testimonials = () => {
                     {testimonials.map((item, index) => (
                       <button
                         key={item.id}
-                        className={`rounded-full transition-all duration-300 ${
-                          index === activeIndex
-                            ? 'bg-blue-500 w-6 h-2.5'
-                            : 'bg-gray-300 hover:bg-blue-300 w-2.5 h-2.5'
-                        }`}
+                        className={`rounded-full transition-all duration-300 ${index === activeIndex
+                          ? 'bg-blue-500 w-6 h-2.5'
+                          : 'bg-gray-300 hover:bg-blue-300 w-2.5 h-2.5'
+                          }`}
                         onClick={() => setActiveIndex(index)}
                         aria-label={`Xem đánh giá của ${item.author}`}
                       />
