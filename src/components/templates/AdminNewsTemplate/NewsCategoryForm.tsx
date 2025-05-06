@@ -105,7 +105,6 @@ const NewsCategoryForm: React.FC<NewsCategoryFormProps> = ({
           value={color}
           onChange={setColor}
           onError={setHasColorError}
-          allowClear={true}
         />
         <p className="mt-1 text-xs text-gray-500">
           Màu sắc sẽ được hiển thị cùng với tên danh mục. Để trống sẽ hiển thị

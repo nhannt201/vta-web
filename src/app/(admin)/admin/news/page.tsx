@@ -1,10 +1,12 @@
-'use server'
+export const dynamic = 'force-dynamic';
+
 import React from 'react';
 import AdminTemplate from '@/components/templates/AdminTemplate';
 import NewsListTemplate from '@/components/templates/AdminNewsTemplate/NewsListTemplate';
 import { getCategories } from '@/actions/categoryActions';
 import { getFilterableUsers } from '@/actions/userActions';
 import { getCurrentUser } from '@/utils/authUtils';
+
 
 export default async function NewsListPage() {
   // Fetch categories on the server side

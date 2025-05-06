@@ -100,30 +100,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
     }
   };
 
-  // Handle blur event for final validation
-  const handleBlur = () => {
-    if (!inputValue) {
-      onChange(null);
-      setError(undefined);
-      return;
-    }
-
-    // If missing #, add it
-    let valueToValidate = inputValue;
-    if (!valueToValidate.startsWith('#')) {
-      valueToValidate = `#${valueToValidate}`;
-      setInputValue(valueToValidate);
-    }
-
-    // Validate and update
-    if (validateColor(valueToValidate)) {
-      setError(undefined);
-      onChange(valueToValidate);
-    } else {
-      setError('Mã màu không hợp lệ');
-    }
-  };
-
   // Handle selecting a color from the palette
   const handleColorSelect = (color: string) => {
     setInputValue(color);
@@ -140,11 +116,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
             <button
               key={index}
               type="button"
-              className={`w-8 h-8 rounded border cursor-pointer transition-all hover:scale-110 ${
-                color === inputValue
+              className={`w-8 h-8 rounded border cursor-pointer transition-all hover:scale-110 ${color === inputValue
                   ? 'ring-2 ring-blue-500 border-blue-500'
                   : 'border-gray-300'
-              }`}
+                }`}
               style={{ backgroundColor: color }}
               onClick={() => handleColorSelect(color)}
               title={color}
@@ -174,7 +149,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
             name="color"
             value={inputValue}
             onChange={handleInputChange}
-            onBlur={handleBlur}
             placeholder="Nhập mã màu (VD: #FF5733)"
             error={error}
             className="flex-1"

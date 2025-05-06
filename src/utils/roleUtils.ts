@@ -144,3 +144,15 @@ export const canManageSiteConfig = (user: AuthUser | null): boolean => {
   if (!user) return false;
   return user.role === 'admin';
 };
+
+/**
+ * Check if user can manage static pages
+ * @param user The current user
+ * @returns Boolean indicating if the user can manage static pages
+ */
+export function canManageStaticPages(user?: AuthUser | null): boolean {
+  if (!user) return false;
+
+  // Admins and editors can manage static pages
+  return ['admin', 'editor'].includes(user.role);
+}
