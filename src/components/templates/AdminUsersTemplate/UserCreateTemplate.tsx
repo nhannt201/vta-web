@@ -142,10 +142,9 @@ const AdminUserCreateTemplate: React.FC = () => {
       setIsLoading(false);
     }
   };
-
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto">
-      <div className="mb-8">
+    <div className="w-full">
+      <div className="mb-6">
         <AdminPageHeader
           title="Thêm người dùng mới"
           actionButtons={[
