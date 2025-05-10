@@ -54,13 +54,6 @@ const SubscriptionListTemplate: React.FC<SubscriptionListTemplateProps> = ({
     // Permission check
     const hasWritePermission = user?.role === 'admin' || user?.role === 'editor';
 
-    // Load subscriptions based on filters and pagination
-    useEffect(() => {
-        if (canManageSubscriptions(user)) {
-            loadSubscriptions();
-        }
-    }, [user, filters, pagination.page]);
-
     const loadSubscriptions = async () => {
         setIsLoading(true);
         try {
@@ -83,6 +76,15 @@ const SubscriptionListTemplate: React.FC<SubscriptionListTemplateProps> = ({
             setIsLoading(false);
         }
     };
+
+
+    // Load subscriptions based on filters and pagination
+    useEffect(() => {
+        if (canManageSubscriptions(user)) {
+            loadSubscriptions();
+        }
+    }, [user, filters, pagination.page]);
+
 
     const handlePageChange = (page: number) => {
         setPagination({
@@ -258,7 +260,7 @@ const SubscriptionListTemplate: React.FC<SubscriptionListTemplateProps> = ({
                 data={subscriptions as SubscriptionWithIndex[]}
                 isLoading={isLoading}
                 emptyMessage="Không có email đăng ký nào"
-                idField="id"                pagination={{
+                idField="id" pagination={{
                     currentPage: pagination.page,
                     totalPages: pagination.pageCount,
                     onPageChange: handlePageChange,

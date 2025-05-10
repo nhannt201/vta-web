@@ -277,10 +277,6 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
     pathname.startsWith(page),
   );
 
-  // Giữ lại biến cho tương thích ngược
-  const subscriptionsPage = '/admin/subscriptions';
-  const isSubscriptionsPage = pathname.startsWith(subscriptionsPage);
-
   // Danh sách trang Category chỉ dành cho admin và editor
   const categoriesPages = [
     '/admin/news/categories',

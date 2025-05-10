@@ -5,7 +5,6 @@ import { Subscription, SubscriptionResponse } from '@/types/subscription';
 import AdminTemplate from '@/components/templates/AdminTemplate';
 import AdminSubscriptionsTemplate from '@/components/templates/AdminSubscriptionsTemplate';
 import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
 import { canManageSubscriptions } from '@/utils/roleUtils';
 import { getCurrentUser } from '@/utils/authUtils';
 

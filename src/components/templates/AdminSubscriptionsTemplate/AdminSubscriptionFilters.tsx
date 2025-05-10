@@ -41,7 +41,7 @@ const AdminSubscriptionFilters: React.FC<AdminSubscriptionFiltersProps> = ({
         filters.dateTo ? new Date(filters.dateTo) : undefined
     );    // Handle filter change
     const handleFilterChange = <T extends SubscriptionFilters[keyof SubscriptionFilters]>(
-        key: keyof SubscriptionFilters, 
+        key: keyof SubscriptionFilters,
         value: T
     ) => {
         onChange({
@@ -61,23 +61,11 @@ const AdminSubscriptionFilters: React.FC<AdminSubscriptionFiltersProps> = ({
             dateFrom: start ? format(start, 'yyyy-MM-dd') : undefined,
             dateTo: end ? format(end, 'yyyy-MM-dd') : undefined,
         });
-    };    // Handle reset filters
-    const handleResetFilters = () => {
-        setSearchTerm('');
-        setStartDate(undefined);
-        setEndDate(undefined);
-        onChange({
-            searchTerm: '',
-            active: undefined,
-            source: undefined,
-            dateFrom: undefined,
-            dateTo: undefined,
-            sort: 'subscribedAt:desc',
-        });
     };
 
     return (
-        <AdminFilterCard>            {/* Search Filter */}
+        <AdminFilterCard>
+            {/* Search Filter */}
             <div>
                 <form onSubmit={handleSearchSubmit} className="relative">
                     <Input
@@ -128,7 +116,7 @@ const AdminSubscriptionFilters: React.FC<AdminSubscriptionFiltersProps> = ({
                     <label className="block text-sm font-medium text-gray-700">
                         Thời gian đăng ký
                     </label>
-                    
+
                     <div className="flex items-center space-x-2 mb-2">
                         <Button
                             variant={!startDate && !endDate ? "primary" : "outline"}
@@ -168,7 +156,7 @@ const AdminSubscriptionFilters: React.FC<AdminSubscriptionFiltersProps> = ({
                             30 ngày qua
                         </Button>
                     </div>
-                    
+
                     <DateRangePicker
                         startDate={startDate || new Date()}
                         endDate={endDate || new Date(new Date().setDate(new Date().getDate() + 7))}
@@ -186,12 +174,7 @@ const AdminSubscriptionFilters: React.FC<AdminSubscriptionFiltersProps> = ({
                 </div>
             </div>
 
-            {/* Reset Button */}
-            <div className="md:col-span-3 flex justify-end">
-                <Button variant="outline" onClick={handleResetFilters}>
-                    Đặt lại bộ lọc
-                </Button>
-            </div>
+
         </AdminFilterCard>
     );
 };

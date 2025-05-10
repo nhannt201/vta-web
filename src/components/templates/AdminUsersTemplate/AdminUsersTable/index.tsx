@@ -48,10 +48,6 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
   const [sortField, setSortField] = useState<SortField>('id');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc'); // Mặc định ID lớn nằm trên cùng
 
-  // Cập nhật filteredUsers khi users thay đổi
-  useEffect(() => {
-    applyFiltersAndSort();
-  }, [users, searchTerm, roleFilter, statusFilter, sortField, sortDirection]);
 
   // Hàm lọc và sắp xếp người dùng
   const applyFiltersAndSort = () => {
@@ -110,6 +106,13 @@ const AdminUsersTable: React.FC<AdminUsersTableProps> = ({
 
     setFilteredUsers(result);
   };
+
+  // Cập nhật filteredUsers khi users thay đổi
+  useEffect(() => {
+    applyFiltersAndSort();
+  }, [users, searchTerm, roleFilter, statusFilter, sortField, sortDirection]);
+
+
 
   // Xử lý tìm kiếm
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
