@@ -1,19 +1,45 @@
 import React, { useState } from 'react';
-import { EnvelopeIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import { EnvelopeIcon, CheckCircleIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import { subscribeToNewsletter } from '@/actions/subscriptionActions';
 
 const EmailSubscription: React.FC = () => {
   const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleEmailSubscribe = (e: React.FormEvent) => {
+  const handleEmailSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle email subscription logic here
-    setIsSubmitted(true);
-    // Clear the form after 5 seconds
-    setTimeout(() => {
-      setEmail('');
-      setIsSubmitted(false);
-    }, 5000);
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      // Call the server action to subscribe the email
+      const result = await subscribeToNewsletter(email, 'website-newsletter-form');
+
+      // Check if we got an error object back
+      if ('error' in result) {
+        setError(result.error);
+        return;
+      }
+
+      setIsSubmitted(true);
+
+      // Clear the form after 5 seconds
+      setTimeout(() => {
+        setEmail('');
+        setIsSubmitted(false);
+      }, 5000);
+    } catch (err) {
+      console.error('Error subscribing to newsletter:', err);
+      setError(
+        err instanceof Error 
+          ? err.message 
+          : 'Có lỗi khi đăng ký. Vui lòng thử lại sau.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -48,18 +74,28 @@ const EmailSubscription: React.FC = () => {
                   <input
                     type="email"
                     placeholder="Nhập địa chỉ email của bạn"
-                    className="w-full pl-8 sm:pl-10 pr-4 py-2 sm:py-3 rounded-lg bg-white border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 text-xs sm:text-sm"
+                    className={`w-full pl-8 sm:pl-10 pr-4 py-2 sm:py-3 rounded-lg bg-white border ${error ? 'border-red-400 focus:ring-red-500' : 'border-gray-200 focus:ring-blue-500'
+                      } focus:border-transparent text-gray-800 text-xs sm:text-sm`}
                     value={email}
                     onChange={e => setEmail(e.target.value)}
+                    disabled={isLoading}
                     required
                   />
                 </div>
+                {error && (
+                  <div className="mt-1 flex items-center text-red-600 text-xs">
+                    <ExclamationCircleIcon className="h-3 w-3 mr-1" />
+                    <span>{error}</span>
+                  </div>
+                )}
               </div>
               <button
                 type="submit"
-                className="py-2 sm:py-3 px-4 sm:px-6 bg-blue-600 text-white text-xs sm:text-sm md:text-base font-medium rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+                className={`py-2 sm:py-3 px-4 sm:px-6 bg-blue-600 text-white text-xs sm:text-sm md:text-base font-medium rounded-lg transition-colors whitespace-nowrap ${isLoading ? 'opacity-70 cursor-not-allowed' : 'hover:bg-blue-700'
+                  }`}
+                disabled={isLoading}
               >
-                Đăng ký ngay
+                {isLoading ? 'Đang xử lý...' : 'Đăng ký ngay'}
               </button>
             </form>
           )}

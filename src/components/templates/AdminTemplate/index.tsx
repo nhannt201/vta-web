@@ -180,12 +180,17 @@ const menuItems: AdminMenuItem[] = [
         path: '/admin/news/tags',
       },
     ],
-  },
-  {
+  }, {
     id: 'media',
     title: 'Media',
     icon: 'photo',
     path: '/admin/media',
+  },
+  {
+    id: 'subscriptions',
+    title: 'Đăng ký',
+    icon: 'mail',
+    path: '/admin/subscriptions',
   },
   {
     id: 'users',
@@ -238,15 +243,17 @@ const getIconComponent = (iconName: string | undefined) => {
     case 'document-duplicate':
       return <Copy size={18} />;
     case 'chat':
-      return <MessageSquare size={18} />;
-    case 'tag':
+      return <MessageSquare size={18} />; case 'tag':
       return <Tag size={18} />;
     case 'compass':
       return <Compass size={18} />;
     case 'building':
       return <Building size={18} />;
     case 'ticket':
-      return <Ticket size={18} />; case 'profile':
+      return <Ticket size={18} />;
+    case 'mail':
+      return <MessageSquare size={18} />;
+    case 'profile':
       return <UserPen size={18} />;
     case 'settings':
       return <Settings size={18} />;
@@ -264,12 +271,15 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
   const router = useRouter();
   const { logout, user } = useAdminStore();
   const { sidebarOpen, toggleSidebar, initialized } = useSidebarState(); const [isScrolled, setIsScrolled] = useState(false);
-
   // Danh sách trang chỉ dành cho admin
   const adminOnlyPages = ['/admin/users', '/admin/users/create', '/admin/site-config'];
   const isAdminOnlyPage = adminOnlyPages.some(page =>
     pathname.startsWith(page),
   );
+
+  // Trang quản lý đăng ký chỉ dành cho admin và editor
+  const subscriptionsPage = '/admin/subscriptions';
+  const isSubscriptionsPage = pathname.startsWith(subscriptionsPage);
 
   // Danh sách trang Category chỉ dành cho admin và editor
   const categoriesPages = [
@@ -281,7 +291,6 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
   const isCategoryPage = categoriesPages.some(page =>
     pathname.startsWith(page),
   );
-
   useEffect(() => {
     // Nếu trang chỉ dành cho admin và user không phải admin
     if (isAdminOnlyPage && user?.role !== 'admin') {
@@ -291,6 +300,12 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
 
     // Nếu trang là category và user là collaborator, redirect về trang admin
     if (isCategoryPage && user?.role === 'collaborator') {
+      router.push('/admin');
+      return;
+    }
+
+    // Nếu trang quản lý đăng ký và user là collaborator, redirect về trang admin
+    if (isSubscriptionsPage && user?.role === 'collaborator') {
       router.push('/admin');
       return;
     } // Hàm kiểm tra vai trò của người dùng hiện tại
@@ -306,8 +321,8 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
             router.push('/admin');
           }
         } else if (currentUser?.role === 'collaborator') {
-          // Nếu user là collaborator và đang ở trang category, redirect
-          if (isCategoryPage) {
+          // Nếu user là collaborator và đang ở trang category hoặc trang đăng ký, redirect
+          if (isCategoryPage || isSubscriptionsPage) {
             router.push('/admin');
           }
         }

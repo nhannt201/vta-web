@@ -1,23 +1,74 @@
 'use client';
 import React, { useState } from 'react';
+import { subscribeToNewsletter } from '@/actions/subscriptionActions';
+import toast from 'react-hot-toast';
 
-const Newsletter: React.FC = () => {
+interface NewsletterProps {
+  source?: string;
+  className?: string;
+}
+
+const Newsletter: React.FC<NewsletterProps> = ({
+  source = 'home-newsletter',
+  className = ''
+}) => {
   const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Validate email
+  const validateEmail = (email: string) => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email.toLowerCase());
+  };
 
   // Handle newsletter subscription
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Newsletter subscription for:', email);
-    setIsSubmitted(true);
-    setTimeout(() => {
+    setError(null);
+
+    if (!email) {
+      setError('Vui lòng nhập địa chỉ email');
+      return;
+    }
+
+    if (!validateEmail(email)) {
+      setError('Email không hợp lệ');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const result = await subscribeToNewsletter(email, source);
+
+      // Check if we got an error object back
+      if ('error' in result) {
+        setError(result.error);
+        toast.error(result.error);
+        setIsSubmitting(false);
+        return;
+      }
+
+      setIsSubmitted(true);
+      toast.success('Cảm ơn bạn đã đăng ký nhận tin!');
       setEmail('');
-      setIsSubmitted(false);
-    }, 3000);
+      // Reset form after 5 seconds
+      setTimeout(() => {
+        setIsSubmitted(false);
+      }, 5000);
+    } catch (error) {
+      console.error('Error subscribing to newsletter:', error);
+      setError('Có lỗi xảy ra, vui lòng thử lại sau.');
+      toast.error('Có lỗi xảy ra, vui lòng thử lại sau');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <section className="py-12 bg-gradient-to-r from-blue-50 to-indigo-50 w-full">
+    <section className={`py-12 bg-gradient-to-r from-blue-50 to-indigo-50 w-full ${className}`}>
       <div className="container mx-auto px-4">
         <div className="max-w-5xl mx-auto">
           {/* Section title with decorative elements */}
@@ -83,19 +134,34 @@ const Newsletter: React.FC = () => {
                 ) : (
                   <form onSubmit={handleNewsletterSubmit} className="w-full">
                     <div className="flex flex-col sm:flex-row w-full gap-3">
-                      <input
-                        type="email"
-                        placeholder="Email của bạn"
-                        value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        className="rounded-lg px-4 py-3 text-base border w-full bg-gray-50 border-gray-200 text-gray-800 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                        required
-                      />
+                      <div className="relative w-full">
+                        <input
+                          type="email"
+                          placeholder="Email của bạn"
+                          value={email}
+                          onChange={e => setEmail(e.target.value)}
+                          className={`rounded-lg px-4 py-3 text-base border w-full bg-gray-50 ${error ? 'border-red-500' : 'border-gray-200'
+                            } text-gray-800 focus:ring-blue-500 focus:border-blue-500 transition-colors`}
+                          disabled={isSubmitting}
+                        />
+                        {error && (
+                          <p className="absolute text-xs text-red-600 mt-1">{error}</p>
+                        )}
+                      </div>
                       <button
                         type="submit"
-                        className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300 text-base font-medium whitespace-nowrap shadow-sm hover:shadow sm:w-auto w-full"
+                        className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300 text-base font-medium whitespace-nowrap shadow-sm hover:shadow sm:w-auto w-full disabled:bg-blue-400 flex items-center justify-center"
+                        disabled={isSubmitting}
                       >
-                        Đăng ký
+                        {isSubmitting ? (
+                          <span className="flex items-center justify-center">
+                            <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Đang xử lý
+                          </span>
+                        ) : 'Đăng ký'}
                       </button>
                     </div>
                   </form>

@@ -156,3 +156,13 @@ export function canManageStaticPages(user?: AuthUser | null): boolean {
   // Admins and editors can manage static pages
   return ['admin', 'editor'].includes(user.role);
 }
+
+/**
+ * Checks if the user can view and manage subscriptions
+ * @param user The current user
+ * @returns Boolean indicating if the user can access subscription management
+ */
+export const canManageSubscriptions = (user: AuthUser | null): boolean => {
+  if (!user) return false;
+  return user.role === 'admin' || user.role === 'editor';
+};

@@ -43,7 +43,7 @@ async function fetchRoles(): Promise<StrapiRole[]> {
 async function fetchUsers(): Promise<StrapiUser[]> {
   try {
     // Lấy cookie để có thể gửi các yêu cầu được xác thực từ server
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
 
     // Sử dụng fetch tương đối vì chúng ta đang ở phía server
     const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/users`, {
