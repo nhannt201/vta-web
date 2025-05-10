@@ -5,6 +5,8 @@ import AdminTemplate from '@/components/templates/AdminTemplate';
 import AdminUsersTemplate from '@/components/templates/AdminUsersTemplate';
 import { StrapiUser, StrapiRole } from '@/types/admin';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getCurrentUser } from '@/utils/authUtils';
 
 // Định nghĩa các function tải dữ liệu từ server
 // Lấy danh sách vai trò
@@ -73,6 +75,12 @@ async function fetchUsers(): Promise<StrapiUser[]> {
 
 // Đánh dấu toàn bộ component này là Server Component
 export default async function UsersManagementPage() {
+  // Check if user has permission to access this page
+  const currentUser = await getCurrentUser();
+  if (!currentUser || currentUser.role !== 'admin') {
+    redirect('/admin');
+  }
+
   let users: StrapiUser[] = [];
   let roles: StrapiRole[] = [];
   let error: string | null = null;

@@ -164,5 +164,5 @@ export function canManageStaticPages(user?: AuthUser | null): boolean {
  */
 export const canManageSubscriptions = (user: AuthUser | null): boolean => {
   if (!user) return false;
-  return user.role === 'admin' || user.role === 'editor';
+  return user.role === 'admin';
 };

@@ -12,6 +12,7 @@ const siteConfigSingle = strapiClient.single('site-config');
  * Get the site configuration
  */
 export async function getSiteConfig(): Promise<SiteConfigResponse> {
+  // Không kiểm tra quyền cho hàm này vì cũng được sử dụng ở frontend
   try {
     const response = await siteConfigSingle.find({populate: ['thumbnail']});
     if (!response.data) {
@@ -60,6 +61,12 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
 export async function updateSiteConfig(
   data: SiteConfigUpdateRequest
 ): Promise<{ data: SiteConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageSiteConfig(user)) {
+    throw new Error('Không có quyền quản lý cấu hình trang web');
+  }
+  
   try {
     // Get current user from auth context
     const currentUser = await getCurrentUser();
@@ -117,6 +124,12 @@ export async function updateSiteConfig(
 export async function updateSeoConfig(
   seoConfig: Partial<SeoConfig>
 ): Promise<{ data: SiteConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageSiteConfig(user)) {
+    throw new Error('Không có quyền quản lý cấu hình SEO');
+  }
+  
   try {
     return await updateSiteConfig({ seoConfig });
   } catch (error) {
@@ -131,6 +144,12 @@ export async function updateSeoConfig(
 export async function updateRobotsTxt(
   robotsContent: string
 ): Promise<{ data: SiteConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageSiteConfig(user)) {
+    throw new Error('Không có quyền cập nhật robots.txt');
+  }
+  
   try {
     return await updateSiteConfig({ robots: robotsContent });
   } catch (error) {

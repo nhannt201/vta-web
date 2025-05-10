@@ -10,6 +10,8 @@ import {
   SubscriptionUpdateRequest
 } from '@/types/subscription';
 import { createPagination } from '@/utils/strapiUtils';
+import { getCurrentUser } from '@/utils/authUtils';
+import { canManageSubscriptions } from '@/utils/roleUtils';
 
 // Create collection instance
 const subscriptionCollection = strapiClient.collection('subscriptions');
@@ -22,6 +24,12 @@ export async function getSubscriptions(
   pageSize = 10,
   filters?: SubscriptionFilters
 ): Promise<SubscriptionResponse> {
+  // Check if user has permission to access subscriptions
+  const currentUser = await getCurrentUser();
+  if (!currentUser || !canManageSubscriptions(currentUser)) {
+    throw new Error('Unauthorized access to subscriptions data');
+  }
+  
   try {
     // Prepare query parameters
     const queryParams: Record<string, unknown> = {
@@ -71,6 +79,12 @@ export async function getSubscriptions(
  * Get a subscription by ID
  */
 export async function getSubscriptionById(id: string): Promise<SingleSubscriptionResponse> {
+  // Check if user has permission to access subscriptions
+  const currentUser = await getCurrentUser();
+  if (!currentUser || !canManageSubscriptions(currentUser)) {
+    throw new Error('Unauthorized access to subscription data');
+  }
+  
   try {
     const response = await subscriptionCollection.findOne(id);
     return response as SingleSubscriptionResponse;
@@ -102,6 +116,12 @@ export async function updateSubscription(
   id: string,
   subscription: SubscriptionUpdateRequest
 ): Promise<SingleSubscriptionResponse> {
+  // Check if user has permission to update subscriptions
+  const currentUser = await getCurrentUser();
+  if (!currentUser || !canManageSubscriptions(currentUser)) {
+    throw new Error('Unauthorized access to update subscription');
+  }
+  
   try {
     const response = await subscriptionCollection.update(id, subscription as Record<string, unknown>);
     return response as unknown as SingleSubscriptionResponse;
@@ -115,6 +135,12 @@ export async function updateSubscription(
  * Soft delete a subscription by marking as inactive
  */
 export async function deactivateSubscription(id: string): Promise<SingleSubscriptionResponse> {
+  // Check if user has permission to deactivate subscriptions
+  const currentUser = await getCurrentUser();
+  if (!currentUser || !canManageSubscriptions(currentUser)) {
+    throw new Error('Unauthorized access to deactivate subscription');
+  }
+  
   try {
     const updateData: Record<string, unknown> = {
       active: false,

@@ -272,12 +272,12 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
   const { logout, user } = useAdminStore();
   const { sidebarOpen, toggleSidebar, initialized } = useSidebarState(); const [isScrolled, setIsScrolled] = useState(false);
   // Danh sách trang chỉ dành cho admin
-  const adminOnlyPages = ['/admin/users', '/admin/users/create', '/admin/site-config'];
+  const adminOnlyPages = ['/admin/users', '/admin/users/create', '/admin/site-config', '/admin/subscriptions'];
   const isAdminOnlyPage = adminOnlyPages.some(page =>
     pathname.startsWith(page),
   );
 
-  // Trang quản lý đăng ký chỉ dành cho admin và editor
+  // Giữ lại biến cho tương thích ngược
   const subscriptionsPage = '/admin/subscriptions';
   const isSubscriptionsPage = pathname.startsWith(subscriptionsPage);
 
@@ -302,13 +302,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
     if (isCategoryPage && user?.role === 'collaborator') {
       router.push('/admin');
       return;
-    }
-
-    // Nếu trang quản lý đăng ký và user là collaborator, redirect về trang admin
-    if (isSubscriptionsPage && user?.role === 'collaborator') {
-      router.push('/admin');
-      return;
-    } // Hàm kiểm tra vai trò của người dùng hiện tại
+    }    // Hàm kiểm tra vai trò của người dùng hiện tại
     async function checkUserRoleFromServer() {
       try {
         const isValidRole = await useAdminStore.getState().verifyUserRole();
@@ -320,9 +314,12 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
             // Nếu đang ở trang admin thì chuyển về dashboard
             router.push('/admin');
           }
-        } else if (currentUser?.role === 'collaborator') {
-          // Nếu user là collaborator và đang ở trang category hoặc trang đăng ký, redirect
-          if (isCategoryPage || isSubscriptionsPage) {
+        } else if (currentUser?.role !== 'admin') {
+          // Nếu user không phải admin và đang ở trang chỉ dành cho admin, redirect
+          if (isAdminOnlyPage) {
+            router.push('/admin');
+          } else if (currentUser?.role === 'collaborator' && isCategoryPage) {
+            // Nếu user là collaborator và đang ở trang category, redirect
             router.push('/admin');
           }
         }
@@ -394,11 +391,13 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
   const handleLogout = () => {
     logout();
     router.push('/admin');
-  }; // Render menu items recursively to handle nested menus
+  };
+
+  // Render menu items recursively to handle nested menus
   const renderMenuItems = (items: AdminMenuItem[], level = 0) => {
     return items.map(item => {
-      // Skip users menu for non-admin users
-      if (item.id === 'users' && user?.role !== 'admin') {
+      // Skip users, subscriptions, and site-config menus for non-admin users
+      if ((item.id === 'users' || item.id === 'subscriptions' || item.id === 'site-config') && user?.role !== 'admin') {
         return null;
       }
 

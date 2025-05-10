@@ -4,10 +4,20 @@ import { getSubscriptions } from '@/actions/subscriptionActions';
 import { Subscription, SubscriptionResponse } from '@/types/subscription';
 import AdminTemplate from '@/components/templates/AdminTemplate';
 import AdminSubscriptionsTemplate from '@/components/templates/AdminSubscriptionsTemplate';
+import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { canManageSubscriptions } from '@/utils/roleUtils';
+import { getCurrentUser } from '@/utils/authUtils';
 
 const PAGE_SIZE = 20;
 
 export default async function SubscriptionsPage() {
+    // Check if user has permission to access this page
+    const currentUser = await getCurrentUser();
+    if (!currentUser || !canManageSubscriptions(currentUser)) {
+        redirect('/admin');
+    }
+
     // Khởi tạo dữ liệu ban đầu từ server
     let initialSubscriptions: Subscription[] = [];
     let initialPagination = {
