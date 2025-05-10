@@ -1,7 +1,7 @@
 'use server';
 
 import strapiClient from '@/services/api/strapiClient';
-import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig, PageMetadata } from '@/types/siteConfig';
+import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig, PageMetadata, ContactConfig } from '@/types/siteConfig';
 import { getCurrentUser } from '@/utils/authUtils';
 import { canManageSiteConfig } from '@/utils/roleUtils';
 
@@ -16,7 +16,8 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
   try {
     const response = await siteConfigSingle.find({populate: ['thumbnail']});
     if (!response.data) {
-      const currentDate = new Date().toISOString();
+      const currentDate = new Date().toISOString();   
+      
       response.data = {
         id: 0,
         documentId: '0',
@@ -24,7 +25,8 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
         seoConfig: {
           siteName: '',
           siteTitle: '',
-          siteDescription: '',          siteKeywords: '',
+          siteDescription: '',          
+          siteKeywords: '',
           siteUrl: '',
           siteAuthor: '',
           useTitleTemplate: true,
@@ -40,6 +42,13 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
             site: '',
             cardType: 'summary_large_image'
           }
+        },
+        contactConfig: {
+          branches: [],
+          faqItems: [],
+          messengerUrl: 'https://m.me/VietnamTicketsGlobal/',
+          supportEmail: 'support@vietnamtickets.vn',
+          mainPhone: '+84 123 456 789'
         },
         thumbnail: null,
         createdAt: currentDate,
@@ -89,8 +98,7 @@ export async function updateSiteConfig(
     if (data.robots !== undefined) {
       updateData.robots = data.robots;
     }
-    
-    // Set SEO configuration if provided
+      // Set SEO configuration if provided
     if (data.seoConfig !== undefined) {
       // If we're updating specific fields within seoConfig, 
       // make sure we don't overwrite the entire object
@@ -109,7 +117,34 @@ export async function updateSiteConfig(
         updateData.seoConfig = data.seoConfig;
       }
     }
-      // Update the site configuration
+    
+    // Set contact configuration if provided
+    if (data.contactConfig !== undefined) {
+      // If we're updating specific fields within contactConfig,
+      // make sure we don't overwrite the entire object
+      if (Object.keys(data.contactConfig).length > 0) {
+        // First get the current config
+        const currentConfig = await getSiteConfig();
+        // Get current contact config
+        const currentContactConfig = currentConfig.data?.contactConfig || {
+          branches: [],
+          faqItems: [],
+          messengerUrl: '',
+          supportEmail: '',
+          mainPhone: ''
+        };
+        
+        // Then merge with the updates
+        updateData.contactConfig = {
+          ...currentContactConfig,
+          ...data.contactConfig
+        };
+      } else {
+        updateData.contactConfig = data.contactConfig;
+      }
+    }
+    
+    // Update the site configuration
     const response = await siteConfigSingle.update(updateData);
     return response as unknown as { data: SiteConfig };
   } catch (error) {
@@ -239,6 +274,26 @@ export async function updatePageMetadata(pageMetadata: PageMetadata[]): Promise<
     return response as unknown as { data: SiteConfig };
   } catch (error) {
     console.error('Error updating page metadata:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the contact configuration
+ */
+export async function updateContactConfig(
+  contactConfig: Partial<ContactConfig>
+): Promise<{ data: SiteConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageSiteConfig(user)) {
+    throw new Error('Không có quyền quản lý cấu hình liên hệ');
+  }
+  
+  try {
+    return await updateSiteConfig({ contactConfig });
+  } catch (error) {
+    console.error('Error updating contact configuration:', error);
     throw error;
   }
 }

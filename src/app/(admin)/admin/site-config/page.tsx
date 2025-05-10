@@ -1,30 +1,44 @@
-'use client';
-import React, { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+'use server'
+import React from 'react';
+import { redirect } from 'next/navigation';
 import AdminTemplate from '@/components/templates/AdminTemplate';
 import AdminSiteConfigTemplate from '@/components/templates/AdminSiteConfigTemplate';
-import useAdminStore from '@/store/useAdminStore';
+import { getSiteConfig } from '@/actions/siteConfigActions';
+import { getCurrentUser } from '@/utils/authUtils';
 import { canManageSiteConfig } from '@/utils/roleUtils';
 
-export default function SiteConfigPage() {
-    const router = useRouter();
-    const { user } = useAdminStore();
+export default async function SiteConfigPage() {
+    // Kiểm tra quyền admin từ server
+    const user = await getCurrentUser();
 
-    // Check if user has permission to access this page
-    useEffect(() => {
-        if (!user || !canManageSiteConfig(user)) {
-            router.push('/admin');
-        }
-    }, [user, router]);
-
-    // If no user or not admin, don't render the content
+    // Nếu không có quyền, redirect về trang admin
     if (!user || !canManageSiteConfig(user)) {
-        return null;
+        redirect('/admin');
     }
+
+    // Lấy cấu hình trang web từ server
+    const siteConfigData = await getSiteConfig();
+    const data = siteConfigData.data || {};
+
+    // Chuẩn bị dữ liệu để truyền xuống AdminSiteConfigTemplate
+    const configData = {
+        robotsContent: data.robots || '',
+        seoConfig: data.seoConfig || {},
+        contactConfig: data.contactConfig || {
+            branches: [],
+            faqItems: [],
+            messengerUrl: '',
+            supportEmail: '',
+            mainPhone: ''
+        },
+        thumbnail: data.thumbnail
+    };
 
     return (
         <AdminTemplate>
-            <AdminSiteConfigTemplate />
+            <AdminSiteConfigTemplate
+                initialData={configData}
+            />
         </AdminTemplate>
     );
 }

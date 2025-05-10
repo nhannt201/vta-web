@@ -19,9 +19,25 @@ import { NewsHomePageData } from '@/types/news';
 
 interface HomeTemplateProps {
   newsData?: NewsHomePageData;
+  contactConfig?: {
+    branches?: {
+      id: number;
+      name: string;
+      address: string;
+      phone: string;
+      email: string;
+      hours: string;
+      image: string;
+      mapUrl: string;
+    }[];
+    faqItems?: { question: string; answer: string }[];
+    messengerUrl?: string;
+    supportEmail?: string;
+    mainPhone?: string;
+  };
 }
 
-const HomeTemplate: React.FC<HomeTemplateProps> = ({ newsData }) => {
+const HomeTemplate: React.FC<HomeTemplateProps> = ({ newsData, contactConfig }) => {
   const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
 
   // Check if we're on mobile view and set button position accordingly
@@ -51,10 +67,15 @@ const HomeTemplate: React.FC<HomeTemplateProps> = ({ newsData }) => {
       <VNDestinationsSection />
       {/* <FeaturedStaysSection /> */}
       {/* <ExploreStaysSection /> */}
-      <Testimonials />
-      <NewsSection newsData={newsData} />
+      <Testimonials />      <NewsSection newsData={newsData} />
       <Newsletter />
-      <ContactSection />
+      <ContactSection
+        branches={contactConfig?.branches || []}
+        faqItems={contactConfig?.faqItems || []}
+        messengerUrl={contactConfig?.messengerUrl}
+        supportEmail={contactConfig?.supportEmail}
+        mainPhone={contactConfig?.mainPhone}
+      />
       <PartnersSections />
 
       {/* Mobile Search Navigation - visible only on mobile */}

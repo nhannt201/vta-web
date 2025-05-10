@@ -71,11 +71,39 @@ export interface SiteConfigResponse {
   meta: ResponseMeta;
 }
 
+// FAQ Item
+export interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+// Office Branch
+export interface OfficeBranch {
+  id: number;
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+  hours: string;
+  image: string;
+  mapUrl: string;
+}
+
+// Contact Configuration
+export interface ContactConfig {
+  branches: OfficeBranch[];
+  faqItems: FAQItem[];
+  messengerUrl?: string;
+  supportEmail?: string;
+  mainPhone?: string;
+}
+
 export interface SiteConfig {
   id: number;
   documentId: string;
   robots: string;
   seoConfig: SeoConfig;
+  contactConfig?: ContactConfig;
   thumbnail: MediaFile | null;
   createdAt: string;
   updatedAt: string;
@@ -86,4 +114,5 @@ export interface SiteConfig {
 export interface SiteConfigUpdateRequest {
   robots?: string;
   seoConfig?: SeoConfig | Partial<SeoConfig>;
+  contactConfig?: ContactConfig | Partial<ContactConfig>;
 }

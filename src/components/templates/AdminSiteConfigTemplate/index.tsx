@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSiteConfig } from '@/actions/siteConfigActions';
-import { SiteConfig, SeoConfig } from '@/types/siteConfig';
+import { SiteConfig, SeoConfig, ContactConfig } from '@/types/siteConfig';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import { toast } from 'react-hot-toast';
 import useAdminStore from '@/store/useAdminStore';
@@ -10,25 +10,50 @@ import { canManageSiteConfig } from '@/utils/roleUtils';
 import TabContainer, { TabItem } from '@/components/molecules/TabContainer';
 import RobotsTab from './tabs/RobotsTab';
 import SeoTab from './tabs/SeoTab';
-import { FileTextIcon, Globe } from 'lucide-react';
+import ContactConfigTab from './tabs/ContactConfigTab';
+import { FileTextIcon, Globe, Phone } from 'lucide-react';
+import { MediaFile } from '@/types/media';
 
-const AdminSiteConfigTemplate: React.FC = () => {
+interface AdminSiteConfigTemplateProps {
+    initialData?: {
+        robotsContent?: string;
+        seoConfig?: SeoConfig;
+        contactConfig?: ContactConfig;
+        thumbnail?: MediaFile | null;
+    };
+}
+
+const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
+    initialData
+}) => {
     const router = useRouter();
     const { user } = useAdminStore();
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);    // Site configuration state
-    const [robotsContent, setRobotsContent] = useState('');
+    const [isLoading, setIsLoading] = useState(!initialData);
+    const [error, setError] = useState<string | null>(null);
+
+    // Site configuration state
+    const [robotsContent, setRobotsContent] = useState(initialData?.robotsContent || '');
+
     const [siteConfig, setSiteConfig] = useState({
-        siteName: '',
-        siteDescription: '',
-        siteKeywords: '',
-        siteUrl: '',
-        siteAuthor: '',
-        useTitleTemplate: true,
-        titleTemplate: '%s | Vietnam Tickets',
-        allowIndexing: true,
-        thumbnailUrl: '',
-        thumbnailId: undefined as number | undefined
+        siteName: initialData?.seoConfig?.siteName || '',
+        siteDescription: initialData?.seoConfig?.siteDescription || '',
+        siteKeywords: initialData?.seoConfig?.siteKeywords || '',
+        siteUrl: initialData?.seoConfig?.siteUrl || '',
+        siteAuthor: initialData?.seoConfig?.siteAuthor || '',
+        useTitleTemplate: initialData?.seoConfig?.useTitleTemplate ?? true,
+        titleTemplate: initialData?.seoConfig?.titleTemplate || '%s | Vietnam Tickets',
+        allowIndexing: initialData?.seoConfig?.allowIndexing !== false,
+        thumbnailUrl: initialData?.thumbnail?.url || '',
+        thumbnailId: initialData?.thumbnail?.id
+    });
+
+    // Contact configuration state
+    const [contactConfig, setContactConfig] = useState<ContactConfig>({
+        branches: initialData?.contactConfig?.branches || [],
+        faqItems: initialData?.contactConfig?.faqItems || [],
+        messengerUrl: initialData?.contactConfig?.messengerUrl || '',
+        supportEmail: initialData?.contactConfig?.supportEmail || '',
+        mainPhone: initialData?.contactConfig?.mainPhone || ''
     });
 
     // Helper function to update site config
@@ -37,6 +62,19 @@ const AdminSiteConfigTemplate: React.FC = () => {
             ...prev,
             [field]: value
         }));
+    };
+
+    // Helper function to update contact config
+    const handleUpdateContactConfig = (field: string, value: any) => {
+        setContactConfig(prev => ({
+            ...prev,
+            [field]: value
+        }));
+    };
+
+    // Helper function to update entire contact config
+    const handleSetContactConfig = (newConfig: ContactConfig) => {
+        setContactConfig(newConfig);
     };
 
     // Helper function to update thumbnail image
@@ -53,8 +91,16 @@ const AdminSiteConfigTemplate: React.FC = () => {
             toast.error('Bạn không có quyền quản lý cấu hình trang web');
             router.push('/admin');
         }
-    }, [user, router]);    // Load the site configuration
+    }, [user, router]);
+
+    // Load the site configuration if initialData is not provided
     useEffect(() => {
+        // Nếu đã có dữ liệu từ props, không cần fetch lại
+        if (initialData) {
+            setIsLoading(false);
+            return;
+        }
+
         async function loadSiteConfig() {
             try {
                 setIsLoading(true);
@@ -81,6 +127,16 @@ const AdminSiteConfigTemplate: React.FC = () => {
                     thumbnailUrl: data.thumbnail?.url || '',
                     thumbnailId: data.thumbnail?.id
                 });
+
+                // Update contact configuration
+                const contactData = data.contactConfig || {} as ContactConfig;
+                setContactConfig({
+                    branches: contactData.branches || [],
+                    faqItems: contactData.faqItems || [],
+                    messengerUrl: contactData.messengerUrl || '',
+                    supportEmail: contactData.supportEmail || '',
+                    mainPhone: contactData.mainPhone || ''
+                });
             } catch (err) {
                 console.error('Error loading site configuration:', err);
                 setError('Không thể tải cấu hình trang web. Vui lòng thử lại sau.');
@@ -91,7 +147,7 @@ const AdminSiteConfigTemplate: React.FC = () => {
         }
 
         loadSiteConfig();
-    }, []);
+    }, [initialData]);
 
     // Define tabs
     const tabs: TabItem[] = [
@@ -126,6 +182,24 @@ const AdminSiteConfigTemplate: React.FC = () => {
                 setThumbnailImage={setThumbnailImage}
                 isLoading={isLoading}
                 onSaveComplete={() => toast.success('Đã lưu cấu hình SEO thành công')}
+            />
+            )
+        },
+        {
+            id: 'contact',
+            label: (
+                <div className="flex items-center">
+                    <Phone size={18} className="mr-2" />
+                    Liên hệ
+                </div>
+            ), content: (<ContactConfigTab
+                contactConfig={contactConfig}
+                setContactConfig={handleUpdateContactConfig}
+                isLoading={isLoading}                onSaveComplete={() => {
+                    toast.success('Đã lưu cấu hình liên hệ thành công');
+                    // Không làm gì thêm ở đây để tránh reset dữ liệu
+                    // ContactConfigTab đã xử lý việc lưu và cập nhật state thích hợp
+                }}
             />
             )
         }

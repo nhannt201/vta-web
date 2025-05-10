@@ -48,6 +48,11 @@ We're using a nested JSON structure for the SEO configuration for several reason
      - Type: JSON
      - Description: "SEO configuration for the site"
 
+   - Add a JSON field:
+     - Name: `Contact Config`
+     - Type: JSON
+     - Description: "Contact information configuration for the site"
+
 5. **Save the Content Type**
    - Click "Save" to create the Single Type
 
@@ -170,6 +175,51 @@ These settings will improve search engine optimization and social media sharing 
      }
      ```
 
+   - For the Contact Config field, add a JSON structure like this:
+     ```json
+     {
+       "branches": [
+         {
+           "id": 1,
+           "name": "Trụ sở chính Hà Nội",
+           "address": "123 Đường Lê Lợi, Q. Hoàn Kiếm, Hà Nội",
+           "phone": "+84 123 456 789",
+           "email": "hanoi@vietnamtickets.vn",
+           "hours": "8:00 - 17:30 (T2-T6), 8:00 - 12:00 (T7)",
+           "image": "https://example.com/images/hanoi-office.jpg",
+           "mapUrl": "https://goo.gl/maps/abcdefg"
+         },
+         {
+           "id": 2,
+           "name": "Chi nhánh TP. Hồ Chí Minh",
+           "address": "456 Đường Nguyễn Huệ, Q.1, TP. Hồ Chí Minh",
+           "phone": "+84 987 654 321",
+           "email": "hcm@vietnamtickets.vn",
+           "hours": "8:00 - 17:30 (T2-T6), 8:00 - 12:00 (T7)",
+           "image": "https://example.com/images/hcm-office.jpg",
+           "mapUrl": "https://goo.gl/maps/hijklmn"
+         }
+       ],
+       "faqItems": [
+         {
+           "question": "Làm thế nào để hủy vé đã đặt?",
+           "answer": "Để hủy vé, vui lòng truy cập trang 'Đặt chỗ của tôi', chọn đặt chỗ bạn muốn hủy và làm theo hướng dẫn. Hoặc liên hệ với chúng tôi qua số điện thoại hỗ trợ."
+         },
+         {
+           "question": "Thời gian hoàn tiền mất bao lâu?",
+           "answer": "Việc hoàn tiền thường mất từ 5-10 ngày làm việc tùy thuộc vào chính sách của hãng vận chuyển và phương thức thanh toán ban đầu của bạn."
+         },
+         {
+           "question": "Tôi có thể thay đổi tên hành khách sau khi đặt vé không?",
+           "answer": "Việc thay đổi tên hành khách phụ thuộc vào chính sách của từng hãng vận chuyển. Vui lòng liên hệ với đội ngũ hỗ trợ của chúng tôi để được hướng dẫn cụ thể."
+         }
+       ],
+       "messengerUrl": "https://m.me/VietnamTicketsGlobal/",
+       "supportEmail": "support@vietnamtickets.vn",
+       "mainPhone": "+84 123 456 789"
+     }
+     ```
+
 3. **Save and Publish**
    - Click "Save" to save your changes
    - Click "Publish" to make the content available
@@ -185,8 +235,7 @@ When queried, it will return data in this format (using Strapi v5 API):
   "data": {
     "id": 1,
     "robots": "User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://vietnamtickets.com/sitemap.xml",
-    "seoConfig": {
-      "siteName": "VietNam Tickets",
+    "seoConfig": {      "siteName": "VietNam Tickets",
       "siteTitle": "VietNam Tickets - Đặt vé máy bay, tour và khách sạn",
       "siteDescription": "Hệ thống đặt vé máy bay, khách sạn và tour du lịch hàng đầu Việt Nam.",
       "siteKeywords": "đặt vé máy bay, đặt phòng khách sạn, tour du lịch, vietnam tickets, vé máy bay giá rẻ",
@@ -199,6 +248,29 @@ When queried, it will return data in this format (using Strapi v5 API):
         "height": 630,
         "alt": "VietNam Tickets - Đặt vé máy bay, tour và khách sạn"
       }
+    },
+    "contactConfig": {
+      "branches": [
+        {
+          "id": 1,
+          "name": "Trụ sở chính Hà Nội",
+          "address": "123 Đường Lê Lợi, Q. Hoàn Kiếm, Hà Nội",
+          "phone": "+84 123 456 789",
+          "email": "hanoi@vietnamtickets.vn",
+          "hours": "8:00 - 17:30 (T2-T6), 8:00 - 12:00 (T7)",
+          "image": "https://example.com/images/hanoi-office.jpg",
+          "mapUrl": "https://goo.gl/maps/abcdefg"
+        }
+      ],
+      "faqItems": [
+        {
+          "question": "Làm thế nào để hủy vé đã đặt?",
+          "answer": "Để hủy vé, vui lòng truy cập trang 'Đặt chỗ của tôi', chọn đặt chỗ bạn muốn hủy và làm theo hướng dẫn."
+        }
+      ],
+      "messengerUrl": "https://m.me/VietnamTicketsGlobal/",
+      "supportEmail": "support@vietnamtickets.vn",
+      "mainPhone": "+84 123 456 789"
     },
     "createdAt": "2023-04-29T12:00:00.000Z",
     "updatedAt": "2023-04-29T12:00:00.000Z",
@@ -215,6 +287,8 @@ The Next.js application will:
 2. Serve the robots.txt content via a route handler
 3. Only allow admin users to modify the configuration
 4. Load SEO configuration on the server and use it for metadata
+5. Display contact information from the Contact Config in the ContactSection component
+6. Show FAQ items in a modal when users click on "Xem câu hỏi thường gặp"
 
 ## Benefits of JSON Structure
 

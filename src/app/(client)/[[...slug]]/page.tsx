@@ -163,12 +163,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
-
   // If no slug or empty slug, show homepage
   if (!slug || slug.length === 0) {
     // Tải dữ liệu tin tức cho trang chủ
     const newsData = await getNewsHomepageData(4, 8);
-    return <HomePageTemplate newsData={newsData} />;
+
+    // Lấy cấu hình liên hệ từ Strapi
+    const siteConfigResponse = await getSiteConfig();
+    const contactConfig = siteConfigResponse.data?.contactConfig || {
+      branches: [],
+      faqItems: [],
+      messengerUrl: "https://m.me/VietnamTicketsGlobal/",
+      supportEmail: "info@vietnam-tickets.com",
+      mainPhone: "028 3936 2020"
+    };
+
+    return <HomePageTemplate newsData={newsData} contactConfig={contactConfig} />;
   }
 
   // Convert slug array to string path
