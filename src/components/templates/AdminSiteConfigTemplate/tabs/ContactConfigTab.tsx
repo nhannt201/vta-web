@@ -5,16 +5,15 @@ import { toast } from 'react-hot-toast';
 import { ContactConfig, OfficeBranch, FAQItem } from '@/types/siteConfig';
 import Button from '@/components/atoms/Button';
 import AdminCard from '@/components/molecules/AdminCard';
-import { PlusCircle, Cog, Save, Edit, Trash, Plus } from 'lucide-react';
+import { Cog, Save, Edit, Trash, Plus } from 'lucide-react';
 import SaveStatusIndicator from '@/components/atoms/SaveStatusIndicator';
 import BranchEditModal from './ContactConfigComponents/BranchEditModal';
 import FAQEditModal from './ContactConfigComponents/FAQEditModal';
 import ContactMethodsModal from './ContactConfigComponents/ContactMethodsModal';
-import { MediaFile } from '@/types/media';
 
 interface ContactConfigTabProps {
     contactConfig: ContactConfig;
-    setContactConfig: (field: string, value: any) => void;
+    setContactConfig: (field: string, value: unknown) => void;
     isLoading: boolean;
     onSaveComplete?: () => void;
 }
@@ -27,8 +26,6 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
 }) => {
     const [isSaving, setIsSaving] = useState(false);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
-    const [errors, setErrors] = useState<Record<string, string>>({});
-    const [hasLocalChanges, setHasLocalChanges] = useState(false);
 
     // Modals state
     const [showBranchModal, setShowBranchModal] = useState(false);
@@ -44,10 +41,12 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
         messengerUrl: contactConfig.messengerUrl || '',
         supportEmail: contactConfig.supportEmail || '',
         mainPhone: contactConfig.mainPhone || ''
-    });    // Update local state when props change - CHỈ khi component lần đầu mount
+    });
+
+    // Update local state when props change - CHỈ khi component lần đầu mount
     // Sử dụng tham chiếu để theo dõi nếu component đã được mount
     const isInitialMount = React.useRef(true);
-    
+
     useEffect(() => {
         // Chỉ cập nhật localContactConfig nếu đây là lần đầu component mount
         if (isInitialMount.current) {
@@ -58,42 +57,43 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
                 supportEmail: contactConfig.supportEmail || '',
                 mainPhone: contactConfig.mainPhone || ''
             });
-            
+
             // Đánh dấu rằng component đã được mount
             isInitialMount.current = false;
         }
-        // KHÔNG phụ thuộc vào contactConfig để tránh việc component bị re-render
-        // khi props thay đổi từ parent mà không cần thiết
-    }, []);// Save contact configuration
+    }, [
+        contactConfig.branches,
+        contactConfig.faqItems,
+        contactConfig.messengerUrl,
+        contactConfig.supportEmail,
+        contactConfig.mainPhone
+    ]);    // Save contact configuration
     const handleSave = async () => {
         try {
             setIsSaving(true);
             setSaveStatus('saving');
-            setErrors({});
 
-        // Update the contactConfig with our local state
+            // Update the contactConfig with our local state
             const response = await updateContactConfig(localContactConfig);
 
             if (response) {
                 // QUAN TRỌNG: KHÔNG sử dụng response.data để cập nhật lại state
                 // Chỉ cập nhật state của component cha để đồng bộ với state local
                 setContactConfig('contactConfig', localContactConfig);
-                
-                // Reset hasLocalChanges flag since we've saved changes
-                setHasLocalChanges(false);
 
                 setSaveStatus('success');
                 toast.success('Đã lưu cấu hình liên hệ thành công');
-                
+
                 // Call the completion callback
                 if (onSaveComplete) {
                     onSaveComplete();
                 }
-            }        } catch (error) {
+            }
+        } catch (error) {
             console.error('Error saving contact config:', error);
             setSaveStatus('error');
             toast.error('Không thể lưu cấu hình liên hệ. Dữ liệu của bạn vẫn được giữ nguyên trên giao diện.');
-            
+
             // Dữ liệu vẫn được giữ nguyên trong localContactConfig
             // Không cần phải làm gì thêm ở đây vì đã sử dụng state cục bộ
         } finally {
@@ -117,9 +117,6 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
             ...prev,
             branches: updatedBranches
         }));
-        
-        // Đánh dấu đã có thay đổi cục bộ
-        setHasLocalChanges(true);
 
         setShowBranchModal(false);
     };    // Handle branch deletion
@@ -131,9 +128,6 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
                 ...prev,
                 branches: updatedBranches
             }));
-            
-            // Đánh dấu đã có thay đổi cục bộ
-            setHasLocalChanges(true);
         }
     };    // Handle FAQ updates
     const handleFAQSave = (faq: FAQItem) => {
@@ -161,9 +155,6 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
             ...prev,
             faqItems: updatedFAQs
         }));
-        
-        // Đánh dấu đã có thay đổi cục bộ
-        setHasLocalChanges(true);
 
         setShowFAQModal(false);
     };    // Handle FAQ deletion
@@ -175,11 +166,8 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
                 ...prev,
                 faqItems: updatedFAQs
             }));
-            
-            // Đánh dấu đã có thay đổi cục bộ
-            setHasLocalChanges(true);
         }
-    };// Handle contact methods updates
+    };    // Handle contact methods updates
     const handleContactMethodsUpdate = (data: {
         messengerUrl: string;
         supportEmail: string;
@@ -191,9 +179,6 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
             supportEmail: data.supportEmail,
             mainPhone: data.mainPhone
         }));
-        
-        // Đánh dấu đã có thay đổi cục bộ
-        setHasLocalChanges(true);
 
         setShowContactMethodsModal(false);
     };
@@ -236,7 +221,7 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
                         variant="primary"
                         onClick={handleSave}
                         loading={isSaving}
-                        disabled={isSaving}
+                        disabled={isSaving || isLoading}
                     >
                         <Save size={16} className="mr-2" />
                         Lưu cấu hình

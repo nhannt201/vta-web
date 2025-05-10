@@ -62,19 +62,12 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
             ...prev,
             [field]: value
         }));
-    };
-
-    // Helper function to update contact config
-    const handleUpdateContactConfig = (field: string, value: any) => {
+    };    // Helper function to update contact config
+    const handleUpdateContactConfig = (field: string, value: unknown) => {
         setContactConfig(prev => ({
             ...prev,
             [field]: value
         }));
-    };
-
-    // Helper function to update entire contact config
-    const handleSetContactConfig = (newConfig: ContactConfig) => {
-        setContactConfig(newConfig);
     };
 
     // Helper function to update thumbnail image
@@ -195,7 +188,7 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
             ), content: (<ContactConfigTab
                 contactConfig={contactConfig}
                 setContactConfig={handleUpdateContactConfig}
-                isLoading={isLoading}                onSaveComplete={() => {
+                isLoading={isLoading} onSaveComplete={() => {
                     toast.success('Đã lưu cấu hình liên hệ thành công');
                     // Không làm gì thêm ở đây để tránh reset dữ liệu
                     // ContactConfigTab đã xử lý việc lưu và cập nhật state thích hợp
