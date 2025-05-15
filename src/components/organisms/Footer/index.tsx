@@ -164,7 +164,7 @@ const Footer = () => {
             <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
               <li>
                 <Link
-                  href="/flights"
+                  href="/ve-may-bay"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Vé máy bay
@@ -172,7 +172,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="/hotels"
+                  href="#"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Khách sạn
@@ -180,7 +180,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="/tours"
+                  href="#"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Tour du lịch
@@ -188,7 +188,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="/visa"
+                  href="#"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Dịch vụ visa
@@ -196,20 +196,13 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="/car-rental"
+                  href="#"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Thuê xe
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/travel-insurance"
-                  className="text-gray-400 hover:text-white transition-colors"
-                >
-                  Bảo hiểm du lịch
-                </Link>
-              </li>
+
             </ul>
           </div>
 
@@ -219,22 +212,8 @@ const Footer = () => {
               Liên kết nhanh
             </h3>
             <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
-              <li>
-                <Link
-                  href="/about"
-                  className="text-gray-400 hover:text-white transition-colors"
-                >
-                  Về chúng tôi
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="text-gray-400 hover:text-white transition-colors"
-                >
-                  Liên hệ
-                </Link>
-              </li>
+
+
               <li>
                 <Link
                   href="/chinh-sach-quyen-rieng-tu"
@@ -253,20 +232,13 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="/blog"
+                  href="/tin-tuc"
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   Tin tức du lịch
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/faq"
-                  className="text-gray-400 hover:text-white transition-colors"
-                >
-                  Câu hỏi thường gặp
-                </Link>
-              </li>
+
             </ul>
           </div>
         </div>

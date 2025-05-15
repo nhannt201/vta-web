@@ -67,7 +67,8 @@ const HomeTemplate: React.FC<HomeTemplateProps> = ({ newsData, contactConfig }) 
       <VNDestinationsSection />
       {/* <FeaturedStaysSection /> */}
       {/* <ExploreStaysSection /> */}
-      <Testimonials />      <NewsSection newsData={newsData} />
+      <Testimonials />
+      <NewsSection newsData={newsData} />
       <Newsletter />
       <ContactSection
         branches={contactConfig?.branches || []}
