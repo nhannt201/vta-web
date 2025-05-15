@@ -55,58 +55,59 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
 
   return (
     <MainLayout>
-      <div className="bg-white pt-2 sm:pt-3 md:pt-5 lg:mb-5">        <div className="container mx-auto px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-8">
-          {/* Main content area - Comes first in HTML for SEO */}
-          <div
-            className="lg:col-span-8 order-1"
-            ref={contentRef}
-          ><div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden">
-              <ArticleHeader article={article} />
+      <div className="bg-white pt-2 sm:pt-3 md:pt-5 lg:mb-5">
+        <div className="container mx-auto px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-8">
+            {/* Main content area - Comes first in HTML for SEO */}
+            <div
+              className="lg:col-span-8 order-1"
+              ref={contentRef}
+            ><div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden">
+                <ArticleHeader article={article} />
 
-              <div className="p-4 sm:p-5 md:p-6 lg:p-8">                  {/* Article excerpt */}
-                <div className="border-l-4 border-blue-600 pl-4 md:pl-5 italic mb-5 md:mb-7 text-gray-700 text-sm md:text-base">
-                  {article.excerpt}
-                </div>
+                <div className="p-4 sm:p-5 md:p-6 lg:p-8">                  {/* Article excerpt */}
+                  <div className="border-l-4 border-blue-600 pl-4 md:pl-5 italic mb-5 md:mb-7 text-gray-700 text-sm md:text-base">
+                    {article.excerpt}
+                  </div>
 
-                {/* Article content */}
+                  {/* Article content */}
 
-                {children}
+                  {children}
 
 
-                {/* Inline BookingCTA */}
-                <div className="my-8 md:my-10">
-                  <BookingCTA
-                    title="Đặt vé máy bay ngay"
-                    subtitle="Tìm chuyến bay phù hợp với giá tốt nhất"
-                    compact={false}
+                  {/* Inline BookingCTA */}
+                  {/* <div className="my-8 md:my-10">
+                    <BookingCTA
+                      title="Đặt vé máy bay ngay"
+                      subtitle="Tìm chuyến bay phù hợp với giá tốt nhất"
+                      compact={false}
+                    />
+                  </div> */}
+
+
+
+                  <ArticleFooter
+                    article={article}
+                    prevArticle={prevArticle}
+                    nextArticle={nextArticle}
+                    showAuthor={true}
                   />
                 </div>
+              </div>            </div>
 
-
-
-                <ArticleFooter
-                  article={article}
-                  prevArticle={prevArticle}
-                  nextArticle={nextArticle}
-                  showAuthor={true}
-                />
-              </div>
-            </div>            </div>
-
-          {/* Right sidebar */}
-          <div className="lg:col-span-4 order-2">
-            <div>
-              <div className="space-y-5 md:space-y-7">
-                {/* Related Articles Sidebar */}
-                {relatedArticles && relatedArticles.length > 0 && (
-                  <RelatedArticlesSidebar articles={relatedArticles} />
-                )}
+            {/* Right sidebar */}
+            <div className="lg:col-span-4 order-2">
+              <div>
+                <div className="space-y-5 md:space-y-7">
+                  {/* Related Articles Sidebar */}
+                  {relatedArticles && relatedArticles.length > 0 && (
+                    <RelatedArticlesSidebar articles={relatedArticles} />
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
       </div>
 
       {/* Mobile bottom navigation */}

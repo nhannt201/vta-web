@@ -30,6 +30,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
   const baseUrl = `${protocol}://${host}`;
 
+  // Check for system paths
+  if (slug && slug.length > 0) {
+    const slugPath = slug.join('/');
+    if (slugPath.startsWith('.well-known/') || slugPath.includes('chrome.devtools')) {
+      return {}; // Return empty metadata for system paths
+    }
+  }
+
   // If no slug or homepage - sử dụng thông tin SEO từ site config
   if (!slug || slug.length === 0) {
     // Lấy cấu hình site từ Strapi
@@ -183,6 +191,12 @@ export default async function Page({ params }: Props) {
 
   // Convert slug array to string path
   const slugPath = slug.join('/');
+
+  // Ignore system paths like Chrome DevTools requests
+  if (slugPath.startsWith('.well-known/') || slugPath.includes('chrome.devtools')) {
+    // Return empty fragment for system paths
+    return <></>;
+  }
 
   try {
     // Try to get the news article by slug
