@@ -1,7 +1,7 @@
 'use server';
 
 import strapiClient from '@/services/api/strapiClient';
-import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig, PageMetadata, ContactConfig } from '@/types/siteConfig';
+import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig, PageMetadata, ContactConfig, FooterConfig } from '@/types/siteConfig';
 import { getCurrentUser } from '@/utils/authUtils';
 import { canManageSiteConfig } from '@/utils/roleUtils';
 
@@ -9,7 +9,7 @@ import { canManageSiteConfig } from '@/utils/roleUtils';
 const siteConfigSingle = strapiClient.single('site-config');
 
 /**
- * Get the site configuration
+ * Get the site configuration with default footer config if not found
  */
 export async function getSiteConfig(): Promise<SiteConfigResponse> {
   // Không kiểm tra quyền cho hàm này vì cũng được sử dụng ở frontend
@@ -50,6 +50,36 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
           supportEmail: 'support@vietnamtickets.vn',
           mainPhone: '+84 123 456 789'
         },
+        footerConfig: {
+          description: 'Việt Nam Tickets là đơn vị hàng đầu trong lĩnh vực đặt vé máy bay, tour du lịch, khách sạn trong và ngoài nước.',
+          companyName: 'CÔNG TY CỔ PHẦN VIỆT NAM TICKETS',
+          columns: [
+            {
+              id: 1,
+              title: 'Dịch vụ của chúng tôi',
+              order: 1,
+              links: [
+                { id: 1, label: 'Vé máy bay', url: '/ve-may-bay', order: 1 },
+                { id: 2, label: 'Khách sạn', url: '#', order: 2 },
+                { id: 3, label: 'Tour du lịch', url: '#', order: 3 },
+                { id: 4, label: 'Dịch vụ visa', url: '#', order: 4 },
+                { id: 5, label: 'Thuê xe', url: '#', order: 5 }
+              ]
+            },
+            {
+              id: 2,
+              title: 'Liên kết nhanh',
+              order: 2,
+              links: [
+                { id: 6, label: 'Chính sách', url: '/chinh-sach-quyen-rieng-tu', order: 1 },
+                { id: 7, label: 'Điều khoản', url: '/dieu-khoan-dich-vu', order: 2 },
+                { id: 8, label: 'Tin tức du lịch', url: '/tin-tuc', order: 3 }
+              ]
+            }
+          ],
+          showPaymentPartners: true,
+          showSocialIcons: true
+        },
         thumbnail: null,
         createdAt: currentDate,
         updatedAt: currentDate,
@@ -65,7 +95,7 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
 }
 
 /**
- * Update the site configuration
+ * Update site configuration when footerConfig is provided
  */
 export async function updateSiteConfig(
   data: SiteConfigUpdateRequest
@@ -98,7 +128,8 @@ export async function updateSiteConfig(
     if (data.robots !== undefined) {
       updateData.robots = data.robots;
     }
-      // Set SEO configuration if provided
+    
+    // Set SEO configuration if provided
     if (data.seoConfig !== undefined) {
       // If we're updating specific fields within seoConfig, 
       // make sure we don't overwrite the entire object
@@ -141,6 +172,32 @@ export async function updateSiteConfig(
         };
       } else {
         updateData.contactConfig = data.contactConfig;
+      }
+    }
+    
+    // Set footer configuration if provided
+    if (data.footerConfig !== undefined) {
+      // If we're updating specific fields within footerConfig,
+      // make sure we don't overwrite the entire object
+      if (Object.keys(data.footerConfig).length > 0) {
+        // First get the current config
+        const currentConfig = await getSiteConfig();
+        // Get current footer config
+        const currentFooterConfig = currentConfig.data?.footerConfig || {
+          description: '',
+          companyName: '',
+          columns: [],
+          showPaymentPartners: true,
+          showSocialIcons: true
+        };
+        
+        // Then merge with the updates
+        updateData.footerConfig = {
+          ...currentFooterConfig,
+          ...data.footerConfig
+        };
+      } else {
+        updateData.footerConfig = data.footerConfig;
       }
     }
     
@@ -294,6 +351,26 @@ export async function updateContactConfig(
     return await updateSiteConfig({ contactConfig });
   } catch (error) {
     console.error('Error updating contact configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the footer configuration
+ */
+export async function updateFooterConfig(
+  footerConfig: Partial<FooterConfig>
+): Promise<{ data: SiteConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageSiteConfig(user)) {
+    throw new Error('Không có quyền quản lý cấu hình footer');
+  }
+  
+  try {
+    return await updateSiteConfig({ footerConfig });
+  } catch (error) {
+    console.error('Error updating footer configuration:', error);
     throw error;
   }
 }

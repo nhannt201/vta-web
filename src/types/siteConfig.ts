@@ -89,6 +89,31 @@ export interface OfficeBranch {
   mapUrl: string;
 }
 
+// Footer Column Link
+export interface FooterLink {
+  id: number;
+  label: string;
+  url: string;
+  order: number;
+}
+
+// Footer Column
+export interface FooterColumn {
+  id: number;
+  title: string;
+  order: number;
+  links: FooterLink[];
+}
+
+// Footer Configuration
+export interface FooterConfig {
+  description: string;
+  companyName: string;
+  columns: FooterColumn[];
+  showPaymentPartners: boolean;
+  showSocialIcons: boolean;
+}
+
 // Contact Configuration
 export interface ContactConfig {
   branches: OfficeBranch[];
@@ -104,6 +129,7 @@ export interface SiteConfig {
   robots: string;
   seoConfig: SeoConfig;
   contactConfig?: ContactConfig;
+  footerConfig?: FooterConfig;
   thumbnail: MediaFile | null;
   createdAt: string;
   updatedAt: string;
@@ -115,4 +141,5 @@ export interface SiteConfigUpdateRequest {
   robots?: string;
   seoConfig?: SeoConfig | Partial<SeoConfig>;
   contactConfig?: ContactConfig | Partial<ContactConfig>;
+  footerConfig?: FooterConfig | Partial<FooterConfig>;
 }

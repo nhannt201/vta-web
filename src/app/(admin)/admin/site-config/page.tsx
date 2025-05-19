@@ -20,6 +20,20 @@ export default async function SiteConfigPage() {
     const siteConfigData = await getSiteConfig();
     const data = siteConfigData.data || {};
 
+    // Make sure footerConfig has a columns array with proper initialization
+    const footerConfig = data.footerConfig || {
+        description: 'Việt Nam Tickets là đơn vị hàng đầu trong lĩnh vực cung cấp vé máy bay, khách sạn và tour du lịch tại Việt Nam.',
+        companyName: 'CÔNG TY CỔ PHẦN VIỆT NAM TICKETS',
+        columns: [],
+        showPaymentPartners: true,
+        showSocialIcons: true
+    };
+
+    // Ensure columns is always an array
+    if (!footerConfig.columns) {
+        footerConfig.columns = [];
+    }
+
     // Chuẩn bị dữ liệu để truyền xuống AdminSiteConfigTemplate
     const configData = {
         robotsContent: data.robots || '',
@@ -31,6 +45,7 @@ export default async function SiteConfigPage() {
             supportEmail: '',
             mainPhone: ''
         },
+        footerConfig: footerConfig,
         thumbnail: data.thumbnail
     };
 

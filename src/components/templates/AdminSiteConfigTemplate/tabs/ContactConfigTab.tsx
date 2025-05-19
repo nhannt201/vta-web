@@ -291,8 +291,8 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
                                         <h3 className="font-medium text-lg">{branch.name}</h3>
                                         <div className="flex space-x-2">
                                             <Button
-                                                variant="text"
-                                                size="small"
+                                                variant="outline"
+                                                size="sm"
                                                 onClick={() => {
                                                     setCurrentBranchEdit(branch);
                                                     setShowBranchModal(true);
@@ -353,8 +353,8 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
                                         <h3 className="font-medium">{faq.question}</h3>
                                         <div className="flex space-x-2">
                                             <Button
-                                                variant="text"
-                                                size="small"
+                                                variant="outline"
+                                                size="sm"
                                                 onClick={() => {
                                                     setCurrentFAQEdit(faq);
                                                     setShowFAQModal(true);

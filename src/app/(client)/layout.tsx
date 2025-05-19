@@ -129,11 +129,15 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Fetch site configuration for footer
+  const siteConfigResponse = await getSiteConfig();
+  const footerConfig = siteConfigResponse.data?.footerConfig;
+
   return (
     <html lang="vi">
       <body className="antialiased suppressHydrationWarning">
@@ -141,7 +145,7 @@ export default function RootLayout({
           <Header />
           <main className={inter.className}>{children}</main>
           <Suspense>
-            <Footer />
+            <Footer footerConfig={footerConfig} />
           </Suspense>
           <Suspense>
             <LazyFixedActionButtons />

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSiteConfig } from '@/actions/siteConfigActions';
-import { SiteConfig, SeoConfig, ContactConfig } from '@/types/siteConfig';
+import { SiteConfig, SeoConfig, ContactConfig, FooterConfig } from '@/types/siteConfig';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import { toast } from 'react-hot-toast';
 import useAdminStore from '@/store/useAdminStore';
@@ -11,14 +11,16 @@ import TabContainer, { TabItem } from '@/components/molecules/TabContainer';
 import RobotsTab from './tabs/RobotsTab';
 import SeoTab from './tabs/SeoTab';
 import ContactConfigTab from './tabs/ContactConfigTab';
-import { FileTextIcon, Globe, Phone } from 'lucide-react';
+import { FileTextIcon, Globe, Phone, Layout } from 'lucide-react';
 import { MediaFile } from '@/types/media';
+import FooterConfigTab from './tabs/FooterConfigTab';
 
 interface AdminSiteConfigTemplateProps {
     initialData?: {
         robotsContent?: string;
         seoConfig?: SeoConfig;
         contactConfig?: ContactConfig;
+        footerConfig?: FooterConfig;
         thumbnail?: MediaFile | null;
     };
 }
@@ -56,18 +58,36 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
         mainPhone: initialData?.contactConfig?.mainPhone || ''
     });
 
+    // Footer configuration state
+    const [footerConfig, setFooterConfig] = useState<FooterConfig>(
+        initialData?.footerConfig || {
+            description: '',
+            companyName: '',
+            columns: [],
+            showPaymentPartners: true,
+            showSocialIcons: true
+        }
+    );
+
     // Helper function to update site config
     const handleUpdateSiteConfig = (field: string, value: string | number | boolean | object) => {
         setSiteConfig(prev => ({
             ...prev,
             [field]: value
         }));
-    };    // Helper function to update contact config
+    };
+
+    // Helper function to update contact config
     const handleUpdateContactConfig = (field: string, value: unknown) => {
         setContactConfig(prev => ({
             ...prev,
             [field]: value
         }));
+    };
+
+    // Helper function to handle footer config updates
+    const handleUpdateFooterConfig = (updatedFooterConfig: FooterConfig) => {
+        setFooterConfig(updatedFooterConfig);
     };
 
     // Helper function to update thumbnail image
@@ -129,6 +149,15 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
                     messengerUrl: contactData.messengerUrl || '',
                     supportEmail: contactData.supportEmail || '',
                     mainPhone: contactData.mainPhone || ''
+                });
+
+                // Update footer configuration
+                setFooterConfig(data.footerConfig || {
+                    description: '',
+                    companyName: '',
+                    columns: [],
+                    showPaymentPartners: true,
+                    showSocialIcons: true
                 });
             } catch (err) {
                 console.error('Error loading site configuration:', err);
@@ -193,6 +222,20 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
                     // Không làm gì thêm ở đây để tránh reset dữ liệu
                     // ContactConfigTab đã xử lý việc lưu và cập nhật state thích hợp
                 }}
+            />
+            )
+        },
+        {
+            id: 'footer',
+            label: (
+                <div className="flex items-center">
+                    <Layout size={18} className="mr-2" />
+                    Chân trang
+                </div>
+            ),
+            content: (<FooterConfigTab
+                initialData={footerConfig}
+                onUpdateSuccess={handleUpdateFooterConfig}
             />
             )
         }

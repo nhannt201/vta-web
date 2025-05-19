@@ -42,14 +42,26 @@ export async function GET() {
  * Generate the main sitemap with just the homepage
  */
 async function generateMainSitemap() {
+  // Static paths to include in the sitemap
+  const staticPaths = [
+    { path: '', priority: '1.0', changefreq: 'daily' },
+    { path: 'chinh-sach-quyen-rieng-tu', priority: '0.8', changefreq: 'monthly' },
+    { path: 'tin-tuc', priority: '0.9', changefreq: 'weekly' },
+    { path: 'dieu-khoan-dich-vu', priority: '0.8', changefreq: 'monthly' },
+  ];
+
+  // Generate sitemap content with all paths
+  const urlEntries = staticPaths.map(({ path, priority, changefreq }) => `
+  <url>
+    <loc>${escapeXml(`${BASE_URL}${path ? `/${path}` : ''}`)}</loc>
+    <lastmod>${formatSitemapDate(null)}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`).join('');
+
   const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${escapeXml(BASE_URL)}</loc>
-    <lastmod>${formatSitemapDate(null)}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
+${urlEntries}
 </urlset>`;
 
   return new NextResponse(sitemapContent, {
