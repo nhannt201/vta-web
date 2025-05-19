@@ -61,7 +61,7 @@ const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles 
                 </div>
 
                 <Link
-                    href={`/tin-tuc?category=${category.slug}`}
+                    href={`/tim-kiem?q=${category.name}`}
                     className="text-sm text-blue-600 hover:text-blue-800 flex items-center"
                 >
                     Xem tất cả <ChevronRightIcon className="h-4 w-4 ml-1" />
@@ -76,9 +76,9 @@ const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles 
                         <Link
                             key={item.id}
                             href={`/${item.slug}`}
-                            className="group"
+                            className="group bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col"
                         >
-                            <div className="aspect-[4/3] relative rounded-lg overflow-hidden bg-gray-100 mb-2">
+                            <div className="aspect-[4/3] relative overflow-hidden">
                                 {imageUrl ? (
                                     <Image
                                         src={imageUrl}
@@ -89,18 +89,20 @@ const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles 
                                         loading="lazy"
                                     />
                                 ) : (
-                                    <div className="flex items-center justify-center h-full w-full">
+                                    <div className="flex items-center justify-center h-full w-full bg-gray-100">
                                         <NewspaperIcon className="h-8 w-8 text-gray-400" />
                                     </div>
                                 )}
                             </div>
 
-                            <h3 className="font-medium text-gray-900 line-clamp-2 text-sm group-hover:text-blue-600 transition-colors">
-                                {item.title}
-                            </h3>
+                            <div className="p-3 flex-1 flex flex-col">
+                                <h3 className="font-medium text-gray-900 line-clamp-2 text-sm group-hover:text-blue-600 transition-colors">
+                                    {item.title}
+                                </h3>
 
-                            <div className="text-xs text-gray-500 mt-1">
-                                {formatDate(item.publishedAt || item.createdAt)}
+                                <div className="text-xs text-gray-500 mt-auto pt-2">
+                                    {formatDate(item.publishedAt || item.createdAt)}
+                                </div>
                             </div>
                         </Link>
                     );

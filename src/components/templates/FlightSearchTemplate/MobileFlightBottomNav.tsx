@@ -58,9 +58,8 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
 
   return (
     <>
-      {/* Mobile Bottom Nav */}
-      <motion.div
-        className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
+      {/* Mobile Bottom Nav */}      <motion.div
+        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40"
         style={{ height: '64px' }}
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
@@ -71,23 +70,23 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
           duration: 0.4,
         }}
       >
-        <div className="grid grid-cols-3 divide-x divide-gray-700 h-full">
+        <div className="grid grid-cols-3 divide-x divide-gray-200 h-full">
           {/* Search Button */}
           <button
             onClick={() => setIsSearchModalOpen(true)}
-            className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+            className="flex flex-col items-center justify-center py-1 text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <MagnifyingGlassIcon className="h-5 w-5 mb-1 text-white" />
+            <MagnifyingGlassIcon className="h-5 w-5 mb-1 text-gray-700" />
             <span className="font-medium text-xs">Tìm kiếm</span>
           </button>
 
           {/* Filter Button */}
           <button
             onClick={() => setIsFilterModalOpen(true)}
-            className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors relative"
+            className="flex flex-col items-center justify-center py-1 text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors relative"
           >
             <div className="relative">
-              <AdjustmentsHorizontalIcon className="h-5 w-5 mb-1 text-white" />
+              <AdjustmentsHorizontalIcon className="h-5 w-5 mb-1 text-gray-700" />
               {activeFilterCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center text-[10px]">
                   {activeFilterCount}
@@ -100,9 +99,9 @@ const MobileFlightBottomNav: React.FC<MobileFlightBottomNavProps> = ({
           {/* Contact Button */}
           <button
             onClick={handleContactClick}
-            className="flex flex-col items-center justify-center py-1 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+            className="flex flex-col items-center justify-center py-1 text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <PhoneIcon className="h-5 w-5 mb-1 text-white" />
+            <PhoneIcon className="h-5 w-5 mb-1 text-gray-700" />
             <span className="font-medium text-xs">Liên hệ</span>
           </button>
         </div>

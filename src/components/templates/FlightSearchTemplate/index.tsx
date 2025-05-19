@@ -184,7 +184,7 @@ const FlightSearchTemplate: React.FC<{
 
   return (
     <div className="min-h-screen">
-      <div className="container mx-auto py-6 px-4">
+      <div className="container mx-auto pb-4">
         {/* Only render UI components that depend on client state when we're on client */}
         {!isMobileView && (
           <div className="mb-6 bg-white p-4 rounded-xl shadow-md border border-gray-200">
@@ -208,7 +208,7 @@ const FlightSearchTemplate: React.FC<{
 
           {/* Flight list */}
           <div className={isMobileView ? 'w-full' : 'lg:w-3/4'}>
-            <div className="bg-white pb-4">
+            <div className="pb-4">
               <div className="flex justify-between items-center">
                 <ItemCountText
                   count={filteredFlights.length}

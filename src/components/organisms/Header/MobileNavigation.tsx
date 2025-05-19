@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDownIcon } from '@heroicons/react/24/outline';
+import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { mainNavItems, NavItem } from '@/config/site';
 import useActiveMenuStore from '@/store/useActiveMenuStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -17,8 +17,8 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({ currentPath }) => {
   );
 
   return (
-    <nav className="pt-1 pb-3">
-      <ul className="flex flex-col max-h-[calc(100vh-12rem)] overflow-y-auto divide-y divide-gray-700">
+    <nav className="pt-4 pb-10 px-2">
+      <ul className="flex flex-col divide-y divide-gray-100">
         {mainNavItems.map((item, index, filteredItems) => (
           <MobileMenuItem
             key={item.title}
@@ -63,52 +63,53 @@ const MobileMenuItem = ({
     submenu.items.some(subItem =>
       isMenuItemActive(subItem.href, subItem.type, currentPath, activeMenuType),
     ),
-  ); // If a submenu item is active or the menu item itself is active, automatically open the submenu
+  );
+
+  // If a submenu item is active or the menu item itself is active, automatically open the submenu
   React.useEffect(() => {
     if (hasActiveSubmenu || isActive) {
       setIsOpen(true);
     }
   }, [hasActiveSubmenu, isActive]);
+
   return (
-    <li className={`${isFirst ? 'pt-0' : ''} ${isLast ? 'pb-0' : ''}`}>
+    <li className={`${isFirst ? 'pt-0' : 'pt-2'} ${isLast ? 'pb-0' : 'pb-2'}`}>
       <div
-        className={`flex items-center justify-between px-4 py-3 h-auto ${isActive || hasActiveSubmenu ? 'bg-blue-600' : ''}`}
+        className={`flex items-center justify-between px-4 py-3 h-auto rounded-lg ${isActive || hasActiveSubmenu ? 'bg-blue-50' : ''}`}
       >
         <Link
           prefetch
-          href={item.href}
-          className={`flex-grow font-medium text-sm sm:text-base py-1 ${
-            isActive || hasActiveSubmenu
-              ? 'text-white'
-              : 'text-gray-300 hover:text-white'
-          }`}
+          href={item.href} className={`flex-grow font-semibold text-lg py-1 ${isActive || hasActiveSubmenu
+            ? 'text-blue-600'
+            : 'text-gray-700 hover:text-blue-600'
+            }`}
         >
           {item.title}
         </Link>
         {item.submenu && (
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="ml-1 sm:ml-2 p-1 flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 rounded-lg hover:bg-gray-700 submenu-toggle"
+            className="ml-2 p-1.5 flex items-center justify-center h-8 w-8 rounded-lg hover:bg-gray-100 submenu-toggle"
             aria-label={isOpen ? 'Close submenu' : 'Open submenu'}
           >
             <ChevronDownIcon
-              className={`h-4 w-4 sm:h-5 sm:w-5 transform transition-transform ${isOpen ? 'rotate-180' : ''}`}
+              className={`h-5 w-5 transform transition-transform ${isOpen ? 'rotate-180' : ''}`}
             />
           </button>
         )}
       </div>
 
       {item.submenu && isOpen && (
-        <div className="px-4 pb-3 pt-0 max-h-96 overflow-y-auto bg-gray-750">
+        <div className="px-4 py-2 mt-1 bg-gray-50 rounded-lg">
           {item.submenu.map(submenu => (
-            <div key={submenu.title} className="mb-3">
+            <div key={submenu.title} className="mb-4">
               <Link
                 href={submenu.href}
-                className="block text-sm font-bold text-gray-300 uppercase tracking-wider mb-2 hover:text-blue-400 transition-colors"
+                className="block text-base font-bold text-gray-700 uppercase tracking-wider mb-2 hover:text-blue-600 transition-colors"
               >
-                {submenu.title}{' '}
+                {submenu.title}
               </Link>
-              <ul className="space-y-2 pl-3 border-l border-gray-700">
+              <ul className="space-y-3 pl-3 border-l border-gray-200">
                 {submenu.items.map(subItem => {
                   const isSubItemActive = isMenuItemActive(
                     subItem.href,
@@ -120,12 +121,12 @@ const MobileMenuItem = ({
                     <li key={subItem.title}>
                       <Link
                         href={subItem.href}
-                        className={`block px-2 py-1.5 text-sm rounded-lg transition-colors ${
-                          isSubItemActive
-                            ? 'bg-blue-600 text-white font-medium'
-                            : 'text-gray-400 hover:text-white hover:bg-gray-700'
-                        }`}
+                        className={`flex items-center px-3 py-2 text-base rounded-lg transition-colors ${isSubItemActive
+                            ? 'bg-blue-50 text-blue-600 font-medium'
+                            : 'text-gray-600 hover:text-blue-600 hover:bg-gray-100'
+                          }`}
                       >
+                        <ChevronRightIcon className="h-4 w-4 mr-2 flex-shrink-0" />
                         {subItem.title}
                       </Link>
                     </li>

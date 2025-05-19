@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
-import { ChevronRightIcon, NewspaperIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { NewsItem } from '@/types/news';
 
 interface BreadcrumbNavigationProps {
@@ -10,27 +10,25 @@ interface BreadcrumbNavigationProps {
 
 const BreadcrumbNavigation: React.FC<BreadcrumbNavigationProps> = ({ article }) => {
     return (
-        <nav className="flex items-center flex-wrap text-xs sm:text-sm text-gray-600 py-3 px-4 mb-4 bg-gray-50 rounded-lg shadow-sm border border-gray-100">
-            <ol className="flex items-center flex-wrap space-x-1 sm:space-x-2">
-                <li className="flex items-center">
+        <nav className="flex items-center text-xs sm:text-sm text-black p-4 mb-4 rounded-2xl shadow-md border border-gray-100 bg-white w-full">
+            <ol className="flex flex-wrap w-full">
+                <li className="flex items-center mr-1 sm:mr-2">
                     <Link
                         href="/tin-tuc"
-                        className="flex items-center hover:text-blue-600 transition-colors"
+                        className="hover:text-blue-600 transition-colors font-bold uppercase"
                     >
-                        <NewspaperIcon className="h-3.5 w-3.5 mr-1 sm:mr-1.5" />
-                        <span>Tin tức</span>
+                        Tin tức
                     </Link>
                 </li>
                 {article.category && (
                     <>
-                        <li>
+                        <li className="flex items-center mr-1 sm:mr-2">
                             <ChevronRightIcon className="h-3 w-3" />
                         </li>
-                        <li className="flex items-center">
+                        <li className="flex items-center mr-1 sm:mr-2">
                             <Link
-                                href={`/tin-tuc?category=${article.category.slug}`}
-                                className="hover:text-blue-600 transition-colors"
-                                style={{ color: article.category.color || undefined }}
+                                href={`/tin-tuc#category-${article.category.slug}`}
+                                className="hover:text-blue-600 transition-colors font-bold uppercase"
                             >
                                 {article.category.name}
                             </Link>
@@ -38,11 +36,11 @@ const BreadcrumbNavigation: React.FC<BreadcrumbNavigationProps> = ({ article }) 
                     </>
                 )}
 
-                <li>
+                <li className="flex items-center mr-1 sm:mr-2">
                     <ChevronRightIcon className="h-3 w-3" />
                 </li>
-                <li className="flex items-center max-w-[180px] sm:max-w-xs md:max-w-sm overflow-hidden whitespace-nowrap">
-                    <span className="text-gray-700 font-medium truncate" title={article.title}>
+                <li className="w-full sm:w-auto">
+                    <span className="text-blue-700 font-bold uppercase block break-words" title={article.title}>
                         {article.title}
                     </span>
                 </li>

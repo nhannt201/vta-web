@@ -45,11 +45,10 @@ const EmailSubscription: React.FC<EmailSubscriptionProps> = ({ variant = 'defaul
       setIsLoading(false);
     }
   };
-
   // Default (larger) variant
   const renderDefaultVariant = () => {
     return (
-      <div className="bg-blue-50 rounded-xl p-4 sm:p-5 md:p-6 lg:p-8">
+      <div className="bg-white rounded-2xl shadow-md overflow-hidden p-4 sm:p-5 md:p-6 lg:p-8">
         <div className="md:flex items-center justify-between">
           <div className="md:w-1/2 mb-4 md:mb-0 md:pr-4 lg:pr-8">
             <h2 className="text-lg sm:text-xl md:text-2xl font-bold mb-2 text-gray-900">
@@ -68,11 +67,10 @@ const EmailSubscription: React.FC<EmailSubscriptionProps> = ({ variant = 'defaul
       </div>
     );
   };
-
   // News (compact) variant
   const renderNewsVariant = () => {
     return (
-      <div className="bg-white p-4 sm:p-5">
+      <div className="bg-white rounded-2xl shadow-md overflow-hidden p-4 sm:p-5">
         <div>
           <div className="mb-3">
             <h2 className="text-base sm:text-lg font-semibold mb-2 text-gray-900">
@@ -94,7 +92,7 @@ const EmailSubscription: React.FC<EmailSubscriptionProps> = ({ variant = 'defaul
   const renderForm = (compact: boolean) => {
     if (isSubmitted) {
       return (
-        <div className="bg-white border border-green-300 shadow-sm rounded-lg p-3 flex items-center text-green-700 animate-fadeIn">
+        <div className="bg-white rounded-2xl shadow-md overflow-hidden border-l-4 border-green-500 p-3 flex items-center text-green-700 animate-fadeIn">
           <CheckCircleIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-green-600 flex-shrink-0" />
           <span className="text-xs sm:text-sm font-medium">
             {compact ? 'Đăng ký thành công!' : 'Đăng ký thành công! Cảm ơn bạn đã đăng ký.'}

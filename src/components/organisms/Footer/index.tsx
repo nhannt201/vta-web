@@ -177,7 +177,7 @@ const Footer: React.FC<FooterProps> = ({ footerConfig }) => {
 
   return (
     <footer className="bg-gray-900 text-white pt-6 sm:pt-10 pb-4 sm:pb-6">
-      <div className="container mx-auto px-4">
+      <div className="mx-auto px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl">
         {/* Grid with equal-width columns - mobile first approach */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-6 sm:mb-8">
           {/* Column 1: Enhanced Company Info */}

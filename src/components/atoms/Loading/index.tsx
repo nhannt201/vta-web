@@ -13,7 +13,7 @@ const Loading: React.FC<LoadingProps> = ({
   size = 'md',
   fullScreen = false,
   showText = true,
-  bgColor = 'bg-gray-900',
+  bgColor = 'bg-gray-100',
   iconOnly = false,
 }) => {
   // Size mappings for different elements
@@ -74,10 +74,10 @@ const Loading: React.FC<LoadingProps> = ({
 
         {showText && (
           <>
-            <p className={`text-white font-medium ${currentSize.text}`}>
+            <p className={`text-gray-900 font-medium ${currentSize.text}`}>
               Đang tải...
             </p>
-            <p className={`text-gray-400 mt-2 ${currentSize.subtext}`}>
+            <p className={`text-gray-600 mt-2 ${currentSize.subtext}`}>
               Vietnam Tickets
             </p>
           </>

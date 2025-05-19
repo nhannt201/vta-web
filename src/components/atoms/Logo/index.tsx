@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 interface LogoProps {
-  variant?: 'dark' | 'light';
   className?: string;
 }
 
@@ -12,12 +11,13 @@ const Logo = ({ className = '' }: LogoProps) => {
   return (
     <Link href="/" className={`${className}`}>
       <Image
-        src="/images/vietnam-tickets-logo.png"
+        src="/images/vntickets-logo.png"
         alt="Vietnam Tickets"
         width={221}
         height={50}
         priority
-        style={{ height: 'auto' }} // Only set height to auto, keep width fixed
+        className={className}
+        style={{ width: 'auto' }} // Allow width to adjust based on height class
       />
     </Link>
   );

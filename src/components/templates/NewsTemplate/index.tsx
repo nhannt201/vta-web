@@ -108,14 +108,13 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  return (
+  }, []); return (
     <MainLayout>
       {/* Page Header with SEO-optimized hidden content */}
       <PageHeader />
 
-      {/* Horizontal category navigation - sticky below header and hidden on mobile*/}
+
+      {/* Horizontal category navigation - hidden on mobile*/}
       <HorizontalCategoryNav
         categories={allCategories}
         activeCategory={activeCategory}
@@ -125,44 +124,43 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
         }}
       />
 
-      <div className="container mx-auto px-0 md:px-8 lg:px-12 pb-12">
-        {/* Mobile version - Featured Hot News Carousel */}
-        {isMobileView && hotNews.length > 0 && (
-          <>
-            {/* Main hot news carousel with featured article */}
-            <MobileHotNewsCarousel hotNews={hotNews.slice(0, 1)} />
+      {/* Mobile version - Featured Hot News Carousel */}
+      {isMobileView && hotNews.length > 0 && (
+        <>
+          {/* Main hot news carousel with featured article */}
+          <MobileHotNewsCarousel hotNews={hotNews.slice(0, 1)} />
 
-            {/* Compact row for secondary hot news */}
-            {hotNews.length > 1 && (
-              <MobileHotNewsCompactRow hotNews={hotNews.slice(1)} />
-            )}
-          </>
-        )}
+          {/* Compact row for secondary hot news */}
+          {hotNews.length > 1 && (
+            <MobileHotNewsCompactRow hotNews={hotNews.slice(1)} />
+          )}
+        </>
+      )}
 
-        {/* Desktop/Tablet Hot News Section with modern magazine layout */}
-        {!isMobileView && hotNews.length > 0 && (
-          <ModernHotNewsSection hotNews={hotNews} />
-        )}
+      {/* Desktop/Tablet Hot News Section with modern magazine layout */}
+      {!isMobileView && hotNews.length > 0 && (
+        <ModernHotNewsSection hotNews={hotNews} />
+      )}
 
-        {/* Email Subscription */}
-        <div className="my-10">
-          <EmailSubscription />
-        </div>
-
-        {/* News Sections By Category */}
-        {categories.map(({ category, articles }) => (
-          <div
-            key={category.id}
-            ref={(el: HTMLDivElement | null) => {
-              categoryRefs.current[category.name] = el;
-            }}
-            className="scroll-mt-24"
-            id={`category-${category.slug}`}
-          >
-            <NewsByCategorySection category={category} news={articles} />
-          </div>
-        ))}
+      {/* Email Subscription */}
+      <div className="my-10">
+        <EmailSubscription />
       </div>
+
+      {/* News Sections By Category */}
+      {categories.map(({ category, articles }) => (
+        <div
+          key={category.id}
+          ref={(el: HTMLDivElement | null) => {
+            categoryRefs.current[category.name] = el;
+          }}
+          className="scroll-mt-24"
+          id={`category-${category.slug}`}
+        >
+          <NewsByCategorySection category={category} news={articles} />
+        </div>
+      ))}
+
 
       {/* Mobile Bottom Navigation */}
       {isTablet && (

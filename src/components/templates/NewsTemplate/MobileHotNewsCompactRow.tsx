@@ -24,15 +24,13 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
       <h3 className="text-sm xs:text-base font-medium text-gray-800 mb-2 flex items-center whitespace-nowrap overflow-hidden text-ellipsis w-full">
         <FireIcon className="h-3.5 w-3.5 xs:h-4 xs:w-4 text-red-600 mr-1.5 flex-shrink-0" />
         <span className="truncate">Tin nổi bật khác</span>
-      </h3>
-
-      {/* Horizontal scrollable row using NewsCard for consistency */}
+      </h3>      {/* Horizontal scrollable row using NewsCard for consistency */}
       <div className="flex gap-3 overflow-x-auto pb-1 hide-scrollbar snap-x snap-mandatory">
         {displayNews.map(news => (
           <div key={news.id} className="flex-shrink-0 w-40 snap-start">
-            <Link href={`/${news.slug}`} className="block">
-              <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md h-full">
-                <div className="relative h-24">
+            <Link href={`/${news.slug}`} className="block h-full">
+              <div className="bg-white rounded-2xl shadow-md overflow-hidden flex flex-col h-full">
+                <div className="relative h-24 w-full flex-shrink-0">
                   <Image
                     src={news.image?.url || '/images/placeholder.jpg'}
                     alt={news.title}
@@ -54,11 +52,10 @@ const MobileHotNewsCompactRow: React.FC<MobileHotNewsCompactRowProps> = ({
                         category={news.category?.name || 'Tin tức'}
                         color={news.category?.color}
                       />
-                    </div>
-                  </div>
+                    </div>                </div>
                 </div>
 
-                <div className="p-2">
+                <div className="p-2 flex flex-col flex-grow">
                   <h4
                     className="text-xs xs:text-sm font-medium text-gray-800 overflow-hidden line-clamp-2"
                     style={{

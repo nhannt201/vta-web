@@ -1,9 +1,9 @@
 'use client';
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { motion, AnimatePresence } from 'framer-motion';
-import { mainNavItems, NavItem } from '@/config/site';
+import { mainNavItems } from '@/config/site';
 import useActiveMenuStore from '@/store/useActiveMenuStore';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -19,20 +19,6 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const menuItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const submenuTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const [isMobileView, setIsMobileView] = useState(false);
-  const [isTabletView, setIsTabletView] = useState(false);
-
-  // Check viewport size
-  useEffect(() => {
-    const checkViewports = () => {
-      setIsMobileView(window.innerWidth < 768);
-      setIsTabletView(window.innerWidth >= 768 && window.innerWidth < 1024);
-    };
-
-    checkViewports();
-    window.addEventListener('resize', checkViewports);
-    return () => window.removeEventListener('resize', checkViewports);
-  }, []);
 
   // Create a typed ref callback
   const createRefCallback = (title: string): RefCallback<HTMLLIElement> => {
@@ -56,48 +42,41 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
     }, 300);
   };
 
-  // Calculate the number of columns for the submenu based on items
-  const getSubmenuColumnCount = (submenu: NavItem['submenu']) => {
-    if (!submenu) return 1;
-    // On mobile, just 1 column
-    if (isMobileView) return 1;
-    // On tablet, max 2 columns
-    if (isTabletView) return Math.min(submenu.length, 2);
-    // On desktop, max 4 columns
-    return Math.min(submenu.length, 4);
-  };
-
-  // Calculate submenu positioning to prevent overflow
+  // Calculate submenu position
   const getSubmenuPosition = (title: string) => {
-    if (typeof window === 'undefined') return { left: 0 };
-
     const menuItem = menuItemRefs.current[title];
-    if (!menuItem) return { left: 0 };
+    if (!menuItem) return {};
 
-    const rect = menuItem.getBoundingClientRect();
-    const menuItemCenter = rect.left + rect.width / 2;
+    const menuRect = menuItem.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
-    const submenu = mainNavItems.find(item => item.title === title)?.submenu;
 
-    if (!submenu) return { left: 0 };
+    // Create the submenu grid layout
+    let gridTemplateColumns = 'auto';
 
-    const columns = getSubmenuColumnCount(submenu);
-    const submenuWidth = Math.min(columns * 200, viewportWidth - 40); // 40px margin
-
-    // Calculate initial position (centered under menu item)
-    let left = menuItemCenter - submenuWidth / 2;
-
-    // Adjust if the submenu would go off screen
-    if (left < 20) {
-      left = 20; // 20px from left edge
-    } else if (left + submenuWidth > viewportWidth - 20) {
-      left = viewportWidth - 20 - submenuWidth; // 20px from right edge
+    const menuData = mainNavItems.find(item => item.title === title);
+    if (menuData?.submenu) {
+      // Determine grid layout based on number of submenu sections
+      const numSections = menuData.submenu.length;
+      if (numSections >= 4) {
+        gridTemplateColumns = 'repeat(4, minmax(200px, 1fr))';
+      } else if (numSections >= 2) {
+        gridTemplateColumns = `repeat(${numSections}, minmax(200px, 1fr))`;
+      }
     }
 
-    // Return the position relative to the menuItem
+    // Center the submenu relative to the menu item
+    let left = menuRect.left;
+
+    // Adjust if the submenu would go off screen
+    const submenuWidth = 200 * (menuData?.submenu?.length || 1); // Estimate width based on columns
+    if (left + submenuWidth > viewportWidth) {
+      left = Math.max(0, viewportWidth - submenuWidth - 20); // 20px margin
+    }
+
     return {
-      left: left - rect.left,
-      width: submenuWidth,
+      left: `${left}px`,
+      top: `${menuRect.bottom + window.scrollY}px`,
+      gridTemplateColumns,
     };
   }; // Get active menu type from store
   const activeMenuType = useActiveMenuStore(
@@ -136,25 +115,19 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
             onMouseEnter={() => handleMouseEnter(item.title)}
             onMouseLeave={handleMouseLeave}
             ref={createRefCallback(item.title)}
-          >
-            <Link
-              prefetch
-              href={item.href}
-              className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center text-xs sm:text-sm font-medium rounded-md transition-colors relative ${
-                isMenuItemActive(item.href, item.type)
-                  ? 'text-white font-bold'
-                  : activeSubmenu === item.title
-                    ? 'text-white'
-                    : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          >            <Link
+            prefetch
+            href={item.href} className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center header-menu-item font-semibold rounded-md transition-colors relative ${isMenuItemActive(item.href, item.type)
+              ? 'text-blue-700 font-bold'
+              : activeSubmenu === item.title
+                ? 'text-gray-900 font-semibold'
+                : 'text-gray-800 hover:text-blue-700 hover:bg-gray-100'
               }`}
-            >
-              {item.title}
-              {item.submenu && (
-                <ChevronDownIcon className="h-3 w-3 sm:h-4 sm:w-4 ml-0.5 sm:ml-1" />
-              )}
-
-              {isMenuItemActive(item.href, item.type) && (
-                <span className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-blue-400 bg-opacity-70"></span>
+          >
+              {item.title}              {item.submenu && (
+                <ChevronDownIcon className="h-4 w-4 sm:h-5 sm:w-5 ml-0.5 sm:ml-1.5" />
+              )}{isMenuItemActive(item.href, item.type) && (
+                <span className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-blue-600"></span>
               )}
             </Link>
 
@@ -166,7 +139,7 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute mt-2 bg-white rounded-lg shadow-xl py-4 z-40 overflow-hidden border border-gray-100"
+                  className="absolute mt-2 bg-white rounded-lg shadow-xl py-4 z-40 overflow-hidden border border-gray-100 backdrop-blur-sm"
                   style={getSubmenuPosition(item.title)}
                   onMouseEnter={() => handleMouseEnter(item.title)}
                   onMouseLeave={handleMouseLeave}
@@ -179,28 +152,29 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
                   <div
                     className="grid gap-2 sm:gap-4 p-2 sm:p-4"
                     style={{
-                      gridTemplateColumns: `repeat(${getSubmenuColumnCount(
-                        item.submenu,
-                      )}, minmax(160px, 1fr))`,
+                      gridTemplateColumns:
+                        item.submenu.length > 3
+                          ? 'repeat(4, minmax(150px, 1fr))'
+                          : item.submenu.length > 1
+                            ? `repeat(${item.submenu.length}, minmax(150px, 1fr))`
+                            : 'auto',
                     }}
                   >
                     {item.submenu.map(submenu => (
-                      <div key={submenu.title} className="px-2">
-                        <Link href={submenu.href} className="block">
-                          <h4 className="text-xs sm:text-sm font-bold text-gray-800 mb-1 sm:mb-2 pb-1 border-b border-gray-100 hover:text-blue-600 transition-colors">
-                            {submenu.title}
-                          </h4>
-                        </Link>
+                      <div key={submenu.title} className="min-w-[150px]">                        <h4 className="font-bold header-submenu-item text-gray-800 mb-2 px-2">
+                        {submenu.title}
+                      </h4>
                         <ul className="space-y-1">
                           {submenu.items.map(subItem => (
                             <li key={subItem.title}>
                               <Link
-                                href={subItem.href}
-                                className={`block px-1.5 sm:px-2 py-0.5 sm:py-1 text-xs sm:text-sm rounded-md transition-colors ${
-                                  isMenuItemActive(subItem.href, subItem.type)
-                                    ? 'bg-blue-50 text-blue-700 font-medium'
-                                    : 'text-gray-700 hover:bg-blue-50 hover:text-blue-700'
-                                }`}
+                                href={subItem.href} className={`block px-2 py-1.5 header-submenu-item rounded-md transition-colors ${isMenuItemActive(
+                                  subItem.href,
+                                  subItem.type,
+                                )
+                                  ? 'bg-blue-50 text-blue-600 font-medium'
+                                  : 'text-gray-700 hover:bg-blue-50 hover:text-blue-700'
+                                  }`}
                               >
                                 {subItem.title}
                               </Link>

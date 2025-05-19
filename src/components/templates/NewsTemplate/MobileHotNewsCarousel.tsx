@@ -106,9 +106,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
           <span>Xem tất cả</span>
           <ArrowRightIcon className="h-3.5 w-3.5" />
         </Link>
-      </div>
-
-      <div className="relative overflow-hidden rounded-xl shadow-md">
+      </div>      <div className="relative overflow-hidden rounded-2xl shadow-md">
         <div
           ref={carouselRef}
           className="flex transition-transform duration-500 ease-out"
@@ -183,10 +181,9 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
               onClick={() => goToSlide(index)}
               className={`
                 transition-all rounded-sm
-                ${
-                  activeIndex === index
-                    ? 'w-5 h-1 bg-white'
-                    : 'w-1.5 h-1 bg-white/40 hover:bg-white/60'
+                ${activeIndex === index
+                  ? 'w-5 h-1 bg-white'
+                  : 'w-1.5 h-1 bg-white/40 hover:bg-white/60'
                 }
               `}
               aria-label={`Go to slide ${index + 1}`}

@@ -16,10 +16,6 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
 }) => {
   if (!hotNews.length) return null;
 
-  // Get featured article and remaining articles
-  const featuredArticle = hotNews[0];
-  const secondaryArticles = hotNews.slice(1, 5); // Take up to 4 more articles
-
   return (
     <div className="mt-6 mb-12">
       <div className="flex items-center mb-6">
@@ -46,113 +42,56 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
         </h2>
       </div>
 
-      {/* Main grid layout - modifying for tablet support */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-8 lg:grid-cols-12 gap-5">
-        {/* Featured Article - adjusted for tablet layout */}
-        <div className="sm:col-span-2 md:col-span-8 lg:col-span-7 relative h-full">
-          <Link href={`/${featuredArticle.slug}`} className="block h-full">
-            <div className="relative h-full rounded-xl shadow-md overflow-hidden bg-white flex flex-col group">
-              <div className="relative aspect-[16/9] md:aspect-video lg:aspect-[16/8]">
+      {/* Grid layout for all hot news */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        {hotNews.map(news => (
+          <Link key={news.id} href={`/${news.slug}`} className="block h-full">
+            <div className="bg-white rounded-2xl shadow-md overflow-hidden flex flex-col h-full group hover:shadow-lg transition-shadow duration-300">
+              <div className="relative aspect-[4/3]">
                 <Image
-                  src={featuredArticle.image?.url || '/images/placeholder.jpg'}
-                  alt={featuredArticle.title}
+                  src={news.image?.url || '/images/placeholder.jpg'}
+                  alt={news.title}
                   fill
                   className="object-cover"
-                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 65vw, 50vw"
-                  priority
+                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-75"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent"></div>
 
-                <div className="absolute top-3 right-3 bg-red-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 shadow-md">
-                  <FireIcon className="h-3 w-3" />
-                  <span>Hot</span>
-                </div>
+                {news.isHot && (
+                  <div className="absolute top-3 right-3 bg-red-600 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 shadow-md">
+                    <FireIcon className="h-3 w-3" />
+                    <span>Hot</span>
+                  </div>
+                )}
 
-                <div className="absolute bottom-4 left-4 right-4">
-                  <div className="flex items-center text-white/90 text-xs mb-2 gap-4">
-                    {/* Pass the color to NewsCategoryBadge */}
+                <div className="absolute bottom-3 left-3">
+                  <div className="flex items-center text-white/90 text-xs gap-3">
                     <NewsCategoryBadge
-                      category={featuredArticle.category?.name || 'Tin tức'}
-                      color={featuredArticle.category?.color}
+                      category={news.category?.name || 'Tin tức'}
+                      color={news.category?.color}
                     />
                     <div className="flex items-center gap-1">
                       <CalendarIcon className="h-3.5 w-3.5" />
                       <span>
-                        {formatDate(
-                          featuredArticle.publishedAt ||
-                            featuredArticle.updatedAt,
-                        )}
+                        {formatDate(news.publishedAt || news.updatedAt)}
                       </span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 md:p-5 flex flex-col flex-grow">
-                <h3 className="text-xl md:text-2xl font-bold text-gray-800 mb-3 line-clamp-2 group-hover:text-blue-700 transition-colors">
-                  {featuredArticle.title}
+              <div className="p-4 flex flex-col flex-grow">
+                <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-2 line-clamp-2 group-hover:text-blue-700 transition-colors">
+                  {news.title}
                 </h3>
 
-                <p className="text-gray-600 text-sm md:text-base line-clamp-3 mb-4 flex-grow">
-                  {featuredArticle.excerpt}
+                <p className="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-2 flex-grow">
+                  {news.excerpt}
                 </p>
               </div>
             </div>
           </Link>
-        </div>
-
-        {/* Secondary Articles - reordering for tablet */}
-        <div className="sm:col-span-2 md:col-span-8 lg:col-span-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-2 gap-4 h-full">
-            {secondaryArticles.slice(0, 4).map(article => (
-              <Link
-                key={article.id}
-                href={`/${article.slug}`}
-                className="block h-full md:col-span-2 lg:col-span-1"
-              >
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col h-full group">
-                  <div className="relative h-18 sm:h-24 md:h-32 lg:h-30 xl:h-42">
-                    <Image
-                      src={article.image?.url || '/images/placeholder.jpg'}
-                      alt={article.title}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 25vw, 20vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-60"></div>
-
-                    {article.isHot && (
-                      <div className="absolute top-2 right-2 bg-red-600 text-white px-1.5 py-0.5 rounded-sm text-[10px] font-medium flex items-center gap-0.5">
-                        <FireIcon className="h-2 w-2" />
-                        <span>Hot</span>
-                      </div>
-                    )}
-
-                    <div className="absolute bottom-2 left-2">
-                      {/* Pass the color to NewsCategoryBadge */}
-                      <NewsCategoryBadge
-                        category={article.category?.name || 'Tin tức'}
-                        color={article.category?.color}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="p-3 flex flex-col flex-grow">
-                    <h4 className="font-bold text-gray-800 mb-auto line-clamp-2 text-sm group-hover:text-blue-700 transition-colors">
-                      {article.title}
-                    </h4>
-
-                    <div className="flex items-center justify-between text-gray-500 text-xs mt-3 pt-2 border-t border-gray-100">
-                      <span>
-                        {formatDate(article.publishedAt || article.updatedAt)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

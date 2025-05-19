@@ -89,10 +89,9 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
   };
 
   return (
-    <>
-      {/* Bottom navigation bar - Height matched with MobileHotelSearchPanel */}
+    <>      {/* Bottom navigation bar - Height matched with MobileHotelSearchPanel */}
       <motion.div
-        className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
+        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40"
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
         transition={{
@@ -102,46 +101,30 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
           duration: 0.4,
         }}
       >
-        <div className="grid grid-cols-3 h-16 divide-x divide-gray-700">
-          {/* Hot News */}
+        <div className="grid grid-cols-3 h-16 divide-x divide-gray-200">          {/* Hot News */}
           <button
             onClick={() => onCategoryChange('Tin hot')}
-            className={`flex flex-col items-center justify-center text-xs ${
-              activeCategory === 'Tin hot'
-                ? 'text-red-400'
-                : 'text-gray-300 hover:text-white'
-            } transition-colors`}
+            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <FireIcon className="h-5 w-5 mb-1" />
+            <FireIcon className="h-5 w-5 mb-1 text-gray-700" />
             <span>Tin hot</span>
           </button>
 
           {/* Categories Button - Changed to show active category color */}
           <button
             onClick={() => setIsCategoryModalOpen(true)}
-            className={`flex flex-col items-center justify-center text-xs ${
-              activeCategory !== 'Tin hot'
-                ? categoryColors[activeCategory]
-                  ? 'text-blue-400'
-                  : 'text-blue-400'
-                : 'text-gray-300 hover:text-white'
-            } transition-colors`}
-            style={
-              activeCategory !== 'Tin hot' && categoryColors[activeCategory]
-                ? { color: categoryColors[activeCategory] }
-                : {}
-            }
+            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <Squares2X2Icon className="h-5 w-5 mb-1" />
+            <Squares2X2Icon className="h-5 w-5 mb-1 text-gray-700" />
             <span>Danh mục</span>
           </button>
 
           {/* Contact button */}
           <button
             onClick={handleContactClick}
-            className="flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white transition-colors"
+            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <PhoneIcon className="h-5 w-5 mb-1" />
+            <PhoneIcon className="h-5 w-5 mb-1 text-gray-700" />
             <span>Liên hệ</span>
           </button>
         </div>
@@ -161,13 +144,12 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
                 <button
                   key={category}
                   onClick={() => handleCategorySelect(category)}
-                  className={`p-3 rounded-lg text-left transition-all ${
-                    activeCategory === category
-                      ? categoryColors[category]
-                        ? 'text-white'
-                        : 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
-                  }`}
+                  className={`p-3 rounded-lg text-left transition-all ${activeCategory === category
+                    ? categoryColors[category]
+                      ? 'text-white'
+                      : 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                    }`}
                   style={getCategoryButtonStyle(category)}
                 >
                   <span className="font-medium">{category}</span>

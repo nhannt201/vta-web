@@ -81,10 +81,9 @@ const MobileHomeSearchBottomNav: React.FC = () => {
   // Generate tab button class based on active state
   const getTabClass = (type: 'roundtrip' | 'oneway') => {
     return `cursor-pointer relative py-1.5 px-2 sm:px-4 font-medium text-xs rounded-xl transition-all duration-200 flex-1 
-      ${
-        tripType === type
-          ? `bg-blue-600 text-white shadow-md`
-          : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
+      ${tripType === type
+        ? `bg-blue-600 text-white shadow-md`
+        : 'text-gray-600 hover:bg-gray-200 hover:text-blue-600 group'
       }`;
   };
 
@@ -94,10 +93,9 @@ const MobileHomeSearchBottomNav: React.FC = () => {
   }
 
   return (
-    <>
-      {/* Bottom navigation bar - updated with dark theme to match header */}
+    <>      {/* Bottom navigation bar - updated with light theme to match header */}
       <motion.div
-        className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 shadow-lg z-50 flex divide-x divide-gray-700 lg:hidden"
+        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 flex divide-x divide-gray-200 lg:hidden"
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
         transition={{
@@ -109,33 +107,33 @@ const MobileHomeSearchBottomNav: React.FC = () => {
       >
         <button
           onClick={() => setActiveModal('flight')}
-          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
-          <PaperAirplaneIcon className="h-5 w-5 mb-1" />
+          <PaperAirplaneIcon className="h-5 w-5 mb-1 text-gray-700" />
           {!isExtremelySmallScreen && <span>Vé máy bay</span>}
         </button>
 
         {/* <button
           onClick={() => setActiveModal('hotel')}
-          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
-          <BuildingOfficeIcon className="h-5 w-5 mb-1" />
+          <BuildingOfficeIcon className="h-5 w-5 mb-1 text-gray-700" />
           {!isExtremelySmallScreen && <span>Khách sạn</span>}
         </button>
 
         <button
           onClick={() => setActiveModal('tour')}
-          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
-          <GlobeAsiaAustraliaIcon className="h-5 w-5 mb-1" />
+          <GlobeAsiaAustraliaIcon className="h-5 w-5 mb-1 text-gray-700" />
           {!isExtremelySmallScreen && <span>Tour du lịch</span>}
         </button> */}
 
         <button
           onClick={handleContactClick}
-          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
-          <PhoneIcon className="h-5 w-5 mb-1" />
+          <PhoneIcon className="h-5 w-5 mb-1 text-gray-700" />
           {!isExtremelySmallScreen && <span>Liên hệ</span>}
         </button>
       </motion.div>

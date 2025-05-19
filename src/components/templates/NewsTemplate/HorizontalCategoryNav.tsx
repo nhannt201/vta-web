@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { FireIcon } from '@heroicons/react/24/outline';
 
@@ -13,6 +13,23 @@ const HorizontalCategoryNav: React.FC<HorizontalCategoryNavProps> = ({
   activeCategory,
   onCategoryClick,
 }) => {
+  const [isSticky, setIsSticky] = useState(false);
+  const navRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (navRef.current) {
+        const offset = navRef.current.getBoundingClientRect().top;
+        setIsSticky(offset <= 0);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
   // Function to determine button style based on active state and category color
   const getCategoryStyle = (
     categoryName: string,
@@ -27,16 +44,16 @@ const HorizontalCategoryNav: React.FC<HorizontalCategoryNavProps> = ({
           ? `bg-[${categoryColor}] text-white`
           : 'bg-blue-600 text-white';
       }
-    } else {
-      return 'bg-gray-100 text-gray-700 hover:bg-gray-200';
-    }
-  };
-
-  return (
-    <div className="hidden md:block sticky top-[64px] md:top-[80px] bg-white z-30 py-4 border-b border-gray-200">
-      <div className="container mx-auto px-6 md:px-8 lg:px-12">
+    } else { return 'bg-gray-100 text-gray-700 hover:bg-gray-200'; }
+  }; return (
+    <div
+      ref={navRef}
+      className={`hidden md:block sticky top-0 z-30 bg-white ${isSticky ? 'rounded-b-2xl' : 'rounded-2xl'
+        } shadow-md overflow-hidden mb-6 transition-all duration-300`}
+    >
+      <div className="px-4 py-3">
         {/* Category Pills */}
-        <div className="flex overflow-x-auto hide-scrollbar gap-1.5 sm:gap-2 -mx-1 px-1">
+        <div className="flex overflow-x-auto hide-scrollbar gap-1.5 sm:gap-2">
           {categories.map(category => (
             <motion.button
               key={category.name}
@@ -46,9 +63,9 @@ const HorizontalCategoryNav: React.FC<HorizontalCategoryNavProps> = ({
                 ${getCategoryStyle(category.name, category.color)}`}
               style={
                 activeCategory === category.name &&
-                category.name !== 'Tin hot' &&
-                category.color &&
-                !category.color.startsWith('bg-')
+                  category.name !== 'Tin hot' &&
+                  category.color &&
+                  !category.color.startsWith('bg-')
                   ? { backgroundColor: category.color }
                   : {}
               }

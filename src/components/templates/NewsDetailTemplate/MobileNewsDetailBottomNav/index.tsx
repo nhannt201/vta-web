@@ -63,10 +63,9 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
   }
 
   return (
-    <>
-      {/* Bottom navigation bar - Height matched with MobileNewsBottomNav */}
+    <>      {/* Bottom navigation bar - Height matched with MobileNewsBottomNav */}
       <motion.div
-        className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 shadow-lg z-40"
+        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40"
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
         transition={{
@@ -76,22 +75,22 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
           duration: 0.4,
         }}
       >
-        <div className="grid grid-cols-2 h-[60px] divide-x divide-gray-700">
+        <div className="grid grid-cols-2 h-[60px] divide-x divide-gray-200">
           {/* Share Button */}
           <button
             onClick={() => setIsShareModalOpen(true)}
-            className="flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white transition-colors"
+            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <ShareIcon className="h-5 w-5 mb-1.5" />
+            <ShareIcon className="h-5 w-5 mb-1.5 text-gray-700" />
             <span>Chia sẻ</span>
           </button>
 
           {/* Contact button */}
           <button
             onClick={handleContactClick}
-            className="flex flex-col items-center justify-center text-xs text-gray-300 hover:text-white transition-colors"
+            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <PhoneIcon className="h-5 w-5 mb-1.5" />
+            <PhoneIcon className="h-5 w-5 mb-1.5 text-gray-700" />
             <span>Liên hệ</span>
           </button>
         </div>

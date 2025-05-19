@@ -432,16 +432,15 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
   }
 
   return (
-    <div className="bg-blue-50 px-4 py-3 rounded-lg">
+    <div className="bg-blue-50 px-4 py-3 rounded-xl shadow-md">
       {!isInternationalFlightFlag && (
         <div className="flex items-center justify-between mb-2">
           <button
             onClick={handlePreviousDay}
-            className={`p-2 rounded-full transition-colors ${
-              canNavigateToPrevDay()
-                ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
-                : 'text-gray-300 cursor-not-allowed'
-            }`}
+            className={`p-2 rounded-full transition-colors ${canNavigateToPrevDay()
+              ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
+              : 'text-gray-300 cursor-not-allowed'
+              }`}
             disabled={!canNavigateToPrevDay()}
             aria-label="Previous day"
           >
@@ -454,11 +453,10 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
 
           <button
             onClick={handleNextDay}
-            className={`p-2 rounded-full transition-colors ${
-              canNavigateToNextDay()
-                ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
-                : 'text-gray-300 cursor-not-allowed'
-            }`}
+            className={`p-2 rounded-full transition-colors ${canNavigateToNextDay()
+              ? 'hover:bg-blue-100 text-blue-700 cursor-pointer'
+              : 'text-gray-300 cursor-not-allowed'
+              }`}
             disabled={!canNavigateToNextDay()}
             aria-label="Next day"
           >
@@ -471,11 +469,10 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
         <div
           ref={scrollContainerRef}
           className={`
-                        ${
-                          isMobile
-                            ? 'flex overflow-x-auto space-x-2 pb-2 hide-scrollbar'
-                            : 'grid grid-cols-3 md:grid-cols-7 gap-2'
-                        }
+                        ${isMobile
+              ? 'flex overflow-x-auto space-x-2 pb-2 hide-scrollbar'
+              : 'grid grid-cols-3 md:grid-cols-7 gap-2'
+            }
                     `}
         >
           {getCurrentlyVisibleDays().map((day, i) => (
@@ -485,11 +482,10 @@ const FlightDatePriceHeader: React.FC<FlightDatePriceHeaderProps> = ({
               className={`
                                 cursor-pointer p-2 rounded-lg flex flex-col items-center justify-center transition-colors
                                 ${isMobile ? 'flex-shrink-0 w-[calc(33.333%-0.5rem)]' : ''}
-                                ${
-                                  day.isSelected
-                                    ? 'bg-blue-600 text-white'
-                                    : 'bg-white hover:bg-blue-100'
-                                }
+                                ${day.isSelected
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white hover:bg-blue-100'
+                }
                             `}
             >
               <span className="text-xs font-medium capitalize">
