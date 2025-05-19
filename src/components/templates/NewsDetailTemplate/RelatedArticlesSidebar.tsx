@@ -2,16 +2,23 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { NewsItem } from '@/types/news';
+import { NewsItem, Category } from '@/types/news';
 import { formatDate } from '@/utils/dateUtils';
-import { NewspaperIcon } from '@heroicons/react/24/outline';
+import {
+  NewspaperIcon,
+  TagIcon,
+  ClockIcon
+} from '@heroicons/react/24/outline';
 
 interface RelatedArticlesSidebarProps {
   articles: NewsItem[];
+  recentArticles?: NewsItem[];
+  categories?: Category[];
 }
 
 const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
-  articles,
+  recentArticles = [],
+  categories = [],
 }) => {
 
   // Helper function to check if image URL is valid and has thumbnail
@@ -40,74 +47,108 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden z-10 relative border border-gray-200 mb-16">
-      <div className="border-b border-gray-200">
-        <div className="p-4 sm:p-5 relative z-10">
-          <div className="text-xl sm:text-2xl font-semibold text-gray-900">
-            Bài viết liên quan
+    <div className="space-y-6">
+      {/* Related Articles */}
+      <div className="bg-white rounded-2xl shadow-md overflow-hidden p-4 sm:p-5 md:p-6 z-10 relative border border-gray-100">
+        {/* Recent Articles Header */}
+        <div className="border-b border-gray-200 pb-3 mb-4">
+          <div className="flex items-center">
+            <div className="text-base sm:text-lg font-semibold text-gray-900">Bài viết gần đây</div>
           </div>
         </div>
-      </div>
 
-      <div className="p-3 sm:p-5">
-        {/* Card layout with text overlay on image for all screens */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-          {articles.map(item => {
-            const imageUrl = getImageUrl(item) || 'https://picsum.photos/id/' + (Math.floor(Math.random() * 100) + 1) + '/400/250';
+        <div className="space-y-4">
+          {/* Recent Articles */}
+          {recentArticles && recentArticles.length > 0 ? (
+            <div className="space-y-3">
+              {recentArticles.slice(0, 3).map(item => {
+                const imageUrl = getImageUrl(item);
 
-            return (
-              <div key={item.id} className="relative rounded-lg overflow-hidden group">
-                <div className="aspect-[16/9] relative w-full bg-gray-200">
-                  {imageUrl ? (
-                    <Image
-                      src={imageUrl}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-                      className="object-cover group-hover:scale-110 transition-transform duration-500"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-center h-full w-full">
-                      <NewspaperIcon className="h-10 w-10 text-gray-400" />
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/${item.slug}`}
+                    className="flex items-start hover:bg-gray-50 rounded-lg transition-colors p-2 cursor-pointer"
+                  >
+                    {/* Thumbnail */}
+                    <div className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded overflow-hidden relative bg-gray-100 mr-3">
+                      {imageUrl ? (
+                        <Image
+                          src={imageUrl}
+                          alt={item.title}
+                          fill
+                          sizes="(max-width: 640px) 64px, 80px"
+                          className="object-cover"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="flex items-center justify-center h-full w-full">
+                          <NewspaperIcon className="h-5 w-5 sm:h-6 sm:w-6 text-gray-400" />
+                        </div>
+                      )}
                     </div>
-                  )}
 
-                  {/* Dark gradient overlay for better text readability */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-
-                  {/* Text content overlay */}
-                  <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
-                    <Link
-                      href={`/${item.slug}`}
-                      className="text-sm font-medium text-white hover:text-blue-200 line-clamp-2 block leading-tight"
-                    >
-                      {item.title}
-                    </Link>
-                    <div className="flex flex-wrap items-center gap-2 mt-1.5 text-gray-200 text-xs">
-                      <span className="flex items-center">
-                        <svg className="w-3 h-3 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                        </svg>
-                        {formatDate(item.publishedAt || item.createdAt)}
-                      </span>
+                    {/* Content */}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm sm:text-base font-medium text-gray-900 line-clamp-2 mb-1">
+                        {item.title}
+                      </h3>
+                      <div className="flex items-center text-xs text-gray-500">
+                        <span className="flex items-center">
+                          <ClockIcon className="w-3 h-3 mr-0.5 flex-shrink-0" />
+                          {formatDate(item.publishedAt || item.createdAt)}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </div>
+                  </Link>
+                );
+              })}
+              <Link
+                href="/tin-tuc"
+                className="block w-full text-center text-sm text-blue-600 hover:text-blue-800 py-2 border border-blue-200 rounded-md hover:bg-blue-50 transition-colors mt-3 cursor-pointer"
+              >
+                Xem tất cả tin tức
+              </Link>
+            </div>
+          ) : (
+            <div className="py-4 text-center text-gray-500">
+              <NewspaperIcon className="h-8 w-8 sm:h-10 sm:w-10 mx-auto mb-2 text-gray-300" />
+              <p className="text-sm">Không có bài viết gần đây</p>
+            </div>
+          )}
+
+          {/* Categories Section */}
+          {categories && categories.length > 0 && (
+            <div className="mt-6 pt-4 border-t border-gray-200">
+              <div className="flex items-center mb-3">
+                <TagIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-blue-600 flex-shrink-0" />
+                <div className="text-base sm:text-lg font-semibold text-gray-900">Danh mục</div>
               </div>
-            );
-          })}
+
+              <ul className="space-y-1.5">
+                {categories.map(category => (
+                  <li key={category.id}>
+                    <Link
+                      href={`/tin-tuc?category=${category.slug}`}
+                      className="flex items-center justify-between py-1.5 px-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                    >
+                      <span
+                        className={`text-sm font-medium ${!category.color ? 'text-blue-700' : ''}`}
+                        style={category.color ? { color: category.color } : {}}
+                      >
+                        {category.name}
+                      </span>
+                      <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
+                        {category.news_articles?.count || 0} bài viết
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
-
-      {articles.length > 3 && (
-        <div className="px-3 sm:px-5 pb-3 sm:pb-5">
-          <Link href={`/tim-kiem?q=${articles[0]?.category?.name || ''}`}
-            className="block w-full text-center text-sm text-blue-600 hover:text-blue-800 py-2.5 border border-blue-200 rounded-md hover:bg-blue-50 transition-colors">
-            Xem thêm bài viết
-          </Link>
-        </div>
-      )}
     </div>
   );
 };

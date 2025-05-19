@@ -1,11 +1,14 @@
 'use client';
 import React, { useEffect, useRef } from 'react';
 import MainLayout from '@/components/layouts/MainLayout';
-import { NewsItem } from '@/types/news';
+import { Category, NewsItem } from '@/types/news';
 import RelatedArticlesSidebar from './RelatedArticlesSidebar';
 import ArticleHeader from './ArticleHeader';
 import ArticleFooter from './ArticleFooter';
 import MobileNewsDetailBottomNav from '@/components/templates/NewsDetailTemplate/MobileNewsDetailBottomNav';
+import BreadcrumbNavigation from './BreadcrumbNavigation';
+import CategoryNewsGrid from './CategoryNewsGrid';
+import EmailSubscription from '@/components/organisms/EmailSubscription';
 import useModalStore from '@/store/useModalStore';
 import useActiveMenuStore from '@/store/useActiveMenuStore';
 
@@ -15,6 +18,9 @@ interface NewsDetailTemplateProps {
   relatedArticles?: NewsItem[];
   prevArticle?: NewsItem | null;
   nextArticle?: NewsItem | null;
+  recentArticles?: NewsItem[];
+  categories?: Category[];
+  sameCategoryArticles?: NewsItem[];
 }
 
 const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
@@ -23,6 +29,9 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
   relatedArticles = [],
   prevArticle = null,
   nextArticle = null,
+  recentArticles = [],
+  categories = [],
+  sameCategoryArticles = [],
 }) => {
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -51,17 +60,18 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
       setHideFixedButtonsInPage(false);
     };
   }, [setHideFixedButtonsInPage]);
-
   return (
     <MainLayout>
-      <div className="bg-white pt-2 sm:pt-3 md:pt-5 lg:mb-5">
+      <div className="bg-white pt-2 sm:pt-3 md:pt-4 lg:mb-4">
         <div className="container mx-auto px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-8">
+          {/* Breadcrumb Navigation */}
+          <BreadcrumbNavigation article={article} />          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-8">
             {/* Main content area - Comes first in HTML for SEO */}
             <div
               className="lg:col-span-8 order-1"
               ref={contentRef}
-            ><div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden">
+            >
+              <div className="bg-white rounded-2xl shadow-md overflow-hidden">
                 <ArticleHeader article={article} />
 
                 <div className="p-4 sm:p-5 md:p-6 lg:p-8">                  {/* Article excerpt */}
@@ -73,18 +83,6 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
 
                   {children}
 
-
-                  {/* Inline BookingCTA */}
-                  {/* <div className="my-8 md:my-10">
-                    <BookingCTA
-                      title="Đặt vé máy bay ngay"
-                      subtitle="Tìm chuyến bay phù hợp với giá tốt nhất"
-                      compact={false}
-                    />
-                  </div> */}
-
-
-
                   <ArticleFooter
                     article={article}
                     prevArticle={prevArticle}
@@ -93,21 +91,37 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
                   />
                 </div>
               </div>            </div>
-
             {/* Right sidebar */}
             <div className="lg:col-span-4 order-2">
               <div>
                 <div className="space-y-5 md:space-y-7">
                   {/* Related Articles Sidebar */}
                   {relatedArticles && relatedArticles.length > 0 && (
-                    <RelatedArticlesSidebar articles={relatedArticles} />
+                    <RelatedArticlesSidebar
+                      articles={relatedArticles}
+                      recentArticles={recentArticles}
+                      categories={categories}
+                    />
                   )}
+
+                  {/* Email Subscription */}
+                  <div className="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <EmailSubscription variant="news" />
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
+            </div></div>        </div>
       </div>
+
+      {/* Same Category Articles Grid */}
+      {article.category && sameCategoryArticles && sameCategoryArticles.length > 0 && (
+        <div className="container mx-auto px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl">
+          <CategoryNewsGrid
+            category={article.category}
+            articles={sameCategoryArticles}
+          />
+        </div>
+      )}
 
       {/* Mobile bottom navigation */}
       <MobileNewsDetailBottomNav title={article.title} />

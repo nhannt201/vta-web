@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import MainLayout from '@/components/layouts/MainLayout';
-import EmailSubscription from './EmailSubscription';
+import EmailSubscription from '../../organisms/EmailSubscription';
 import NewsByCategorySection from './NewsByCategorySection';
 import PageHeader from './PageHeader';
 import HorizontalCategoryNav from './HorizontalCategoryNav';

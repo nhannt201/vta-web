@@ -23,11 +23,9 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
   return (
     <>
       {/* Author info */}
-      {showAuthor && !article.hideAuthor && <AuthorInfo article={article} />}
-
-      {/* Tags */}
+      {showAuthor && !article.hideAuthor && <AuthorInfo article={article} />}      {/* Tags */}
       {article.tags && article.tags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mt-8 md:mt-10 pt-5 md:pt-7 border-t border-gray-100">
+        <div className="flex flex-wrap gap-2 mt-8 md:mt-10 pt-5 md:pt-7 border-t border-gray-100 mb-6">
           <span className="text-gray-700 font-medium flex items-center mb-1 mr-2">
             <TagIcon className="h-4 w-4 mr-1.5" />
             Thẻ:
@@ -37,7 +35,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
               <Link
                 key={tag.id}
                 href={`/tim-kiem?q=${encodeURIComponent(tag.name)}`}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm transition-colors"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
                 rel="noopener noreferrer"
               >
                 {tag.name}

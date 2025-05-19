@@ -1,0 +1,113 @@
+'use client';
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Category, NewsItem } from '@/types/news';
+import { formatDate } from '@/utils/dateUtils';
+import { ChevronRightIcon, NewspaperIcon } from '@heroicons/react/24/outline';
+
+interface CategoryNewsGridProps {
+    category: Category;
+    articles: NewsItem[];
+}
+
+const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles }) => {
+    // Helper function to check if image URL is valid and has thumbnail
+    const hasValidThumbnail = (item: NewsItem) => {
+        return (
+            item.image &&
+            item.image.formats &&
+            item.image.formats.thumbnail &&
+            item.image.formats.thumbnail.url
+        );
+    };
+
+    // Helper function to check if image URL is valid
+    const hasValidImage = (item: NewsItem) => {
+        return item.image && item.image.url && item.image.url.trim() !== '';
+    };
+
+    // Get the appropriate image URL - prefer thumbnail, fallback to original
+    const getImageUrl = (item: NewsItem) => {
+        if (hasValidThumbnail(item)) {
+            return item.image!.formats!.thumbnail!.url;
+        } else if (hasValidImage(item)) {
+            return item.image!.url;
+        }
+        return null;
+    };
+
+    if (!articles || articles.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className="my-8 md:my-12">
+            <div className="border-b border-gray-200 mb-4 pb-2 flex items-center justify-between">
+                <div className="flex items-center">
+                    <h2 className="text-xl md:text-2xl font-bold text-gray-900">Cùng chuyên mục</h2>
+                    {category && (
+                        <span
+                            className={`ml-3 text-sm font-medium rounded-md px-2.5 py-1 ${!category.color ? 'bg-blue-100 text-blue-800' : ''}`}
+                            style={
+                                category.color
+                                    ? { backgroundColor: `${category.color}20`, color: category.color }
+                                    : {}
+                            }
+                        >
+                            {category.name}
+                        </span>
+                    )}
+                </div>
+
+                <Link
+                    href={`/tin-tuc?category=${category.slug}`}
+                    className="text-sm text-blue-600 hover:text-blue-800 flex items-center"
+                >
+                    Xem tất cả <ChevronRightIcon className="h-4 w-4 ml-1" />
+                </Link>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                {articles.slice(0, 5).map(item => {
+                    const imageUrl = getImageUrl(item);
+
+                    return (
+                        <Link
+                            key={item.id}
+                            href={`/${item.slug}`}
+                            className="group"
+                        >
+                            <div className="aspect-[4/3] relative rounded-lg overflow-hidden bg-gray-100 mb-2">
+                                {imageUrl ? (
+                                    <Image
+                                        src={imageUrl}
+                                        alt={item.title}
+                                        fill
+                                        sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
+                                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                        loading="lazy"
+                                    />
+                                ) : (
+                                    <div className="flex items-center justify-center h-full w-full">
+                                        <NewspaperIcon className="h-8 w-8 text-gray-400" />
+                                    </div>
+                                )}
+                            </div>
+
+                            <h3 className="font-medium text-gray-900 line-clamp-2 text-sm group-hover:text-blue-600 transition-colors">
+                                {item.title}
+                            </h3>
+
+                            <div className="text-xs text-gray-500 mt-1">
+                                {formatDate(item.publishedAt || item.createdAt)}
+                            </div>
+                        </Link>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
+
+export default CategoryNewsGrid;

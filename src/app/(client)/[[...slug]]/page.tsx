@@ -12,6 +12,7 @@ import {
 import { getSiteConfig } from '@/actions/siteConfigActions';
 import { siteConfig } from '@/config/site';
 import NewsDetailTemplate from '@/components/templates/NewsDetailTemplate';
+import { getNewsDetailPageData } from '@/actions/newsDetailActions';
 import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
 import { headers } from 'next/headers';
 
@@ -35,7 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (slugPath.startsWith('.well-known/') ||
       slugPath.includes('chrome.devtools') ||
       slugPath.startsWith('sitemap') ||
-      slugPath.endsWith('.xml')) {
+      slugPath.endsWith('.xml') ||
+      slugPath.startsWith('_next/')) {
       return {}; // Return empty metadata for system paths and sitemap requests
     }
   }
@@ -211,6 +213,9 @@ export default async function Page({ params }: Props) {
     const prevArticle = response.prevArticle || null;
     const nextArticle = response.nextArticle || null;
 
+    // Get additional data for the page
+    const additionalData = await getNewsDetailPageData(newsItem);
+
     return (
       <Suspense fallback={<AppLoading />}>
         <LayoutWrapper>
@@ -219,6 +224,9 @@ export default async function Page({ params }: Props) {
             relatedArticles={relatedArticles}
             prevArticle={prevArticle}
             nextArticle={nextArticle}
+            recentArticles={additionalData.recentArticles}
+            categories={additionalData.categories}
+            sameCategoryArticles={additionalData.sameCategoryArticles}
           >
             <TipTapView content={newsItem.content} />
           </NewsDetailTemplate>

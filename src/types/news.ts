@@ -55,6 +55,9 @@ export interface Category {
   createdAt: string;
   updatedAt: string;
   color: string | null;
+  news_articles?: {
+    count: number;
+  };
 }
 
 export interface Tag {
