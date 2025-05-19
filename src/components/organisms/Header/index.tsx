@@ -124,7 +124,7 @@ const Header = () => {
 
         {/* Logo in the center on mobile, on the left on desktop */}
         <div className="flex-shrink-0 lg:ml-0 absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0">
-          <Logo variant="dark" className="h-8 w-auto sm:h-9 md:h-10" />
+          <Logo className="h-8 w-auto sm:h-9 md:h-10" />
         </div>          {/* Desktop Navigation centered */}
         <div className="hidden lg:flex flex-grow justify-center">
           <DesktopNavigation currentPath={pathname} />
@@ -178,7 +178,7 @@ const Header = () => {
             className="fixed top-0 left-0 w-full h-full bg-white z-50 lg:hidden overflow-hidden"
           >
             <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200">
-              <Logo variant="dark" className="h-8 w-auto sm:h-9" />
+              <Logo className="h-8 w-auto sm:h-9" />
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="p-1.5 sm:p-2 rounded-md hover:bg-gray-100 text-gray-700"

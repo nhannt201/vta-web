@@ -255,9 +255,9 @@ const topDestinations = [
 
 const VNDestinationsSection = () => {
   // Calculate arrow paths on component mount and window resize
-  const [arrowPaths, setArrowPaths] = React.useState<Record<string, string>>(
-    {},
-  );
+  // const [arrowPaths, setArrowPaths] = React.useState<Record<string, string>>(
+  //   {},
+  // );
   const [isMapVisible, setIsMapVisible] = React.useState(true);
   const [mapInView, setMapInView] = React.useState(false);
 
@@ -411,7 +411,7 @@ const VNDestinationsSection = () => {
         pathsObj[dest.id] = `M${cardX},${cardY} L${stopX},${stopY}`;
       });
 
-      setArrowPaths(pathsObj);
+      // setArrowPaths(pathsObj);
     };
 
     // Calculate initial paths
@@ -617,11 +617,11 @@ const VNDestinationsSection = () => {
               </div>
 
               {/* SVG layer for connection arrows with restored animations */}
+              {/* Temporarily commented out
               <svg
                 className="absolute inset-0 w-full h-full"
                 style={{ pointerEvents: 'none' }}
               >
-                {/* Use calculated paths for each destination */}
                 {topDestinations.map((destination, index) => {
                   const pathColor = destination.color.replace('bg-', '');
                   const strokeColor =
@@ -662,6 +662,7 @@ const VNDestinationsSection = () => {
                   );
                 })}
               </svg>
+              */}
 
               {/* Destination boxes around the map with staggered animation */}
               {topDestinations.map((destination, index) => {

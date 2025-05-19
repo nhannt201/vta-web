@@ -188,7 +188,7 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
         style={{ backgroundColor: `${activeColor}10` }} // Use active color with 10% opacity
       ></div>
 
-      <section className="container mx-auto px-4 relative z-10">
+      <section className="container px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto relative z-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10">
           <div>
             <Subtitle className="text-blue-600 mb-2">

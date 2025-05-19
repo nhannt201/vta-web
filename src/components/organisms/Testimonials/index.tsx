@@ -127,7 +127,7 @@ const Testimonials = () => {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        <div className="container mx-auto px-4">
+        <div className="container px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto">
           {/* New two-column layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left column - Text content */}
