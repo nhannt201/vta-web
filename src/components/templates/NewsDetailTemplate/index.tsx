@@ -5,7 +5,6 @@ import { NewsItem } from '@/types/news';
 import RelatedArticlesSidebar from './RelatedArticlesSidebar';
 import ArticleHeader from './ArticleHeader';
 import ArticleFooter from './ArticleFooter';
-import BookingCTA from './BookingCTA';
 import MobileNewsDetailBottomNav from '@/components/templates/NewsDetailTemplate/MobileNewsDetailBottomNav';
 import useModalStore from '@/store/useModalStore';
 import useActiveMenuStore from '@/store/useActiveMenuStore';

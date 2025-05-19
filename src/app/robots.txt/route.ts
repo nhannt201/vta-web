@@ -22,13 +22,12 @@ export async function GET() {
     });
   } catch (error) {
     console.error('Error serving robots.txt:', error);
-    
-    // Return a default robots.txt in case of error
+      // Return a default robots.txt in case of error
+    const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
     const defaultRobots = `User-agent: *
 Allow: /
 Disallow: /admin
-Sitemap: ${process.env.NEXT_PUBLIC_SITE_URL || 'https://vietnam-tickets.com'}/sitemap.xml`;
-    
+Sitemap: ${BASE_URL}/sitemap.xml`;
     return new NextResponse(defaultRobots, {
       headers: {
         'Content-Type': 'text/plain',

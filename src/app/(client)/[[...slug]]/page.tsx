@@ -29,12 +29,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const host = headersList.get('host') || 'vietnam-tickets.com';
   const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
   const baseUrl = `${protocol}://${host}`;
-
   // Check for system paths
   if (slug && slug.length > 0) {
     const slugPath = slug.join('/');
-    if (slugPath.startsWith('.well-known/') || slugPath.includes('chrome.devtools')) {
-      return {}; // Return empty metadata for system paths
+    if (slugPath.startsWith('.well-known/') ||
+      slugPath.includes('chrome.devtools') ||
+      slugPath.startsWith('sitemap') ||
+      slugPath.endsWith('.xml')) {
+      return {}; // Return empty metadata for system paths and sitemap requests
     }
   }
 
@@ -46,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const seoData = response.data?.seoConfig || {
       siteName: siteConfig.name,
       siteDescription: siteConfig.description,
-      siteKeywords: 'đặt vé máy bay,đặt phòng khách sạn,tour du lịch,vietnam tickets,vé máy bay giá rẻ',
+      siteKeywords: 'đặt vé máy bay,vietnam tickets,vé máy bay giá rẻ',
     };
     // Đặt tiêu đề trang chủ là "Trang chủ" kết hợp với tên trang web
     const pageTitle = `Trang chủ`;
@@ -171,6 +173,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
+
   // If no slug or empty slug, show homepage
   if (!slug || slug.length === 0) {
     // Tải dữ liệu tin tức cho trang chủ
@@ -188,13 +191,15 @@ export default async function Page({ params }: Props) {
 
     return <HomePageTemplate newsData={newsData} contactConfig={contactConfig} />;
   }
-
   // Convert slug array to string path
   const slugPath = slug.join('/');
 
-  // Ignore system paths like Chrome DevTools requests
-  if (slugPath.startsWith('.well-known/') || slugPath.includes('chrome.devtools')) {
-    // Return empty fragment for system paths
+  // Ignore system paths like Chrome DevTools requests or sitemap requests
+  if (slugPath.startsWith('.well-known/') ||
+    slugPath.includes('chrome.devtools') ||
+    slugPath.startsWith('sitemap') ||
+    slugPath.endsWith('.xml')) {
+    // Return empty fragment for system paths and sitemap requests
     return <></>;
   }
 
