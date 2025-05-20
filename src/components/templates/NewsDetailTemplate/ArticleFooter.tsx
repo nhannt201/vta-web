@@ -23,9 +23,11 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
   return (
     <>
       {/* Author info */}
-      {showAuthor && !article.hideAuthor && <AuthorInfo article={article} />}      {/* Tags */}
+      {showAuthor && !article.hideAuthor && <AuthorInfo article={article} />}
+
+      {/* Tags */}
       {article.tags && article.tags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mt-8 md:mt-10 pt-5 md:pt-7 border-t border-gray-100 mb-6">
+        <div className="flex flex-wrap gap-2 mt-5 md:mt-6 pt-4 md:pt-5 border-t border-gray-100 mb-4">
           <span className="text-gray-700 font-medium flex items-center mb-1 mr-2">
             <TagIcon className="h-4 w-4 mr-1.5" />
             Thẻ:
@@ -46,7 +48,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
       )}
 
       {/* Share buttons - hidden on mobile and tablet, visible on lg screens and up */}
-      <div className="hidden lg:flex flex-row items-center mt-8 md:mt-10 pt-5 md:pt-7 border-t border-gray-100">
+      <div className="hidden lg:flex flex-row items-center mt-5 md:mt-6 pt-4 md:pt-5 border-t border-gray-100">
         <span className="text-gray-700 font-medium flex items-center mr-4">
           <ShareIcon className="h-4 w-4 mr-1.5" />
           Chia sẻ bài viết:
@@ -56,7 +58,7 @@ const ArticleFooter: React.FC<ArticleFooterProps> = ({
 
       {/* Article Navigation Component */}
       {(prevArticle || nextArticle) && (
-        <div className="mt-10 md:mt-12">
+        <div className="mt-6 md:mt-8">
           <ArticleNavigation
             prevArticle={prevArticle || null}
             nextArticle={nextArticle || null}

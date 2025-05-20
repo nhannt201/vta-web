@@ -24,7 +24,7 @@ const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
   const authorImage = '/favicon.ico';
 
   return (
-    <div className="py-5 md:py-6 border-t border-b border-gray-100 my-8 md:my-10">
+    <div className="py-4 md:py-5 border-t border-b border-gray-100 my-5 md:my-6">
       <div className="flex items-center">
         <div className="flex-shrink-0 mr-4">
           {authorImage ? (
@@ -42,7 +42,7 @@ const AuthorInfo: React.FC<AuthorInfoProps> = ({ article }) => {
         <div>
           <div className="font-medium text-gray-900 text-base md:text-lg">{creatorName}</div>
           {creatorIntroduce && (
-            <div className="text-sm md:text-base italic text-gray-600 mt-1.5">
+            <div className="text-sm md:text-base italic text-gray-600 mt-1">
               &quot;{creatorIntroduce}&quot;
             </div>
           )}
