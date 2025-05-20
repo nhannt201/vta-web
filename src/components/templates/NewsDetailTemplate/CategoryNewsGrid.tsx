@@ -12,27 +12,42 @@ interface CategoryNewsGridProps {
 }
 
 const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles }) => {
-    // Helper function to check if image URL is valid and has thumbnail
-    const hasValidThumbnail = (item: NewsItem) => {
-        return (
-            item.image &&
-            item.image.formats &&
-            item.image.formats.thumbnail &&
-            item.image.formats.thumbnail.url
+    // Helper function to check if image has a specific format
+    const hasFormat = (item: NewsItem, format: string): boolean => {
+        return Boolean(
+            item.image?.formats &&
+            item.image.formats[format as keyof typeof item.image.formats] &&
+            item.image.formats[format as keyof typeof item.image.formats]?.url
         );
+    };
+
+    // Helper function to get a specific image format URL
+    const getFormatUrl = (item: NewsItem, format: string): string | null => {
+        if (hasFormat(item, format) && item.image && item.image.formats) {
+            const formatData = item.image.formats[format as keyof typeof item.image.formats];
+            if (formatData && formatData.url) {
+                return formatData.url;
+            }
+        }
+        return null;
     };
 
     // Helper function to check if image URL is valid
     const hasValidImage = (item: NewsItem) => {
-        return item.image && item.image.url && item.image.url.trim() !== '';
+        return Boolean(item.image && item.image.url && item.image.url.trim() !== '');
     };
 
-    // Get the appropriate image URL - prefer thumbnail, fallback to original
-    const getImageUrl = (item: NewsItem) => {
-        if (hasValidThumbnail(item)) {
-            return item.image!.formats!.thumbnail!.url;
-        } else if (hasValidImage(item)) {
-            return item.image!.url;
+    // Get the best image URL based on availability
+    const getBestImageUrl = (item: NewsItem): string | null => {
+        // First try to get the appropriate format
+        const smallUrl = getFormatUrl(item, 'small');
+        if (smallUrl) return smallUrl;
+
+        const thumbnailUrl = getFormatUrl(item, 'thumbnail');
+        if (thumbnailUrl) return thumbnailUrl;
+
+        if (hasValidImage(item) && item.image?.url) {
+            return item.image.url;
         }
         return null;
     };
@@ -70,7 +85,15 @@ const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles 
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {articles.slice(0, 5).map(item => {
-                    const imageUrl = getImageUrl(item);
+                    const imageUrl = getBestImageUrl(item);
+                    // Collect all available formats for srcSet
+                    const formatUrls = {
+                        thumbnail: getFormatUrl(item, 'thumbnail'),
+                        small: getFormatUrl(item, 'small'),
+                        medium: getFormatUrl(item, 'medium'),
+                        large: getFormatUrl(item, 'large'),
+                        original: hasValidImage(item) && item.image?.url ? item.image.url : null,
+                    };
 
                     return (
                         <Link
@@ -87,6 +110,17 @@ const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles 
                                         sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
                                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                                         loading="lazy"
+                                        blurDataURL={formatUrls.thumbnail || undefined}
+                                        placeholder={formatUrls.thumbnail ? "blur" : undefined}
+                                        onError={(e) => {
+                                            // Try fallback formats if the current one fails
+                                            const imgElement = e.currentTarget as HTMLImageElement;
+                                            if (formatUrls.small && imgElement.src !== formatUrls.small) {
+                                                imgElement.src = formatUrls.small;
+                                            } else if (formatUrls.original && imgElement.src !== formatUrls.original) {
+                                                imgElement.src = formatUrls.original;
+                                            }
+                                        }}
                                     />
                                 ) : (
                                     <div className="flex items-center justify-center h-full w-full bg-gray-100">

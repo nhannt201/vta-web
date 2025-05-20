@@ -94,7 +94,7 @@ const NewsDetailTemplate: React.FC<NewsDetailTemplateProps> = ({
             </div>            </div>
           {/* Right sidebar */}
           <div className="lg:col-span-4 order-2">
-            <div>
+            <div className="sticky top-4">
               <div className="space-y-5 md:space-y-7">
                 {/* Related Articles Sidebar */}
                 {relatedArticles && relatedArticles.length > 0 && (

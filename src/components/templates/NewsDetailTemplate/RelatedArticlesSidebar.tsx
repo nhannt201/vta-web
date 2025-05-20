@@ -144,8 +144,8 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                           blurDataURL={blurDataURL || undefined}
                           quality={80}
                         />
-                        {/* Gradient overlay with reduced opacity */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent/10 group-hover:via-black/50 transition-colors duration-300"></div>
+                        {/* Gradient overlay with increased opacity */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/20 group-hover:via-black/70 transition-colors duration-300"></div>
                       </>
                     ) : (
                       <div className="absolute inset-0 bg-gray-700 flex items-center justify-center">
