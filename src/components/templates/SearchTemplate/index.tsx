@@ -25,6 +25,7 @@ interface SearchResultItem {
   } | null;
   publishedAt: string | null;
   type: 'news';
+  isHot: boolean;  // Add isHot property
 }
 
 const SearchTemplate = ({ query }: { query: string }) => {
@@ -62,6 +63,7 @@ const SearchTemplate = ({ query }: { query: string }) => {
             category: item.category,
             publishedAt: item.publishedAt,
             type: 'news',
+            isHot: item.isHot,  // Include isHot in the mapping
           }),
         );
 
@@ -174,6 +176,12 @@ const SearchTemplate = ({ query }: { query: string }) => {
                         >
                           {result.category.name}
                         </Link>
+                      )}
+                      {/* Add Hot badge for hot articles */}
+                      {result.isHot && (
+                        <span className="inline-block px-3 py-1 bg-red-100 text-red-600 text-xs rounded-full mb-2 ml-2">
+                          HOT
+                        </span>
                       )}
                       <h3 className="text-lg md:text-xl font-bold mb-2">
                         <Link
