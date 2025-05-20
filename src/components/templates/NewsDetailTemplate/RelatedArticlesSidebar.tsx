@@ -128,9 +128,9 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                   <Link
                     key={item.id}
                     href={`/${item.slug}`}
-                    className="block relative h-40 sm:h-44 md:h-48 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300"
+                    className="group block relative h-40 sm:h-44 md:h-48 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300"
                   >
-                    {/* Background Image with Overlay */}
+                    {/* Background Image with Overlay - Reduced opacity */}
                     {imageUrl ? (
                       <>
                         <Image
@@ -138,14 +138,14 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                           alt={item.title}
                           fill
                           sizes="(max-width: 640px) 100vw, 400px"
-                          className="object-cover"
+                          className="object-cover group-hover:scale-105 transition-all duration-500"
                           loading="lazy"
                           placeholder={blurDataURL ? "blur" : "empty"}
                           blurDataURL={blurDataURL || undefined}
                           quality={80}
                         />
-                        {/* Gradient overlay for text readability */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent"></div>
+                        {/* Gradient overlay with reduced opacity */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent/10 group-hover:via-black/50 transition-colors duration-300"></div>
                       </>
                     ) : (
                       <div className="absolute inset-0 bg-gray-700 flex items-center justify-center">
@@ -153,7 +153,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                       </div>
                     )}
 
-                    {/* Category badge - Top left - Improved styling */}
+                    {/* Category badge - Top left */}
                     {item.category && (
                       <div
                         className={`absolute top-2 left-2 px-2 py-0.5 text-xs font-medium rounded-md shadow-sm ${textColor}`}
@@ -166,9 +166,9 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                       </div>
                     )}
 
-                    {/* Content Overlay - Adjusted for taller cards */}
+                    {/* Content Overlay - Softer hover color */}
                     <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white">
-                      <h3 className="text-sm sm:text-base font-medium line-clamp-2 mb-2 text-white">
+                      <h3 className="text-sm sm:text-base font-medium line-clamp-2 mb-2 text-white group-hover:text-blue-300 transition-colors duration-300">
                         {item.title}
                       </h3>
                       {/* Add excerpt with line clamp for taller cards */}
@@ -188,7 +188,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                 );
               })}
 
-              {/* Updated "View All" button for better visual appearance */}
+              {/* Updated "View All" button */}
               <Link
                 href="/tin-tuc"
                 className="group flex items-center justify-center gap-2 w-full text-center text-sm font-medium text-white py-2.5 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 shadow-sm hover:shadow transition-all duration-200 mt-4"
@@ -232,7 +232,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                     <li key={category.id}>
                       <Link
                         href={`/tin-tuc?category=${category.slug}`}
-                        className="flex items-center justify-between py-1.5 px-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                        className="group flex items-center justify-between py-1.5 px-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
                       >
                         <div
                           className={`text-sm font-medium px-2 py-0.5 rounded ${textColor}`}
@@ -240,7 +240,7 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                         >
                           {category.name}
                         </div>
-                        <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
+                        <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full group-hover:bg-gray-200 group-hover:text-blue-500 transition-colors duration-300">
                           {category.news_articles?.count || 0} bài viết
                         </span>
                       </Link>
