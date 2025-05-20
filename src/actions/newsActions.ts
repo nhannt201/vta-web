@@ -764,7 +764,7 @@ export async function deleteNewsArticle(
  */
 export async function getNewsHomepageData(
   articlesPerCategory = 8,
-  hotNewsLimit = 4,
+  hotNewsLimit = 5,
 ): Promise<NewsHomePageData> {
   try {
     // Step 1: Get all categories

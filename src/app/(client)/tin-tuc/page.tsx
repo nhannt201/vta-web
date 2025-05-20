@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function NewsPage() {
   // Fetch all news data for homepage
-  const newsData = await getNewsHomepageData(8, 4);
+  const newsData = await getNewsHomepageData(8, 5);
 
   return (
     <LayoutWrapper>
