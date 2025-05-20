@@ -811,19 +811,33 @@ export async function searchNewsArticles(
   pageSize = 10,
 ): Promise<NewsResponse> {
   try {
+    // Check if keywords contains only "hot" (case insensitive)
+    const isSearchingHotOnly = keywords.trim().toLowerCase() === 'hot';
+
     // Prepare query parameters
     const queryParams: Record<string, unknown> = {
-      filters: {
-        $or: [
-          { title: { $containsi: keywords } },
-          { content: { $containsi: keywords } },
-          { excerpt: { $containsi: keywords } },
-        ],
-      },
+      filters: {},
       sort: ['publishedAt:desc'], // Sort by publish date (newest first)
       populate: ['category', 'tags', 'image', 'createdByUser', 'updatedByUser'],
       ...createPagination(page, pageSize),
     };
+
+    // If searching for hot articles only
+    if (isSearchingHotOnly) {
+      queryParams.filters = {
+        isHot: { $eq: true },
+      };
+    } else {
+      // Regular search includes title, content, excerpt, and category name
+      queryParams.filters = {
+        $or: [
+          { title: { $containsi: keywords } },
+          { content: { $containsi: keywords } },
+          { excerpt: { $containsi: keywords } },
+          { category: { name: { $containsi: keywords } } },
+        ],
+      };
+    }
 
     // Execute the search query
     const response = (await newsCollection.find(queryParams)) as NewsResponse;
