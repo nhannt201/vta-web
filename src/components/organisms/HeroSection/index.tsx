@@ -21,7 +21,14 @@ const HeroSection = () => {
 
     // Initial call and event listener
     if (typeof window !== 'undefined') {
-      updateDimensions();
+      // Set a default height initially to prevent layout shift
+      setHeaderHeight(80); // Use an approximate default header height
+
+      // Use requestAnimationFrame to wait for next paint before measuring
+      requestAnimationFrame(() => {
+        updateDimensions();
+      });
+
       window.addEventListener('resize', updateDimensions);
     }
 
@@ -32,10 +39,12 @@ const HeroSection = () => {
     };
   }, []);
 
-  // Determine section style based on screen size
+  // Update the section style approach to minimize layout shifts
   const getSectionStyle = () => {
+    // Use CSS custom property to avoid layout shifts
     return {
-      height: `calc(100vh - ${headerHeight}px)`,
+      height: headerHeight > 0 ? `calc(100vh - ${headerHeight}px)` : '100vh',
+      transition: 'height 0.2s ease-out', // Add smooth transition to reduce visible jumps
     };
   };
 
@@ -63,17 +72,17 @@ const HeroSection = () => {
       className="relative overflow-hidden"
       style={getSectionStyle()}
     >
-      {/* Background image */}
-      <div className="absolute inset-0 w-full h-full">
+      {/* Background image - fixed positioning independent of section height */}
+      <div className="fixed inset-0 w-screen h-screen z-[-1]">
         <Image
-          src="https://images.pexels.com/photos/4723928/pexels-photo-4723928.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+          src="https://images.pexels.com/photos/539711/pexels-photo-539711.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
           alt="Sky background"
           fill
           priority
           className="object-cover"
         />
         {/* Dark overlay for better readability */}
-        {/* <div className="absolute inset-0 bg-blue-900/30"></div> */}
+        <div className="absolute inset-0 bg-blue-900/10"></div>
       </div>
 
       {/* Subtle accent elements that work with the image */}
