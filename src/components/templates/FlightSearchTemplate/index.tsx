@@ -184,7 +184,7 @@ const FlightSearchTemplate: React.FC<{
 
   return (
     <div className="min-h-screen">
-      <div className="container mx-auto pb-4">
+      <div className="container mx-auto pb-8">
         {/* Only render UI components that depend on client state when we're on client */}
         {!isMobileView && (
           <div className="mb-6 bg-white p-4 rounded-xl shadow-md border border-gray-200">

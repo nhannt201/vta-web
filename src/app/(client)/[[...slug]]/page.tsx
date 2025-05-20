@@ -200,7 +200,8 @@ export default async function Page({ params }: Props) {
   if (slugPath.startsWith('.well-known/') ||
     slugPath.includes('chrome.devtools') ||
     slugPath.startsWith('sitemap') ||
-    slugPath.endsWith('.xml')) {
+    slugPath.endsWith('.xml') ||
+    slugPath.endsWith('_next/')) {
     // Return empty fragment for system paths and sitemap requests
     return <></>;
   }

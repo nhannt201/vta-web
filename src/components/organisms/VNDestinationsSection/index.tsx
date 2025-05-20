@@ -254,6 +254,7 @@ const topDestinations = [
 // };
 
 const VNDestinationsSection = () => {
+  const SIZE_FIXED = 650; // Fixed size for the map
   // Calculate arrow paths on component mount and window resize
   // const [arrowPaths, setArrowPaths] = React.useState<Record<string, string>>(
   //   {},
@@ -348,8 +349,8 @@ const VNDestinationsSection = () => {
         // Calculate dot exact center position and radius
         const dotX = parseInt(dest.mapPosition.left.replace('%', ''));
         const dotY = parseInt(dest.mapPosition.top.replace('%', ''));
-        const dotCenterX = mapCenter - 800 / 2 + (dotX * 800) / 100;
-        const dotCenterY = (dotY * 800) / 100;
+        const dotCenterX = mapCenter - SIZE_FIXED / 2 + (dotX * SIZE_FIXED) / 100;
+        const dotCenterY = (dotY * SIZE_FIXED) / 100;
 
         // Card position based on its location
         let cardX, cardY;
@@ -489,7 +490,7 @@ const VNDestinationsSection = () => {
 
   return (
     <div className="relative bg-white py-16">
-      <div className="container mx-auto px-4">
+      <div className="container px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto">
         <motion.div
           className="text-center mb-12"
           initial={{ opacity: 0, y: 30 }}
@@ -511,7 +512,7 @@ const VNDestinationsSection = () => {
         {isMapVisible && (
           <div
             className="relative mb-20 hidden md:block"
-            style={{ height: '700px' }}
+            style={{ height: `700px` }}
           >
             {/* Map view */}
             <motion.div
@@ -525,7 +526,7 @@ const VNDestinationsSection = () => {
               <div
                 ref={mapRef} // Add ref directly to this element
                 className="absolute left-1/2 transform -translate-x-1/2 overflow-hidden rounded-lg relative"
-                style={{ width: '800px', height: '800px' }}
+                style={{ width: `${SIZE_FIXED}px`, height: `${SIZE_FIXED}px` }}
               >
                 {/* Enhanced vignette overlay with smoother gradient and no blur */}
                 <motion.div
@@ -552,8 +553,8 @@ const VNDestinationsSection = () => {
                         ? {
                           opacity: 1,
                           scale: mapFocus.scale,
-                          x: mapFocus.position.x * 800 * -1, // Invert for correct movement
-                          y: mapFocus.position.y * 800 * -1,
+                          x: mapFocus.position.x * SIZE_FIXED * -1, // Invert for correct movement
+                          y: mapFocus.position.y * SIZE_FIXED * -1,
                         }
                         : { opacity: 1, scale: 1, x: 0, y: 0 }
                   }
@@ -565,8 +566,8 @@ const VNDestinationsSection = () => {
                   <Image
                     src="/images/maps/vietnam.png"
                     alt="Vietnam Map"
-                    width={800}
-                    height={800}
+                    width={SIZE_FIXED}
+                    height={SIZE_FIXED}
                     className="object-contain"
                     priority
                   />
