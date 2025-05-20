@@ -7,7 +7,8 @@ import { formatDate } from '@/utils/dateUtils';
 import {
   NewspaperIcon,
   TagIcon,
-  ClockIcon
+  ClockIcon,
+  ArrowRightIcon
 } from '@heroicons/react/24/outline';
 
 interface RelatedArticlesSidebarProps {
@@ -21,29 +22,83 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
   categories = [],
 }) => {
 
-  // Helper function to check if image URL is valid and has thumbnail
-  const hasValidThumbnail = (item: NewsItem) => {
-    return (
-      item.image &&
-      item.image.formats &&
-      item.image.formats.thumbnail &&
-      item.image.formats.thumbnail.url
-    );
-  };
-
-  // Helper function to check if image URL is valid
-  const hasValidImage = (item: NewsItem) => {
-    return item.image && item.image.url && item.image.url.trim() !== '';
-  };
-
-  // Get the appropriate image URL - prefer thumbnail, fallback to original
-  const getImageUrl = (item: NewsItem) => {
-    if (hasValidThumbnail(item)) {
-      return item.image!.formats!.thumbnail!.url;
-    } else if (hasValidImage(item)) {
-      return item.image!.url;
+  // Get the best image format based on target dimensions and available formats
+  const getBestImageUrl = (item: NewsItem, targetWidth: number) => {
+    // If no image available, return null early
+    if (!item.image || !item.image.url) {
+      return { url: null, blurDataURL: null };
     }
-    return null;
+
+    // Default to original as fallback
+    let bestUrl = item.image.url;
+    let bestWidth = item.image.width || 1000; // Use a default value if width is null
+    let blurDataURL = null;
+
+    // Check if formats exist
+    if (item.image.formats) {
+      const formats = item.image.formats;
+
+      // Define available formats with their typical dimensions
+      const availableFormats = [
+        { name: 'thumbnail', size: formats.thumbnail?.width || 100 },
+        { name: 'small', size: formats.small?.width || 500 },
+        { name: 'medium', size: formats.medium?.width || 750 },
+        { name: 'large', size: formats.large?.width || 1000 }
+      ];
+
+      // Sort by how close they are to our target size (but not smaller if possible)
+      availableFormats.sort((a, b) => {
+        // Prefer formats that are larger than or equal to target
+        const aIsLargeEnough = a.size >= targetWidth;
+        const bIsLargeEnough = b.size >= targetWidth;
+
+        if (aIsLargeEnough && !bIsLargeEnough) return -1;
+        if (!aIsLargeEnough && bIsLargeEnough) return 1;
+
+        // If both are large enough or both are too small, take the one closest to target
+        return Math.abs(a.size - targetWidth) - Math.abs(b.size - targetWidth);
+      });
+
+      // Use the best format that's available
+      for (const format of availableFormats) {
+        const formatObj = formats[format.name as keyof typeof formats];
+        if (formatObj && formatObj.url) {
+          bestUrl = formatObj.url;
+          bestWidth = formatObj.width;
+
+          // If this is thumbnail, we can also use it as blur placeholder
+          if (format.name === 'thumbnail') {
+            blurDataURL = formatObj.url;
+          }
+
+          break;
+        }
+      }
+    }
+
+    return { url: bestUrl, blurDataURL };
+  };
+
+  // Helper function to determine text color based on background color
+  const getTextColorForBg = (bgColor: string | null): string => {
+    if (!bgColor) return 'text-white';
+
+    // Convert hex to RGB to determine brightness
+    let hex = bgColor.replace('#', '');
+    if (hex.length === 3) {
+      hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    }
+
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+
+    // Calculate perceived brightness using the formula
+    // (299*R + 587*G + 114*B) / 1000
+    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+
+    // Return white text for dark backgrounds, dark text for light backgrounds
+    return brightness > 128 ? 'text-gray-900' : 'text-white';
   };
 
   return (
@@ -62,38 +117,67 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
           {recentArticles && recentArticles.length > 0 ? (
             <div className="space-y-3">
               {recentArticles.slice(0, 3).map(item => {
-                const imageUrl = getImageUrl(item);
+                // Get best image for card background (use 400px for better quality)
+                const { url: imageUrl, blurDataURL } = getBestImageUrl(item, 400);
+
+                // Get category color or default
+                const categoryColor = item.category?.color || '#3B82F6'; // default to blue if no color
+                const textColor = getTextColorForBg(categoryColor);
 
                 return (
                   <Link
                     key={item.id}
                     href={`/${item.slug}`}
-                    className="flex items-start hover:bg-gray-50 rounded-lg transition-colors p-2 cursor-pointer"
+                    className="block relative h-40 sm:h-44 md:h-48 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300"
                   >
-                    {/* Thumbnail */}
-                    <div className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded overflow-hidden relative bg-gray-100 mr-3">
-                      {imageUrl ? (
+                    {/* Background Image with Overlay */}
+                    {imageUrl ? (
+                      <>
                         <Image
                           src={imageUrl}
                           alt={item.title}
                           fill
-                          sizes="(max-width: 640px) 64px, 80px"
+                          sizes="(max-width: 640px) 100vw, 400px"
                           className="object-cover"
                           loading="lazy"
+                          placeholder={blurDataURL ? "blur" : "empty"}
+                          blurDataURL={blurDataURL || undefined}
+                          quality={80}
                         />
-                      ) : (
-                        <div className="flex items-center justify-center h-full w-full">
-                          <NewspaperIcon className="h-5 w-5 sm:h-6 sm:w-6 text-gray-400" />
-                        </div>
-                      )}
-                    </div>
+                        {/* Gradient overlay for text readability */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent"></div>
+                      </>
+                    ) : (
+                      <div className="absolute inset-0 bg-gray-700 flex items-center justify-center">
+                        <NewspaperIcon className="h-10 w-10 text-gray-300" />
+                      </div>
+                    )}
 
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-sm sm:text-base font-medium text-gray-900 line-clamp-2 mb-1">
+                    {/* Category badge - Top left - Improved styling */}
+                    {item.category && (
+                      <div
+                        className={`absolute top-2 left-2 px-2 py-0.5 text-xs font-medium rounded-md shadow-sm ${textColor}`}
+                        style={{
+                          backgroundColor: categoryColor,
+                          boxShadow: '0 1px 2px rgba(0,0,0,0.1), 0 1px 1px rgba(0,0,0,0.06)'
+                        }}
+                      >
+                        {item.category.name}
+                      </div>
+                    )}
+
+                    {/* Content Overlay - Adjusted for taller cards */}
+                    <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white">
+                      <h3 className="text-sm sm:text-base font-medium line-clamp-2 mb-2 text-white">
                         {item.title}
                       </h3>
-                      <div className="flex items-center text-xs text-gray-500">
+                      {/* Add excerpt with line clamp for taller cards */}
+                      {item.excerpt && (
+                        <p className="text-xs text-gray-200 mb-2 line-clamp-2 hidden sm:block">
+                          {item.excerpt}
+                        </p>
+                      )}
+                      <div className="flex items-center text-xs text-gray-200">
                         <span className="flex items-center">
                           <ClockIcon className="w-3 h-3 mr-0.5 flex-shrink-0" />
                           {formatDate(item.publishedAt || item.createdAt)}
@@ -103,11 +187,14 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
                   </Link>
                 );
               })}
+
+              {/* Updated "View All" button for better visual appearance */}
               <Link
                 href="/tin-tuc"
-                className="block w-full text-center text-sm text-blue-600 hover:text-blue-800 py-2 border border-blue-200 rounded-md hover:bg-blue-50 transition-colors mt-3 cursor-pointer"
+                className="group flex items-center justify-center gap-2 w-full text-center text-sm font-medium text-white py-2.5 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 shadow-sm hover:shadow transition-all duration-200 mt-4"
               >
-                Xem tất cả tin tức
+                <span>Xem tất cả tin tức</span>
+                <ArrowRightIcon className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
               </Link>
             </div>
           ) : (
@@ -120,30 +207,46 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
           {/* Categories Section */}
           {categories && categories.length > 0 && (
             <div className="mt-6 pt-4 border-t border-gray-200">
-              <div className="flex items-center mb-3">
-                <TagIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-blue-600 flex-shrink-0" />
-                <div className="text-base sm:text-lg font-semibold text-gray-900">Danh mục</div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center">
+                  <TagIcon className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-blue-600 flex-shrink-0" />
+                  <div className="text-base sm:text-lg font-semibold text-gray-900">Danh mục</div>
+                </div>
+
+                {/* Added a "View All Categories" link */}
+                <Link
+                  href="/danh-muc"
+                  className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors duration-200"
+                >
+                  Tất cả
+                  <ArrowRightIcon className="w-3.5 h-3.5" />
+                </Link>
               </div>
 
               <ul className="space-y-1.5">
-                {categories.map(category => (
-                  <li key={category.id}>
-                    <Link
-                      href={`/tin-tuc?category=${category.slug}`}
-                      className="flex items-center justify-between py-1.5 px-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-                    >
-                      <span
-                        className={`text-sm font-medium ${!category.color ? 'text-blue-700' : ''}`}
-                        style={category.color ? { color: category.color } : {}}
+                {categories.map(category => {
+                  const bgColor = category.color || '#3B82F6';
+                  const textColor = getTextColorForBg(bgColor);
+
+                  return (
+                    <li key={category.id}>
+                      <Link
+                        href={`/tin-tuc?category=${category.slug}`}
+                        className="flex items-center justify-between py-1.5 px-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
                       >
-                        {category.name}
-                      </span>
-                      <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
-                        {category.news_articles?.count || 0} bài viết
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                        <div
+                          className={`text-sm font-medium px-2 py-0.5 rounded ${textColor}`}
+                          style={{ backgroundColor: bgColor }}
+                        >
+                          {category.name}
+                        </div>
+                        <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
+                          {category.news_articles?.count || 0} bài viết
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

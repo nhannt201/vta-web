@@ -62,7 +62,7 @@ const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles 
 
                 <Link
                     href={`/tim-kiem?q=${category.name}`}
-                    className="text-sm text-blue-600 hover:text-blue-800 flex items-center"
+                    className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors duration-200"
                 >
                     Xem tất cả <ChevronRightIcon className="h-4 w-4 ml-1" />
                 </Link>
