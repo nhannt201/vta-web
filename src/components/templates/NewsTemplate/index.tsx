@@ -17,18 +17,12 @@ interface NewsTemplateProps {
 }
 
 const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
-  const [activeCategory, setActiveCategory] = useState('Tin hot');
-  const [isMobileView, setIsMobileView] = useState(false);
-  const [isTablet, setIsTablet] = useState(false);
-  const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
-
   // Extract data from newsData
   const { categories, hotNews } = newsData;
 
-  // Create category objects array for navigation (with "Tin hot" as first item)
+  // Create category objects array for navigation (with "Tin hot" as first item only if there are hot news)
   const allCategories = [
-    { name: 'Tin hot', color: null }, // Special category with red color
+    ...(hotNews.length > 0 ? [{ name: 'Tin hot', color: null }] : []), // Special category with red color, only if hot news exists
     ...categories.map(cat => ({
       name: cat.category.name,
       color: cat.category.color,
@@ -37,6 +31,15 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
 
   // Extract just the category names for components that need simple strings
   const allCategoryNames = allCategories.map(cat => cat.name);
+
+  // Set default active category based on whether hot news exists
+  const [activeCategory, setActiveCategory] = useState(
+    hotNews.length > 0 ? 'Tin hot' : allCategoryNames[0] || ''
+  );
+  const [isMobileView, setIsMobileView] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
+  const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
 
   // Check for mobile/tablet view and manage FixedActionButtons visibility
   useEffect(() => {
@@ -86,14 +89,14 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
     const handleScroll = () => {
       const scrollPosition = window.scrollY + 100;
 
-      // Check if we're at the top of the page
-      if (scrollPosition < 300) {
+      // Check if we're at the top of the page and hot news exists
+      if (scrollPosition < 300 && hotNews.length > 0) {
         setActiveCategory('Tin hot');
         return;
       }
 
       // Find which category section is currently visible
-      let currentCategory = 'Tin hot';
+      let currentCategory = hotNews.length > 0 ? 'Tin hot' : allCategoryNames[0] || '';
       Object.entries(categoryRefs.current).forEach(([category, element]) => {
         if (element) {
           const { top, bottom } = element.getBoundingClientRect();
@@ -108,11 +111,12 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []); return (
+  }, [hotNews.length, allCategoryNames]);
+
+  return (
     <MainLayout>
       {/* Page Header with SEO-optimized hidden content */}
       <PageHeader />
-
 
       {/* Horizontal category navigation - hidden on mobile*/}
       <HorizontalCategoryNav
@@ -124,7 +128,7 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
         }}
       />
 
-      {/* Mobile version - Featured Hot News Carousel */}
+      {/* Mobile version - Featured Hot News Carousel - only shown if hot news exists */}
       {isMobileView && hotNews.length > 0 && (
         <>
           {/* Main hot news carousel with featured article */}
@@ -137,7 +141,7 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
         </>
       )}
 
-      {/* Desktop/Tablet Hot News Section with modern magazine layout */}
+      {/* Desktop/Tablet Hot News Section with modern magazine layout - only shown if hot news exists */}
       {!isMobileView && hotNews.length > 0 && (
         <ModernHotNewsSection hotNews={hotNews} />
       )}
@@ -160,7 +164,6 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
           <NewsByCategorySection category={category} news={articles} />
         </div>
       ))}
-
 
       {/* Mobile Bottom Navigation */}
       {isTablet && (
