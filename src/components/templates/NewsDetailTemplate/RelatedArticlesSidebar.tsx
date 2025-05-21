@@ -31,7 +31,6 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
 
     // Default to original as fallback
     let bestUrl = item.image.url;
-    let bestWidth = item.image.width || 1000; // Use a default value if width is null
     let blurDataURL = null;
 
     // Check if formats exist
@@ -64,7 +63,6 @@ const RelatedArticlesSidebar: React.FC<RelatedArticlesSidebarProps> = ({
         const formatObj = formats[format.name as keyof typeof formats];
         if (formatObj && formatObj.url) {
           bestUrl = formatObj.url;
-          bestWidth = formatObj.width;
 
           // If this is thumbnail, we can also use it as blur placeholder
           if (format.name === 'thumbnail') {

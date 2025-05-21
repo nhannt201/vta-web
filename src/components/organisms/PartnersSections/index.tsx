@@ -117,27 +117,30 @@ const AutoScrollingPartners = ({
 
 const PartnersSections: React.FC = () => {
   return (
-    <section className="py-4 bg-gray-50 border-t border-gray-100 w-full px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto">
-      {/* Section separator */}
-      <div className="w-full max-w-screen-2xl mx-auto px-4 mb-4">
-        <div className="flex items-center">
-          <div className="flex-grow h-px bg-gray-200"></div>
-          <h3 className="mx-4 text-base font-medium text-gray-500">
-            Đối tác hàng không
-          </h3>
-          <div className="flex-grow h-px bg-gray-200"></div>
+    <section className="py-4 bg-gray-50 border-t border-gray-100">
+      <div className=" px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto w-full">
+        {/* Section separator */}
+        <div className="w-full max-w-screen-2xl mx-auto px-4 mb-4">
+          <div className="flex items-center">
+            <div className="flex-grow h-px bg-gray-200"></div>
+            <h3 className="mx-4 text-base font-medium text-gray-500">
+              Đối tác hàng không
+            </h3>
+            <div className="flex-grow h-px bg-gray-200"></div>
+          </div>
         </div>
-      </div>
 
-      <div className="w-full overflow-hidden">
-        {/* Airlines partners - auto scrolling left - slower speed */}
-        <div className="py-2">
-          <AutoScrollingPartners
-            partners={airlines}
-            direction="left"
-            speed={15}
-          />
+        <div className="overflow-hidden w-full">
+          {/* Airlines partners - auto scrolling left - slower speed */}
+          <div className="py-2">
+            <AutoScrollingPartners
+              partners={airlines}
+              direction="left"
+              speed={15}
+            />
+          </div>
         </div>
+
       </div>
     </section>
   );

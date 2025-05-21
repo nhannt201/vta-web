@@ -75,14 +75,14 @@ const HeroSection = () => {
       {/* Background image - fixed positioning independent of section height */}
       <div className="fixed inset-0 w-screen h-screen z-[-1]">
         <Image
-          src="https://images.pexels.com/photos/539711/pexels-photo-539711.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+          src="/images/herosection/bg-sky.jpg"
           alt="Sky background"
           fill
           priority
           className="object-cover"
         />
         {/* Dark overlay for better readability */}
-        <div className="absolute inset-0 bg-blue-900/10"></div>
+        {/* <div className="absolute inset-0 bg-blue-900/10"></div> */}
       </div>
 
       {/* Subtle accent elements that work with the image */}
@@ -119,7 +119,7 @@ const HeroSection = () => {
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.3 }}
-              className="bg-white shadow-xl p-4 rounded-xl border border-blue-200 overflow-visible"
+              className="bg-white/30 shadow-xl p-4 rounded-xl overflow-visible"
             >
               <SearchForm />
             </motion.div>
