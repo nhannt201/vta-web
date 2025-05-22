@@ -143,7 +143,8 @@ export default async function RootLayout({
       <body className="antialiased suppressHydrationWarning">
         <QueryProvider>
           <Header />
-          <main className={inter.className}>{children}</main>          <Suspense>
+          <main className={inter.className}>{children}</main>
+          <Suspense>
             <Footer footerConfig={footerConfig} contactConfig={contactConfig} />
           </Suspense>
           <Suspense>

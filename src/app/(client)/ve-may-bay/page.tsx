@@ -23,6 +23,9 @@ export async function generateMetadata({
     }
   });
 
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
+  const canonicalUrl = `${baseUrl}/ve-may-bay`;
+
   const flightParams = parseFlightSearchParams(searchParamsObj);
 
   // Get origin and destination
@@ -46,6 +49,9 @@ export async function generateMetadata({
   return {
     title,
     description: `Tìm vé máy bay giá rẻ từ ${origin} đến ${destination}. So sánh giá vé, đặt vé nhanh chóng và tiện lợi.`,
+    alternates: {
+      canonical: canonicalUrl,
+    },
   };
 }
 

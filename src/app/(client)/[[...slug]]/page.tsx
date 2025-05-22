@@ -14,7 +14,6 @@ import { siteConfig } from '@/config/site';
 import NewsDetailTemplate from '@/components/templates/NewsDetailTemplate';
 import { getNewsDetailPageData } from '@/actions/newsDetailActions';
 import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
-import { headers } from 'next/headers';
 
 type Props = {
   params: Promise<{
@@ -25,11 +24,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
 
-  // Get the current host from headers
-  const headersList = await headers();
-  const host = headersList.get('host') || 'vietnam-tickets.com';
-  const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
-  const baseUrl = `${protocol}://${host}`;
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
   // Check for system paths
   if (slug && slug.length > 0) {
     const slugPath = slug.join('/');
@@ -64,6 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: seoData.siteDescription,
         locale: 'vi_VN',
         type: 'website',
+        url: baseUrl, // Add the homepage URL for OpenGraph
         images: response.data?.thumbnail ? [
           {
             url: response.data.thumbnail.url,
@@ -72,6 +68,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             alt: seoData.siteName || 'Vietnam Tickets'
           }
         ] : undefined
+      },
+      alternates: {
+        canonical: baseUrl, // Add the canonical URL for homepage
       },
     };
   }
