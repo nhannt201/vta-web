@@ -26,6 +26,35 @@ class PermissionError extends Error {
   }
 }
 
+export async function validateUpdateNewsSlug(
+  slug: string,
+  documentId?: string,
+): Promise<boolean> {
+  try {
+    const filters: Record<string, object> = {
+      slug: { $eq: slug },
+    };
+
+    if (documentId) {
+      const newsArticle = await newsCollection.findOne(documentId, {fields: ['slug']});
+      if(newsArticle && newsArticle.data.slug === slug)  return true;
+    }
+
+    const response = (await newsCollection.find({
+      filters,
+      fields: ['id'],
+      pagination: { limit: 1 },
+    })) as NewsResponse;
+
+    // Return true if slug is available (no articles found with that slug)
+    return response.data.length === 0;
+  } catch (error) {
+    console.error(`Error validating slug ${slug}:`, error);
+    return false;
+  }
+}
+
+
 /**
  * Validate a slug for uniqueness
  */

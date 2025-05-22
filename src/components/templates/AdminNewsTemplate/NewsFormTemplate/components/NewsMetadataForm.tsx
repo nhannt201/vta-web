@@ -6,7 +6,7 @@ import TextArea from '@/components/atoms/TextArea';
 import Checkbox from '@/components/atoms/Checkbox';
 import ImageSelector from '@/components/molecules/ImageSelector/ImageSelector';
 import { getCategories } from '@/actions/categoryActions';
-import { validateNewsSlug } from '@/actions/newsActions';
+import { validateUpdateNewsSlug } from '@/actions/newsActions';
 import { createSlug } from '@/utils/strapiUtils';
 import debounce from 'lodash/debounce';
 import TagSelector from './TagSelector';
@@ -30,6 +30,7 @@ interface NewsData {
   imageId?: string;
   slug?: string;
   status?: string;
+  id?: string;
 }
 
 // Define custom change event type
@@ -43,8 +44,8 @@ interface NewsMetadataFormProps {
   onChange: (
     e:
       | React.ChangeEvent<
-          HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-        >
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >
       | CustomChangeEvent,
   ) => void;
   onTagsSelect?: (tagIds: string[]) => void;
@@ -168,6 +169,7 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
     debouncedValidationUpdate,
   ]);
 
+
   // Create debounced slug validator with improved error reporting
   const validateSlug = debounce(async (slug: string) => {
     if (!slug) {
@@ -177,7 +179,7 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
     }
 
     try {
-      const isValid = await validateNewsSlug(slug);
+      const isValid = await validateUpdateNewsSlug(slug, newsData.id);
       if (!isValid) {
         setSlugErrorMessage('Slug này đã tồn tại, vui lòng chọn slug khác');
       } else {

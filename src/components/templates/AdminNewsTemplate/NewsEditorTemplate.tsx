@@ -92,13 +92,6 @@ const NewsEditorTemplate: React.FC<NewsEditorTemplateProps> = ({
             : undefined,
         });
 
-        console.log('Article loaded successfully', {
-          id: article.documentId,
-          title: article.title,
-          content: article.content
-            ? article.content.substring(0, 50) + '...'
-            : 'No content',
-        });
       } catch (error) {
         console.error('Error fetching article:', error);
         toast.error('Không thể tải bài viết. Vui lòng thử lại sau.');

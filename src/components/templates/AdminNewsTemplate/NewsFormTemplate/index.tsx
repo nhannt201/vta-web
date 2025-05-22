@@ -128,7 +128,6 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
   // Update form data if initialData changes
   useEffect(() => {
     if (initialData) {
-      console.log('Updating form with initial data:', initialData);
       setNewsData(initialData);
 
       // Initialize content validation if content is provided
