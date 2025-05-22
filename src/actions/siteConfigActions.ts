@@ -42,13 +42,23 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
             site: '',
             cardType: 'summary_large_image'
           }
-        },
-        contactConfig: {
+        },        contactConfig: {
           branches: [],
           faqItems: [],
           messengerUrl: 'https://m.me/VietnamTicketsGlobal/',
           supportEmail: 'support@vietnamtickets.vn',
-          mainPhone: '+84 123 456 789'
+          mainPhone: '+84 123 456 789',
+          whatsappUrl: '',
+          socialLinks: {
+            facebook: 'https://facebook.com/vietnamtickets',
+            instagram: '',
+            twitter: '',
+            youtube: '',
+            linkedin: '',
+            tiktok: '',
+            zalo: 'https://zalo.me/0987654321'
+          },
+          showFixedActionButtons: true
         },
         footerConfig: {
           description: 'Việt Nam Tickets là đơn vị hàng đầu trong lĩnh vực đặt vé máy bay, tour du lịch, khách sạn trong và ngoài nước.',
@@ -162,7 +172,18 @@ export async function updateSiteConfig(
           faqItems: [],
           messengerUrl: '',
           supportEmail: '',
-          mainPhone: ''
+          mainPhone: '',
+          whatsappUrl: '',
+          socialLinks: {
+            facebook: '',
+            instagram: '',
+            twitter: '',
+            youtube: '',
+            linkedin: '',
+            tiktok: '',
+            zalo: ''
+          },
+          showFixedActionButtons: true
         };
         
         // Then merge with the updates
@@ -200,10 +221,21 @@ export async function updateSiteConfig(
         updateData.footerConfig = data.footerConfig;
       }
     }
-    
-    // Update the site configuration
-    const response = await siteConfigSingle.update(updateData);
-    return response as unknown as { data: SiteConfig };
+      // Update the site configuration
+    console.log('Dữ liệu cập nhật gửi đến API:', JSON.stringify(updateData, null, 2));
+    // Ghi log riêng cho contactConfig nếu có
+    if (updateData.contactConfig) {
+      console.log('ContactConfig được cập nhật:', JSON.stringify(updateData.contactConfig, null, 2));
+      console.log('SocialLinks:', JSON.stringify(updateData.contactConfig.socialLinks, null, 2));
+    }
+    try {
+      const response = await siteConfigSingle.update(updateData);
+      console.log('Phản hồi API update:', JSON.stringify(response, null, 2));
+      return response as unknown as { data: SiteConfig };
+    } catch (error) {
+      console.error('Lỗi từ API khi cập nhật:', error);
+      throw error;
+    }
   } catch (error) {
     console.error('Error updating site configuration:', error);
     throw error;
@@ -346,9 +378,39 @@ export async function updateContactConfig(
   if (!user || !canManageSiteConfig(user)) {
     throw new Error('Không có quyền quản lý cấu hình liên hệ');
   }
-  
-  try {
-    return await updateSiteConfig({ contactConfig });
+    try {
+    // Debug log - xem dữ liệu nhận được
+    console.log('updateContactConfig nhận được:', JSON.stringify(contactConfig, null, 2));
+      // Kiểm tra nếu zaloUrl được đưa vào như một trường riêng biệt
+    if ('zaloUrl' in contactConfig && contactConfig.zaloUrl !== undefined) {
+      console.log('Phát hiện zaloUrl riêng biệt, chuyển vào socialLinks');
+      const zaloUrl = contactConfig.zaloUrl as string;
+      
+      // Tạo một bản sao an toàn của contactConfig để không thay đổi tham số gốc
+      const modifiedConfig = {...contactConfig};
+      
+      // Tạo hoặc cập nhật socialLinks với zalo
+      if (!modifiedConfig.socialLinks) {
+        modifiedConfig.socialLinks = { zalo: zaloUrl };
+      } else {
+        modifiedConfig.socialLinks = {
+          ...modifiedConfig.socialLinks,
+          zalo: zaloUrl
+        };
+      }
+      
+      // Gán lại về contactConfig
+      contactConfig = modifiedConfig;
+      
+      console.log('Đã chuyển đổi sang:', JSON.stringify(contactConfig, null, 2));
+    }
+    
+    const result = await updateSiteConfig({ contactConfig });
+    
+    // Debug log - xem kết quả trả về
+    console.log('updateContactConfig trả về:', JSON.stringify(result, null, 2));
+    
+    return result;
   } catch (error) {
     console.error('Error updating contact configuration:', error);
     throw error;

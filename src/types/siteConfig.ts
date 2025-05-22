@@ -121,6 +121,18 @@ export interface ContactConfig {
   messengerUrl?: string;
   supportEmail?: string;
   mainPhone?: string;
+  // Cấu hình thêm cho FixedActionButtons
+  whatsappUrl?: string;
+  socialLinks?: {
+    facebook?: string;
+    instagram?: string;
+    twitter?: string;
+    youtube?: string;
+    linkedin?: string;
+    tiktok?: string;
+    zalo?: string;
+  };
+  showFixedActionButtons?: boolean;
 }
 
 export interface SiteConfig {

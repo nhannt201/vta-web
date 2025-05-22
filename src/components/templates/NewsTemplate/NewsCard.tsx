@@ -25,7 +25,7 @@ export const NewsCategoryBadge: React.FC<{
 );
 
 const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
-  return (<Link href={`/${news.slug}`} className="block h-full">
+  return (<Link href={`/${news.slug}`} className="block h-full" prefetch>
     <div className="bg-white rounded-2xl shadow-md overflow-hidden h-full flex flex-col group hover:shadow-lg transition-shadow duration-300">
       <div className="relative aspect-[4/3] sm:aspect-[16/10]">
         <Image

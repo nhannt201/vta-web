@@ -78,6 +78,7 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
           <Link
             href={articleUrl}
             className="text-gray-800 hover:text-blue-600 transition-colors"
+            prefetch
           >
             {news.title}
           </Link>
@@ -96,6 +97,7 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
           <Link
             href={articleUrl}
             className="flex items-center gap-1 text-blue-600 text-sm font-medium hover:text-blue-800"
+            prefetch
           >
             Đọc tiếp
             <ChevronRightIcon className="h-4 w-4" />

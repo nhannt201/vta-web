@@ -133,22 +133,23 @@ export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
-}) {
-  // Fetch site configuration for footer
+}) {  // Fetch site configuration for footer and contact
   const siteConfigResponse = await getSiteConfig();
   const footerConfig = siteConfigResponse.data?.footerConfig;
+  const contactConfig = siteConfigResponse.data?.contactConfig;
 
   return (
-    <html lang="vi">
+    <html lang="vi" className="scroll-smooth">
       <body className="antialiased suppressHydrationWarning">
         <QueryProvider>
           <Header />
-          <main className={inter.className}>{children}</main>
-          <Suspense>
-            <Footer footerConfig={footerConfig} />
+          <main className={inter.className}>{children}</main>          <Suspense>
+            <Footer footerConfig={footerConfig} contactConfig={contactConfig} />
           </Suspense>
           <Suspense>
-            <LazyFixedActionButtons />
+            {contactConfig?.showFixedActionButtons !== false && (
+              <LazyFixedActionButtons contactConfig={contactConfig} />
+            )}
           </Suspense>
         </QueryProvider>
       </body>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import {
@@ -8,102 +8,89 @@ import {
   EnvelopeIcon,
   XMarkIcon,
   ChatBubbleLeftRightIcon,
-  PaperAirplaneIcon,
-  UserIcon,
 } from '@heroicons/react/24/solid';
 import Image from 'next/image';
-import { siteConfig } from '@/config/site';
 import useModalStore from '@/store/useModalStore';
+import { ContactConfig } from '@/types/siteConfig';
 
-// Chat message interface
-interface Message {
-  id: string;
-  content: string;
-  isUser: boolean;
-  timestamp: Date;
+interface FixedActionButtonsProps {
+  contactConfig?: ContactConfig;
 }
 
-// Agent info
-const agentInfo = {
-  name: 'Hỗ trợ viên Vietnam Tickets',
-  avatar: '', // Remove image reference, will use icon instead
-  isOnline: true,
-};
+const FixedActionButtons: React.FC<FixedActionButtonsProps> = ({ contactConfig }) => {
+  // Tạo danh sách contact options dựa trên configuration
+  const contactOptions = useMemo(() => {
+    const options = [];
 
-// Initial welcome messages
-const initialMessages: Message[] = [
-  {
-    id: '1',
-    content: 'Xin chào! Tôi là trợ lý ảo của Vietnam Tickets.',
-    isUser: false,
-    timestamp: new Date(),
-  },
-  {
-    id: '2',
-    content:
-      'Tôi có thể giúp gì cho bạn về đặt vé máy bay, khách sạn hoặc tour du lịch?',
-    isUser: false,
-    timestamp: new Date(Date.now() + 1000),
-  },
-];
+    // Thêm tùy chọn gọi điện nếu có số điện thoại
+    if (contactConfig?.mainPhone) {
+      options.push({
+        id: 'call',
+        name: 'Gọi điện',
+        icon: <PhoneIcon className="h-6 w-6 text-blue-600" />,
+        url: `tel:${contactConfig.mainPhone.replace(/\s+/g, '')}`,
+        bgColor: 'bg-blue-100',
+      });
+    }    // Thêm tùy chọn Zalo nếu có đường dẫn trong socialLinks
+    if (contactConfig?.socialLinks?.zalo) {
+      options.push({
+        id: 'zalo',
+        name: 'Chat Zalo',
+        icon: '/images/social/zalo.png',
+        url: contactConfig.socialLinks.zalo,
+        bgColor: 'bg-blue-100',
+      });
+    }
 
-// Function reference that will be defined in the component
-let toggleChat: () => void;
+    // Thêm tùy chọn Messenger nếu có đường dẫn
+    if (contactConfig?.messengerUrl) {
+      options.push({
+        id: 'messenger',
+        name: 'Messenger',
+        icon: '/images/social/messenger.png',
+        url: contactConfig.messengerUrl,
+        bgColor: 'bg-blue-100',
+      });
+    }
 
-// Contact options
-const contactOptions = [
-  {
-    id: 'call',
-    name: 'Gọi điện',
-    icon: <PhoneIcon className="h-6 w-6 text-blue-600" />,
-    url: 'tel:1900232389',
-    bgColor: 'bg-blue-100',
-  },
-  {
-    id: 'zalo',
-    name: 'Chat Zalo',
-    icon: '/images/social/zalo.png',
-    url: 'https://zalo.me/0987654321', // Update with real Zalo link
-    bgColor: 'bg-blue-100',
-  },
-  {
-    id: 'messenger',
-    name: 'Messenger',
-    icon: '/images/social/messenger.png',
-    url: 'https://m.me/vietnamtickets', // Update with real Messenger link
-    bgColor: 'bg-blue-100',
-  },
-  {
-    id: 'email',
-    name: 'Email',
-    icon: <EnvelopeIcon className="h-6 w-6 text-blue-600" />,
-    url: 'mailto:info@vietnamtickets.vn',
-    bgColor: 'bg-blue-100',
-  },
-  {
-    id: 'livechat',
-    name: 'Live Chat',
-    icon: <ChatBubbleLeftRightIcon className="h-6 w-6 text-blue-600" />,
-    bgColor: 'bg-blue-100',
-    action: function () {
-      toggleChat();
-    },
-  }
-];
+    // Thêm tùy chọn email nếu có email hỗ trợ
+    if (contactConfig?.supportEmail) {
+      options.push({
+        id: 'email',
+        name: 'Email',
+        icon: <EnvelopeIcon className="h-6 w-6 text-blue-600" />,
+        url: `mailto:${contactConfig.supportEmail}`,
+        bgColor: 'bg-blue-100',
+      });
+    }
 
-const FixedActionButtons: React.FC = () => {
+    // Nếu không có tùy chọn nào, sử dụng giá trị mặc định
+    if (options.length === 0) {
+      return [
+        {
+          id: 'call',
+          name: 'Gọi điện',
+          icon: <PhoneIcon className="h-6 w-6 text-blue-600" />,
+          url: 'tel:1900232389',
+          bgColor: 'bg-blue-100',
+        },
+        {
+          id: 'email',
+          name: 'Email',
+          icon: <EnvelopeIcon className="h-6 w-6 text-blue-600" />,
+          url: 'mailto:info@vietnam-tickets.com',
+          bgColor: 'bg-blue-100',
+        }
+      ];
+    }
+
+    return options;
+  }, [contactConfig]);
   const customPosition = useModalStore(state => state.buttonsPosition);
 
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [activeIcon, setActiveIcon] = useState<'phone' | 'chat'>('phone');
-
-  // Chat state
-  const [isChatOpen, setIsChatOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
-  const [newMessage, setNewMessage] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
 
   // Get state from modal store
@@ -112,19 +99,12 @@ const FixedActionButtons: React.FC = () => {
   const showFixedButtonsMenu = useModalStore(
     state => state.showFixedButtonsMenu,
   );
-  const showChat = useModalStore(state => state.showChat);
   const setShowFixedButtonsMenu = useModalStore(
     state => state.setShowFixedButtonsMenu,
   );
   const hideFixedButtonsInPage = useModalStore(
     state => state.hideFixedButtonsInPage,
   );
-  const toggleChatFromStore = useModalStore(state => state.toggleChat);
-
-  // Set up toggleChat function to use in component and for contactOptions
-  toggleChat = () => {
-    toggleChatFromStore();
-  };
 
   // Check if the component should render based on conditions
   const shouldRender = showFixedButtons || isOpen || showFixedButtonsMenu;
@@ -182,53 +162,6 @@ const FixedActionButtons: React.FC = () => {
     return () => clearInterval(iconInterval);
   }, []);
 
-  // Handle chat functionality
-  // Simulate typing indicator when agent is "responding"
-  useEffect(() => {
-    if (
-      isChatOpen &&
-      messages.length > 0 &&
-      messages[messages.length - 1].isUser
-    ) {
-      setIsTyping(true);
-
-      // Simulate delay before agent responds
-      const timer = setTimeout(() => {
-        setIsTyping(false);
-
-        // Generate mock response
-        const responses = [
-          'Cảm ơn bạn đã liên hệ với Vietnam Tickets. Chúng tôi có thể giúp gì cho bạn?',
-          'Dạ vâng, tôi hiểu câu hỏi của bạn. Cho phép tôi kiểm tra thông tin này.',
-          'Hiện tại chúng tôi có nhiều ưu đãi đặc biệt cho các chuyến bay đến Đà Nẵng, Phú Quốc và Nha Trang.',
-          'Bạn có thể cung cấp thêm thông tin chi tiết về lịch trình du lịch của mình không?',
-        ];
-
-        const randomResponse =
-          responses[Math.floor(Math.random() * responses.length)];
-
-        addMessage({
-          id: Date.now().toString(),
-          content: randomResponse,
-          isUser: false,
-          timestamp: new Date(),
-        });
-      }, 2000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [isChatOpen, messages]);
-
-  // Scroll to bottom when messages change
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
-
-  // Update isChatOpen to use the global state
-  useEffect(() => {
-    setIsChatOpen(showChat);
-  }, [showChat]);
-
   // Toggle contact options panel with proper handling
   const toggleContactPanel = (e: React.MouseEvent) => {
     // Prevent default behavior
@@ -245,31 +178,6 @@ const FixedActionButtons: React.FC = () => {
       setShowFixedButtonsMenu(false);
     }
   };
-
-  // Add a new message to the chat
-  const addMessage = (message: Message) => {
-    setMessages(prev => [...prev, message]);
-  };
-
-  // Handle message submission
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (newMessage.trim()) {
-      // Add user message
-      addMessage({
-        id: Date.now().toString(),
-        content: newMessage,
-        isUser: true,
-        timestamp: new Date(),
-      });
-
-      // Clear input
-      setNewMessage('');
-    }
-  };
-
-  const userMessageBgColor = `bg-[${siteConfig.colors.primary[600]}]`;
 
   // Render mobile modal using portal without affecting scroll position
   const renderMobileModal = () => {
@@ -321,58 +229,49 @@ const FixedActionButtons: React.FC = () => {
           </div>
 
           {/* Contact options grid - Improved for mobile touch */}
-          <div className="grid grid-cols-2 gap-4">
-            {contactOptions.map((option, index) => (
-              <motion.a
-                key={option.id}
-                href={option.url}
-                onClick={
-                  option.action
-                    ? e => {
-                      e.preventDefault();
-                      if (option.action) {
-                        option.action();
-                      }
-                      toggleContactPanel(e); // Close modal after selecting option
-                    }
-                    : undefined
-                }
-                target={
-                  option.url && option.id !== 'call' ? '_blank' : undefined
-                }
-                rel="noopener noreferrer"
-                className="bg-white/20 backdrop-blur-sm rounded-xl p-4 flex flex-col items-center text-center cursor-pointer shadow-lg touch-manipulation"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: 0.15 + index * 0.08 }}
-                whileHover={{
-                  scale: 1.03,
-                  backgroundColor: 'rgba(255,255,255,0.3)',
-                }}
-                whileTap={{ scale: 0.97 }}
+          <div className="grid grid-cols-2 gap-4">            {contactOptions.map((option, index) => (<motion.a
+              key={option.id}
+              href={option.url}
+              onClick={() => {
+                setIsOpen(false); // Just close the modal without preventing default behavior
+                setShowFixedButtonsMenu(false); // Reset menu state
+              }}
+              target={
+                option.url && option.id !== 'call' ? '_blank' : undefined
+              }
+              rel="noopener noreferrer"
+              className="bg-white/20 backdrop-blur-sm rounded-xl p-4 flex flex-col items-center text-center cursor-pointer shadow-lg touch-manipulation"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.15 + index * 0.08 }}
+              whileHover={{
+                scale: 1.03,
+                backgroundColor: 'rgba(255,255,255,0.3)',
+              }}
+              whileTap={{ scale: 0.97 }}
+            >
+              <div
+                className={`w-14 h-14 rounded-full flex items-center justify-center ${option.bgColor || 'bg-white'
+                  } mb-2 shadow-md`}
               >
-                <div
-                  className={`w-14 h-14 rounded-full flex items-center justify-center ${option.bgColor || 'bg-white'
-                    } mb-2 shadow-md`}
-                >
-                  {typeof option.icon === 'string' ? (
-                    <div className="w-7 h-7 relative">
-                      <Image
-                        src={option.icon}
-                        alt={option.name}
-                        fill
-                        sizes="28px"
-                        className="object-contain"
-                      />
-                    </div>
-                  ) : (
-                    <div className="scale-110">{option.icon}</div>
-                  )}
-                </div>
-                <span className="text-white font-medium text-base mt-1">
-                  {option.name}
-                </span>
-              </motion.a>
+                {typeof option.icon === 'string' ? (
+                  <div className="w-7 h-7 relative">
+                    <Image
+                      src={option.icon}
+                      alt={option.name}
+                      fill
+                      sizes="28px"
+                      className="object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="scale-110">{option.icon}</div>
+                )}
+              </div>
+              <span className="text-white font-medium text-base mt-1">
+                {option.name}
+              </span>
+            </motion.a>
             ))}
           </div>
 
@@ -510,10 +409,8 @@ const FixedActionButtons: React.FC = () => {
 
                 <div className="p-2">
                   {contactOptions.map((option, index) => (
-                    <motion.a
-                      key={option.id}
+                    <motion.a key={option.id}
                       href={option.url}
-                      onClick={option.action ? option.action : undefined}
                       target={
                         option.url && option.id !== 'call'
                           ? '_blank'
@@ -558,148 +455,6 @@ const FixedActionButtons: React.FC = () => {
           </AnimatePresence>
         )}
       </div>
-
-      {/* Chat Window */}
-      <AnimatePresence>
-        {isChatOpen && (
-          <motion.div
-            className={`fixed ${customPosition === 'top'
-                ? 'top-32 sm:top-36' // Position below the button when at top
-                : 'bottom-24' // Keep original bottom positioning
-              } right-4 sm:right-6 w-[calc(100%-2rem)] sm:w-96 max-h-[70vh] sm:h-[28rem] bg-white rounded-xl shadow-2xl z-40 flex flex-col overflow-hidden border border-gray-200`}
-            initial={{ opacity: 0, y: 20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            transition={{ duration: 0.3 }}
-          >
-            {/* Chat Header */}
-            <div className="bg-blue-600 text-white p-3 flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="relative h-8 w-8 mr-3">
-                  {/* Always use icon instead of image */}
-                  <div className="h-8 w-8 rounded-full bg-blue-700 flex items-center justify-center">
-                    <UserIcon className="h-5 w-5 text-white" />
-                  </div>
-                  {agentInfo.isOnline && (
-                    <div className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 bg-green-500 rounded-full border-2 border-white" />
-                  )}
-                </div>
-                <div>
-                  <h3 className="font-medium text-sm">{agentInfo.name}</h3>
-                  <p className="text-xs flex items-center mt-0.5">
-                    <span
-                      className={`inline-block h-2 w-2 rounded-full mr-1.5 ${agentInfo.isOnline ? 'bg-green-400' : 'bg-gray-400'
-                        }`}
-                    ></span>
-                    {agentInfo.isOnline ? 'Đang trực tuyến' : 'Ngoại tuyến'}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={toggleChat}
-                className="text-white hover:text-gray-200 p-2 -mr-2 transition-colors touch-manipulation"
-                aria-label="Đóng cửa sổ chat"
-              >
-                <XMarkIcon className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* Chat Messages - Improved scrolling */}
-            <div className="flex-1 p-3 sm:p-4 overflow-y-auto bg-gray-50 custom-scrollbar">
-              <div className="space-y-3">
-                {messages.map(message => (
-                  <div
-                    key={message.id}
-                    className={`flex ${message.isUser ? 'justify-end' : 'justify-start'
-                      }`}
-                  >
-                    <div
-                      className={`max-w-[80%] px-3 py-2 rounded-lg ${message.isUser
-                          ? `${userMessageBgColor} text-white rounded-br-none`
-                          : 'bg-white text-gray-800 rounded-bl-none border border-gray-200'
-                        }`}
-                    >
-                      <p className="text-sm">{message.content}</p>
-                      <div
-                        className={`text-[10px] mt-1 ${message.isUser ? 'text-blue-200' : 'text-gray-500'
-                          }`}
-                      >
-                        {message.timestamp.toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-                {/* Typing indicator */}
-                {isTyping && (
-                  <div className="flex justify-start">
-                    <div className="bg-white text-gray-800 px-3 py-2 rounded-lg rounded-bl-none border border-gray-200 max-w-[80%]">
-                      <div className="flex space-x-1 items-center h-5">
-                        <motion.div
-                          className="w-2 h-2 bg-gray-400 rounded-full"
-                          animate={{ y: [0, -5, 0] }}
-                          transition={{
-                            repeat: Infinity,
-                            duration: 0.8,
-                            delay: 0,
-                          }}
-                        />
-                        <motion.div
-                          className="w-2 h-2 bg-gray-400 rounded-full"
-                          animate={{ y: [0, -5, 0] }}
-                          transition={{
-                            repeat: Infinity,
-                            duration: 0.8,
-                            delay: 0.2,
-                          }}
-                        />
-                        <motion.div
-                          className="w-2 h-2 bg-gray-400 rounded-full"
-                          animate={{ y: [0, -5, 0] }}
-                          transition={{
-                            repeat: Infinity,
-                            duration: 0.8,
-                            delay: 0.4,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Invisible element to scroll to */}
-                <div ref={messagesEndRef} />
-              </div>
-            </div>
-
-            {/* Chat Input - Enhanced for mobile */}
-            <form
-              onSubmit={handleSubmit}
-              className="p-2 sm:p-3 border-t border-gray-200 bg-white flex items-center gap-2"
-            >
-              <input
-                type="text"
-                value={newMessage}
-                onChange={e => setNewMessage(e.target.value)}
-                placeholder="Nhập tin nhắn của bạn..."
-                className="flex-1 bg-gray-100 border border-gray-200 rounded-full py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-              <button
-                type="submit"
-                className={`rounded-full p-2.5 ${siteConfig.colors.primary[600]} text-white touch-manipulation ${!newMessage.trim() ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                disabled={!newMessage.trim()}
-                aria-label="Gửi tin nhắn"
-              >
-                <PaperAirplaneIcon className="h-5 w-5" />
-              </button>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 };

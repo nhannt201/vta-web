@@ -74,7 +74,7 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
       {/* Grid layout for hot news */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         {displayedNews.map(news => (
-          <Link key={news.id} href={`/${news.slug}`} className="block h-full">
+          <Link key={news.id} href={`/${news.slug}`} className="block h-full" prefetch>
             <div className="bg-white rounded-2xl shadow-md overflow-hidden flex flex-col h-full group hover:shadow-lg transition-shadow duration-300">
               <div className="relative aspect-[4/3]">
                 <Image

@@ -115,15 +115,16 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
             onMouseEnter={() => handleMouseEnter(item.title)}
             onMouseLeave={handleMouseLeave}
             ref={createRefCallback(item.title)}
-          >            <Link
-            prefetch
-            href={item.href} className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center header-menu-item font-semibold rounded-md transition-colors relative ${isMenuItemActive(item.href, item.type)
-              ? 'text-blue-700 font-bold'
-              : activeSubmenu === item.title
-                ? 'text-gray-900 font-semibold'
-                : 'text-gray-800 hover:text-blue-700 hover:bg-gray-100'
-              }`}
           >
+            <Link
+              prefetch
+              href={item.href} className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center header-menu-item font-semibold rounded-md transition-colors relative ${isMenuItemActive(item.href, item.type)
+                ? 'text-blue-700 font-bold'
+                : activeSubmenu === item.title
+                  ? 'text-gray-900 font-semibold'
+                  : 'text-gray-800 hover:text-blue-700 hover:bg-gray-100'
+                }`}
+            >
               {item.title}              {item.submenu && (
                 <ChevronDownIcon className="h-4 w-4 sm:h-5 sm:w-5 ml-0.5 sm:ml-1.5" />
               )}{isMenuItemActive(item.href, item.type) && (
@@ -175,6 +176,7 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
                                   ? 'bg-blue-50 text-blue-600 font-medium'
                                   : 'text-gray-700 hover:bg-blue-50 hover:text-blue-700'
                                   }`}
+                                prefetch
                               >
                                 {subItem.title}
                               </Link>

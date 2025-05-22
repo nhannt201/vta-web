@@ -101,6 +101,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
 
         <Link
           href="/tim-kiem?q=hot"
+          prefetch
           className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-xs xs:text-sm font-medium"
         >
           <span>Xem tất cả</span>
@@ -161,6 +162,7 @@ const MobileHotNewsCarousel: React.FC<MobileHotNewsCarouselProps> = ({
 
                     <Link
                       href={`/${news.slug}`}
+                      prefetch
                       className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-medium hover:bg-white/30 transition-colors"
                     >
                       Đọc tiếp

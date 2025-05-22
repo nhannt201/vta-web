@@ -30,23 +30,31 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
     // Modals state
     const [showBranchModal, setShowBranchModal] = useState(false);
     const [showFAQModal, setShowFAQModal] = useState(false);
-    const [showContactMethodsModal, setShowContactMethodsModal] = useState(false);
-    const [currentBranchEdit, setCurrentBranchEdit] = useState<OfficeBranch | undefined>();
+    const [showContactMethodsModal, setShowContactMethodsModal] = useState(false);    const [currentBranchEdit, setCurrentBranchEdit] = useState<OfficeBranch | undefined>();
     const [currentFAQEdit, setCurrentFAQEdit] = useState<FAQItem | undefined>();
-
+    
     // Local state for contact config
     const [localContactConfig, setLocalContactConfig] = useState<ContactConfig>({
         branches: contactConfig.branches || [],
         faqItems: contactConfig.faqItems || [],
         messengerUrl: contactConfig.messengerUrl || '',
         supportEmail: contactConfig.supportEmail || '',
-        mainPhone: contactConfig.mainPhone || ''
-    });
-
-    // Update local state when props change - CHỈ khi component lần đầu mount
+        mainPhone: contactConfig.mainPhone || '',
+        whatsappUrl: contactConfig.whatsappUrl || '',
+        socialLinks: contactConfig.socialLinks || {
+            facebook: '',
+            instagram: '',
+            twitter: '',
+            youtube: '',
+            linkedin: '',
+            tiktok: '',
+            zalo: ''
+        },
+        showFixedActionButtons: contactConfig.showFixedActionButtons !== false
+    });    // Update local state when props change - CHỈ khi component lần đầu mount
     // Sử dụng tham chiếu để theo dõi nếu component đã được mount
-    const isInitialMount = React.useRef(true);
-
+    const isInitialMount = React.useRef(true); 
+    
     useEffect(() => {
         // Chỉ cập nhật localContactConfig nếu đây là lần đầu component mount
         if (isInitialMount.current) {
@@ -55,7 +63,18 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
                 faqItems: contactConfig.faqItems || [],
                 messengerUrl: contactConfig.messengerUrl || '',
                 supportEmail: contactConfig.supportEmail || '',
-                mainPhone: contactConfig.mainPhone || ''
+                mainPhone: contactConfig.mainPhone || '',
+                whatsappUrl: contactConfig.whatsappUrl || '',
+                socialLinks: contactConfig.socialLinks || {
+                    facebook: '',
+                    instagram: '',
+                    twitter: '',
+                    youtube: '',
+                    linkedin: '',
+                    tiktok: '',
+                    zalo: ''
+                },
+                showFixedActionButtons: contactConfig.showFixedActionButtons !== false
             });
 
             // Đánh dấu rằng component đã được mount
@@ -66,7 +85,10 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
         contactConfig.faqItems,
         contactConfig.messengerUrl,
         contactConfig.supportEmail,
-        contactConfig.mainPhone
+        contactConfig.mainPhone,
+        contactConfig.whatsappUrl,
+        contactConfig.socialLinks,
+        contactConfig.showFixedActionButtons
     ]);    // Save contact configuration
     const handleSave = async () => {
         try {
@@ -167,17 +189,31 @@ const ContactConfigTab: React.FC<ContactConfigTabProps> = ({
                 faqItems: updatedFAQs
             }));
         }
-    };    // Handle contact methods updates
+    };// Handle contact methods updates
     const handleContactMethodsUpdate = (data: {
         messengerUrl: string;
         supportEmail: string;
         mainPhone: string;
+        whatsappUrl: string;
+        socialLinks: {
+            facebook: string;
+            instagram: string;
+            twitter: string;
+            youtube: string;
+            linkedin: string;
+            tiktok: string;
+            zalo: string;
+        };
+        showFixedActionButtons: boolean;
     }) => {
         setLocalContactConfig(prev => ({
             ...prev,
             messengerUrl: data.messengerUrl,
             supportEmail: data.supportEmail,
-            mainPhone: data.mainPhone
+            mainPhone: data.mainPhone,
+            whatsappUrl: data.whatsappUrl,
+            socialLinks: data.socialLinks,
+            showFixedActionButtons: data.showFixedActionButtons
         }));
 
         setShowContactMethodsModal(false);

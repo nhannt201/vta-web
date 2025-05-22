@@ -50,6 +50,7 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
         {hasMoreArticles && (
           <Link
             href={`/tim-kiem?q=${category.name}`}
+            prefetch
             className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm font-medium transition-colors"
           >
             <span>Xem thêm</span>

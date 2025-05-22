@@ -104,6 +104,7 @@ const MobileMenuItem = ({
           {item.submenu.map(submenu => (
             <div key={submenu.title} className="mb-4">
               <Link
+                prefetch
                 href={submenu.href}
                 className="block text-base font-bold text-gray-700 uppercase tracking-wider mb-2 hover:text-blue-600 transition-colors"
               >
@@ -120,10 +121,11 @@ const MobileMenuItem = ({
                   return (
                     <li key={subItem.title}>
                       <Link
+                        prefetch
                         href={subItem.href}
                         className={`flex items-center px-3 py-2 text-base rounded-lg transition-colors ${isSubItemActive
-                            ? 'bg-blue-50 text-blue-600 font-medium'
-                            : 'text-gray-600 hover:text-blue-600 hover:bg-gray-100'
+                          ? 'bg-blue-50 text-blue-600 font-medium'
+                          : 'text-gray-600 hover:text-blue-600 hover:bg-gray-100'
                           }`}
                       >
                         <ChevronRightIcon className="h-4 w-4 mr-2 flex-shrink-0" />
