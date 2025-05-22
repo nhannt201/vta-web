@@ -57,6 +57,7 @@ const DomesticFlightCard: React.FC<DomesticFlightCardProps> = ({
     ListSegment: segments,
     Currency: currency,
   } = flight; // Get stop count using the domestic flight utils
+  console.log('Flight:', flight);
   const stopCount = getStopCount(flight);
 
   // Determine journey direction (outbound or return)

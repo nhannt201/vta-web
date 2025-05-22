@@ -128,11 +128,6 @@ export const formatDuration = (
   segments?: FlightSegment[],
   formatType: 'm' | 'p' | 'vi' = 'm',
 ): string => {
-  // Special case handling
-  if (durationStr === '0p') {
-    return '';
-  }
-
   // Helper function to format the final duration based on hours and minutes
   const formatOutput = (hours: number, minutes: number): string => {
     if (formatType === 'p') {
@@ -152,7 +147,30 @@ export const formatDuration = (
     }
   };
 
-  // If we have a non-empty duration string, try to parse it
+  // First priority: Check if there is exactly one segment with a duration
+  if (segments && segments.length === 1 && segments[0].Duration) {
+    const segmentDuration = segments[0].Duration;
+
+    // Parse the segment duration format (like "02h 10p")
+    const hourMinuteMatch = segmentDuration.match(/(\d+)h\s*(\d+)[pm]?/);
+    if (hourMinuteMatch) {
+      const hours = parseInt(hourMinuteMatch[1], 10);
+      const minutes = parseInt(hourMinuteMatch[2], 10);
+      if (!isNaN(hours) && !isNaN(minutes)) {
+        return formatOutput(hours, minutes);
+      }
+    }
+
+    // If we can't parse it, return as is with simple formatting based on the requested format
+    return segmentDuration;
+  }
+
+  // Special case handling
+  if (durationStr === '0p' && !segments) {
+    return '0p';
+  }
+
+  // Second priority: If we have a non-empty duration string, try to parse it
   if (durationStr) {
     // Pattern 1: "2h 30p" or "2h 30m" or "2h30p" (hours and minutes with 'p' or 'm')
     let match = durationStr.match(/(\d+)h\s*(\d+)[pm]?/);
@@ -185,15 +203,8 @@ export const formatDuration = (
     return durationStr;
   }
 
-  // If no duration string provided, try to calculate from segments
+  // Third priority: Calculate total duration from all segments
   if (segments && segments.length > 0) {
-    // For single segment flights without calculation needed
-    if (segments.length === 1 && segments[0].Duration) {
-      // Just format the existing duration
-      return formatDuration(segments[0].Duration, undefined, formatType);
-    }
-
-    // Calculate total duration from all segments
     let totalMinutes = 0;
 
     segments.forEach(segment => {
