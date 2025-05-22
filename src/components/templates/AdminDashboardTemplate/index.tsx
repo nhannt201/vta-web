@@ -185,10 +185,10 @@ const AdminDashboardTemplate: React.FC<AdminDashboardTemplateProps> = ({ dashboa
                         href={`/admin/news/edit/${article.documentId}`}
                         className="flex items-center space-x-2 hover:bg-gray-50 p-2 rounded-md"
                       >
-                        <Newspaper size={16} className="text-blue-500" />
-                        <div>
+                        <Newspaper size={16} className="text-blue-500 flex-shrink-0" />
+                        <div className="min-w-0 flex-1">
                           <p className="font-medium text-gray-800 truncate">{article.title}</p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-gray-500 truncate">
                             {formatDistanceToNow(new Date(article.updatedAt), { addSuffix: true, locale: vi })}
                             {article.createdByUser?.fullName && (
                               <> • <span className="italic">{article.createdByUser.fullName}</span></>
