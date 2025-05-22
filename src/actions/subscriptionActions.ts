@@ -87,7 +87,7 @@ export async function getSubscriptionById(id: string): Promise<SingleSubscriptio
   
   try {
     const response = await subscriptionCollection.findOne(id);
-    return response as SingleSubscriptionResponse;
+    return response as unknown as SingleSubscriptionResponse;
   } catch (error) {
     console.error(`Error fetching subscription with ID ${id}:`, error);
     throw error;

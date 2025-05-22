@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 
 import React from 'react';
 import { getSubscriptions } from '@/actions/subscriptionActions';
@@ -7,6 +8,7 @@ import AdminSubscriptionsTemplate from '@/components/templates/AdminSubscription
 import { redirect } from 'next/navigation';
 import { canManageSubscriptions } from '@/utils/roleUtils';
 import { getCurrentUser } from '@/utils/authUtils';
+
 
 const PAGE_SIZE = 20;
 

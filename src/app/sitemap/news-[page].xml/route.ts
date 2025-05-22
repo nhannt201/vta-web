@@ -31,15 +31,22 @@ const escapeXml = (unsafe: string): string => {
 };
 
 /**
+ * Define the segment configuration for dynamic route parameters
+ */
+export const dynamic = 'force-dynamic';
+export const dynamicParams = true;
+
+/**
  * GET handler for the news sitemap
  */
 export async function GET(
-  _request: Request,
-  { params }: { params: { page: string } }
+  request: Request,
+  { params }: { params: Promise<{ page: string }> }
 ) {
   try {
-    // Get page number from the params
-    const page = parseInt(params.page, 10);
+    // Get page number from the params - await the params promise
+    const resolvedParams = await params;
+    const page = parseInt(resolvedParams.page, 10);
     
     // Validate page number
     if (isNaN(page) || page < 1) {
