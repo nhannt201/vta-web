@@ -184,6 +184,13 @@ const FlightSearchTemplate: React.FC<{
 
   return (
     <div className="min-h-screen">
+      {/* Hidden H1 for SEO purposes */}
+      <h1 className="sr-only">
+        {initialSearchParams.origin && initialSearchParams.destination
+          ? `Vé máy bay ${initialSearchParams.origin} đi ${initialSearchParams.destination}${initialSearchParams.returnDate ? ' - Khứ hồi' : ' - Một chiều'
+          }`
+          : 'Tìm kiếm và đặt vé máy bay giá rẻ'}
+      </h1>
       <div className="container mx-auto pb-8">
         {/* Only render UI components that depend on client state when we're on client */}
         {!isMobileView && (
