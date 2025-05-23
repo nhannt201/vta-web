@@ -14,7 +14,21 @@ import {
   ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 
-const PrivacyPolicyTemplate: NextPage = () => {
+interface ContactConfig {
+  branches?: any[];
+  faqItems?: any[];
+  messengerUrl?: string;
+  supportEmail?: string;
+  mainPhone?: string;
+}
+
+interface PrivacyPolicyTemplateProps {
+  contactConfig: ContactConfig;
+}
+
+const PrivacyPolicyTemplate: NextPage<PrivacyPolicyTemplateProps> = ({
+  contactConfig,
+}) => {
   const [activeSection, setActiveSection] = useState('section1');
 
   // Handle scroll and update active section
@@ -90,8 +104,8 @@ const PrivacyPolicyTemplate: NextPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <main className="flex-grow pb-16 bg-gray-50 pt-16">
-        <div className="container mx-auto px-4 relative">
+      <main className="flex-grow pb-8 bg-gray-50">
+        <div className="container relative">
           {/* Table of Contents - Floating on desktop, scrollable on mobile */}
           <div className="lg:sticky lg:top-24 lg:float-left lg:w-64 bg-white rounded-lg shadow-md p-4 mb-6 mr-8 hidden lg:block">
             <h3 className="text-lg font-bold mb-4 text-gray-800 border-b pb-2">
@@ -102,11 +116,10 @@ const PrivacyPolicyTemplate: NextPage = () => {
                 <li key={section.id}>
                   <button
                     onClick={() => scrollToSection(section.id)}
-                    className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${
-                      activeSection === section.id
-                        ? 'bg-blue-50 text-blue-600 font-medium'
-                        : 'text-gray-600 hover:bg-gray-100'
-                    }`}
+                    className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${activeSection === section.id
+                      ? 'bg-blue-50 text-blue-600 font-medium'
+                      : 'text-gray-600 hover:bg-gray-100'
+                      }`}
                   >
                     <span className="mr-2">{section.icon}</span>
                     <span className="text-sm">{section.title}</span>
@@ -123,11 +136,10 @@ const PrivacyPolicyTemplate: NextPage = () => {
                 <button
                   key={section.id}
                   onClick={() => scrollToSection(section.id)}
-                  className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${
-                    activeSection === section.id
-                      ? 'bg-blue-50 text-blue-600 font-medium'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  }`}
+                  className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${activeSection === section.id
+                    ? 'bg-blue-50 text-blue-600 font-medium'
+                    : 'text-gray-600 hover:bg-gray-100'
+                    }`}
                 >
                   <span className="mb-2">{section.icon}</span>
                   <span className="text-xs text-center">{section.title}</span>
@@ -137,13 +149,13 @@ const PrivacyPolicyTemplate: NextPage = () => {
           </div>
 
           {/* Main Content */}
-          <div className="lg:ml-80 pt-8">
-            <div className="max-w-5xl bg-white p-8 rounded-lg shadow-md mb-6">
-              <Title className="text-3xl mb-6 text-gray-800">
+          <div className="lg:ml-80 pt-4">
+            <div className="max-w-5xl bg-white p-6 rounded-lg shadow-md mb-6">
+              <Title className="text-2xl font-bold mb-6 text-gray-800">
                 Chính sách quyền riêng tư
               </Title>
 
-              <div className="flex items-center mb-8 text-gray-500 border-b pb-4">
+              <div className="flex items-center mb-6 text-gray-500 border-b pb-4">
                 <ClockIcon className="w-5 h-5 mr-2" />
                 <span>Cập nhật lần cuối: 01/06/2023</span>
               </div>
@@ -400,23 +412,28 @@ const PrivacyPolicyTemplate: NextPage = () => {
                     <div className="bg-blue-50 p-6 rounded-lg border border-blue-100">
                       <address className="not-italic space-y-2 text-gray-700">
                         <p className="font-medium">Vietnam Tickets</p>
-                        <p>69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh</p>
+                        {contactConfig.branches && contactConfig.branches.length > 0 && (
+                          <p>{contactConfig.branches[0]?.address || '69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh'}</p>
+                        )}
+                        {!contactConfig.branches || contactConfig.branches.length === 0 && (
+                          <p>69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh</p>
+                        )}
                         <p>
                           Email:{' '}
                           <a
-                            href="mailto:privacy@vietnam-tickets.com"
+                            href={`mailto:${contactConfig.supportEmail || 'privacy@vietnam-tickets.com'}`}
                             className="text-blue-600 hover:underline"
                           >
-                            privacy@vietnam-tickets.com
+                            {contactConfig.supportEmail || 'privacy@vietnam-tickets.com'}
                           </a>
                         </p>
                         <p>
                           Điện thoại:{' '}
                           <a
-                            href="tel:19003173"
+                            href={`tel:${contactConfig.mainPhone?.replace(/\s/g, '') || '19003173'}`}
                             className="text-blue-600 hover:underline"
                           >
-                            1900 3173
+                            {contactConfig.mainPhone || '1900 3173'}
                           </a>
                         </p>
                       </address>
