@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import React from 'react';
 import AdminTemplate from '@/components/templates/AdminTemplate';
 import AdminDashboardTemplate from '@/components/templates/AdminDashboardTemplate';

@@ -1,3 +1,5 @@
+'use server';
+
 import { Inter } from 'next/font/google';
 import { Metadata } from 'next';
 import { siteConfig } from '@/config/site';

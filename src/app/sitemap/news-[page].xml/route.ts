@@ -1,3 +1,7 @@
+
+export const dynamic = 'force-dynamic';
+
+
 import { NextResponse } from 'next/server';
 import { getNewsArticles } from '@/actions/newsActions';
 
@@ -30,11 +34,7 @@ const escapeXml = (unsafe: string): string => {
     .replace(/'/g, '&apos;');
 };
 
-/**
- * Define the segment configuration for dynamic route parameters
- */
-export const dynamic = 'force-dynamic';
-export const dynamicParams = true;
+
 
 /**
  * GET handler for the news sitemap

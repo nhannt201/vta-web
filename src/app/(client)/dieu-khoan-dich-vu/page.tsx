@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import React from 'react';
 import TermsTemplate from '@/components/templates/TermsTemplate';
 import { Metadata } from 'next';

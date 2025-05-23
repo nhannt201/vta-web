@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import NewsTemplate from '@/components/templates/NewsTemplate';
 import { Metadata } from 'next';

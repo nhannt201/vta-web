@@ -1,9 +1,11 @@
+export const dynamic = 'force-dynamic';
+
 import React from 'react';
 import { Metadata } from 'next';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
-import dynamic from 'next/dynamic';
+import nextDynamic from 'next/dynamic';
 
-const SearchTemplate = dynamic(
+const SearchTemplate = nextDynamic(
   () => import('@/components/templates/SearchTemplate'),
 );
 

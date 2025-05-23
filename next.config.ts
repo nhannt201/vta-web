@@ -49,13 +49,13 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/uploads/:path*',
-        destination: 'http://localhost:1337/uploads/:path*',
+        destination: `${process.env.STRAPI_BASE_URL}/uploads/:path*`,
       },
     ];
   },
   experimental: {
     serverActions: {
-      bodySizeLimit: '55mb', // Tăng giới hạn lên 5MB (hoặc giá trị bạn mong muốn)
+      bodySizeLimit: '55mb', 
     },
   },
 };

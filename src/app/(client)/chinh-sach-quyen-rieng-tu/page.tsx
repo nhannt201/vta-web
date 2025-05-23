@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import React from 'react';
 import PrivacyPolicyTemplate from '@/components/templates/PrivacyPolicyTemplate';
 import { Metadata } from 'next';
@@ -8,6 +10,8 @@ export const metadata: Metadata = {
   keywords: 'quyền riêng tư, chính sách, thông tin cá nhân',
 };
 
-export default function PrivacyPolicyPage() {
+const PrivacyPolicyPage = () => {
   return <PrivacyPolicyTemplate />;
-}
+};
+
+export default PrivacyPolicyPage;
