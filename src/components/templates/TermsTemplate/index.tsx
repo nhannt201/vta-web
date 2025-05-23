@@ -17,7 +17,19 @@ import {
   LightBulbIcon,
 } from '@heroicons/react/24/outline';
 
-const TermsTemplate: NextPage = () => {
+interface ContactConfig {
+  branches?: any[];
+  faqItems?: any[];
+  messengerUrl?: string;
+  supportEmail?: string;
+  mainPhone?: string;
+}
+
+interface TermsTemplateProps {
+  contactConfig: ContactConfig;
+}
+
+const TermsTemplate: NextPage<TermsTemplateProps> = ({ contactConfig }) => {
   const [activeSection, setActiveSection] = useState('section1');
 
   // Handle scroll and update active section
@@ -103,8 +115,8 @@ const TermsTemplate: NextPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <main className="flex-grow pb-16 bg-gray-50 pt-16">
-        <div className="container mx-auto px-4 relative">
+      <main className="flex-grow pb-16 bg-gray-50">
+        <div className="container relative">
           {/* Table of Contents - Floating on desktop, scrollable on mobile */}
           <div className="lg:sticky lg:top-24 lg:float-left lg:w-64 bg-white rounded-lg shadow-md p-4 mb-6 mr-8 hidden lg:block">
             <h3 className="text-lg font-bold mb-4 text-gray-800 border-b pb-2">
@@ -115,11 +127,10 @@ const TermsTemplate: NextPage = () => {
                 <li key={section.id}>
                   <button
                     onClick={() => scrollToSection(section.id)}
-                    className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${
-                      activeSection === section.id
-                        ? 'bg-blue-50 text-blue-600 font-medium'
-                        : 'text-gray-600 hover:bg-gray-100'
-                    }`}
+                    className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${activeSection === section.id
+                      ? 'bg-blue-50 text-blue-600 font-medium'
+                      : 'text-gray-600 hover:bg-gray-100'
+                      }`}
                   >
                     <span className="mr-2">{section.icon}</span>
                     <span className="text-sm">{section.title}</span>
@@ -136,11 +147,10 @@ const TermsTemplate: NextPage = () => {
                 <button
                   key={section.id}
                   onClick={() => scrollToSection(section.id)}
-                  className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${
-                    activeSection === section.id
-                      ? 'bg-blue-50 text-blue-600 font-medium'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  }`}
+                  className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${activeSection === section.id
+                    ? 'bg-blue-50 text-blue-600 font-medium'
+                    : 'text-gray-600 hover:bg-gray-100'
+                    }`}
                 >
                   <span className="mb-2">{section.icon}</span>
                   <span className="text-xs text-center">{section.title}</span>
@@ -271,7 +281,6 @@ const TermsTemplate: NextPage = () => {
                   </div>
                 </section>
 
-                {/* Continue with other sections in the same format */}
                 <section id="section5" className="scroll-mt-24">
                   <div className="flex items-center mb-4 text-blue-600">
                     <ClockIcon className="w-8 h-8 mr-3" />
@@ -401,23 +410,28 @@ const TermsTemplate: NextPage = () => {
                     <div className="bg-blue-50 p-6 rounded-lg border border-blue-100">
                       <address className="not-italic space-y-2 text-gray-700">
                         <p className="font-medium">Vietnam Tickets</p>
-                        <p>69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh</p>
+                        {contactConfig.branches && contactConfig.branches.length > 0 && (
+                          <p>{contactConfig.branches[0]?.address || '69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh'}</p>
+                        )}
+                        {(!contactConfig.branches || contactConfig.branches.length === 0) && (
+                          <p>69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh</p>
+                        )}
                         <p>
                           Email:{' '}
                           <a
-                            href="mailto:legal@vietnam-tickets.com"
+                            href={`mailto:${contactConfig.supportEmail || 'legal@vietnam-tickets.com'}`}
                             className="text-blue-600 hover:underline"
                           >
-                            legal@vietnam-tickets.com
+                            {contactConfig.supportEmail || 'legal@vietnam-tickets.com'}
                           </a>
                         </p>
                         <p>
                           Điện thoại:{' '}
                           <a
-                            href="tel:19003173"
+                            href={`tel:${contactConfig.mainPhone?.replace(/\s/g, '') || '19003173'}`}
                             className="text-blue-600 hover:underline"
                           >
-                            1900 3173
+                            {contactConfig.mainPhone || '1900 3173'}
                           </a>
                         </p>
                       </address>
