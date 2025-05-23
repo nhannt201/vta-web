@@ -57,7 +57,6 @@ const SeoTab: React.FC<SeoTabProps> = ({
     const handleImageSelect = (url: string, metadata: MediaFile) => {
         // Store the media ID directly to link to Strapi's media library
         if (metadata && metadata.id) {
-            console.log('Selected image for SEO with ID:', metadata.id);
 
             // Set the media reference using the ID
             // Lưu vào state của component cha để khi submit form sẽ gửi lên server

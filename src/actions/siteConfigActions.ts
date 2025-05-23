@@ -221,19 +221,11 @@ export async function updateSiteConfig(
         updateData.footerConfig = data.footerConfig;
       }
     }
-      // Update the site configuration
-    console.log('Dữ liệu cập nhật gửi đến API:', JSON.stringify(updateData, null, 2));
-    // Ghi log riêng cho contactConfig nếu có
-    if (updateData.contactConfig) {
-      console.log('ContactConfig được cập nhật:', JSON.stringify(updateData.contactConfig, null, 2));
-      console.log('SocialLinks:', JSON.stringify(updateData.contactConfig.socialLinks, null, 2));
-    }
+
     try {
       const response = await siteConfigSingle.update(updateData);
-      console.log('Phản hồi API update:', JSON.stringify(response, null, 2));
       return response as unknown as { data: SiteConfig };
     } catch (error) {
-      console.error('Lỗi từ API khi cập nhật:', error);
       throw error;
     }
   } catch (error) {
@@ -378,12 +370,9 @@ export async function updateContactConfig(
   if (!user || !canManageSiteConfig(user)) {
     throw new Error('Không có quyền quản lý cấu hình liên hệ');
   }
-    try {
-    // Debug log - xem dữ liệu nhận được
-    console.log('updateContactConfig nhận được:', JSON.stringify(contactConfig, null, 2));
-      // Kiểm tra nếu zaloUrl được đưa vào như một trường riêng biệt
+    
+  try {
     if ('zaloUrl' in contactConfig && contactConfig.zaloUrl !== undefined) {
-      console.log('Phát hiện zaloUrl riêng biệt, chuyển vào socialLinks');
       const zaloUrl = contactConfig.zaloUrl as string;
       
       // Tạo một bản sao an toàn của contactConfig để không thay đổi tham số gốc
@@ -401,15 +390,10 @@ export async function updateContactConfig(
       
       // Gán lại về contactConfig
       contactConfig = modifiedConfig;
-      
-      console.log('Đã chuyển đổi sang:', JSON.stringify(contactConfig, null, 2));
     }
     
     const result = await updateSiteConfig({ contactConfig });
-    
-    // Debug log - xem kết quả trả về
-    console.log('updateContactConfig trả về:', JSON.stringify(result, null, 2));
-    
+
     return result;
   } catch (error) {
     console.error('Error updating contact configuration:', error);

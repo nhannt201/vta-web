@@ -372,12 +372,6 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
   const handleConfirmSelection = () => {
     if (!selectedFile) return;
 
-    console.log('Confirming selection:', {
-      type: isVideo(selectedFile) ? 'video' : 'image',
-      mediaType,
-      file: selectedFile,
-    });
-
     // For videos
     if (isVideo(selectedFile)) {
       let width = 640;
@@ -399,8 +393,8 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         alternativeText: altText,
         alignment:
           alignment === 'left' ||
-          alignment === 'center' ||
-          alignment === 'right'
+            alignment === 'center' ||
+            alignment === 'right'
             ? (alignment as 'left' | 'center' | 'right')
             : ('center' as const),
         id: selectedFile.id,

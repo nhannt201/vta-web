@@ -131,17 +131,17 @@ const TourBookingModal: React.FC<TourBookingModalProps> = ({
       return;
     }
 
-    console.log('Booking data:', {
-      tour: tour.title,
-      departureDate: bookingParams.departureDate,
-      returnDate: bookingParams.returnDate,
-      adults: bookingParams.adults,
-      children: bookingParams.children,
-      infants: bookingParams.infants,
-      pickupLocation: bookingParams.pickupLocation,
-      departureLocation: bookingParams.departureLocation,
-      ...bookingData,
-    });
+    // console.log('Booking data:', {
+    //   tour: tour.title,
+    //   departureDate: bookingParams.departureDate,
+    //   returnDate: bookingParams.returnDate,
+    //   adults: bookingParams.adults,
+    //   children: bookingParams.children,
+    //   infants: bookingParams.infants,
+    //   pickupLocation: bookingParams.pickupLocation,
+    //   departureLocation: bookingParams.departureLocation,
+    //   ...bookingData,
+    // });
 
     // Set step to success
     setStep('success');

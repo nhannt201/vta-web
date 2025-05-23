@@ -116,7 +116,6 @@ const ContactMethodsModal: React.FC<ContactMethodsModalProps> = ({
     };
 
     const handleSwitchChange = (checked: boolean) => {
-        console.log('Switch changed to:', checked);
         setFormData(prev => ({
             ...prev,
             showFixedActionButtons: checked
@@ -179,7 +178,7 @@ const ContactMethodsModal: React.FC<ContactMethodsModalProps> = ({
                         placeholder="https://m.me/your-facebook-page-id"
                         label="Đường dẫn Messenger"
                     />
-                    
+
                     <Input
                         id="zalo-url"
                         name="socialLinks.zalo"
