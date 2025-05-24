@@ -5,6 +5,7 @@ interface ModalBackdropProps {
   onClose?: () => void | undefined;
   blur?: boolean;
   opacity?: number;
+  zIndex?: number;
 }
 
 const backdropVariants = {
@@ -17,13 +18,13 @@ const ModalBackdrop: React.FC<ModalBackdropProps> = ({
   onClose,
   blur = true,
   opacity = 0.5,
+  zIndex = 50,
 }) => {
   return (
     <motion.div
-      className={`fixed inset-0 bg-black ${
-        blur ? 'backdrop-blur-sm' : ''
-      } z-[50]`}
-      style={{ backgroundColor: `rgba(0, 0, 0, ${opacity})` }}
+      className={`fixed inset-0 bg-black ${blur ? 'backdrop-blur-sm' : ''
+        }`}
+      style={{ backgroundColor: `rgba(0, 0, 0, ${opacity})`, zIndex }}
       variants={backdropVariants}
       initial="hidden"
       animate="visible"

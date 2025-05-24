@@ -812,6 +812,7 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
         onClose={() => setShowUploader(false)}
         title="Tải lên phương tiện mới"
         width="large"
+        zIndex={80}
       >
         <MediaUploader
           onClose={() => setShowUploader(false)}

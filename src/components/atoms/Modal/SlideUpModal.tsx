@@ -15,6 +15,7 @@ interface SlideUpModalProps {
   height?: 'auto' | 'tall' | 'medium' | 'short';
   children: React.ReactNode;
   contentClassName?: string;
+  zIndex?: number;
 }
 
 const SlideUpModal: React.FC<SlideUpModalProps> = ({
@@ -26,6 +27,7 @@ const SlideUpModal: React.FC<SlideUpModalProps> = ({
   height = 'auto',
   children,
   contentClassName = '',
+  zIndex = 60,
 }) => {
   const contentRef = useRef<HTMLDivElement>(null);
   const setModalOpen = useModalStore(state => state.setModalOpen);
@@ -56,9 +58,10 @@ const SlideUpModal: React.FC<SlideUpModalProps> = ({
 
   const modalContent = (
     <>
-      <ModalBackdrop onClose={onClose} />
+      <ModalBackdrop onClose={onClose} zIndex={zIndex - 10} />
       <motion.div
-        className="fixed bottom-0 inset-x-0 z-[60]"
+        className="fixed bottom-0 inset-x-0"
+        style={{ zIndex }}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}

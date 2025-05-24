@@ -15,6 +15,7 @@ interface CenterModalProps {
   children: React.ReactNode;
   contentClassName?: string;
   preventBackdropClose?: boolean;
+  zIndex?: number;
 }
 
 const CenterModal: React.FC<CenterModalProps> = ({
@@ -26,6 +27,7 @@ const CenterModal: React.FC<CenterModalProps> = ({
   children,
   contentClassName = '',
   preventBackdropClose = false,
+  zIndex = 60,
 }) => {
   const contentRef = useRef<HTMLDivElement>(null);
   const setModalOpen = useModalStore(state => state.setModalOpen);
@@ -55,12 +57,12 @@ const CenterModal: React.FC<CenterModalProps> = ({
           : 'max-w-6xl';
 
   const handleBackdropClick = preventBackdropClose ? undefined : onClose;
-
   const modalContent = (
     <>
-      <ModalBackdrop onClose={handleBackdropClick} />
+      <ModalBackdrop onClose={handleBackdropClick} zIndex={zIndex - 10} />
       <div
-        className="fixed inset-0 overflow-y-auto flex items-center justify-center z-[60]"
+        className="fixed inset-0 overflow-y-auto flex items-center justify-center"
+        style={{ zIndex }}
         onClick={handleBackdropClick}
       >
         <motion.div
