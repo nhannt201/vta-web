@@ -55,6 +55,7 @@ export interface Category {
   createdAt: string;
   updatedAt: string;
   color: string | null;
+  isVisible: boolean; // Add visibility flag
   news_articles?: {
     count: number;
   };

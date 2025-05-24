@@ -52,6 +52,7 @@ export async function createCategory(
   name: string,
   order?: number,
   color?: string | null,
+  isVisible: boolean = true, // Default to visible
 ): Promise<{ data: Category }> {
   try {
     // Check user permissions
@@ -89,6 +90,7 @@ export async function createCategory(
       slug,
       order: categoryOrder,
       color: color || null,
+      isVisible, // Add visibility field
     };
 
     const response = await categoriesCollection.create(categoryData);
@@ -109,6 +111,7 @@ export async function updateCategory(
     order?: number;
     slug?: string;
     color?: string | null;
+    isVisible?: boolean; // Add visibility option
   },
 ): Promise<{ data: Category }> {
   try {
@@ -120,7 +123,7 @@ export async function updateCategory(
       );
     }
 
-    const categoryData: Record<string, string | number | null> = {};
+    const categoryData: Record<string, string | number | null | boolean> = {};
 
     if (data.name !== undefined) {
       categoryData.name = data.name;
@@ -141,6 +144,10 @@ export async function updateCategory(
 
     if (data.color !== undefined) {
       categoryData.color = data.color;
+    }
+
+    if (data.isVisible !== undefined) {
+      categoryData.isVisible = data.isVisible;
     }
 
     const response = await categoriesCollection.update(id, categoryData);

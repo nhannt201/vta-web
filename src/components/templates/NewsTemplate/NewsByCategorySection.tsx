@@ -12,8 +12,7 @@ interface NewsByCategorySectionProps {
 const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
   category,
   news,
-}) => {  // Ensure we have news to display
-  if (!news.length) return null;
+}) => {
   // Get category color or default to blue
   const categoryColor = category.color || '#2563eb'; // Default to blue-600
 
@@ -59,12 +58,39 @@ const NewsByCategorySection: React.FC<NewsByCategorySectionProps> = ({
             </svg>
           </Link>
         )}
-      </div><div className="grid grid-cols-1 gap-6">        {/* Articles grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {news.slice(0, displayedArticlesCount).map(article => (
-            <NewsCard key={article.id} news={article} />
-          ))}
-        </div>
+      </div>      <div className="grid grid-cols-1 gap-6">
+        {/* Display message when no articles in category */}
+        {!news.length ? (
+          <div className="bg-gray-50 rounded-lg p-8 text-center border border-gray-100 animate-fadeIn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-12 w-12 mx-auto text-gray-400 mb-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              style={{ color: `${categoryColor}40` }} // Using the category color with transparency
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
+              />
+            </svg>
+            <h3 className="text-lg font-medium text-gray-700 mb-2">Chưa có bài viết</h3>
+            <p className="text-gray-500 max-w-md mx-auto mb-4">
+              Hiện tại chưa có bài viết nào trong danh mục <span className="font-medium" style={{ color: categoryColor }}>{category.name}</span>.
+              Chúng tôi sẽ cập nhật nội dung mới sớm.
+            </p>
+
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {news.slice(0, displayedArticlesCount).map(article => (
+              <NewsCard key={article.id} news={article} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

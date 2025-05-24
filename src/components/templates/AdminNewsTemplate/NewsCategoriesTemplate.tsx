@@ -36,6 +36,7 @@ interface CategoryWithOrder extends DataItem {
   order: number;
   color: string | null;
   slug: string;
+  isVisible: boolean; // Add visibility property
 }
 
 const NewsCategoriesTemplate: React.FC = () => {
@@ -52,7 +53,6 @@ const NewsCategoriesTemplate: React.FC = () => {
     useState<CategoryWithOrder | null>(null);
   const [isOrderEditMode, setIsOrderEditMode] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState<string>('');
-
   // Tạo hàm fetchCategories với useCallback để sử dụng với debounce
   const fetchCategories = useCallback(async () => {
     setIsLoading(true);
@@ -69,7 +69,8 @@ const NewsCategoriesTemplate: React.FC = () => {
           count: 0, // We could fetch this in a real implementation
           order: cat.order,
           slug: cat.slug,
-          color: cat.color, // Uncommented this line to include color
+          color: cat.color,
+          isVisible: cat.isVisible !== undefined ? cat.isVisible : true, // Default to true if not provided
         }));
         setCategories(categoriesWithOrder);
       }
@@ -119,11 +120,11 @@ const NewsCategoriesTemplate: React.FC = () => {
       }
     }
   };
-
   // Handle add new category
   const handleAddCategory = async (data: {
     name: string;
     color?: string | null;
+    isVisible?: boolean;
   }) => {
     try {
       // Check if category already exists
@@ -137,7 +138,12 @@ const NewsCategoriesTemplate: React.FC = () => {
       }
 
       // Create new category
-      const response = await createCategory(data.name, undefined, data.color);
+      const response = await createCategory(
+        data.name,
+        undefined,
+        data.color,
+        data.isVisible !== undefined ? data.isVisible : true // Default to visible
+      );
       if (response && response.data) {
         // Add new category to the list with our UI properties
         const newCategory: CategoryWithOrder = {
@@ -148,6 +154,7 @@ const NewsCategoriesTemplate: React.FC = () => {
           order: response.data.order,
           slug: response.data.slug,
           color: response.data.color,
+          isVisible: response.data.isVisible !== undefined ? response.data.isVisible : true,
         };
 
         setCategories(prev => [...prev, newCategory]);
@@ -159,11 +166,43 @@ const NewsCategoriesTemplate: React.FC = () => {
       toast.error('Không thể tạo danh mục mới. Vui lòng thử lại sau.');
     }
   };
+  // Handle toggle category visibility
+  const handleToggleVisibility = async (category: CategoryWithOrder) => {
+    try {
+      const newVisibility = !category.isVisible;
 
+      // Call the API to update the visibility
+      const response = await updateCategory(category.documentId, {
+        isVisible: newVisibility
+      });
+
+      if (response && response.data) {
+        // Update the local state with the updated visibility
+        setCategories(prev =>
+          prev.map(cat =>
+            cat.documentId === category.documentId
+              ? {
+                ...cat,
+                isVisible: newVisibility,
+              }
+              : cat,
+          ),
+        );
+
+        toast.success(
+          `Danh mục "${category.name}" đã được ${newVisibility ? 'hiển thị' : 'ẩn'}`
+        );
+      }
+    } catch (error) {
+      console.error('Error toggling category visibility:', error);
+      toast.error('Không thể cập nhật trạng thái hiển thị. Vui lòng thử lại sau.');
+    }
+  };
   // Handle update category
   const handleUpdateCategory = async (data: {
     name: string;
     color?: string | null;
+    isVisible?: boolean;
   }) => {
     if (!currentCategory) return;
 
@@ -171,6 +210,7 @@ const NewsCategoriesTemplate: React.FC = () => {
       const response = await updateCategory(currentCategory.documentId, {
         name: data.name,
         color: data.color,
+        isVisible: data.isVisible
       });
       if (response && response.data) {
         // Update the local state with the updated category
@@ -182,6 +222,7 @@ const NewsCategoriesTemplate: React.FC = () => {
                 name: response.data.name,
                 slug: response.data.slug,
                 color: response.data.color,
+                isVisible: response.data.isVisible,
               }
               : cat,
           ),
@@ -333,8 +374,7 @@ const NewsCategoriesTemplate: React.FC = () => {
           },
         },
       ];
-    } else {
-      // Normal mode columns
+    } else {      // Normal mode columns
       const columns = [
         {
           key: 'name',
@@ -351,6 +391,11 @@ const NewsCategoriesTemplate: React.FC = () => {
                   />
                 )}
                 <span className="text-gray-900">{category.name}</span>
+                {!category.isVisible && (
+                  <span className="ml-2 px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded">
+                    Ẩn
+                  </span>
+                )}
               </div>
             );
           },
@@ -372,6 +417,31 @@ const NewsCategoriesTemplate: React.FC = () => {
               </div>
             ) : (
               <span className="text-gray-400">Không có</span>
+            );
+          },
+        },
+        {
+          key: 'visibility',
+          header: 'Hiển thị',
+          renderCell: (item: DataItem) => {
+            const category = item as CategoryWithOrder;
+            return (
+              <div className="flex items-center">
+                <button
+                  onClick={() => handleToggleVisibility(category)}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${category.isVisible ? 'bg-blue-600' : 'bg-gray-200'
+                    }`}
+                  title={category.isVisible ? 'Đang hiển thị' : 'Đang ẩn'}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${category.isVisible ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                  />
+                </button>
+                <span className="ml-2 text-sm text-gray-600">
+                  {category.isVisible ? 'Hiển thị' : 'Ẩn'}
+                </span>
+              </div>
             );
           },
         },
@@ -496,20 +566,20 @@ const NewsCategoriesTemplate: React.FC = () => {
         width="small"
       >
         <div className="p-6">
-          {currentCategory && (
-            <NewsCategoryForm
-              initialData={{
-                name: currentCategory.name,
-                color: currentCategory.color,
-              }}
-              onSubmit={handleUpdateCategory}
-              onCancel={() => {
-                setIsEditModalOpen(false);
-                setCurrentCategory(null);
-              }}
-              existingCategories={categories}
-              isEdit={true}
-            />
+          {currentCategory && (<NewsCategoryForm
+            initialData={{
+              name: currentCategory.name,
+              color: currentCategory.color,
+              isVisible: currentCategory.isVisible
+            }}
+            onSubmit={handleUpdateCategory}
+            onCancel={() => {
+              setIsEditModalOpen(false);
+              setCurrentCategory(null);
+            }}
+            existingCategories={categories}
+            isEdit={true}
+          />
           )}
         </div>
       </CenterModal>

@@ -798,7 +798,10 @@ export async function getNewsHomepageData(
   try {
     // Step 1: Get all categories
     const categoriesResponse = await getCategories();
-    const categories = categoriesResponse.data;
+    // Filter out invisible categories for public display
+    const categories = categoriesResponse.data.filter(category => 
+      category.isVisible !== false // Keep categories that are either visible or don't have the flag set
+    );
 
     // Step 2: Get hot news
     const hotNewsResponse = await getHotNewsArticles(hotNewsLimit);

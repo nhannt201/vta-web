@@ -58,22 +58,43 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewsPage() {
-  // Get SEO configuration for news page
-  const staticPagesData = await getStaticPages();
-  const newsPageConfig = staticPagesData.data?.newsPage || {
-    postsPerPage: 8,
-  };
+  try {
+    // Get SEO configuration for news page
+    const staticPagesData = await getStaticPages();
+    const newsPageConfig = staticPagesData.data?.newsPage || {
+      postsPerPage: 8,
+    };
 
-  // Fetch all news data for homepage with configured posts per page
-  const newsData = await getNewsHomepageData(
-    newsPageConfig.postsPerPage || 8,
-    5
-  );
+    // Fetch all news data for homepage with configured posts per page
+    const newsData = await getNewsHomepageData(
+      newsPageConfig.postsPerPage || 8,
+      5
+    );
+    // Ensure newsData has the required structure even if API returns empty/null data
+    const safeNewsData = {
+      categories: newsData?.categories || [],
+      hotNews: newsData?.hotNews || [],
+    };
 
-  return (
-    <LayoutWrapper>
-      <NewsTemplate newsData={newsData} />
-    </LayoutWrapper>
-  );
+    return (
+      <LayoutWrapper>
+        <NewsTemplate newsData={safeNewsData} />
+      </LayoutWrapper>
+    );
+  } catch (error) {
+    console.error("Error loading news page data:", error);
+
+    // Provide empty data structure when there's an error
+    const emptyNewsData = {
+      categories: [],
+      hotNews: [],
+    };
+
+    return (
+      <LayoutWrapper>
+        <NewsTemplate newsData={emptyNewsData} />
+      </LayoutWrapper>
+    );
+  }
 }
 

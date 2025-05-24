@@ -27,7 +27,7 @@ const BreadcrumbNavigation: React.FC<BreadcrumbNavigationProps> = ({ article }) 
                         </li>
                         <li className="flex items-center mr-1 sm:mr-2">
                             <Link
-                                href={`/tin-tuc#category-${article.category.slug}`}
+                                href={`/tin-tuc#danh-muc-${article.category.slug}`}
                                 className="hover:text-blue-600 transition-colors font-bold uppercase"
                             >
                                 {article.category.name}
