@@ -21,7 +21,7 @@ const featuredDestinations = [
     price: 'Từ 12,500,000 VND',
     href: '/ve-may-bay?q=HAN.CDG',
     image:
-      'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      '/images/destinations/paris.jpg',
   },
   {
     id: 2,
@@ -31,7 +31,7 @@ const featuredDestinations = [
     price: 'Từ 25,800,000 VND',
     href: '/ve-may-bay?q=HAN.NYC',
     image:
-      'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      '/images/destinations/new-york.jpg',
   },
   {
     id: 3,
@@ -41,7 +41,7 @@ const featuredDestinations = [
     price: 'Từ 21,300,000 VND',
     href: '/ve-may-bay?q=HAN.LON',
     image:
-      'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      '/images/destinations/london.jpg',
   },
   {
     id: 4,
@@ -51,7 +51,7 @@ const featuredDestinations = [
     price: 'Từ 18,900,000 VND',
     href: '/ve-may-bay?q=HAN.DXB',
     image:
-      'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      '/images/destinations/dubai.jpg',
   },
 ];
 
@@ -91,7 +91,7 @@ const AnimatedWorldMap = () => {
       id: 1,
       name: 'Vancouver',
       image:
-        'https://images.pexels.com/photos/2382868/pexels-photo-2382868.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+        '/images/destinations/vancouver.jpg',
       position: {
         sm: { top: '25%', left: '15%' },
         md: { top: '28%', left: '14%' },
@@ -102,7 +102,7 @@ const AnimatedWorldMap = () => {
       id: 2,
       name: 'New York',
       image:
-        'https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+        '/images/destinations/new-york.jpg',
       position: {
         sm: { top: '28%', left: '27%' },
         md: { top: '32%', left: '26%' },
@@ -113,7 +113,7 @@ const AnimatedWorldMap = () => {
       id: 3,
       name: 'London',
       image:
-        'https://images.pexels.com/photos/672532/pexels-photo-672532.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+        '/images/destinations/london.jpg',
       position: {
         sm: { top: '22%', left: '45%' },
         md: { top: '23%', left: '43%' },
@@ -124,7 +124,7 @@ const AnimatedWorldMap = () => {
       id: 4,
       name: 'Dubai',
       image:
-        'https://images.pexels.com/photos/2115367/pexels-photo-2115367.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+        '/images/destinations/dubai.jpg',
       position: {
         sm: { top: '35%', left: '60%' },
         md: { top: '36%', left: '57%' },
@@ -135,7 +135,7 @@ const AnimatedWorldMap = () => {
       id: 5,
       name: 'Sydney',
       image:
-        'https://images.pexels.com/photos/1878293/pexels-photo-1878293.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+        '/images/destinations/sydney.jpg',
       position: {
         sm: { top: '72%', left: '82%' },
         md: { top: '71%', left: '80%' },
@@ -146,7 +146,7 @@ const AnimatedWorldMap = () => {
       id: 6,
       name: 'Tokyo',
       image:
-        'https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+        '/images/destinations/tokyo.jpg',
       position: {
         sm: { top: '29%', left: '86%' },
         md: { top: '30%', left: '84%' },
@@ -297,7 +297,7 @@ const DestinationCard = ({
             fill
             className="object-cover transition-transform duration-700 group-hover:scale-110"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-            quality={90}
+            priority
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-30 group-hover:opacity-60 transition-opacity duration-300"></div>
 

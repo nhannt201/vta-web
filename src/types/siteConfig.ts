@@ -135,6 +135,25 @@ export interface ContactConfig {
   showFixedActionButtons?: boolean;
 }
 
+// Header Navigation Item
+export interface HeaderNavItem {
+  id: number;
+  title: string;
+  href: string;
+  type: string;
+  order: number;
+  isDefault?: boolean; // True for items from mainNavItems that can't be edited
+  openInNewTab?: boolean; // True if link should open in new tab
+  noFollow?: boolean; // True if link should have rel="nofollow"
+}
+
+// Header Configuration
+export interface HeaderConfig {
+  customNavItems: HeaderNavItem[];
+  showDefaultItems: boolean;
+  defaultItemTitles?: { [href: string]: string }; // Custom titles for default menu items
+}
+
 export interface SiteConfig {
   id: number;
   documentId: string;
@@ -142,6 +161,7 @@ export interface SiteConfig {
   seoConfig: SeoConfig;
   contactConfig?: ContactConfig;
   footerConfig?: FooterConfig;
+  headerConfig?: HeaderConfig;
   thumbnail: MediaFile | null;
   createdAt: string;
   updatedAt: string;
@@ -154,4 +174,5 @@ export interface SiteConfigUpdateRequest {
   seoConfig?: SeoConfig | Partial<SeoConfig>;
   contactConfig?: ContactConfig | Partial<ContactConfig>;
   footerConfig?: FooterConfig | Partial<FooterConfig>;
+  headerConfig?: HeaderConfig | Partial<HeaderConfig>;
 }

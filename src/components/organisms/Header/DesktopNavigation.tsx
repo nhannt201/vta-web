@@ -1,24 +1,60 @@
-'use client';
 import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { motion, AnimatePresence } from 'framer-motion';
-import { mainNavItems } from '@/config/site';
+import { mainNavItems, NavItem } from '@/config/site';
+import { HeaderConfig, HeaderNavItem } from '@/types/siteConfig';
 import useActiveMenuStore from '@/store/useActiveMenuStore';
 import { useShallow } from 'zustand/react/shallow';
 
 type RefCallback<T> = (instance: T | null) => void;
 
+// Union type for navigation items
+type NavigationItem = NavItem | (HeaderNavItem & { submenu?: undefined });
+
 interface DesktopNavigationProps {
   currentPath: string;
+  headerConfig?: HeaderConfig;
 }
 
 const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
   currentPath,
+  headerConfig,
 }) => {
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const menuItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
-  const submenuTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const submenuTimeoutRef = useRef<NodeJS.Timeout | null>(null);  // Combine default nav items with custom nav items
+  const allNavItems: NavigationItem[] = React.useMemo(() => {
+    const items: NavigationItem[] = [];
+
+    // Add default items if enabled
+    if (headerConfig?.showDefaultItems !== false) {
+      // Use custom titles for default items if available
+      const defaultItemsWithCustomTitles = mainNavItems.map(item => ({
+        ...item,
+        title: headerConfig?.defaultItemTitles?.[item.href] || item.title
+      }));
+      items.push(...defaultItemsWithCustomTitles);
+    }
+
+    // Add custom items
+    if (headerConfig?.customNavItems) {
+      const customItems: NavigationItem[] = headerConfig.customNavItems
+        .sort((a, b) => a.order - b.order)
+        .map(item => ({
+          title: item.title,
+          href: item.href,
+          type: item.type,
+          submenu: undefined, // Custom items don't have submenus yet
+          openInNewTab: item.openInNewTab,
+          noFollow: item.noFollow,
+          id: item.id,
+          order: item.order,
+          isDefault: item.isDefault,
+        }));
+      items.push(...customItems);
+    } return items;
+  }, [headerConfig?.showDefaultItems, headerConfig?.customNavItems, headerConfig?.defaultItemTitles]);
 
   // Create a typed ref callback
   const createRefCallback = (title: string): RefCallback<HTMLLIElement> => {
@@ -53,7 +89,7 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
     // Create the submenu grid layout
     let gridTemplateColumns = 'auto';
 
-    const menuData = mainNavItems.find(item => item.title === title);
+    const menuData = allNavItems.find(item => item.title === title);
     if (menuData?.submenu) {
       // Determine grid layout based on number of submenu sections
       const numSections = menuData.submenu.length;
@@ -108,23 +144,25 @@ const DesktopNavigation: React.FC<DesktopNavigationProps> = ({
   return (
     <nav>
       <ul className="flex space-x-1">
-        {mainNavItems.map(item => (
+        {allNavItems.map(item => (
           <li
             key={item.title}
             className="relative"
             onMouseEnter={() => handleMouseEnter(item.title)}
             onMouseLeave={handleMouseLeave}
             ref={createRefCallback(item.title)}
+          >            <Link
+            prefetch
+            href={item.href}
+            target={'openInNewTab' in item && item.openInNewTab ? '_blank' : undefined}
+            rel={'noFollow' in item && item.noFollow ? 'nofollow' : undefined}
+            className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center header-menu-item font-semibold rounded-md transition-colors relative ${isMenuItemActive(item.href, item.type)
+              ? 'text-blue-700 font-bold'
+              : activeSubmenu === item.title
+                ? 'text-gray-900 font-semibold'
+                : 'text-gray-800 hover:text-blue-700 hover:bg-gray-100'
+              }`}
           >
-            <Link
-              prefetch
-              href={item.href} className={`px-1.5 sm:px-2 xl:px-3 py-1 sm:py-1.5 flex items-center header-menu-item font-semibold rounded-md transition-colors relative ${isMenuItemActive(item.href, item.type)
-                ? 'text-blue-700 font-bold'
-                : activeSubmenu === item.title
-                  ? 'text-gray-900 font-semibold'
-                  : 'text-gray-800 hover:text-blue-700 hover:bg-gray-100'
-                }`}
-            >
               {item.title}              {item.submenu && (
                 <ChevronDownIcon className="h-4 w-4 sm:h-5 sm:w-5 ml-0.5 sm:ml-1.5" />
               )}{isMenuItemActive(item.href, item.type) && (

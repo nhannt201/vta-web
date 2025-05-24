@@ -45,8 +45,12 @@ export default async function SiteConfigPage() {
             messengerUrl: '',
             supportEmail: '',
             mainPhone: ''
+        }, footerConfig: footerConfig,
+        headerConfig: data.headerConfig || {
+            customNavItems: [],
+            showDefaultItems: true,
+            defaultItemTitles: {}
         },
-        footerConfig: footerConfig,
         thumbnail: data.thumbnail
     };
 

@@ -135,16 +135,17 @@ export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
-}) {  // Fetch site configuration for footer and contact
+}) {  // Fetch site configuration for footer, contact, and header
   const siteConfigResponse = await getSiteConfig();
   const footerConfig = siteConfigResponse.data?.footerConfig;
   const contactConfig = siteConfigResponse.data?.contactConfig;
+  const headerConfig = siteConfigResponse.data?.headerConfig;
 
   return (
     <html lang="vi" className="scroll-smooth">
       <body className="antialiased suppressHydrationWarning">
         <QueryProvider>
-          <Header />
+          <Header headerConfig={headerConfig} />
           <main className={inter.className}>{children}</main>
           <Suspense>
             <Footer footerConfig={footerConfig} contactConfig={contactConfig} />

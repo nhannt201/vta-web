@@ -12,8 +12,13 @@ import useModalStore from '@/store/useModalStore';
 import MobileSearchModal from './MobileSearchModal';
 import DesktopNavigation from './DesktopNavigation';
 import MobileNavigation from './MobileNavigation';
+import { HeaderConfig } from '@/types/siteConfig';
 
-const Header = () => {
+interface HeaderProps {
+  headerConfig?: HeaderConfig;
+}
+
+const Header: React.FC<HeaderProps> = ({ headerConfig }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,7 +45,6 @@ const Header = () => {
     };
 
     checkViewports();
-
   }, []);
 
   useEffect(() => {
@@ -78,12 +82,14 @@ const Header = () => {
   const closeSearchModal = () => {
     setIsSearchModalOpen(false);
   };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       router.push(`/tim-kiem?q=${encodeURIComponent(searchQuery)}`);
     }
   };
+
   // Get search button size classes based on screen height
   const getSearchButtonClasses = () => {
     if (isShortScreen) {
@@ -104,105 +110,115 @@ const Header = () => {
 
   const searchClasses = getSearchButtonClasses();
 
-  return (<>    <header
-    className={`w-full z-40 transition-all duration-300 bg-white header-container sticky top-0 lg:relative ${isScrolled ? 'shadow-sm' : ''}`}
-  >        <div className="mx-auto px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl">
-      <div className="flex justify-between items-center h-14 sm:h-16 md:h-18 lg:h-20">          {/* Mobile menu button - Moved to the left side */}
-        <div className="flex items-center lg:hidden">
-          <button
-            className="text-gray-700 p-1.5 sm:p-2 rounded-md hover:bg-gray-100 hover:text-gray-900"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Toggle mobile menu"
-          >
-            {isMobileMenuOpen ? (
-              <XMarkIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
-            ) : (
-              <Bars3Icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
-            )}
-          </button>
-        </div>
-
-        {/* Logo in the center on mobile, on the left on desktop */}
-        <div className="flex-shrink-0 lg:ml-0 absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0">
-          <Logo className="h-8 w-auto sm:h-9 md:h-10" />
-        </div>          {/* Desktop Navigation centered */}
-        <div className="hidden lg:flex flex-grow justify-center">
-          <DesktopNavigation currentPath={pathname} />
-        </div>{/* Mobile search button and desktop search */}
-        <div className="flex items-center flex-shrink-0">            {/* Mobile search button */}
-          {(isMobileView || isTabletView) && (
+  return (
+    <>
+      <header
+        className={`w-full z-40 transition-all duration-300 bg-white header-container sticky top-0 lg:relative ${isScrolled ? 'shadow-sm' : ''
+          }`}
+      >
+        <div className="mx-auto px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl">
+          <div className="flex items-center justify-between h-16 sm:h-18 md:h-20">
+            {/* Mobile menu button on the left */}
             <button
-              onClick={openSearchModal}
-              className="text-gray-700 p-1.5 sm:p-2 rounded-md hover:bg-gray-100 hover:text-gray-900"
-              aria-label="Open search"
-            >                  <MagnifyingGlassIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
-            </button>
-          )}
-
-          {/* Only show desktop search on large screens */}
-          {isClient && !isMobileView && !isTabletView && (
-            <div
-              className="flex items-center flex-shrink-0"
-
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="text-gray-700 p-1.5 sm:p-2 rounded-md hover:bg-gray-100 hover:text-gray-900 lg:hidden flex-shrink-0"
+              aria-label="Toggle mobile menu"
             >
-              <form
-                ref={searchFormRef}
-                onSubmit={handleSearch}
-                className="relative flex items-stretch"
-              >                  <input
-                  type="text"
-                  placeholder="Tìm kiếm..."
-                  className={`bg-gray-100 border-gray-200 text-gray-800 placeholder-gray-500 border focus:ring-2 focus:ring-blue-500 focus:outline-none ${searchClasses.input}`}
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+              {isMobileMenuOpen ? (
+                <XMarkIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              ) : (
+                <Bars3Icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              )}
+            </button>
 
-                />
+            {/* Logo in the center on mobile, on the left on desktop */}
+            <div className="flex-shrink-0 lg:ml-0 absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0">
+              <Logo className="h-8 w-auto sm:h-9 md:h-10" />
+            </div>
+
+            {/* Desktop Navigation centered */}
+            <div className="hidden lg:flex flex-grow justify-center">
+              <DesktopNavigation currentPath={pathname} headerConfig={headerConfig} />
+            </div>
+
+            {/* Mobile search button and desktop search */}
+            <div className="flex items-center flex-shrink-0">
+              {/* Mobile search button */}
+              {(isMobileView || isTabletView) && (
                 <button
-                  type="submit"
-                  className={`cursor-pointer bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center search-button ${searchClasses.button}`}
+                  onClick={openSearchModal}
+                  className="text-gray-700 p-1.5 sm:p-2 rounded-md hover:bg-gray-100 hover:text-gray-900"
+                  aria-label="Open search"
                 >
-                  <MagnifyingGlassIcon className={searchClasses.icon} />
+                  <MagnifyingGlassIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                 </button>
-              </form>
-            </div>
-          )}
-        </div>
-      </div>        {/* Mobile menu - fullscreen with animation from left to right */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="fixed top-0 left-0 w-full h-full bg-white z-50 lg:hidden overflow-hidden"
-          >
-            <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200">
-              <Logo className="h-8 w-auto sm:h-9" />
-              <button
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1.5 sm:p-2 rounded-md hover:bg-gray-100 text-gray-700"
-                aria-label="Close menu"
-              >
-                <XMarkIcon className="h-5 w-5 sm:h-6 sm:w-6" />
-              </button>
-            </div>
-            <div className="overflow-y-auto h-[calc(100%-56px)]">
-              <MobileNavigation currentPath={pathname} />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>      </div>
-  </header>
-    {/* Bottom border separator */}
-    <div className="h-[1.5px] bg-gray-200 w-full shadow-sm"></div>
+              )}
 
-    {/* Mobile search modal */}
-    <MobileSearchModal
-      isOpen={isSearchModalOpen}
-      onClose={closeSearchModal}
-    />
-  </>
+              {/* Only show desktop search on large screens */}
+              {isClient && !isMobileView && !isTabletView && (
+                <div className="flex items-center flex-shrink-0">
+                  <form
+                    ref={searchFormRef}
+                    onSubmit={handleSearch}
+                    className="relative flex items-stretch"
+                  >
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm..."
+                      className={`bg-gray-100 border-gray-200 text-gray-800 placeholder-gray-500 border focus:ring-2 focus:ring-blue-500 focus:outline-none ${searchClasses.input}`}
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                    />
+                    <button
+                      type="submit"
+                      className={`cursor-pointer bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center justify-center search-button ${searchClasses.button}`}
+                    >
+                      <MagnifyingGlassIcon className={searchClasses.icon} />
+                    </button>
+                  </form>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile menu - fullscreen with animation from left to right */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+              className="fixed top-0 left-0 w-full h-full bg-white z-50 lg:hidden overflow-hidden"
+            >
+              <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200">
+                <Logo className="h-8 w-auto sm:h-9" />
+                <button
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="p-1.5 sm:p-2 rounded-md hover:bg-gray-100 text-gray-700"
+                  aria-label="Close menu"
+                >
+                  <XMarkIcon className="h-5 w-5 sm:h-6 sm:w-6" />
+                </button>
+              </div>
+              <div className="overflow-y-auto h-[calc(100%-56px)]">
+                <MobileNavigation currentPath={pathname} headerConfig={headerConfig} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* Bottom border separator */}
+      <div className="h-[1.5px] bg-gray-200 w-full shadow-sm"></div>
+
+      {/* Mobile search modal */}
+      <MobileSearchModal
+        isOpen={isSearchModalOpen}
+        onClose={closeSearchModal}
+      />
+    </>
   );
 };
 

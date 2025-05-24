@@ -1,7 +1,7 @@
 'use server';
 
 import strapiClient from '@/services/api/strapiClient';
-import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig, PageMetadata, ContactConfig, FooterConfig } from '@/types/siteConfig';
+import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig, PageMetadata, ContactConfig, FooterConfig, HeaderConfig } from '@/types/siteConfig';
 import { getCurrentUser } from '@/utils/authUtils';
 import { canManageSiteConfig } from '@/utils/roleUtils';
 
@@ -89,6 +89,10 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
           ],
           showPaymentPartners: true,
           showSocialIcons: true
+        },       
+         headerConfig: {
+          customNavItems: [],
+          showDefaultItems: true
         },
         thumbnail: null,
         createdAt: currentDate,
@@ -219,6 +223,28 @@ export async function updateSiteConfig(
         };
       } else {
         updateData.footerConfig = data.footerConfig;
+      }
+    }
+
+    // Set header configuration if provided
+    if (data.headerConfig !== undefined) {
+      // If we're updating specific fields within headerConfig,
+      // make sure we don't overwrite the entire object
+      if (Object.keys(data.headerConfig).length > 0) {
+        // First get the current config
+        const currentConfig = await getSiteConfig();        // Get current header config
+        const currentHeaderConfig = currentConfig.data?.headerConfig || {
+          customNavItems: [],
+          showDefaultItems: true
+        };
+        
+        // Then merge with the updates
+        updateData.headerConfig = {
+          ...currentHeaderConfig,
+          ...data.headerConfig
+        };
+      } else {
+        updateData.headerConfig = data.headerConfig;
       }
     }
 
@@ -417,6 +443,26 @@ export async function updateFooterConfig(
     return await updateSiteConfig({ footerConfig });
   } catch (error) {
     console.error('Error updating footer configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the header configuration
+ */
+export async function updateHeaderConfig(
+  headerConfig: Partial<HeaderConfig>
+): Promise<{ data: SiteConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageSiteConfig(user)) {
+    throw new Error('Không có quyền quản lý cấu hình header');
+  }
+  
+  try {
+    return await updateSiteConfig({ headerConfig });
+  } catch (error) {
+    console.error('Error updating header configuration:', error);
     throw error;
   }
 }

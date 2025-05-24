@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSiteConfig } from '@/actions/siteConfigActions';
-import { SiteConfig, SeoConfig, ContactConfig, FooterConfig } from '@/types/siteConfig';
+import { SiteConfig, SeoConfig, ContactConfig, FooterConfig, HeaderConfig } from '@/types/siteConfig';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import { toast } from 'react-hot-toast';
 import useAdminStore from '@/store/useAdminStore';
@@ -11,9 +11,10 @@ import TabContainer, { TabItem } from '@/components/molecules/TabContainer';
 import RobotsTab from './tabs/RobotsTab';
 import SeoTab from './tabs/SeoTab';
 import ContactConfigTab from './tabs/ContactConfigTab';
-import { FileTextIcon, Globe, Phone, Layout } from 'lucide-react';
+import { FileTextIcon, Globe, Phone, Layout, Navigation } from 'lucide-react';
 import { MediaFile } from '@/types/media';
 import FooterConfigTab from './tabs/FooterConfigTab';
+import HeaderConfigTab from './tabs/HeaderConfigTab';
 
 interface AdminSiteConfigTemplateProps {
     initialData?: {
@@ -21,6 +22,7 @@ interface AdminSiteConfigTemplateProps {
         seoConfig?: SeoConfig;
         contactConfig?: ContactConfig;
         footerConfig?: FooterConfig;
+        headerConfig?: HeaderConfig;
         thumbnail?: MediaFile | null;
     };
 }
@@ -43,10 +45,8 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
         siteUrl: initialData?.seoConfig?.siteUrl || '',
         siteAuthor: initialData?.seoConfig?.siteAuthor || '',
         useTitleTemplate: initialData?.seoConfig?.useTitleTemplate ?? true,
-        titleTemplate: initialData?.seoConfig?.titleTemplate || '%s | Vietnam Tickets',
-        allowIndexing: initialData?.seoConfig?.allowIndexing !== false,
-        thumbnailUrl: initialData?.thumbnail?.url || '',
-        thumbnailId: initialData?.thumbnail?.id
+        titleTemplate: initialData?.seoConfig?.titleTemplate || '%s | Vietnam Tickets', allowIndexing: initialData?.seoConfig?.allowIndexing !== false, thumbnailUrl: initialData?.thumbnail?.url || '',
+        thumbnailId: initialData?.thumbnail?.id as number | undefined
     });
 
     // Contact configuration state
@@ -66,6 +66,13 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
             columns: [],
             showPaymentPartners: true,
             showSocialIcons: true
+        }
+    );    // Header configuration state
+    const [headerConfig, setHeaderConfig] = useState<HeaderConfig>(
+        initialData?.headerConfig || {
+            customNavItems: [],
+            showDefaultItems: true,
+            defaultItemTitles: {}
         }
     );
 
@@ -88,6 +95,11 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
     // Helper function to handle footer config updates
     const handleUpdateFooterConfig = (updatedFooterConfig: FooterConfig) => {
         setFooterConfig(updatedFooterConfig);
+    };
+
+    // Helper function to handle header config updates
+    const handleUpdateHeaderConfig = (updatedHeaderConfig: HeaderConfig) => {
+        setHeaderConfig(updatedHeaderConfig);
     };
 
     // Helper function to update thumbnail image
@@ -135,10 +147,9 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
                     siteUrl: seoData.siteUrl || '',
                     siteAuthor: seoData.siteAuthor || '',
                     useTitleTemplate: seoData.useTitleTemplate ?? true,
-                    titleTemplate: seoData.titleTemplate || '%s | Vietnam Tickets',
-                    allowIndexing: seoData.allowIndexing !== false, // Mặc định là true nếu không có giá trị
+                    titleTemplate: seoData.titleTemplate || '%s | Vietnam Tickets', allowIndexing: seoData.allowIndexing !== false, // Mặc định là true nếu không có giá trị
                     thumbnailUrl: data.thumbnail?.url || '',
-                    thumbnailId: data.thumbnail?.id
+                    thumbnailId: data.thumbnail?.id as number | undefined
                 });
 
                 // Update contact configuration
@@ -158,6 +169,10 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
                     columns: [],
                     showPaymentPartners: true,
                     showSocialIcons: true
+                });                // Update header configuration
+                setHeaderConfig(data.headerConfig || {
+                    customNavItems: [],
+                    showDefaultItems: true
                 });
             } catch (err) {
                 console.error('Error loading site configuration:', err);
@@ -236,6 +251,20 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
             content: (<FooterConfigTab
                 initialData={footerConfig}
                 onUpdateSuccess={handleUpdateFooterConfig}
+            />
+            )
+        },
+        {
+            id: 'header',
+            label: (
+                <div className="flex items-center">
+                    <Navigation size={18} className="mr-2" />
+                    Đầu trang
+                </div>
+            ),
+            content: (<HeaderConfigTab
+                initialData={headerConfig}
+                onUpdateSuccess={handleUpdateHeaderConfig}
             />
             )
         }

@@ -3,23 +3,62 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { mainNavItems, NavItem } from '@/config/site';
+import { HeaderConfig, HeaderNavItem } from '@/types/siteConfig';
 import useActiveMenuStore from '@/store/useActiveMenuStore';
 import { useShallow } from 'zustand/react/shallow';
 
+// Union type for navigation items
+type NavigationItem = NavItem | (HeaderNavItem & { submenu?: undefined });
+
 interface MobileNavigationProps {
   currentPath: string;
+  headerConfig?: HeaderConfig;
 }
 
-const MobileNavigation: React.FC<MobileNavigationProps> = ({ currentPath }) => {
+const MobileNavigation: React.FC<MobileNavigationProps> = ({
+  currentPath,
+  headerConfig,
+}) => {
   // Get active menu type from store
   const activeMenuType = useActiveMenuStore(
     useShallow(state => state.activeMenuType),
-  );
+  );  // Combine default nav items with custom nav items
+  const allNavItems: NavigationItem[] = React.useMemo(() => {
+    const items: NavigationItem[] = [];
+
+    // Add default items if enabled
+    if (headerConfig?.showDefaultItems !== false) {
+      // Use custom titles for default items if available
+      const defaultItemsWithCustomTitles = mainNavItems.map(item => ({
+        ...item,
+        title: headerConfig?.defaultItemTitles?.[item.href] || item.title
+      }));
+      items.push(...defaultItemsWithCustomTitles);
+    }
+
+    // Add custom items
+    if (headerConfig?.customNavItems) {
+      const customItems: NavigationItem[] = headerConfig.customNavItems
+        .sort((a, b) => a.order - b.order)
+        .map(item => ({
+          title: item.title,
+          href: item.href,
+          type: item.type,
+          submenu: undefined, // Custom items don't have submenus yet
+          openInNewTab: item.openInNewTab,
+          noFollow: item.noFollow,
+          id: item.id,
+          order: item.order,
+          isDefault: item.isDefault,
+        }));
+      items.push(...customItems);
+    } return items;
+  }, [headerConfig?.showDefaultItems, headerConfig?.customNavItems, headerConfig?.defaultItemTitles]);
 
   return (
     <nav className="pt-4 pb-10 px-2">
       <ul className="flex flex-col divide-y divide-gray-100">
-        {mainNavItems.map((item, index, filteredItems) => (
+        {allNavItems.map((item, index, filteredItems) => (
           <MobileMenuItem
             key={item.title}
             item={item}
@@ -42,7 +81,7 @@ const MobileMenuItem = ({
   isFirst = false,
   isLast = false,
 }: {
-  item: NavItem;
+  item: NavigationItem;
   currentPath: string;
   activeMenuType: string | null;
   isFirst?: boolean;
@@ -76,14 +115,16 @@ const MobileMenuItem = ({
     <li className={`${isFirst ? 'pt-0' : 'pt-2'} ${isLast ? 'pb-0' : 'pb-2'}`}>
       <div
         className={`flex items-center justify-between px-4 py-3 h-auto rounded-lg ${isActive || hasActiveSubmenu ? 'bg-blue-50' : ''}`}
+      >        <Link
+        prefetch
+        href={item.href}
+        target={'openInNewTab' in item && item.openInNewTab ? '_blank' : undefined}
+        rel={'noFollow' in item && item.noFollow ? 'nofollow' : undefined}
+        className={`flex-grow font-semibold text-lg py-1 ${isActive || hasActiveSubmenu
+          ? 'text-blue-600'
+          : 'text-gray-700 hover:text-blue-600'
+          }`}
       >
-        <Link
-          prefetch
-          href={item.href} className={`flex-grow font-semibold text-lg py-1 ${isActive || hasActiveSubmenu
-            ? 'text-blue-600'
-            : 'text-gray-700 hover:text-blue-600'
-            }`}
-        >
           {item.title}
         </Link>
         {item.submenu && (
