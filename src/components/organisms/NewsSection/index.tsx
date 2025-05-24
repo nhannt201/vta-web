@@ -123,14 +123,22 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
   } | null>(propNewsData || null);
 
   const [loading, setLoading] = useState(!propNewsData);
-  const [activeCategory, setActiveCategory] = useState('Tin nổi bật');
+  const [activeCategory, setActiveCategory] = useState('Tất cả');
   const [filteredNews, setFilteredNews] = useState<NewsItem[]>([]);
 
   // Cập nhật state khi props thay đổi
   useEffect(() => {
     if (propNewsData) {
       setNewsData(propNewsData);
-      setFilteredNews(propNewsData.hotNews.slice(0, 4));
+      // Set initial filtered news to all news
+      const allNews: NewsItem[] = [];
+      propNewsData.categories.forEach(cat => {
+        allNews.push(...cat.articles);
+      });
+      const sortedNews = allNews.sort((a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+      setFilteredNews(sortedNews.slice(0, 4));
       setLoading(false);
     }
   }, [propNewsData]);
@@ -150,9 +158,6 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
       setFilteredNews(sortedNews.slice(0, 4));
-    } else if (activeCategory === 'Tin nổi bật') {
-      // Nếu người dùng chọn "Tin nổi bật", hiển thị tin nổi bật
-      setFilteredNews(newsData.hotNews.slice(0, 4));
     } else {
       // Nếu chọn danh mục cụ thể, tìm danh mục đó trong dữ liệu
       const categoryData = newsData.categories.find(
@@ -170,7 +175,6 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
   // Tạo danh sách các danh mục từ dữ liệu API với thông tin màu sắc
   const allCategories = [
     { name: 'Tất cả', color: '#2563eb' }, // Blue color for all news
-    { name: 'Tin nổi bật', color: '#dc2626' }, // Red color for hot news
     ...(newsData?.categories.map(cat => ({
       name: cat.category.name,
       color: cat.category.color || '#2563eb', // Default to blue if no color
@@ -181,10 +185,8 @@ const NewsSection = ({ newsData: propNewsData }: NewsSectionProps) => {
   const activeColor =
     activeCategory === 'Tất cả'
       ? '#2563eb' // Blue for all news
-      : activeCategory === 'Tin nổi bật'
-        ? '#dc2626' // Red for hot news
-        : allCategories.find(cat => cat.name === activeCategory)?.color ||
-        '#2563eb';
+      : allCategories.find(cat => cat.name === activeCategory)?.color ||
+      '#2563eb';
 
   // Hiển thị trạng thái loading hoặc có lỗi
   if (loading) {

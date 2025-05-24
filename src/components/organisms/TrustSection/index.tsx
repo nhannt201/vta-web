@@ -54,7 +54,7 @@ const TrustSection: React.FC = () => {
               </Title>
               {/* Animation line as underline below title */}
               <motion.div
-                className="hidden md:block h-1 bg-gradient-to-r from-blue-300 to-transparent rounded-full mt-2"
+                className="hidden md:block h-1 bg-gradient-to-l from-blue-600 to-transparent rounded-full mt-2"
                 initial={{ width: 0 }}
                 whileInView={{ width: '100%' }}
                 viewport={{ once: true }}
