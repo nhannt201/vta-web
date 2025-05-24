@@ -31,7 +31,7 @@ const PrivacyPolicyTab: React.FC<PrivacyPolicyTabProps> = ({ initialData, onUpda
         description: initialData?.privacyPolicy?.description || 'Chính sách quyền riêng tư của chúng tôi',
         keywords: initialData?.privacyPolicy?.keywords || 'quyền riêng tư, chính sách, thông tin cá nhân',
         sections: initialData?.privacyPolicy?.sections || []
-    }); const [thumbnailId, setThumbnailId] = useState<string | null>(
+    }); const [thumbnailId, setThumbnailId] = useState<number | null>(
         initialData?.privacyPolicyThumbnail?.id || null
     );
     const [thumbnailUrl, setThumbnailUrl] = useState<string>(initialData?.privacyPolicyThumbnail?.url || '');

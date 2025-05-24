@@ -35,7 +35,7 @@ const NewsPageTab: React.FC<NewsPageTabProps> = ({ initialData, onUpdateSuccess 
         postsPerPage: initialData?.newsPage?.postsPerPage || 8
     });
 
-    const [thumbnailId, setThumbnailId] = useState<string | null>(
+    const [thumbnailId, setThumbnailId] = useState<number | null>(
         initialData?.newsPageThumbnail?.id || null
     );
     const [thumbnailUrl, setThumbnailUrl] = useState<string>(initialData?.newsPageThumbnail?.url || '');

@@ -430,7 +430,7 @@ export async function updateSearchPageSeo(
  */
 export async function updatePrivacyPolicyWithThumbnail(
   privacyPolicy: PrivacyPolicyUpdateRequest,
-  thumbnailId?: string | null
+  thumbnailId?: number | null
 ): Promise<{ data: StaticPageConfig }> {
   try {
     // Get current user from auth context
@@ -484,7 +484,7 @@ export async function updatePrivacyPolicyWithThumbnail(
  */
 export async function updateTermsWithThumbnail(
   terms: TermsUpdateRequest,
-  thumbnailId?: string | null
+  thumbnailId?: number | null
 ): Promise<{ data: StaticPageConfig }> {
   try {
     // Get current user from auth context
@@ -538,7 +538,7 @@ export async function updateTermsWithThumbnail(
  */
 export async function updateFlightPageWithThumbnail(
   flightPage: FlightPageSeoUpdateRequest,
-  thumbnailId?: string | null
+  thumbnailId?: number | null
 ): Promise<{ data: StaticPageConfig }> {
   try {
     // Get current user from auth context
@@ -598,7 +598,7 @@ export async function updateFlightPageWithThumbnail(
  */
 export async function updateNewsPageWithThumbnail(
   newsPage: NewsPageSeoUpdateRequest,
-  thumbnailId?: string | null
+  thumbnailId?: number | null
 ): Promise<{ data: StaticPageConfig }> {
   try {
     // Get current user from auth context
@@ -654,7 +654,7 @@ export async function updateNewsPageWithThumbnail(
  */
 export async function updateSearchPageWithThumbnail(
   searchPage: SearchPageSeoUpdateRequest,
-  thumbnailId?: string | null
+  thumbnailId?: number | null
 ): Promise<{ data: StaticPageConfig }> {
   try {
     // Get current user from auth context

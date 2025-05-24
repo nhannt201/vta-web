@@ -35,7 +35,7 @@ const SearchPageTab: React.FC<SearchPageTabProps> = ({ initialData, onUpdateSucc
         searchResultText: initialData?.searchPage?.searchResultText || 'Kết quả tìm kiếm cho "[keyword]"',
     });
 
-    const [thumbnailId, setThumbnailId] = useState<string | null>(
+    const [thumbnailId, setThumbnailId] = useState<number | null>(
         initialData?.searchPageThumbnail?.id || null
     );
     const [thumbnailUrl, setThumbnailUrl] = useState<string>(initialData?.searchPageThumbnail?.url || '');

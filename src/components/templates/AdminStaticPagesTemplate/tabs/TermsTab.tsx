@@ -31,7 +31,7 @@ const TermsTab: React.FC<TermsTabProps> = ({ initialData, onUpdateSuccess }) => 
         description: initialData?.terms?.description || 'Điều khoản dịch vụ của chúng tôi',
         keywords: initialData?.terms?.keywords || 'điều khoản, dịch vụ, quy định',
         sections: initialData?.terms?.sections || []
-    }); const [thumbnailId, setThumbnailId] = useState<string | null>(
+    }); const [thumbnailId, setThumbnailId] = useState<number | null>(
         initialData?.termsThumbnail?.id || null
     );
     const [thumbnailUrl, setThumbnailUrl] = useState<string>(initialData?.termsThumbnail?.url || '');

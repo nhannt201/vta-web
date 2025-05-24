@@ -39,7 +39,7 @@ const FlightPageTab: React.FC<FlightPageTabProps> = ({ initialData, onUpdateSucc
         roundTripText: initialData?.flightPage?.roundTripText || ' - Khứ hồi',
     });
 
-    const [thumbnailId, setThumbnailId] = useState<string | null>(
+    const [thumbnailId, setThumbnailId] = useState<number | null>(
         initialData?.flightPageThumbnail?.id || null
     );
     const [thumbnailUrl, setThumbnailUrl] = useState<string>(initialData?.flightPageThumbnail?.url || '');
