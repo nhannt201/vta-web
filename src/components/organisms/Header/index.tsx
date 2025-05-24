@@ -105,7 +105,7 @@ const Header = () => {
   const searchClasses = getSearchButtonClasses();
 
   return (<>    <header
-    className={`w-full z-40 transition-all duration-300 bg-white header-container ${isScrolled ? 'shadow-sm' : ''}`}
+    className={`w-full z-40 transition-all duration-300 bg-white header-container sticky top-0 lg:relative ${isScrolled ? 'shadow-sm' : ''}`}
   >        <div className="mx-auto px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl">
       <div className="flex justify-between items-center h-14 sm:h-16 md:h-18 lg:h-20">          {/* Mobile menu button - Moved to the left side */}
         <div className="flex items-center lg:hidden">
