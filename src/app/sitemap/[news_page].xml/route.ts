@@ -40,13 +40,13 @@ const escapeXml = (unsafe: string): string => {
  */
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ 'news-page': string }> }
+  { params }: { params: Promise<{ 'news_page': string }> }
 ) {
   try {
     // Get page number from the params - await the params promise
     const resolvedParams = await params;
-    const page = parseInt(resolvedParams['news-page'], 10);
-    
+    const page = parseInt(resolvedParams['news_page'], 10);
+
     // Validate page number
     if (isNaN(page) || page < 1) {
       return new NextResponse('Invalid page number', { status: 400 });
@@ -85,7 +85,7 @@ async function generateNewsSitemap(page: number) {
     <loc>${articleUrl}</loc>
     <lastmod>${formatSitemapDate(article.updatedAt || article.publishedAt)}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>`;
+    <priority>1.0</priority>`;
       
       // Add image data if available - use BASE_URL for image URL if it's a relative path
       if (article.image) {
