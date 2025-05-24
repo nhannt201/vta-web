@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
 import { Title, Subtitle, Paragraph } from '../../atoms/Typography';
 import {
   ChevronRightIcon,
@@ -20,7 +19,6 @@ const testimonials = [
       'Vietnam Tickets mang đến trải nghiệm đặt vé máy bay tuyệt vời nhất mà tôi từng có. Giao diện trực quan, thanh toán nhanh chóng và luôn tìm được giá tốt nhất cho mọi chuyến đi của tôi.',
     author: 'Nguyễn Thị Minh',
     position: 'Product Manager, FPT Software',
-    avatar: 'https://picsum.photos/100/100?random=1',
     rating: 5,
     location: 'Hà Nội',
     travelType: 'Du lịch công tác',
@@ -31,7 +29,6 @@ const testimonials = [
       'Chuyến du lịch gia đình đến Đà Nẵng của chúng tôi thành công rực rỡ nhờ Vietnam Tickets. Từ vé máy bay đến phòng khách sạn và tour tham quan, mọi thứ đều được sắp xếp hoàn hảo, không một sai sót.',
     author: 'Trần Văn Hùng',
     position: 'Giảng viên Đại học',
-    avatar: 'https://picsum.photos/100/100?random=2',
     rating: 5,
     location: 'TP. Hồ Chí Minh',
     travelType: 'Du lịch gia đình',
@@ -42,7 +39,6 @@ const testimonials = [
       'Tôi đã tiết kiệm được hơn 35% chi phí cho chuyến du lịch châu Âu nhờ đặt combo qua Vietnam Tickets. Dịch vụ hỗ trợ khách hàng 24/7 thực sự đáng tin cậy, đặc biệt khi tôi gặp vấn đề về lịch bay.',
     author: 'Phạm Thị Lan',
     position: 'Marketing Director, Shopee',
-    avatar: 'https://picsum.photos/100/100?random=3',
     rating: 4,
     location: 'Đà Nẵng',
     travelType: 'Du lịch quốc tế',
@@ -53,7 +49,6 @@ const testimonials = [
       'Vietnam Tickets không chỉ giúp tôi tìm được những chuyến bay giá rẻ mà còn gợi ý những điểm đến tuyệt vời phù hợp với ngân sách. Đặc biệt ấn tượng với tính năng so sánh giá và đặt phòng nhanh chóng.',
     author: 'Lê Thanh Tùng',
     position: 'Freelance Photographer',
-    avatar: 'https://picsum.photos/100/100?random=4',
     rating: 5,
     location: 'Nha Trang',
     travelType: 'Du lịch khám phá',
@@ -192,40 +187,29 @@ const Testimonials = () => {
                       className="p-6 md:p-8"
                     >
                       <div className="flex justify-between items-start mb-6">
-                        <div className="flex items-center">
-                          <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-blue-100 mr-4">
-                            <Image
-                              src={testimonials[activeIndex].avatar}
-                              alt={testimonials[activeIndex].author}
-                              fill
-                              className="object-cover"
-                              sizes="64px" // Size of the avatar container
-                            />
+                        <div>
+                          <h4 className="font-semibold text-gray-900 mb-2">
+                            {testimonials[activeIndex].author}
+                          </h4>
+                          <div className="flex mb-2">
+                            {[...Array(5)].map((_, i) => (
+                              <StarIcon
+                                key={i}
+                                className={`w-4 h-4 ${i < testimonials[activeIndex].rating
+                                  ? 'text-yellow-500'
+                                  : 'text-gray-300'
+                                  }`}
+                              />
+                            ))}
                           </div>
-                          <div>
-                            <h4 className="font-semibold text-gray-900">
-                              {testimonials[activeIndex].author}
-                            </h4>
-                            <div className="flex my-1">
-                              {[...Array(5)].map((_, i) => (
-                                <StarIcon
-                                  key={i}
-                                  className={`w-4 h-4 ${i < testimonials[activeIndex].rating
-                                    ? 'text-yellow-500'
-                                    : 'text-gray-300'
-                                    }`}
-                                />
-                              ))}
-                            </div>
-                            <div className="flex flex-wrap gap-2 mt-1">
-                              <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs flex items-center">
-                                <UserCircleIcon className="h-3 w-3 mr-1" />
-                                {testimonials[activeIndex].location}
-                              </span>
-                              <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs">
-                                {testimonials[activeIndex].travelType}
-                              </span>
-                            </div>
+                          <div className="flex flex-wrap gap-2">
+                            <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs flex items-center">
+                              <UserCircleIcon className="h-3 w-3 mr-1" />
+                              {testimonials[activeIndex].location}
+                            </span>
+                            <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs">
+                              {testimonials[activeIndex].travelType}
+                            </span>
                           </div>
                         </div>
 
