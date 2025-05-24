@@ -116,9 +116,9 @@ const SearchTemplate = ({ query }: { query: string }) => {
       {query ? (
         <>
           <div className="mb-8">
-            <Title variant="h2" className="mb-2 text-2xl md:text-2xl font-bold">
+            <h1 className="mb-2 text-3xl md:text-4xl font-bold text-gray-800">
               Kết quả tìm kiếm cho &quot;{query}&quot;
-            </Title>
+            </h1>
             <Paragraph className="text-gray-600 text-sm md:text-base">
               Tìm thấy {searchResults.length} kết quả
             </Paragraph>
