@@ -34,6 +34,35 @@ export interface ImageFormat {
   size: number;
 }
 
+// Base SEO Configuration Interface
+export interface SeoPageConfig {
+  title: string;
+  description: string;
+  keywords: string;
+  indexFollow: boolean;
+}
+
+// Flight Page SEO Configuration
+export interface FlightPageSeoConfig extends SeoPageConfig {
+  defaultOrigin?: string;
+  defaultDestination?: string;
+  // Custom format for specific routes
+  routeTitleFormat?: string;
+  oneWayText?: string; 
+  roundTripText?: string;
+}
+
+// News Page SEO Configuration
+export interface NewsPageSeoConfig extends SeoPageConfig {
+  postsPerPage?: number;
+}
+
+// Search Page SEO Configuration
+export interface SearchPageSeoConfig extends SeoPageConfig {
+  // Custom text for search results
+  searchResultText?: string;
+}
+
 // Privacy Policy Page Configuration
 export interface PrivacyPolicyTemplate {
   title: string;
@@ -89,8 +118,14 @@ export interface StaticPageConfig {
   documentId: string;
   privacyPolicy: PrivacyPolicyTemplate;
   terms: TermsTemplate;
+  flightPage: FlightPageSeoConfig;
+  newsPage: NewsPageSeoConfig;
+  searchPage: SearchPageSeoConfig;
   privacyPolicyThumbnail: MediaFile | null;
   termsThumbnail: MediaFile | null;
+  flightPageThumbnail: MediaFile | null;
+  newsPageThumbnail: MediaFile | null;
+  searchPageThumbnail: MediaFile | null;
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
@@ -105,8 +140,14 @@ export interface StaticPageResponse {
 export interface StaticPageUpdateRequest {
   privacyPolicy?: Partial<PrivacyPolicyTemplate>;
   terms?: Partial<TermsTemplate>;
+  flightPage?: Partial<FlightPageSeoConfig>;
+  newsPage?: Partial<NewsPageSeoConfig>;
+  searchPage?: Partial<SearchPageSeoConfig>;
   privacyPolicyThumbnail?: string | null;
   termsThumbnail?: string | null;
+  flightPageThumbnail?: string | null;
+  newsPageThumbnail?: string | null;
+  searchPageThumbnail?: string | null;
 }
 
 // Privacy Policy specific update
@@ -131,6 +172,37 @@ export interface TermsUpdateRequest {
     title: string;
     content: string;
   }[];
+}
+
+// Flight Page SEO specific update
+export interface FlightPageSeoUpdateRequest {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  indexFollow?: boolean;
+  defaultOrigin?: string;
+  defaultDestination?: string;
+  routeTitleFormat?: string;
+  oneWayText?: string;
+  roundTripText?: string;
+}
+
+// News Page SEO specific update
+export interface NewsPageSeoUpdateRequest {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  indexFollow?: boolean;
+  postsPerPage?: number;
+}
+
+// Search Page SEO specific update
+export interface SearchPageSeoUpdateRequest {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  indexFollow?: boolean;
+  searchResultText?: string;
 }
 
 // Custom Static Pages Response

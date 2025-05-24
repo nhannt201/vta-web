@@ -1,7 +1,7 @@
 'use server';
 
 import strapiClient from '@/services/api/strapiClient';
-import { StaticPageConfig, StaticPageResponse, StaticPageUpdateRequest, PrivacyPolicyTemplate, TermsTemplate, PrivacyPolicyUpdateRequest, TermsUpdateRequest } from '@/types/staticPage';
+import { StaticPageConfig, StaticPageResponse, StaticPageUpdateRequest, PrivacyPolicyTemplate, TermsTemplate, PrivacyPolicyUpdateRequest, TermsUpdateRequest, FlightPageSeoConfig, NewsPageSeoConfig, SearchPageSeoConfig, FlightPageSeoUpdateRequest, NewsPageSeoUpdateRequest, SearchPageSeoUpdateRequest } from '@/types/staticPage';
 import { getCurrentUser } from '@/utils/authUtils';
 import { canManageStaticPages } from '@/utils/roleUtils';
 
@@ -15,7 +15,13 @@ export async function getStaticPages(): Promise<StaticPageResponse> {
   // Không kiểm tra quyền cho hàm này vì cũng được sử dụng ở frontend
   try {
     const response = await staticPagesSingle.find({
-      populate: ['privacyPolicyThumbnail', 'termsThumbnail']
+      populate: [
+        'privacyPolicyThumbnail', 
+        'termsThumbnail', 
+        'flightPageThumbnail', 
+        'newsPageThumbnail', 
+        'searchPageThumbnail'
+      ]
     });
     
     // If no data is returned, create default structure
@@ -69,13 +75,51 @@ export async function getStaticPages(): Promise<StaticPageResponse> {
           }
         ]
       };
-        response.data = {
+
+      // Default Flight Page SEO config
+      const defaultFlightPage: FlightPageSeoConfig = {
+        title: 'Vé máy bay - Tìm kiếm và đặt vé máy bay giá rẻ',
+        description: 'Tìm vé máy bay giá rẻ, so sánh giá vé các hãng. Đặt vé nhanh chóng và tiện lợi tại Vietnam Tickets.',
+        keywords: 'vé máy bay, vé máy bay giá rẻ, đặt vé máy bay, mua vé máy bay, vé máy bay khuyến mãi',
+        indexFollow: true,
+        defaultOrigin: 'HAN',
+        defaultDestination: 'SGN',
+        routeTitleFormat: 'Vé máy bay [origin] đi [destination]',
+        oneWayText: ' - Một chiều',
+        roundTripText: ' - Khứ hồi'
+      };
+
+      // Default News Page SEO config
+      const defaultNewsPage: NewsPageSeoConfig = {
+        title: 'Tin tức du lịch - Vietnam Tickets',
+        description: 'Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ Vietnam Tickets.',
+        keywords: 'tin tức, du lịch, cẩm nang du lịch, Vietnam Tickets',
+        indexFollow: true,
+        postsPerPage: 8
+      };
+
+      // Default Search Page SEO config
+      const defaultSearchPage: SearchPageSeoConfig = {
+        title: 'Tìm kiếm - Vietnam Tickets',
+        description: 'Tìm kiếm vé máy bay, khách sạn, tour du lịch tại Vietnam Tickets',
+        keywords: 'tìm kiếm, vé máy bay, khách sạn, tour du lịch',
+        indexFollow: false,
+        searchResultText: 'Kết quả tìm kiếm cho "[keyword]"'
+      };
+        
+      response.data = {
         id: '0',
         documentId: '0',
         privacyPolicy: defaultPrivacyPolicy,
         terms: defaultTerms,
+        flightPage: defaultFlightPage,
+        newsPage: defaultNewsPage,
+        searchPage: defaultSearchPage,
         privacyPolicyThumbnail: null,
         termsThumbnail: null,
+        flightPageThumbnail: null,
+        newsPageThumbnail: null,
+        searchPageThumbnail: null,
         createdAt: currentDate,
         updatedAt: currentDate,
         publishedAt: null
@@ -160,6 +204,84 @@ export async function updateStaticPages(
         updateData.terms = data.terms;
       }
     }
+
+    // Set Flight Page configuration if provided
+    if (data.flightPage !== undefined) {
+      if (Object.keys(data.flightPage).length > 0) {
+        const currentConfig = await getStaticPages();
+        const currentFlightPage = currentConfig.data?.flightPage || {
+          title: 'Vé máy bay - Tìm kiếm và đặt vé máy bay giá rẻ',
+          description: 'Tìm vé máy bay giá rẻ, so sánh giá vé các hãng. Đặt vé nhanh chóng và tiện lợi tại Vietnam Tickets.',
+          keywords: 'vé máy bay, vé máy bay giá rẻ, đặt vé máy bay, mua vé máy bay, vé máy bay khuyến mãi',
+          indexFollow: true,
+          defaultOrigin: 'HAN',
+          defaultDestination: 'SGN',
+          routeTitleFormat: 'Vé máy bay [origin] đi [destination]',
+          oneWayText: ' - Một chiều',
+          roundTripText: ' - Khứ hồi'
+        };
+
+        const filteredFlightPage = Object.fromEntries(
+          Object.entries(data.flightPage).filter(([, v]) => v !== undefined)
+        );
+        
+        updateData.flightPage = {
+          ...currentFlightPage,
+          ...filteredFlightPage
+        };
+      } else {
+        updateData.flightPage = data.flightPage;
+      }
+    }
+
+    // Set News Page configuration if provided
+    if (data.newsPage !== undefined) {
+      if (Object.keys(data.newsPage).length > 0) {
+        const currentConfig = await getStaticPages();
+        const currentNewsPage = currentConfig.data?.newsPage || {
+          title: 'Tin tức du lịch - Vietnam Tickets',
+          description: 'Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ Vietnam Tickets.',
+          keywords: 'tin tức, du lịch, cẩm nang du lịch, Vietnam Tickets',
+          indexFollow: true,
+          postsPerPage: 8
+        };
+
+        const filteredNewsPage = Object.fromEntries(
+          Object.entries(data.newsPage).filter(([, v]) => v !== undefined)
+        );
+        
+        updateData.newsPage = {
+          ...currentNewsPage,
+          ...filteredNewsPage
+        };
+      } else {
+        updateData.newsPage = data.newsPage;
+      }
+    }
+
+    // Set Search Page configuration if provided
+    if (data.searchPage !== undefined) {
+      if (Object.keys(data.searchPage).length > 0) {
+        const currentConfig = await getStaticPages();
+        const currentSearchPage = currentConfig.data?.searchPage || {
+          title: 'Tìm kiếm - Vietnam Tickets',
+          description: 'Tìm kiếm vé máy bay, khách sạn, tour du lịch tại Vietnam Tickets',
+          keywords: 'tìm kiếm, vé máy bay, khách sạn, tour du lịch',
+          indexFollow: false
+        };
+
+        const filteredSearchPage = Object.fromEntries(
+          Object.entries(data.searchPage).filter(([, v]) => v !== undefined)
+        );
+        
+        updateData.searchPage = {
+          ...currentSearchPage,
+          ...filteredSearchPage
+        };
+      } else {
+        updateData.searchPage = data.searchPage;
+      }
+    }
     
     // Handle privacy policy thumbnail if provided
     if (data.privacyPolicyThumbnail !== undefined) {
@@ -169,7 +291,24 @@ export async function updateStaticPages(
     // Handle terms thumbnail if provided
     if (data.termsThumbnail !== undefined) {
       updateData.termsThumbnail = data.termsThumbnail;
-    }    try {
+    }
+
+    // Handle flight page thumbnail if provided
+    if (data.flightPageThumbnail !== undefined) {
+      updateData.flightPageThumbnail = data.flightPageThumbnail;
+    }
+
+    // Handle news page thumbnail if provided
+    if (data.newsPageThumbnail !== undefined) {
+      updateData.newsPageThumbnail = data.newsPageThumbnail;
+    }
+
+    // Handle search page thumbnail if provided
+    if (data.searchPageThumbnail !== undefined) {
+      updateData.searchPageThumbnail = data.searchPageThumbnail;
+    }    
+    
+    try {
       // Make the update request and handle the response
       const response = await staticPagesSingle.update(updateData);
       
@@ -222,6 +361,66 @@ export async function updateTerms(
     return await updateStaticPages({ terms });
   } catch (error) {
     console.error('Error updating terms configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the flight page SEO configuration
+ */
+export async function updateFlightPageSeo(
+  flightPage: FlightPageSeoUpdateRequest
+): Promise<{ data: StaticPageConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageStaticPages(user)) {
+    throw new Error('Không có quyền quản lý trang tĩnh');
+  }
+  
+  try {
+    return await updateStaticPages({ flightPage });
+  } catch (error) {
+    console.error('Error updating flight page configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the news page SEO configuration
+ */
+export async function updateNewsPageSeo(
+  newsPage: NewsPageSeoUpdateRequest
+): Promise<{ data: StaticPageConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageStaticPages(user)) {
+    throw new Error('Không có quyền quản lý trang tĩnh');
+  }
+  
+  try {
+    return await updateStaticPages({ newsPage });
+  } catch (error) {
+    console.error('Error updating news page configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the search page SEO configuration
+ */
+export async function updateSearchPageSeo(
+  searchPage: SearchPageSeoUpdateRequest
+): Promise<{ data: StaticPageConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageStaticPages(user)) {
+    throw new Error('Không có quyền quản lý trang tĩnh');
+  }
+  
+  try {
+    return await updateStaticPages({ searchPage });
+  } catch (error) {
+    console.error('Error updating search page configuration:', error);
     throw error;
   }
 }
@@ -330,6 +529,177 @@ export async function updateTermsWithThumbnail(
     };
   } catch (error) {
     console.error('Error updating terms configuration and thumbnail:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the flight page configuration and thumbnail image in a single request
+ */
+export async function updateFlightPageWithThumbnail(
+  flightPage: FlightPageSeoUpdateRequest,
+  thumbnailId?: string | null
+): Promise<{ data: StaticPageConfig }> {
+  try {
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new Error('User not authenticated');
+    }
+
+    // Check if user has permission to manage static pages
+    if (!canManageStaticPages(currentUser)) {
+      throw new Error('You do not have permission to update static pages configuration');
+    }
+    
+    const updateData: Record<string, unknown> = {};
+    
+    // First get the current config
+    const currentConfig = await getStaticPages();
+    const currentFlightPage = currentConfig.data?.flightPage || {
+      title: 'Vé máy bay - Tìm kiếm và đặt vé máy bay giá rẻ',
+      description: 'Tìm vé máy bay giá rẻ, so sánh giá vé các hãng. Đặt vé nhanh chóng và tiện lợi tại Vietnam Tickets.',
+      keywords: 'vé máy bay, vé máy bay giá rẻ, đặt vé máy bay, mua vé máy bay, vé máy bay khuyến mãi',
+      indexFollow: true,
+      defaultOrigin: 'HAN',
+      defaultDestination: 'SGN',
+      routeTitleFormat: 'Vé máy bay [origin] đi [destination]',
+      oneWayText: ' - Một chiều',
+      roundTripText: ' - Khứ hồi'
+    };
+    
+    // Add flight page config if provided
+    updateData.flightPage = {
+      ...currentFlightPage,
+      ...flightPage
+    };
+    
+    // Add thumbnail if provided in params (undefined = don't update, null = remove thumbnail)
+    if (thumbnailId !== undefined) {
+      updateData.flightPageThumbnail = thumbnailId;
+    }
+    
+    // Update the static pages configuration with a single API call
+    const response = await staticPagesSingle.update(updateData);    
+    return {
+      data: response.data as StaticPageConfig
+    };
+  } catch (error) {
+    console.error('Error updating flight page configuration and thumbnail:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the news page configuration and thumbnail image in a single request
+ */
+export async function updateNewsPageWithThumbnail(
+  newsPage: NewsPageSeoUpdateRequest,
+  thumbnailId?: string | null
+): Promise<{ data: StaticPageConfig }> {
+  try {
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new Error('User not authenticated');
+    }
+
+    // Check if user has permission to manage static pages
+    if (!canManageStaticPages(currentUser)) {
+      throw new Error('You do not have permission to update static pages configuration');
+    }
+    
+    const updateData: Record<string, unknown> = {};
+    
+    // First get the current config
+    const currentConfig = await getStaticPages();
+    const currentNewsPage = currentConfig.data?.newsPage || {
+      title: 'Tin tức du lịch - Vietnam Tickets',
+      description: 'Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ Vietnam Tickets.',
+      keywords: 'tin tức, du lịch, cẩm nang du lịch, Vietnam Tickets',
+      indexFollow: true,
+      postsPerPage: 8
+    };
+    
+    // Add news page config if provided
+    updateData.newsPage = {
+      ...currentNewsPage,
+      ...newsPage
+    };
+    
+    // Add thumbnail if provided in params (undefined = don't update, null = remove thumbnail)
+    if (thumbnailId !== undefined) {
+      updateData.newsPageThumbnail = thumbnailId;
+    }
+    
+    // Update the static pages configuration with a single API call
+    const response = await staticPagesSingle.update(updateData);    
+    return {
+      data: response.data as StaticPageConfig
+    };
+  } catch (error) {
+    console.error('Error updating news page configuration and thumbnail:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the search page configuration and thumbnail image in a single request
+ */
+export async function updateSearchPageWithThumbnail(
+  searchPage: SearchPageSeoUpdateRequest,
+  thumbnailId?: string | null
+): Promise<{ data: StaticPageConfig }> {
+  try {
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new Error('User not authenticated');
+    }
+
+    // Check if user has permission to manage static pages
+    if (!canManageStaticPages(currentUser)) {
+      throw new Error('You do not have permission to update static pages configuration');
+    }
+    
+    const updateData: Record<string, unknown> = {};
+    
+    // First get the current config
+    const currentConfig = await getStaticPages();
+    const currentSearchPage = currentConfig.data?.searchPage || {
+      title: 'Tìm kiếm - Vietnam Tickets',
+      description: 'Tìm kiếm vé máy bay, khách sạn, tour du lịch tại Vietnam Tickets',
+      keywords: 'tìm kiếm, vé máy bay, khách sạn, tour du lịch',
+      indexFollow: false
+    };
+    
+    // Add search page config if provided
+    updateData.searchPage = {
+      ...currentSearchPage,
+      ...searchPage
+    };
+    
+    // Add thumbnail if provided in params (undefined = don't update, null = remove thumbnail)
+    if (thumbnailId !== undefined) {
+      updateData.searchPageThumbnail = thumbnailId;
+    }
+    
+    // Update the static pages configuration with a single API call
+    const response = await staticPagesSingle.update(updateData);    
+    return {
+      data: response.data as StaticPageConfig
+    };
+  } catch (error) {
+    console.error('Error updating search page configuration and thumbnail:', error);
     throw error;
   }
 }

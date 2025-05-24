@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { PrivacyPolicyTemplate, TermsTemplate } from '@/types/staticPage';
+import { PrivacyPolicyTemplate, TermsTemplate, FlightPageSeoConfig, NewsPageSeoConfig, SearchPageSeoConfig } from '@/types/staticPage';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import { toast } from 'react-hot-toast';
 import useAdminStore from '@/store/useAdminStore';
@@ -10,13 +10,22 @@ import TabContainer, { TabItem } from '@/components/molecules/TabContainer';
 import { MediaFile } from '@/types/media';
 import PrivacyPolicyTab from './tabs/PrivacyPolicyTab';
 import TermsTab from './tabs/TermsTab';
+import FlightPageTab from './tabs/FlightPageTab';
+import NewsPageTab from './tabs/NewsPageTab';
+import SearchPageTab from './tabs/SearchPageTab';
 
 interface AdminStaticPagesTemplateProps {
     initialData?: {
         privacyPolicy?: PrivacyPolicyTemplate;
         terms?: TermsTemplate;
+        flightPage?: FlightPageSeoConfig;
+        newsPage?: NewsPageSeoConfig;
+        searchPage?: SearchPageSeoConfig;
         privacyPolicyThumbnail?: MediaFile | null;
         termsThumbnail?: MediaFile | null;
+        flightPageThumbnail?: MediaFile | null;
+        newsPageThumbnail?: MediaFile | null;
+        searchPageThumbnail?: MediaFile | null;
     };
 }
 
@@ -40,43 +49,100 @@ const AdminStaticPagesTemplate: React.FC<AdminStaticPagesTemplateProps> = ({
     };
 
     // Danh sách tabs
-    const tabs: TabItem[] = [{
-        id: 'privacy-policy',
-        label: 'Chính sách quyền riêng tư',
-        content: (
-            <PrivacyPolicyTab
-                initialData={{
-                    privacyPolicy: initialData?.privacyPolicy || {
-                        title: '',
-                        description: '',
-                        keywords: '',
-                        sections: []
-                    },
-                    privacyPolicyThumbnail: initialData?.privacyPolicyThumbnail
-                }}
-                onUpdateSuccess={handleUpdateSuccess}
-            />
-        )
-    },
-    {
-        id: 'terms',
-        label: 'Điều khoản dịch vụ',
-        // icon: <ScrollText className="h-4 w-4" />,
-        content: (
-            <TermsTab
-                initialData={{
-                    terms: initialData?.terms || {
-                        title: '',
-                        description: '',
-                        keywords: '',
-                        sections: []
-                    },
-                    termsThumbnail: initialData?.termsThumbnail
-                }}
-                onUpdateSuccess={handleUpdateSuccess}
-            />
-        )
-    }
+    const tabs: TabItem[] = [
+        {
+            id: 'flight-page',
+            label: 'Trang vé máy bay',
+            content: (
+                <FlightPageTab
+                    initialData={{
+                        flightPage: initialData?.flightPage || {
+                            title: 'Vé máy bay - Tìm kiếm và đặt vé máy bay giá rẻ',
+                            description: 'Tìm vé máy bay giá rẻ, so sánh giá vé các hãng. Đặt vé nhanh chóng và tiện lợi tại Vietnam Tickets.',
+                            keywords: 'vé máy bay, vé máy bay giá rẻ, đặt vé máy bay, mua vé máy bay, vé máy bay khuyến mãi',
+                            indexFollow: true,
+                            defaultOrigin: 'HAN',
+                            defaultDestination: 'SGN'
+                        },
+                        flightPageThumbnail: initialData?.flightPageThumbnail
+                    }}
+                    onUpdateSuccess={handleUpdateSuccess}
+                />
+            )
+        },
+        {
+            id: 'news-page',
+            label: 'Trang tin tức',
+            content: (
+                <NewsPageTab
+                    initialData={{
+                        newsPage: initialData?.newsPage || {
+                            title: 'Tin tức du lịch - Vietnam Tickets',
+                            description: 'Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ Vietnam Tickets.',
+                            keywords: 'tin tức, du lịch, cẩm nang du lịch, Vietnam Tickets',
+                            indexFollow: true,
+                            postsPerPage: 8
+                        },
+                        newsPageThumbnail: initialData?.newsPageThumbnail
+                    }}
+                    onUpdateSuccess={handleUpdateSuccess}
+                />
+            )
+        },
+        {
+            id: 'search-page',
+            label: 'Trang tìm kiếm',
+            content: (
+                <SearchPageTab
+                    initialData={{
+                        searchPage: initialData?.searchPage || {
+                            title: 'Tìm kiếm - Vietnam Tickets',
+                            description: 'Tìm kiếm vé máy bay, khách sạn, tour du lịch tại Vietnam Tickets',
+                            keywords: 'tìm kiếm, vé máy bay, khách sạn, tour du lịch',
+                            indexFollow: false
+                        },
+                        searchPageThumbnail: initialData?.searchPageThumbnail
+                    }}
+                    onUpdateSuccess={handleUpdateSuccess}
+                />
+            )
+        },
+        {
+            id: 'privacy-policy',
+            label: 'Chính sách quyền riêng tư',
+            content: (
+                <PrivacyPolicyTab
+                    initialData={{
+                        privacyPolicy: initialData?.privacyPolicy || {
+                            title: '',
+                            description: '',
+                            keywords: '',
+                            sections: []
+                        },
+                        privacyPolicyThumbnail: initialData?.privacyPolicyThumbnail
+                    }}
+                    onUpdateSuccess={handleUpdateSuccess}
+                />
+            )
+        },
+        {
+            id: 'terms',
+            label: 'Điều khoản dịch vụ',
+            content: (
+                <TermsTab
+                    initialData={{
+                        terms: initialData?.terms || {
+                            title: '',
+                            description: '',
+                            keywords: '',
+                            sections: []
+                        },
+                        termsThumbnail: initialData?.termsThumbnail
+                    }}
+                    onUpdateSuccess={handleUpdateSuccess}
+                />
+            )
+        }
     ];
 
     return (
@@ -86,7 +152,7 @@ const AdminStaticPagesTemplate: React.FC<AdminStaticPagesTemplateProps> = ({
             />
             <TabContainer
                 tabs={tabs}
-                defaultActiveTab={"privacy-policy"}
+                defaultActiveTab={"flight-page"}
             />
         </div>
     );

@@ -35,8 +35,32 @@ export default async function StaticPagesConfigPage() {
             keywords: 'điều khoản, dịch vụ, quy định',
             sections: []
         },
+        flightPage: data.flightPage || {
+            title: 'Vé máy bay - Tìm kiếm và đặt vé máy bay giá rẻ',
+            description: 'Tìm vé máy bay giá rẻ, so sánh giá vé các hãng. Đặt vé nhanh chóng và tiện lợi tại Vietnam Tickets.',
+            keywords: 'vé máy bay, vé máy bay giá rẻ, đặt vé máy bay, mua vé máy bay, vé máy bay khuyến mãi',
+            indexFollow: true,
+            defaultOrigin: 'HAN',
+            defaultDestination: 'SGN'
+        },
+        newsPage: data.newsPage || {
+            title: 'Tin tức du lịch - Vietnam Tickets',
+            description: 'Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ Vietnam Tickets.',
+            keywords: 'tin tức, du lịch, cẩm nang du lịch, Vietnam Tickets',
+            indexFollow: true,
+            postsPerPage: 8
+        },
+        searchPage: data.searchPage || {
+            title: 'Tìm kiếm - Vietnam Tickets',
+            description: 'Tìm kiếm vé máy bay, khách sạn, tour du lịch tại Vietnam Tickets',
+            keywords: 'tìm kiếm, vé máy bay, khách sạn, tour du lịch',
+            indexFollow: false
+        },
         privacyPolicyThumbnail: data.privacyPolicyThumbnail,
-        termsThumbnail: data.termsThumbnail
+        termsThumbnail: data.termsThumbnail,
+        flightPageThumbnail: data.flightPageThumbnail,
+        newsPageThumbnail: data.newsPageThumbnail,
+        searchPageThumbnail: data.searchPageThumbnail
     };
 
     return (

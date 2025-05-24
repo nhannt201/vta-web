@@ -241,7 +241,7 @@ const PrivacyPolicyTab: React.FC<PrivacyPolicyTabProps> = ({ initialData, onUpda
                 </AdminCard>
 
                 {/* Nút lưu */}
-                <div className="flex justify-between items-center">
+                <div className="flex justify-end">
                     <SaveStatusIndicator status={saveStatus} />
                     <Button
                         type="submit"

@@ -60,7 +60,7 @@ const SeoTab: React.FC<SeoTabProps> = ({
 
             // Set the media reference using the ID
             // Lưu vào state của component cha để khi submit form sẽ gửi lên server
-            setThumbnailImage(metadata.id);
+            setThumbnailImage(Number(metadata.id));
 
             // Cập nhật giao diện người dùng để hiển thị hình ảnh đã chọn
             setSiteConfig('thumbnailId', metadata.id);

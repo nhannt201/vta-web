@@ -180,7 +180,8 @@ const menuItems: AdminMenuItem[] = [
         path: '/admin/news/tags',
       },
     ],
-  }, {
+  },
+  {
     id: 'media',
     title: 'Media',
     icon: 'photo',
@@ -215,11 +216,6 @@ const menuItems: AdminMenuItem[] = [
     title: 'Hồ sơ',
     icon: 'profile',
     path: '/admin/profile',
-  }, {
-    id: 'site-config',
-    title: 'Cấu hình trang web',
-    icon: 'settings',
-    path: '/admin/site-config',
   },
   {
     id: 'static-pages',
@@ -227,6 +223,13 @@ const menuItems: AdminMenuItem[] = [
     icon: 'file-text',
     path: '/admin/static-pages',
   },
+  {
+    id: 'site-config',
+    title: 'Cấu hình trang web',
+    icon: 'settings',
+    path: '/admin/site-config',
+  },
+
 ];
 
 // Helper function to get the correct Lucide icon component

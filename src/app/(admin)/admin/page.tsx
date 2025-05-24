@@ -7,6 +7,16 @@ import { getNewsArticles } from '@/actions/newsActions';
 import { getCategories } from '@/actions/categoryActions';
 import { getTags } from '@/actions/tagActions';
 
+export async function generateMetadata() {
+  return {
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
+
+
 export default async function AdminDashboardPage() {
   // Fetch data on the server
   const newsResponse = await getNewsArticles({ pageSize: 3 });

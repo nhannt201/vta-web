@@ -4,27 +4,71 @@ import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import NewsTemplate from '@/components/templates/NewsTemplate';
 import { Metadata } from 'next';
 import { getNewsHomepageData } from '@/actions/newsActions';
+import { getStaticPages } from '@/actions/staticPageActions';
 
 export async function generateMetadata(): Promise<Metadata> {
+  // Get SEO configuration for news page
+  const staticPagesData = await getStaticPages();
+  const newsPageConfig = staticPagesData.data?.newsPage || {
+    title: 'Tin tức du lịch - Vietnam Tickets',
+    description:
+      'Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ Vietnam Tickets.',
+    keywords: 'tin tức, du lịch, cẩm nang du lịch, Vietnam Tickets',
+    indexFollow: true,
+    postsPerPage: 8,
+  };
+  const newsPageThumbnail = staticPagesData.data?.newsPageThumbnail;
+
   // Get base URL from environment variable
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
   const canonicalUrl = `${baseUrl}/tin-tuc`;
 
+  // Set robots based on configuration
+  const robots = newsPageConfig.indexFollow
+    ? { index: true, follow: true }
+    : { index: false, follow: false };
+
   return {
-    title: 'Tin tức du lịch',
-    description:
-      'Cập nhật tin tức, cẩm nang và hướng dẫn du lịch mới nhất từ Vietnam Tickets.',
-    keywords: 'tin tức, du lịch, Vietnam Tickets',
+    title: newsPageConfig.title,
+    description: newsPageConfig.description,
+    keywords: newsPageConfig.keywords,
     alternates: {
       canonical: canonicalUrl,
     },
-
+    robots,
+    openGraph: {
+      title: newsPageConfig.title,
+      description: newsPageConfig.description,
+      url: canonicalUrl,
+      siteName: 'Vietnam Tickets',
+      images: newsPageThumbnail
+        ? [{ url: newsPageThumbnail.url }]
+        : undefined,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: newsPageConfig.title,
+      description: newsPageConfig.description,
+      images: newsPageThumbnail
+        ? [newsPageThumbnail.url]
+        : undefined,
+    },
   };
 }
 
 export default async function NewsPage() {
-  // Fetch all news data for homepage
-  const newsData = await getNewsHomepageData(8, 5);
+  // Get SEO configuration for news page
+  const staticPagesData = await getStaticPages();
+  const newsPageConfig = staticPagesData.data?.newsPage || {
+    postsPerPage: 8,
+  };
+
+  // Fetch all news data for homepage with configured posts per page
+  const newsData = await getNewsHomepageData(
+    newsPageConfig.postsPerPage || 8,
+    5
+  );
 
   return (
     <LayoutWrapper>
