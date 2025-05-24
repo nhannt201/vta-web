@@ -43,24 +43,25 @@ const TrustSection: React.FC = () => {
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
 
       <div className="container mx-auto px-4 px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-          <div className="md:flex md:items-baseline md:gap-4">
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-6">
+          <div className="md:flex md:items-baseline md:gap-4 relative">
             <Subtitle className="text-blue-600 mb-1 md:mb-0">
               Tại sao chọn Vietnam Tickets
             </Subtitle>
-            <Title variant="h2" className="text-2xl md:text-3xl">
-              Đối tác du lịch đáng tin cậy của bạn
-            </Title>
+            <div className="relative">
+              <Title variant="h2" className="text-2xl md:text-3xl">
+                Đối tác du lịch đáng tin cậy của bạn
+              </Title>
+              {/* Animation line as underline below title */}
+              <motion.div
+                className="hidden md:block h-1 bg-gradient-to-r from-blue-300 to-transparent rounded-full mt-2"
+                initial={{ width: 0 }}
+                whileInView={{ width: '100%' }}
+                viewport={{ once: true }}
+                transition={{ duration: 1, delay: 0.5 }}
+              />
+            </div>
           </div>
-
-          {/* Animation line connecting to stats */}
-          <motion.div
-            className="hidden md:block h-1 bg-blue-300 rounded-full"
-            initial={{ width: 0 }}
-            whileInView={{ width: '100px' }}
-            viewport={{ once: true }}
-            transition={{ duration: 1 }}
-          />
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
