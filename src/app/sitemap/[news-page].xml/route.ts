@@ -1,4 +1,3 @@
-
 export const dynamic = 'force-dynamic';
 
 
@@ -41,12 +40,12 @@ const escapeXml = (unsafe: string): string => {
  */
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ page: string }> }
+  { params }: { params: Promise<{ 'news-page': string }> }
 ) {
   try {
     // Get page number from the params - await the params promise
     const resolvedParams = await params;
-    const page = parseInt(resolvedParams.page, 10);
+    const page = parseInt(resolvedParams['news-page'], 10);
     
     // Validate page number
     if (isNaN(page) || page < 1) {

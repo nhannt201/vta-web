@@ -63,12 +63,11 @@ async function generateSitemapIndex() {
   <sitemap>
     <loc>${escapeXml(`${BASE_URL}/sitemap/main.xml`)}</loc>
     <lastmod>${formatSitemapDate(null)}</lastmod>
-  </sitemap>`;
-  // Add news sitemap entries with pagination
+  </sitemap>`;  // Add news sitemap entries with pagination
   for (let i = 1; i <= newsPages; i++) {
     sitemapIndexContent += `
   <sitemap>
-    <loc>${escapeXml(`${BASE_URL}/sitemap/news-${i}.xml`)}</loc>
+    <loc>${escapeXml(`${BASE_URL}/sitemap/${i}.xml`)}</loc>
     <lastmod>${formatSitemapDate(null)}</lastmod>
   </sitemap>`;
   }
