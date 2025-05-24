@@ -1,5 +1,5 @@
 # --- Stage 1: base image với biến môi trường chung ---
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 # Cài thêm thư viện hệ thống cần thiết
 RUN apk add --no-cache libc6-compat
 
@@ -21,7 +21,7 @@ COPY .env.production .env
 RUN yarn build
 
 # --- Stage 4: production runner ---
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 
 # Tạo non-root user để chạy app
@@ -37,6 +37,9 @@ COPY --from=builder /app/.next-prod ./.next-prod
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/next.config.ts ./next.config.ts
 COPY --from=builder /app/.env.production ./.env.production
+
+# Thiết lập quyền cho nextuser
+RUN chown -R nextuser:nextgroup /app
 
 # Thiết lập biến môi trường production
 ENV NODE_ENV=production \

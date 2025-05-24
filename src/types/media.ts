@@ -19,7 +19,7 @@ interface Formats {
 }
 
 export interface MediaFile {
-  id: number;
+  id: string;
   documentId: string;
   name: string;
   alternativeText: string | null;

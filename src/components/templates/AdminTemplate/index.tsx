@@ -215,12 +215,17 @@ const menuItems: AdminMenuItem[] = [
     title: 'Hồ sơ',
     icon: 'profile',
     path: '/admin/profile',
-  },
-  {
+  }, {
     id: 'site-config',
     title: 'Cấu hình trang web',
     icon: 'settings',
     path: '/admin/site-config',
+  },
+  {
+    id: 'static-pages',
+    title: 'Trang tĩnh',
+    icon: 'file-text',
+    path: '/admin/static-pages',
   },
 ];
 
@@ -230,8 +235,9 @@ const getIconComponent = (iconName: string | undefined) => {
 
   switch (iconName) {
     case 'home':
-      return <Home size={18} />;
-    case 'document':
+      return <Home size={18} />; case 'document':
+      return <FileText size={18} />;
+    case 'file-text':
       return <FileText size={18} />;
     case 'users':
       return <Users size={18} />; case 'cog':
@@ -269,10 +275,9 @@ interface AdminTemplateProps {
 const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const { logout, user } = useAdminStore();
-  const { sidebarOpen, toggleSidebar, initialized } = useSidebarState(); const [isScrolled, setIsScrolled] = useState(false);
+  const { logout, user } = useAdminStore(); const { sidebarOpen, toggleSidebar, initialized } = useSidebarState(); const [isScrolled, setIsScrolled] = useState(false);
   // Danh sách trang chỉ dành cho admin
-  const adminOnlyPages = ['/admin/users', '/admin/users/create', '/admin/site-config', '/admin/subscriptions'];
+  const adminOnlyPages = ['/admin/users', '/admin/users/create', '/admin/site-config', '/admin/subscriptions', '/admin/static-pages'];
   const isAdminOnlyPage = adminOnlyPages.some(page =>
     pathname.startsWith(page),
   );

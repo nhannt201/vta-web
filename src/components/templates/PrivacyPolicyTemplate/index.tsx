@@ -1,35 +1,33 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { NextPage } from 'next';
-import { Title, Paragraph } from '@/components/atoms/Typography';
-import {
-  ClockIcon,
-  UserIcon,
-  ServerIcon,
-  CogIcon,
-  LockClosedIcon,
-  DocumentDuplicateIcon,
-  PhoneIcon,
-  FingerPrintIcon,
-  ArrowPathIcon,
-} from '@heroicons/react/24/outline';
+import { ClockIcon } from '@heroicons/react/24/outline';
+import { ContactConfig } from '@/types/siteConfig';
 
-interface ContactConfig {
-  branches?: any[];
-  faqItems?: any[];
-  messengerUrl?: string;
-  supportEmail?: string;
-  mainPhone?: string;
+interface PrivacyPolicySection {
+  id: string;
+  title: string;
+  content: string;
+}
+
+interface PrivacyPolicyData {
+  title: string;
+  description: string;
+  keywords: string;
+  sections: PrivacyPolicySection[];
 }
 
 interface PrivacyPolicyTemplateProps {
   contactConfig: ContactConfig;
+  privacyPolicy?: PrivacyPolicyData;
 }
 
 const PrivacyPolicyTemplate: NextPage<PrivacyPolicyTemplateProps> = ({
   contactConfig,
+  privacyPolicy,
 }) => {
-  const [activeSection, setActiveSection] = useState('section1');
+  const [activeSection, setActiveSection] = useState('');
+  const [currentDate] = useState(new Date()); // Store current date to avoid hydration issues
 
   // Handle scroll and update active section
   useEffect(() => {
@@ -59,385 +57,197 @@ const PrivacyPolicyTemplate: NextPage<PrivacyPolicyTemplateProps> = ({
     }
   };
 
-  const sections = [
+  // Default sections when no sections are provided
+  const defaultSections: PrivacyPolicySection[] = [
     {
       id: 'section1',
       title: 'Thông tin chúng tôi thu thập',
-      icon: <FingerPrintIcon className="w-6 h-6" />,
+      content: 'Chúng tôi thu thập các thông tin cá nhân như tên, địa chỉ email, số điện thoại và địa chỉ khi bạn đăng ký hoặc sử dụng dịch vụ của chúng tôi. Chúng tôi cũng thu thập thông tin về thiết bị, hệ điều hành, trình duyệt và cách bạn tương tác với trang web của chúng tôi.',
     },
     {
       id: 'section2',
       title: 'Cách chúng tôi sử dụng thông tin',
-      icon: <CogIcon className="w-6 h-6" />,
+      content: 'Chúng tôi sử dụng thông tin của bạn để cung cấp dịch vụ, xử lý thanh toán, gửi thông báo quan trọng, cải thiện dịch vụ và trải nghiệm người dùng. Chúng tôi cũng có thể sử dụng thông tin để gửi các thông tin tiếp thị và khuyến mãi (nếu bạn đã đồng ý nhận).',
     },
     {
       id: 'section3',
       title: 'Chia sẻ thông tin',
-      icon: <ServerIcon className="w-6 h-6" />,
+      content: 'Chúng tôi có thể chia sẻ thông tin của bạn với các đối tác cung cấp dịch vụ (như hãng hàng không, khách sạn), nhà cung cấp dịch vụ thanh toán, và các bên thứ ba khác khi cần thiết để cung cấp dịch vụ cho bạn. Chúng tôi cũng có thể chia sẻ thông tin khi pháp luật yêu cầu.',
     },
     {
       id: 'section4',
       title: 'Bảo mật thông tin',
-      icon: <LockClosedIcon className="w-6 h-6" />,
+      content: 'Chúng tôi áp dụng các biện pháp bảo mật hợp lý để bảo vệ thông tin cá nhân của bạn khỏi việc truy cập, sử dụng hoặc tiết lộ trái phép. Chúng tôi sử dụng mã hóa SSL để bảo vệ dữ liệu nhạy cảm trong quá trình truyền tải.',
     },
     {
       id: 'section5',
       title: 'Quyền của bạn',
-      icon: <UserIcon className="w-6 h-6" />,
+      content: 'Bạn có quyền truy cập, chỉnh sửa hoặc xóa thông tin cá nhân của mình. Bạn cũng có thể hạn chế hoặc phản đối việc xử lý thông tin trong một số trường hợp. Để thực hiện các quyền này, vui lòng liên hệ với chúng tôi theo thông tin liên hệ bên dưới.',
     },
     {
       id: 'section6',
       title: 'Cookie và công nghệ tương tự',
-      icon: <DocumentDuplicateIcon className="w-6 h-6" />,
+      content: 'Chúng tôi sử dụng cookie và các công nghệ tương tự để cải thiện trải nghiệm của bạn, ghi nhớ tùy chọn, phân tích lưu lượng truy cập và cá nhân hóa nội dung. Bạn có thể quản lý tùy chọn cookie thông qua cài đặt trình duyệt của mình.',
     },
     {
       id: 'section7',
       title: 'Thay đổi đối với Chính sách',
-      icon: <ArrowPathIcon className="w-6 h-6" />,
-    },
-    {
-      id: 'section8',
-      title: 'Liên hệ với chúng tôi',
-      icon: <PhoneIcon className="w-6 h-6" />,
-    },
+      content: 'Chúng tôi có thể cập nhật Chính sách Quyền riêng tư này theo thời gian. Chúng tôi sẽ thông báo cho bạn về những thay đổi quan trọng bằng cách đăng thông báo trên trang web của chúng tôi hoặc gửi email trực tiếp cho bạn.',
+    }
   ];
 
+  // Use sections from API or default sections if none provided
+  const sections = privacyPolicy?.sections && privacyPolicy.sections.length > 0
+    ? privacyPolicy.sections
+    : defaultSections;
+
+  // Format date for consistent server/client rendering
+  const formattedDate = () => {
+    try {
+      return currentDate.toLocaleDateString('vi-VN');
+    } catch {
+      return currentDate.toLocaleDateString();
+    }
+  };
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <article className="min-h-screen flex flex-col">
       <main className="flex-grow pb-8 bg-gray-50">
-        <div className="container relative">
-          {/* Table of Contents - Floating on desktop, scrollable on mobile */}
-          <div className="lg:sticky lg:top-24 lg:float-left lg:w-64 bg-white rounded-lg shadow-md p-4 mb-6 mr-8 hidden lg:block">
-            <h3 className="text-lg font-bold mb-4 text-gray-800 border-b pb-2">
+        <div className="container px-4 sm:px-6 lg:px-8 relative">
+          {/* Desktop Table of Contents */}
+          <nav className="lg:sticky lg:top-24 lg:float-left lg:w-64 bg-white rounded-lg shadow-md p-4 mb-6 mr-8 hidden lg:block" aria-label="Table of contents">
+            {/* Changed from h2 to div to hide from semantic structure for SEO */}
+            <div className="text-base font-bold mb-4 text-gray-800 border-b pb-2" aria-hidden="true">
               Mục lục
-            </h3>
-            <ul className="space-y-3">
-              {sections.map(section => (
+            </div>
+            <ul className="space-y-2" aria-labelledby="contents-label">
+              {/* Hidden screen reader heading for accessibility */}
+              <span id="contents-label" className="sr-only">Mục lục</span>
+              {sections.map((section, index) => (
                 <li key={section.id}>
-                  <button
-                    onClick={() => scrollToSection(section.id)}
+                  <a
+                    href={`#${section.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection(section.id);
+                    }}
                     className={`flex items-center w-full text-left p-2 rounded-md transition-colors ${activeSection === section.id
                       ? 'bg-blue-50 text-blue-600 font-medium'
                       : 'text-gray-600 hover:bg-gray-100'
                       }`}
+                    aria-current={activeSection === section.id ? "true" : "false"}
                   >
-                    <span className="mr-2">{section.icon}</span>
+                    <span className="mr-2 w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm" aria-hidden="true">
+                      {index + 1}
+                    </span>
                     <span className="text-sm">{section.title}</span>
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Mobile Table of Contents */}
-          <div className="lg:hidden mb-8 bg-white rounded-lg shadow-md p-4 overflow-x-auto">
-            <div className="flex space-x-4">
-              {sections.map(section => (
-                <button
+          {/* Mobile Table of Contents - horizontal scrollable list */}
+          <nav className="lg:hidden mb-6 bg-white rounded-lg shadow-md p-3 overflow-x-auto" aria-label="Mobile table of contents">
+            <span className="sr-only">Mục lục</span>
+            <div className="flex space-x-3 pb-1">
+              {sections.map((section, index) => (
+                <a
                   key={section.id}
-                  onClick={() => scrollToSection(section.id)}
-                  className={`flex flex-col items-center justify-center min-w-[100px] p-3 rounded-md transition-colors ${activeSection === section.id
+                  href={`#${section.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(section.id);
+                  }}
+                  className={`flex flex-col items-center justify-center min-w-[85px] p-2 rounded-md transition-colors ${activeSection === section.id
                     ? 'bg-blue-50 text-blue-600 font-medium'
                     : 'text-gray-600 hover:bg-gray-100'
                     }`}
+                  aria-current={activeSection === section.id ? "true" : "false"}
                 >
-                  <span className="mb-2">{section.icon}</span>
-                  <span className="text-xs text-center">{section.title}</span>
-                </button>
+                  <span className="mb-1.5 w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <span className="text-xs text-center line-clamp-2">{section.title}</span>
+                </a>
               ))}
             </div>
-          </div>
+          </nav>
 
           {/* Main Content */}
-          <div className="lg:ml-80 pt-4">
-            <div className="max-w-5xl bg-white p-6 rounded-lg shadow-md mb-6">
-              <Title className="text-2xl font-bold mb-6 text-gray-800">
-                Chính sách quyền riêng tư
-              </Title>
+          <div className="lg:ml-80 pt-2 lg:pt-4">
+            <div className="max-w-5xl bg-white p-4 sm:p-6 rounded-lg shadow-md mb-6">
+              <h1 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-gray-800">
+                {privacyPolicy?.title || 'Chính sách quyền riêng tư'}
+              </h1>
 
-              <div className="flex items-center mb-6 text-gray-500 border-b pb-4">
-                <ClockIcon className="w-5 h-5 mr-2" />
-                <span>Cập nhật lần cuối: 01/06/2023</span>
+              <div className="flex items-center mb-5 text-gray-500 border-b pb-3">
+                <ClockIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-2" aria-hidden="true" />
+                {/* Fix hydration mismatch by using a fixed date format from state */}
+                <span className="text-sm">Cập nhật lần cuối: {formattedDate()}</span>
               </div>
 
-              <Paragraph className="mb-8 text-gray-600 leading-relaxed">
-                Chào mừng bạn đến với Chính sách Quyền riêng tư của Vietnam
-                Tickets. Chúng tôi tôn trọng quyền riêng tư của bạn và cam kết
-                bảo vệ thông tin cá nhân của bạn. Chính sách Quyền riêng tư này
-                mô tả cách chúng tôi thu thập, sử dụng, chia sẻ và bảo vệ thông
-                tin cá nhân của bạn khi bạn sử dụng trang web và dịch vụ của
-                chúng tôi.
-              </Paragraph>
+              <div className="mb-6 sm:mb-8 text-gray-600 leading-relaxed text-sm sm:text-base">
+                {privacyPolicy?.description ||
+                  'Chào mừng bạn đến với Chính sách Quyền riêng tư của Vietnam Tickets. Chúng tôi tôn trọng quyền riêng tư của bạn và cam kết bảo vệ thông tin cá nhân của bạn. Chính sách Quyền riêng tư này mô tả cách chúng tôi thu thập, sử dụng, chia sẻ và bảo vệ thông tin cá nhân của bạn khi bạn sử dụng trang web và dịch vụ của chúng tôi.'}
+              </div>
 
-              <div className="space-y-12">
-                <section
-                  id="section1"
-                  className="scroll-mt-24 transition-all duration-300"
-                >
-                  <div className="flex items-center mb-4 text-blue-600">
-                    <FingerPrintIcon className="w-8 h-8 mr-3" />
-                    <h2 className="text-2xl font-bold">
-                      1. Thông tin chúng tôi thu thập
+              <div className="space-y-8 sm:space-y-12">
+                {/* Dynamic sections */}
+                {sections.map((section, index) => (
+                  <section
+                    key={section.id}
+                    id={section.id}
+                    className="scroll-mt-24 transition-all duration-300"
+                  >
+                    <h2 className="flex items-center mb-3 sm:mb-4 text-blue-600 text-lg sm:text-xl md:text-2xl font-bold">
+                      <span className="inline-flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-blue-100 text-blue-600 mr-2 sm:mr-3 text-base sm:text-lg font-semibold" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      {section.title}
                     </h2>
-                  </div>
-                  <div className="ml-11">
-                    <Paragraph className="text-gray-600 leading-relaxed mb-4">
-                      Chúng tôi có thể thu thập các loại thông tin sau đây:
-                    </Paragraph>
-                    <div className="space-y-4">
-                      {[
-                        {
-                          title: 'Thông tin cá nhân',
-                          description:
-                            'Tên, địa chỉ email, số điện thoại, địa chỉ, ngày sinh, giới tính, quốc tịch, thông tin hộ chiếu/CMND, và các thông tin cá nhân khác mà bạn cung cấp khi đăng ký tài khoản, đặt vé hoặc liên hệ với chúng tôi.',
-                        },
-                        {
-                          title: 'Thông tin thanh toán',
-                          description:
-                            'Chi tiết thẻ tín dụng/thẻ ghi nợ, thông tin tài khoản ngân hàng và các thông tin thanh toán khác khi bạn mua sản phẩm hoặc dịch vụ từ chúng tôi.',
-                        },
-                        {
-                          title: 'Thông tin về thiết bị và truy cập',
-                          description:
-                            'Địa chỉ IP, loại trình duyệt, thiết bị bạn sử dụng, thời gian truy cập, URL được tham chiếu, hoạt động trên trang web của chúng tôi, và dữ liệu tương tự khác.',
-                        },
-                        {
-                          title: 'Thông tin về vị trí',
-                          description:
-                            'Dữ liệu về vị trí địa lý của bạn, có thể được thu thập khi bạn sử dụng ứng dụng di động của chúng tôi hoặc khi bạn cho phép chia sẻ vị trí của mình.',
-                        },
-                      ].map((item, index) => (
-                        <div key={index} className="bg-gray-50 p-4 rounded-lg">
-                          <h3 className="font-medium text-blue-600 mb-2">
-                            {item.title}
-                          </h3>
-                          <p className="text-gray-600 text-sm">
-                            {item.description}
-                          </p>
-                        </div>
-                      ))}
+                    <div className="ml-8 sm:ml-11">
+                      <div className="text-gray-600 leading-relaxed text-sm sm:text-base">
+                        {section.content}
+                      </div>
                     </div>
-                  </div>
-                </section>
+                  </section>
+                ))}
 
-                <section id="section2" className="scroll-mt-24">
-                  <div className="flex items-center mb-4 text-blue-600">
-                    <CogIcon className="w-8 h-8 mr-3" />
-                    <h2 className="text-2xl font-bold">
-                      2. Cách chúng tôi sử dụng thông tin của bạn
-                    </h2>
-                  </div>
-                  <div className="ml-11">
-                    <Paragraph className="text-gray-600 leading-relaxed mb-4">
-                      Chúng tôi sử dụng thông tin cá nhân của bạn cho các mục
-                      đích sau:
-                    </Paragraph>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                      {[
-                        'Xử lý và hoàn tất đơn đặt vé máy bay, khách sạn, tour du lịch và các dịch vụ khác',
-                        'Quản lý tài khoản của bạn và cung cấp dịch vụ khách hàng',
-                        'Gửi thông báo về các thay đổi trong lịch trình chuyến bay hoặc sự cố',
-                        'Cung cấp thông tin về ưu đãi, khuyến mãi và dịch vụ mới (nếu bạn đồng ý)',
-                        'Phân tích và cải thiện trang web và dịch vụ của chúng tôi',
-                        'Xác minh danh tính và ngăn chặn gian lận hoặc hoạt động bất hợp pháp',
-                      ].map((item, index) => (
-                        <div key={index} className="flex items-start">
-                          <div className="flex-shrink-0 h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mt-0.5 mr-3">
-                            <span className="text-blue-600 font-medium text-sm">
-                              {index + 1}
-                            </span>
-                          </div>
-                          <span className="text-gray-600">{item}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-
-                <section id="section3" className="scroll-mt-24">
-                  <div className="flex items-center mb-4 text-blue-600">
-                    <ServerIcon className="w-8 h-8 mr-3" />
-                    <h2 className="text-2xl font-bold">3. Chia sẻ thông tin</h2>
-                  </div>
-                  <div className="ml-11">
-                    <Paragraph className="text-gray-600 leading-relaxed mb-4">
-                      Chúng tôi có thể chia sẻ thông tin cá nhân của bạn với:
-                    </Paragraph>
-                    <div className="space-y-4">
-                      {[
-                        {
-                          title: 'Đối tác cung cấp dịch vụ',
-                          description:
-                            'Hãng hàng không, khách sạn, công ty tour, và các nhà cung cấp dịch vụ khác để hoàn tất việc đặt chỗ của bạn.',
-                        },
-                        {
-                          title: 'Nhà cung cấp dịch vụ bên thứ ba',
-                          description:
-                            'Công ty xử lý thanh toán, công ty phân tích dữ liệu, và các đơn vị khác giúp chúng tôi cung cấp dịch vụ.',
-                        },
-                        {
-                          title: 'Cơ quan chính phủ',
-                          description:
-                            'Khi pháp luật yêu cầu hoặc để bảo vệ quyền, tài sản hoặc an toàn của chúng tôi hoặc người khác.',
-                        },
-                      ].map((item, index) => (
-                        <div key={index} className="flex">
-                          <div className="flex-shrink-0 w-1 bg-blue-500 rounded-l-lg"></div>
-                          <div className="flex-grow bg-blue-50 p-4 rounded-r-lg">
-                            <h3 className="font-medium text-blue-600 mb-1">
-                              {item.title}
-                            </h3>
-                            <p className="text-gray-600 text-sm">
-                              {item.description}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-
-                <section id="section4" className="scroll-mt-24">
-                  <div className="flex items-center mb-4 text-blue-600">
-                    <LockClosedIcon className="w-8 h-8 mr-3" />
-                    <h2 className="text-2xl font-bold">4. Bảo mật thông tin</h2>
-                  </div>
-                  <div className="ml-11">
-                    <div className="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-lg">
-                      <Paragraph className="text-gray-600 leading-relaxed">
-                        Chúng tôi thực hiện các biện pháp bảo mật thích hợp để
-                        bảo vệ thông tin cá nhân của bạn khỏi mất mát, truy cập,
-                        sử dụng, thay đổi hoặc tiết lộ trái phép. Tuy nhiên,
-                        không có phương thức truyền qua internet hoặc lưu trữ
-                        điện tử nào là an toàn 100%. Do đó, mặc dù chúng tôi nỗ
-                        lực bảo vệ thông tin cá nhân của bạn, chúng tôi không
-                        thể đảm bảo tính bảo mật tuyệt đối.
-                      </Paragraph>
-                    </div>
-                  </div>
-                </section>
-
-                <section id="section5" className="scroll-mt-24">
-                  <div className="flex items-center mb-4 text-blue-600">
-                    <UserIcon className="w-8 h-8 mr-3" />
-                    <h2 className="text-2xl font-bold">5. Quyền của bạn</h2>
-                  </div>
-                  <div className="ml-11">
-                    <Paragraph className="text-gray-600 leading-relaxed mb-4">
-                      Tùy thuộc vào luật pháp địa phương, bạn có thể có các
-                      quyền sau liên quan đến thông tin cá nhân của mình:
-                    </Paragraph>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                      {[
-                        'Quyền truy cập vào thông tin cá nhân của bạn',
-                        'Quyền yêu cầu sửa đổi hoặc cập nhật thông tin không chính xác',
-                        'Quyền yêu cầu xóa thông tin trong một số trường hợp',
-                        'Quyền hạn chế hoặc phản đối việc xử lý thông tin',
-                        'Quyền di chuyển dữ liệu sang nhà cung cấp dịch vụ khác',
-                        'Quyền rút lại sự đồng ý (khi việc xử lý dựa trên sự đồng ý)',
-                      ].map((item, index) => (
-                        <div
-                          key={index}
-                          className="bg-white p-4 border border-gray-100 rounded-lg shadow-sm"
+                {/* Contact Information - Always at the end but not a numbered section */}
+                <section id="contact" className="border-t pt-6 sm:pt-8 mt-10 sm:mt-16">
+                  <h2 className="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-6 text-gray-800">Liên hệ với chúng tôi</h2>
+                  <p className="text-gray-600 leading-relaxed mb-4 text-sm sm:text-base">
+                    Nếu bạn có bất kỳ câu hỏi nào về Chính sách Quyền riêng tư này hoặc cách chúng tôi xử lý thông tin cá nhân của bạn,
+                    vui lòng liên hệ với chúng tôi tại:
+                  </p>
+                  <div className="bg-blue-50 p-4 sm:p-6 rounded-lg border border-blue-100">
+                    <address className="not-italic space-y-2 text-gray-700 text-sm sm:text-base">
+                      <p className="font-medium">Vietnam Tickets</p>
+                      {contactConfig.branches && contactConfig.branches.length > 0 ? (
+                        <p>{contactConfig.branches[0]?.address || '69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh'}</p>
+                      ) : (
+                        <p>69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh</p>
+                      )}
+                      <p>
+                        Email:{' '}
+                        <a
+                          href={`mailto:${contactConfig.supportEmail || 'privacy@vietnam-tickets.com'}`}
+                          className="text-blue-600 hover:underline"
                         >
-                          <div className="flex items-center">
-                            <div className="flex-shrink-0 h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
-                              <span className="text-blue-600 font-medium">
-                                {index + 1}
-                              </span>
-                            </div>
-                            <span className="text-gray-700">{item}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <Paragraph className="text-gray-600 leading-relaxed">
-                      Để thực hiện bất kỳ quyền nào trong số này, vui lòng liên
-                      hệ với chúng tôi theo thông tin dưới đây.
-                    </Paragraph>
-                  </div>
-                </section>
-
-                <section id="section6" className="scroll-mt-24">
-                  <div className="flex items-center mb-4 text-blue-600">
-                    <DocumentDuplicateIcon className="w-8 h-8 mr-3" />
-                    <h2 className="text-2xl font-bold">
-                      6. Cookie và công nghệ tương tự
-                    </h2>
-                  </div>
-                  <div className="ml-11">
-                    <div className="bg-gradient-to-r from-blue-50 to-white p-5 rounded-lg">
-                      <Paragraph className="text-gray-600 leading-relaxed">
-                        Chúng tôi sử dụng cookie và các công nghệ tương tự để
-                        thu thập thông tin và cải thiện trải nghiệm của bạn trên
-                        trang web của chúng tôi. Bạn có thể quản lý cài đặt
-                        cookie thông qua trình duyệt web của mình.
-                      </Paragraph>
-                    </div>
-                  </div>
-                </section>
-
-                <section id="section7" className="scroll-mt-24">
-                  <div className="flex items-center mb-4 text-blue-600">
-                    <ArrowPathIcon className="w-8 h-8 mr-3" />
-                    <h2 className="text-2xl font-bold">
-                      7. Thay đổi đối với Chính sách Quyền riêng tư
-                    </h2>
-                  </div>
-                  <div className="ml-11">
-                    <Paragraph className="text-gray-600 leading-relaxed">
-                      Chúng tôi có thể cập nhật Chính sách Quyền riêng tư này
-                      theo thời gian để phản ánh các thay đổi trong thực tiễn xử
-                      lý thông tin của chúng tôi. Nếu chúng tôi thực hiện các
-                      thay đổi quan trọng, chúng tôi sẽ thông báo cho bạn bằng
-                      cách đăng thông báo nổi bật trên trang web của chúng tôi
-                      hoặc gửi email trực tiếp cho bạn.
-                    </Paragraph>
-                  </div>
-                </section>
-
-                <section id="section8" className="scroll-mt-24">
-                  <div className="flex items-center mb-4 text-blue-600">
-                    <PhoneIcon className="w-8 h-8 mr-3" />
-                    <h2 className="text-2xl font-bold">
-                      8. Liên hệ với chúng tôi
-                    </h2>
-                  </div>
-                  <div className="ml-11">
-                    <Paragraph className="text-gray-600 leading-relaxed mb-4">
-                      Nếu bạn có bất kỳ câu hỏi nào về Chính sách Quyền riêng tư
-                      này hoặc cách chúng tôi xử lý thông tin cá nhân của bạn,
-                      vui lòng liên hệ với chúng tôi tại:
-                    </Paragraph>
-                    <div className="bg-blue-50 p-6 rounded-lg border border-blue-100">
-                      <address className="not-italic space-y-2 text-gray-700">
-                        <p className="font-medium">Vietnam Tickets</p>
-                        {contactConfig.branches && contactConfig.branches.length > 0 && (
-                          <p>{contactConfig.branches[0]?.address || '69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh'}</p>
-                        )}
-                        {!contactConfig.branches || contactConfig.branches.length === 0 && (
-                          <p>69 Võ Thị Sáu, Phường 6, Quận 3, TP. Hồ Chí Minh</p>
-                        )}
-                        <p>
-                          Email:{' '}
-                          <a
-                            href={`mailto:${contactConfig.supportEmail || 'privacy@vietnam-tickets.com'}`}
-                            className="text-blue-600 hover:underline"
-                          >
-                            {contactConfig.supportEmail || 'privacy@vietnam-tickets.com'}
-                          </a>
-                        </p>
-                        <p>
-                          Điện thoại:{' '}
-                          <a
-                            href={`tel:${contactConfig.mainPhone?.replace(/\s/g, '') || '19003173'}`}
-                            className="text-blue-600 hover:underline"
-                          >
-                            {contactConfig.mainPhone || '1900 3173'}
-                          </a>
-                        </p>
-                      </address>
-                    </div>
+                          {contactConfig.supportEmail || 'privacy@vietnam-tickets.com'}
+                        </a>
+                      </p>
+                      <p>
+                        Điện thoại:{' '}
+                        <a
+                          href={`tel:${contactConfig.mainPhone?.replace(/\s/g, '') || '19003173'}`}
+                          className="text-blue-600 hover:underline"
+                        >
+                          {contactConfig.mainPhone || '1900 3173'}
+                        </a>
+                      </p>
+                    </address>
                   </div>
                 </section>
               </div>
@@ -445,7 +255,7 @@ const PrivacyPolicyTemplate: NextPage<PrivacyPolicyTemplateProps> = ({
           </div>
         </div>
       </main>
-    </div>
+    </article>
   );
 };
 

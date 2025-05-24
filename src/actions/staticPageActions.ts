@@ -1,0 +1,335 @@
+'use server';
+
+import strapiClient from '@/services/api/strapiClient';
+import { StaticPageConfig, StaticPageResponse, StaticPageUpdateRequest, PrivacyPolicyTemplate, TermsTemplate, PrivacyPolicyUpdateRequest, TermsUpdateRequest } from '@/types/staticPage';
+import { getCurrentUser } from '@/utils/authUtils';
+import { canManageStaticPages } from '@/utils/roleUtils';
+
+// Create single type instance
+const staticPagesSingle = strapiClient.single('static-page');
+
+/**
+ * Get the static pages configuration
+ */
+export async function getStaticPages(): Promise<StaticPageResponse> {
+  // Không kiểm tra quyền cho hàm này vì cũng được sử dụng ở frontend
+  try {
+    const response = await staticPagesSingle.find({
+      populate: ['privacyPolicyThumbnail', 'termsThumbnail']
+    });
+    
+    // If no data is returned, create default structure
+    if (!response.data) {
+      const currentDate = new Date().toISOString();
+      
+      // Default Privacy Policy template
+      const defaultPrivacyPolicy: PrivacyPolicyTemplate = {
+        title: 'Chính sách quyền riêng tư',
+        description: 'Chính sách quyền riêng tư của chúng tôi',
+        keywords: 'quyền riêng tư, chính sách, thông tin cá nhân',
+        sections: [
+          {
+            id: 'section1',
+            title: 'Giới thiệu',
+            content: 'Nội dung mặc định về giới thiệu chính sách quyền riêng tư.'
+          },
+          {
+            id: 'section2',
+            title: 'Thu thập thông tin',
+            content: 'Nội dung mặc định về cách chúng tôi thu thập thông tin.'
+          },
+          {
+            id: 'section3',
+            title: 'Sử dụng thông tin',
+            content: 'Nội dung mặc định về cách chúng tôi sử dụng thông tin.'
+          }
+        ]
+      };
+      
+      // Default Terms template
+      const defaultTerms: TermsTemplate = {
+        title: 'Điều khoản dịch vụ',
+        description: 'Điều khoản dịch vụ của chúng tôi',
+        keywords: 'điều khoản, dịch vụ, quy định',
+        sections: [
+          {
+            id: 'section1',
+            title: 'Điều khoản sử dụng',
+            content: 'Nội dung mặc định về điều khoản sử dụng.'
+          },
+          {
+            id: 'section2',
+            title: 'Điều kiện thanh toán',
+            content: 'Nội dung mặc định về điều kiện thanh toán.'
+          },
+          {
+            id: 'section3',
+            title: 'Giới hạn trách nhiệm',
+            content: 'Nội dung mặc định về giới hạn trách nhiệm.'
+          }
+        ]
+      };
+        response.data = {
+        id: '0',
+        documentId: '0',
+        privacyPolicy: defaultPrivacyPolicy,
+        terms: defaultTerms,
+        privacyPolicyThumbnail: null,
+        termsThumbnail: null,
+        createdAt: currentDate,
+        updatedAt: currentDate,
+        publishedAt: null
+      } as StaticPageConfig;
+    }
+    
+    return response as StaticPageResponse;
+  } catch (error) {
+    console.error('Error getting static pages configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update static pages configuration
+ */
+export async function updateStaticPages(
+  data: StaticPageUpdateRequest
+): Promise<{ data: StaticPageConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageStaticPages(user)) {
+    throw new Error('Không có quyền quản lý trang tĩnh');
+  }
+  
+  try {    // Create update data as a Record to avoid type issues with the CMS
+    const updateData: Record<string, unknown> = {};
+    
+    // Set Privacy Policy configuration if provided
+    if (data.privacyPolicy !== undefined) {
+      // If we're updating specific fields within privacyPolicy, 
+      // make sure we don't overwrite the entire object
+      if (Object.keys(data.privacyPolicy).length > 0) {
+        // First get the current config
+        const currentConfig = await getStaticPages();
+        // Use the proper structure
+        const currentPrivacyPolicy = currentConfig.data?.privacyPolicy || {
+          title: 'Chính sách quyền riêng tư',
+          description: 'Chính sách quyền riêng tư của chúng tôi',
+          keywords: 'quyền riêng tư, chính sách, thông tin cá nhân',
+          sections: []
+        };
+          // Then merge with the updates
+        // Filter out undefined values to avoid type errors
+        const filteredPrivacyPolicy = Object.fromEntries(
+          Object.entries(data.privacyPolicy).filter(([, v]) => v !== undefined)
+        );
+        
+        updateData.privacyPolicy = {
+          ...currentPrivacyPolicy,
+          ...filteredPrivacyPolicy
+        };
+      } else {
+        updateData.privacyPolicy = data.privacyPolicy;
+      }
+    }
+      // Set Terms configuration if provided
+    if (data.terms !== undefined) {
+      // If we're updating specific fields within terms,
+      // make sure we don't overwrite the entire object
+      if (Object.keys(data.terms).length > 0) {
+        // First get the current config
+        const currentConfig = await getStaticPages();
+        // Get current terms
+        const currentTerms = currentConfig.data?.terms || {
+          title: 'Điều khoản dịch vụ',
+          description: 'Điều khoản dịch vụ của chúng tôi',
+          keywords: 'điều khoản, dịch vụ, quy định',
+          sections: []
+        };
+          // Then merge with the updates
+        // Filter out undefined values to avoid type errors
+        const filteredTerms = Object.fromEntries(
+          Object.entries(data.terms).filter(([, v]) => v !== undefined)
+        );
+        
+        updateData.terms = {
+          ...currentTerms,
+          ...filteredTerms
+        };
+      } else {
+        updateData.terms = data.terms;
+      }
+    }
+    
+    // Handle privacy policy thumbnail if provided
+    if (data.privacyPolicyThumbnail !== undefined) {
+      updateData.privacyPolicyThumbnail = data.privacyPolicyThumbnail;
+    }
+    
+    // Handle terms thumbnail if provided
+    if (data.termsThumbnail !== undefined) {
+      updateData.termsThumbnail = data.termsThumbnail;
+    }    try {
+      // Make the update request and handle the response
+      const response = await staticPagesSingle.update(updateData);
+      
+      // Properly type the response data for client consumption
+      return {
+        data: response.data as StaticPageConfig
+      };
+    } catch (error) {
+      throw error;
+    }
+  } catch (error) {
+    console.error('Error updating static pages configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the privacy policy configuration
+ */
+export async function updatePrivacyPolicy(
+  privacyPolicy: PrivacyPolicyUpdateRequest
+): Promise<{ data: StaticPageConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageStaticPages(user)) {
+    throw new Error('Không có quyền quản lý chính sách quyền riêng tư');
+  }
+  
+  try {
+    return await updateStaticPages({ privacyPolicy } );
+  } catch (error) {
+    console.error('Error updating privacy policy configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the terms of service configuration
+ */
+export async function updateTerms(
+  terms: TermsUpdateRequest
+): Promise<{ data: StaticPageConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageStaticPages(user)) {
+    throw new Error('Không có quyền quản lý điều khoản dịch vụ');
+  }
+  
+  try {
+    return await updateStaticPages({ terms });
+  } catch (error) {
+    console.error('Error updating terms configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the privacy policy configuration and thumbnail image in a single request
+ */
+export async function updatePrivacyPolicyWithThumbnail(
+  privacyPolicy: PrivacyPolicyUpdateRequest,
+  thumbnailId?: string | null
+): Promise<{ data: StaticPageConfig }> {
+  try {
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new Error('User not authenticated');
+    }
+
+    // Check if user has permission to manage static pages
+    if (!canManageStaticPages(currentUser)) {
+      throw new Error('You do not have permission to update static pages configuration');
+    }
+    
+    const updateData: Record<string, unknown> = {};
+    
+    // First get the current config
+    const currentConfig = await getStaticPages();
+    const currentPrivacyPolicy = currentConfig.data?.privacyPolicy || {
+      title: 'Chính sách quyền riêng tư',
+      description: 'Chính sách quyền riêng tư của chúng tôi',
+      keywords: 'quyền riêng tư, chính sách, thông tin cá nhân',
+      sections: []
+    };
+    
+    // Add privacy policy config if provided
+    updateData.privacyPolicy = {
+      ...currentPrivacyPolicy,
+      ...privacyPolicy
+    };
+      // Add thumbnail if provided in params (undefined = don't update, null = remove thumbnail)
+    if (thumbnailId !== undefined) {
+      updateData.privacyPolicyThumbnail = thumbnailId;
+    }
+    
+    // Update the static pages configuration with a single API call
+    const response = await staticPagesSingle.update(updateData);    
+    return {
+      data: response.data as StaticPageConfig
+    };
+  } catch (error) {
+    console.error('Error updating privacy policy configuration and thumbnail:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the terms configuration and thumbnail image in a single request
+ */
+export async function updateTermsWithThumbnail(
+  terms: TermsUpdateRequest,
+  thumbnailId?: string | null
+): Promise<{ data: StaticPageConfig }> {
+  try {
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new Error('User not authenticated');
+    }
+
+    // Check if user has permission to manage static pages
+    if (!canManageStaticPages(currentUser)) {
+      throw new Error('You do not have permission to update static pages configuration');
+    }
+    
+    const updateData: Record<string, unknown> = {};
+    
+    // First get the current config
+    const currentConfig = await getStaticPages();
+    const currentTerms = currentConfig.data?.terms || {
+      title: 'Điều khoản dịch vụ',
+      description: 'Điều khoản dịch vụ của chúng tôi',
+      keywords: 'điều khoản, dịch vụ, quy định',
+      sections: []
+    };
+    
+    // Add terms config if provided
+    updateData.terms = {
+      ...currentTerms,
+      ...terms
+    };
+      // Add thumbnail if provided in params (undefined = don't update, null = remove thumbnail)
+    if (thumbnailId !== undefined) {
+      updateData.termsThumbnail = thumbnailId;
+    }
+    
+    // Update the static pages configuration with a single API call
+    const response = await staticPagesSingle.update(updateData);    
+    return {
+      data: response.data as StaticPageConfig
+    };
+  } catch (error) {
+    console.error('Error updating terms configuration and thumbnail:', error);
+    throw error;
+  }
+}

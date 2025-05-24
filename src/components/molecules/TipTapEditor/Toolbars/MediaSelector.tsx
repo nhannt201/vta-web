@@ -27,7 +27,7 @@ interface MediaSelectorProps {
   mediaType?: 'image' | 'video' | 'all';
   isOpen?: boolean;
   editMode?: boolean;
-  initialMediaId?: number;
+  initialMediaId?: number | string;
   initialFormat?: string;
   initialCaption?: string;
   initialAltText?: string;
