@@ -5,9 +5,25 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowPathRoundedSquareIcon, ArrowLongRightIcon } from '@heroicons/react/24/outline';
 import { Plane, Cloud, Star, Sparkles, Heart, MapPin, Clock, CreditCard } from 'lucide-react';
 import FlightSearchFormV2 from '../../molecules/SearchForm/FlightSearchFormV2';
+import { DefaultFlightSearchContent } from '@/types/staticPage';
 
+// Icon mapping for dynamic icons
+const iconMap = {
+    Sparkles,
+    Clock,
+    CreditCard,
+    Plane,
+    Cloud,
+    Star,
+    Heart,
+    MapPin,
+};
 
-const DefaultFlightSearch: React.FC = () => {
+interface DefaultFlightSearchProps {
+    content?: DefaultFlightSearchContent;
+}
+
+const DefaultFlightSearch: React.FC<DefaultFlightSearchProps> = ({ content }) => {
     const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
     const { scrollY } = useScroll();
     const y1 = useTransform(scrollY, [0, 300], [0, -50]);
@@ -17,6 +33,40 @@ const DefaultFlightSearch: React.FC = () => {
     const handleTripTypeChange = (newTripType: 'roundtrip' | 'oneway') => {
         setTripType(newTripType);
     };
+
+    // Use content from props or fall back to defaults
+    const heroTitle = content?.heroTitle || 'Tìm chuyến bay giá tốt nhất';
+    const heroDescription = content?.heroDescription || 'So sánh và đặt vé máy bay giá rẻ từ nhiều hãng hàng không uy tín';
+    const roundTripTabText = content?.roundTripTabText || 'Khứ hồi';
+    const oneWayTabText = content?.oneWayTabText || 'Một chiều';
+
+    // Default features if not provided
+    const defaultFeatures = [
+        {
+            id: 'feature1',
+            title: 'Giá tốt nhất',
+            description: 'So sánh giá vé từ nhiều hãng hàng không để tìm giá tốt nhất cho chuyến bay của bạn.',
+            iconName: 'Sparkles',
+            gradientFrom: 'blue-500',
+            gradientTo: 'blue-600'
+        },
+        {
+            id: 'feature2',
+            title: 'Đặt vé nhanh chóng',
+            description: 'Quy trình đặt vé đơn giản, nhanh chóng giúp bạn tiết kiệm thời gian và công sức.',
+            iconName: 'Clock',
+            gradientFrom: 'blue-600',
+            gradientTo: 'blue-700'
+        },
+        {
+            id: 'feature3',
+            title: 'Thanh toán an toàn',
+            description: 'Thanh toán an toàn, bảo mật với nhiều phương thức thanh toán khác nhau.',
+            iconName: 'CreditCard',
+            gradientFrom: 'blue-700',
+            gradientTo: 'blue-800'
+        }
+    ]; const features = content?.features || defaultFeatures;
 
     // Floating elements data
     const floatingElements = [
@@ -148,7 +198,7 @@ const DefaultFlightSearch: React.FC = () => {
                 style={{ y: y1 }}
             >
                 <motion.div
-                    className="absolute top-0 w-[200%] h-32 bg-[url('/images/herosection/clouds.svg')] bg-repeat-x opacity-60"
+                    className="absolute top-0 w-[200%] h-32 bg-[url('/images/herosection/bottom-cloud.png')] bg-repeat-x opacity-60"
                     animate={{
                         x: [0, -1000],
                     }}
@@ -159,7 +209,7 @@ const DefaultFlightSearch: React.FC = () => {
                     }}
                 />
                 <motion.div
-                    className="absolute top-20 w-[200%] h-24 bg-[url('/images/herosection/clouds.svg')] bg-repeat-x opacity-40"
+                    className="absolute top-20 w-[200%] h-24 bg-[url('/images/herosection/bottom-cloud.png')] bg-repeat-x opacity-40"
                     animate={{
                         x: [0, 1000],
                     }}
@@ -192,14 +242,14 @@ const DefaultFlightSearch: React.FC = () => {
                         delay: 0.2,
                     }}
                 >
-                        Tìm chuyến bay giá tốt nhất
+                        {heroTitle}
                     </motion.h1>                    <motion.p
                         className="text-sm md:text-base text-gray-600 max-w-3xl mx-auto mb-8"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 0.4 }}
                     >
-                        So sánh và đặt vé máy bay giá rẻ từ nhiều hãng hàng không uy tín
+                        {heroDescription}
                     </motion.p>
                 </motion.div>                    {/* Search form card */}
                     <motion.div
@@ -227,14 +277,13 @@ const DefaultFlightSearch: React.FC = () => {
                                 transition={{ delay: 0.6 }}
                             >
                                 <div className="flex w-full max-w-md bg-gray-100 p-1 rounded-2xl">
-                                    {/* Roundtrip Tab */}
-                                    <button
+                                    {/* Roundtrip Tab */}                                    <button
                                         className={getTabClass('roundtrip')}
                                         onClick={() => handleTripTypeChange('roundtrip')}
                                     >
                                         <div className="flex items-center justify-center">
                                             <ArrowPathRoundedSquareIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
-                                            Khứ hồi
+                                            {roundTripTabText}
                                         </div>
                                         {tripType !== 'roundtrip' && (
                                             <div
@@ -244,14 +293,13 @@ const DefaultFlightSearch: React.FC = () => {
                                         )}
                                     </button>
 
-                                    {/* One-way Tab */}
-                                    <button
+                                    {/* One-way Tab */}                                    <button
                                         className={getTabClass('oneway')}
                                         onClick={() => handleTripTypeChange('oneway')}
                                     >
                                         <div className="flex items-center justify-center">
                                             <ArrowLongRightIcon className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
-                                            Một chiều
+                                            {oneWayTabText}
                                         </div>
                                         {tripType !== 'oneway' && (
                                             <div
@@ -282,53 +330,39 @@ const DefaultFlightSearch: React.FC = () => {
                         className="grid grid-cols-1 md:grid-cols-3 gap-6 relative"
                         style={{ zIndex: 10 }}
                     >
-                        {[
-                            {
-                                icon: Sparkles,
-                                title: 'Giá tốt nhất',
-                                description: 'So sánh giá vé từ nhiều hãng hàng không để tìm giá tốt nhất cho chuyến bay của bạn.',
-                                gradient: 'from-blue-500 to-blue-600'
-                            },
-                            {
-                                icon: Clock,
-                                title: 'Đặt vé nhanh chóng',
-                                description: 'Quy trình đặt vé đơn giản, nhanh chóng giúp bạn tiết kiệm thời gian và công sức.',
-                                gradient: 'from-blue-600 to-blue-700'
-                            },
-                            {
-                                icon: CreditCard,
-                                title: 'Thanh toán an toàn',
-                                description: 'Thanh toán an toàn, bảo mật với nhiều phương thức thanh toán khác nhau.',
-                                gradient: 'from-blue-700 to-blue-800'
-                            }
-                        ].map((feature, index) => (
-                            <motion.div
-                                key={index}
-                                variants={itemVariants}
-                                className="relative group h-full"
-                                whileHover={{ y: -5, scale: 1.02 }}
-                                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                            >
+                        {features.map((feature) => {
+                            const IconComponent = iconMap[feature.iconName as keyof typeof iconMap] || Sparkles;
+                            const gradient = `from-${feature.gradientFrom} to-${feature.gradientTo}`;
+
+                            return (
                                 <motion.div
-                                    className={`absolute inset-0 bg-gradient-to-r ${feature.gradient} rounded-xl opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
-                                />
+                                    key={feature.id}
+                                    variants={itemVariants}
+                                    className="relative group h-full"
+                                    whileHover={{ y: -5, scale: 1.02 }}
+                                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                >
+                                    <motion.div
+                                        className={`absolute inset-0 bg-gradient-to-r ${gradient} rounded-xl opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
+                                    />
 
-                                <div className="relative bg-white shadow-lg border border-blue-100 rounded-xl p-6 h-full flex flex-col">
-                                    <div className="flex items-center mb-4">
-                                        <div className={`p-3 rounded-lg bg-gradient-to-r ${feature.gradient} mr-3`}>
-                                            <feature.icon className="h-5 w-5 text-white" />
+                                    <div className="relative bg-white shadow-lg border border-blue-100 rounded-xl p-6 h-full flex flex-col">
+                                        <div className="flex items-center mb-4">
+                                            <div className={`p-3 rounded-lg bg-gradient-to-r ${gradient} mr-3`}>
+                                                <IconComponent className="h-5 w-5 text-white" />
+                                            </div>
+                                            <h3 className="text-base sm:text-lg font-semibold text-gray-800">
+                                                {feature.title}
+                                            </h3>
                                         </div>
-                                        <h3 className="text-base sm:text-lg font-semibold text-gray-800">
-                                            {feature.title}
-                                        </h3>
-                                    </div>
 
-                                    <p className="text-gray-600 text-sm leading-relaxed flex-grow">
-                                        {feature.description}
-                                    </p>
-                                </div>
-                            </motion.div>
-                        ))}
+                                        <p className="text-gray-600 text-sm leading-relaxed flex-grow">
+                                            {feature.description}
+                                        </p>
+                                    </div>
+                                </motion.div>
+                            );
+                        })}
                     </motion.div>
                 </div>
             </motion.div>

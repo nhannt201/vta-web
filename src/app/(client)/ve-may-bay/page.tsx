@@ -265,10 +265,12 @@ export default async function FlightPage({
 
     // If no params, show the default search page
     if (!hasParams) {
+        // Get static page configuration for DefaultFlightSearch content
+        const staticPagesData = await getStaticPages();
+        const defaultFlightSearchContent = staticPagesData.data?.flightPage?.defaultFlightSearchContent;
+
         return (
-
-            <DefaultFlightSearch />
-
+            <DefaultFlightSearch content={defaultFlightSearchContent} />
         );
     }
 

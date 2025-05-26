@@ -74,9 +74,7 @@ export async function getStaticPages(): Promise<StaticPageResponse> {
             content: 'Nội dung mặc định về giới hạn trách nhiệm.'
           }
         ]
-      };
-
-      // Default Flight Page SEO config
+      };      // Default Flight Page SEO config
       const defaultFlightPage: FlightPageSeoConfig = {
         title: 'Vé máy bay - Tìm kiếm và đặt vé máy bay giá rẻ',
         description: 'Tìm vé máy bay giá rẻ, so sánh giá vé các hãng. Đặt vé nhanh chóng và tiện lợi tại Vietnam Tickets.',
@@ -86,7 +84,39 @@ export async function getStaticPages(): Promise<StaticPageResponse> {
         defaultDestination: 'SGN',
         routeTitleFormat: 'Vé máy bay [origin] đi [destination]',
         oneWayText: ' - Một chiều',
-        roundTripText: ' - Khứ hồi'
+        roundTripText: ' - Khứ hồi',
+        defaultFlightSearchContent: {
+          heroTitle: 'Tìm chuyến bay giá tốt nhất',
+          heroDescription: 'So sánh và đặt vé máy bay giá rẻ từ nhiều hãng hàng không uy tín',
+          roundTripTabText: 'Khứ hồi',
+          oneWayTabText: 'Một chiều',
+          features: [
+            {
+              id: 'feature1',
+              title: 'Giá tốt nhất',
+              description: 'So sánh giá vé từ nhiều hãng hàng không để tìm giá tốt nhất cho chuyến bay của bạn.',
+              iconName: 'Sparkles',
+              gradientFrom: 'blue-500',
+              gradientTo: 'blue-600'
+            },
+            {
+              id: 'feature2',
+              title: 'Đặt vé nhanh chóng',
+              description: 'Quy trình đặt vé đơn giản, nhanh chóng giúp bạn tiết kiệm thời gian và công sức.',
+              iconName: 'Clock',
+              gradientFrom: 'blue-600',
+              gradientTo: 'blue-700'
+            },
+            {
+              id: 'feature3',
+              title: 'Thanh toán an toàn',
+              description: 'Thanh toán an toàn, bảo mật với nhiều phương thức thanh toán khác nhau.',
+              iconName: 'CreditCard',
+              gradientFrom: 'blue-700',
+              gradientTo: 'blue-800'
+            }
+          ]
+        }
       };
 
       // Default News Page SEO config
@@ -265,9 +295,7 @@ export async function updateStaticPages(
       } else {
         updateData.terms = data.terms;
       }
-    }
-
-    // Set Flight Page configuration if provided
+    }    // Set Flight Page configuration if provided
     if (data.flightPage !== undefined) {
       if (Object.keys(data.flightPage).length > 0) {
         const currentConfig = await getStaticPages();
@@ -280,7 +308,39 @@ export async function updateStaticPages(
           defaultDestination: 'SGN',
           routeTitleFormat: 'Vé máy bay [origin] đi [destination]',
           oneWayText: ' - Một chiều',
-          roundTripText: ' - Khứ hồi'
+          roundTripText: ' - Khứ hồi',
+          defaultFlightSearchContent: {
+            heroTitle: 'Tìm chuyến bay giá tốt nhất',
+            heroDescription: 'So sánh và đặt vé máy bay giá rẻ từ nhiều hãng hàng không uy tín',
+            roundTripTabText: 'Khứ hồi',
+            oneWayTabText: 'Một chiều',
+            features: [
+              {
+                id: 'feature1',
+                title: 'Giá tốt nhất',
+                description: 'So sánh giá vé từ nhiều hãng hàng không để tìm giá tốt nhất cho chuyến bay của bạn.',
+                iconName: 'Sparkles',
+                gradientFrom: 'blue-500',
+                gradientTo: 'blue-600'
+              },
+              {
+                id: 'feature2',
+                title: 'Đặt vé nhanh chóng',
+                description: 'Quy trình đặt vé đơn giản, nhanh chóng giúp bạn tiết kiệm thời gian và công sức.',
+                iconName: 'Clock',
+                gradientFrom: 'blue-600',
+                gradientTo: 'blue-700'
+              },
+              {
+                id: 'feature3',
+                title: 'Thanh toán an toàn',
+                description: 'Thanh toán an toàn, bảo mật với nhiều phương thức thanh toán khác nhau.',
+                iconName: 'CreditCard',
+                gradientFrom: 'blue-700',
+                gradientTo: 'blue-800'
+              }
+            ]
+          }
         };
 
         const filteredFlightPage = Object.fromEntries(
@@ -677,8 +737,7 @@ export async function updateFlightPageWithThumbnail(
     }
     
     const updateData: Record<string, unknown> = {};
-    
-    // First get the current config
+      // First get the current config
     const currentConfig = await getStaticPages();
     const currentFlightPage = currentConfig.data?.flightPage || {
       title: 'Vé máy bay - Tìm kiếm và đặt vé máy bay giá rẻ',
@@ -689,7 +748,39 @@ export async function updateFlightPageWithThumbnail(
       defaultDestination: 'SGN',
       routeTitleFormat: 'Vé máy bay [origin] đi [destination]',
       oneWayText: ' - Một chiều',
-      roundTripText: ' - Khứ hồi'
+      roundTripText: ' - Khứ hồi',
+      defaultFlightSearchContent: {
+        heroTitle: 'Tìm chuyến bay giá tốt nhất',
+        heroDescription: 'So sánh và đặt vé máy bay giá rẻ từ nhiều hãng hàng không uy tín',
+        roundTripTabText: 'Khứ hồi',
+        oneWayTabText: 'Một chiều',
+        features: [
+          {
+            id: 'feature1',
+            title: 'Giá tốt nhất',
+            description: 'So sánh giá vé từ nhiều hãng hàng không để tìm giá tốt nhất cho chuyến bay của bạn.',
+            iconName: 'Sparkles',
+            gradientFrom: 'blue-500',
+            gradientTo: 'blue-600'
+          },
+          {
+            id: 'feature2',
+            title: 'Đặt vé nhanh chóng',
+            description: 'Quy trình đặt vé đơn giản, nhanh chóng giúp bạn tiết kiệm thời gian và công sức.',
+            iconName: 'Clock',
+            gradientFrom: 'blue-600',
+            gradientTo: 'blue-700'
+          },
+          {
+            id: 'feature3',
+            title: 'Thanh toán an toàn',
+            description: 'Thanh toán an toàn, bảo mật với nhiều phương thức thanh toán khác nhau.',
+            iconName: 'CreditCard',
+            gradientFrom: 'blue-700',
+            gradientTo: 'blue-800'
+          }
+        ]
+      }
     };
     
     // Add flight page config if provided

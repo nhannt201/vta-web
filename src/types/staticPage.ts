@@ -42,6 +42,25 @@ export interface VNDestinationContent {
   description?: string;
 }
 
+// Default Flight Search Feature Item Interface
+export interface DefaultFlightSearchFeature {
+  id: string;
+  title: string;
+  description: string;
+  iconName: string; // 'Sparkles', 'Clock', 'CreditCard', etc.
+  gradientFrom: string; // 'blue-500'
+  gradientTo: string; // 'blue-600'
+}
+
+// Default Flight Search Content Interface
+export interface DefaultFlightSearchContent {
+  heroTitle?: string; // "Tìm chuyến bay giá tốt nhất"
+  heroDescription?: string; // "So sánh và đặt vé máy bay giá rẻ từ nhiều hãng hàng không uy tín"
+  roundTripTabText?: string; // "Khứ hồi"
+  oneWayTabText?: string; // "Một chiều"
+  features?: DefaultFlightSearchFeature[]; // Feature highlights section
+}
+
 export interface StaticPagePagination {
   page: number;
   pageSize: number;
@@ -90,6 +109,8 @@ export interface FlightPageSeoConfig extends SeoPageConfig {
   routeTitleFormat?: string;
   oneWayText?: string; 
   roundTripText?: string;
+  // Default Flight Search Content
+  defaultFlightSearchContent?: DefaultFlightSearchContent;
 }
 
 // News Page SEO Configuration
@@ -253,6 +274,8 @@ export interface FlightPageSeoUpdateRequest {
   routeTitleFormat?: string;
   oneWayText?: string;
   roundTripText?: string;
+  // Default Flight Search Content
+  defaultFlightSearchContent?: DefaultFlightSearchContent;
 }
 
 // News Page SEO specific update
