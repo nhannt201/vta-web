@@ -64,7 +64,7 @@ export async function loginToStrapi(
 
     try {
       // Sau khi login thành công, lấy thông tin chi tiết của user bao gồm cả role
-      const userDetail = await getUserDetails(data.user.id, data.jwt);
+      const userDetail = await getUserMe( data.jwt);
 
       // Map dữ liệu user từ Strapi sang định dạng AdminUser của ứng dụng
       const adminUser: AdminUser = {
@@ -77,6 +77,8 @@ export async function loginToStrapi(
         fullName: userDetail.fullName,
         introduce: userDetail.introduce,
       };
+
+      console.log('adminUser:', adminUser);
 
       // Trả về thông tin người dùng và JWT token
       return {
@@ -105,6 +107,27 @@ export async function loginToStrapi(
     }
   } catch (error) {
     console.error('Strapi login error:', error);
+    throw error;
+  }
+}
+
+// Get my info
+export async function getUserMe(
+  token: string,
+): Promise<StrapiUser> {
+  try {
+    const response = await axios.get(`${STRAPI_BASE_URL}/users/me`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        populate: ['role'],
+      },
+    });
+
+    return response.data as StrapiUser;
+  } catch (error) {
+    console.error('Error fetching user details:', error);
     throw error;
   }
 }

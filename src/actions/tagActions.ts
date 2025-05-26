@@ -62,14 +62,6 @@ export async function getTags(
  */
 export async function createTag(name: string): Promise<{ data: Tag }> {
   try {
-    // Check user permissions
-    const currentUser = await getCurrentUser();
-    if (!canManageTags(currentUser)) {
-      throw new Error(
-        'Unauthorized: You do not have permission to create tags',
-      );
-    }
-
     // Generate a slug from the name
     const slug = createSlug(name);
 
