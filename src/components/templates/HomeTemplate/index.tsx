@@ -78,7 +78,8 @@ const HomeTemplate: React.FC<HomeTemplateProps> = ({
         title={homePageConfig?.trustSectionTitle}
         subtitle={homePageConfig?.trustSectionSubtitle}
         stats={homePageConfig?.trustStats}
-      />      <GlobalDestinationsSection
+      />
+      <GlobalDestinationsSection
         content={homePageConfig?.globalDestinationContent}
       />
       {/* <PromotionsSection /> */}

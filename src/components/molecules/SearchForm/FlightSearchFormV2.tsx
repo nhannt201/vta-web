@@ -1,7 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { format, addDays } from 'date-fns';
+import { addDays } from 'date-fns';
 import {
     MagnifyingGlassIcon,
     ArrowsRightLeftIcon,
@@ -45,7 +44,6 @@ const FlightSearchFormV2: React.FC<FlightSearchFormV2Props> = ({
     tripType = 'roundtrip',
     onTripTypeChange,
 }) => {
-    const router = useRouter();
 
     // Local state management
     const [origin, setOrigin] = useState<string>('');

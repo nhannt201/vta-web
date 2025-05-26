@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import useModalStore from '@/store/useModalStore';
 
@@ -8,32 +8,95 @@ interface DatacomFlightPluginProps {
     flightUrl?: string;
     apiKey?: string;
     className?: string;
+    hasParams?: boolean;
 }
 
 const DatacomFlightPlugin: React.FC<DatacomFlightPluginProps> = ({
     flightUrl = '/flight',
     apiKey = 'DC120386',
     className = '',
+    hasParams = false,
 }) => {
     const searchParams = useSearchParams();
     const pluginRef = useRef<HTMLDivElement>(null);
     const scriptLoadedRef = useRef(false);
+    const [shouldRender, setShouldRender] = useState(true);
 
     const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
+    const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
 
-
+    // Check screen size and set buttons position
     useEffect(() => {
         const checkScreenSize = () => {
-            const isMobile = window.innerWidth <= 1024;
-            setButtonsPosition(isMobile ? 'top' : 'bottom');
+            const currentIsMobile = window.innerWidth <= 1024;
+            // If hasParams is false, always set to bottom
+            // For mobile: if has params then top, otherwise bottom
+            // For desktop: always bottom
+            if (!hasParams) {
+                setButtonsPosition('bottom');
+            } else if (currentIsMobile) {
+                setButtonsPosition('top');
+            } else {
+                setButtonsPosition('bottom');
+            }
+
+            // Update rendering condition
+            setShouldRender(hasParams || currentIsMobile);
         };
 
         checkScreenSize();
         window.addEventListener('resize', checkScreenSize);
         return () => window.removeEventListener('resize', checkScreenSize);
-    }, [setButtonsPosition]);
+    }, [setButtonsPosition, hasParams]);
 
+    // Monitor Datacom elements to control fixed buttons visibility
+    useEffect(() => {
+        const checkDtcElements = () => {
+            const dtcOptionSelect = document.getElementById('dtc-option-select');
+            const dtcListAirport = document.getElementById('dtcListAirport');
 
+            const shouldHideButtons =
+                (dtcOptionSelect && dtcOptionSelect.classList.contains('dtc-show')) ||
+                (dtcListAirport && dtcListAirport.classList.contains('dtc-open'));
+
+            setShowFixedButtons(!shouldHideButtons);
+        };
+
+        // Initial check
+        checkDtcElements();
+
+        // Set up observer to watch for class changes
+        const observer = new MutationObserver(() => {
+            checkDtcElements();
+        });
+
+        const dtcOptionSelect = document.getElementById('dtc-option-select');
+        const dtcListAirport = document.getElementById('dtcListAirport');
+
+        if (dtcOptionSelect) {
+            observer.observe(dtcOptionSelect, {
+                attributes: true,
+                attributeFilter: ['class']
+            });
+        }
+
+        if (dtcListAirport) {
+            observer.observe(dtcListAirport, {
+                attributes: true,
+                attributeFilter: ['class']
+            });
+        }
+
+        // Also check periodically in case elements are added later
+        const interval = setInterval(checkDtcElements, 1000);
+
+        return () => {
+            observer.disconnect();
+            clearInterval(interval);
+        };
+    }, [setShowFixedButtons]);
+
+    // Load Datacom script
     useEffect(() => {
         // Only load script once
         if (scriptLoadedRef.current) {
@@ -56,11 +119,11 @@ const DatacomFlightPlugin: React.FC<DatacomFlightPluginProps> = ({
 
             dtcScript.onload = () => {
                 scriptLoadedRef.current = true;
-                console.log('Datacom plugin script loaded successfully');
+                // console.log('Datacom plugin script loaded successfully');
             };
 
             dtcScript.onerror = () => {
-                console.error('Failed to load Datacom plugin script');
+                // console.error('Failed to load Datacom plugin script');
             };
 
             document.head.appendChild(dtcScript);
@@ -87,6 +150,11 @@ const DatacomFlightPlugin: React.FC<DatacomFlightPluginProps> = ({
             }
         }
     }, [searchParams]);
+
+    // Don't render anything if conditions aren't met
+    if (!shouldRender) {
+        return null;
+    }
 
     return (
         <div className={`datacom-plugin-container ${className}`}>

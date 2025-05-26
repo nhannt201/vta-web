@@ -13,7 +13,7 @@ const Loading: React.FC<LoadingProps> = ({
   size = 'md',
   fullScreen = false,
   showText = true,
-  bgColor = 'bg-gray-100',
+  bgColor = 'bg-white',
   iconOnly = false,
 }) => {
   // Size mappings for different elements
