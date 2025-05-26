@@ -12,6 +12,7 @@ import Table from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
 import TableHeader from '@tiptap/extension-table-header';
 import MediaImage from './extensions/MediaImage';
+import MediaVideo from './extensions/MediaVideo';
 import CustomHeading from './extensions/CustomHeading';
 import EditorToolbar from './EditorToolbar';
 import TipTapView from './TipTapView';
@@ -39,17 +40,17 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
   onChange,
   previewMode = false,
   saveAsJson = true,
-}) => {
-  // Parse initial content - could be HTML or JSON string
+}) => {  // Parse initial content - could be HTML or JSON string
   const parseInitialContent = () => {
     if (!initialContent) return '';
 
     try {
       if (initialContent.trim().startsWith('{')) {
-        return JSON.parse(initialContent);
+        const jsonContent = JSON.parse(initialContent);
+        return jsonContent;
       }
     } catch {
-      console.log('Content is not valid JSON, using as HTML');
+      // Content is not valid JSON, use as HTML
     }
 
     return initialContent;
@@ -83,10 +84,13 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
       TextAlign.configure({ types: ['heading', 'paragraph', 'customHeading'] }),
       TextStyle,
       Color,
-      Highlight.configure({ multicolor: true }),
-      Link.configure({
+      Highlight.configure({ multicolor: true }), Link.configure({
         openOnClick: false,
         HTMLAttributes: { class: 'text-blue-600 underline' },
+      }),
+      // MediaVideo should come BEFORE MediaImage to parse video figures first
+      MediaVideo.configure({
+        HTMLAttributes: { class: 'relative my-6 w-full break-inside-avoid flex flex-col' },
       }),
       MediaImage.configure({
         HTMLAttributes: { class: 'mx-auto my-2 rounded-md max-w-full' },
@@ -104,12 +108,12 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({
       CustomTableCell,
       NodeControls,
     ],
-    content: parseInitialContent(),
-    onUpdate: ({ editor }) => {
+    content: parseInitialContent(), onUpdate: ({ editor }) => {
       if (onChange && !previewMode) {
         const html = editor.getHTML();
         const json = editor.getJSON();
-        onChange(saveAsJson ? JSON.stringify(json) : html);
+        const output = saveAsJson ? JSON.stringify(json) : html;
+        onChange(output);
       }
     },
     editable: !previewMode,

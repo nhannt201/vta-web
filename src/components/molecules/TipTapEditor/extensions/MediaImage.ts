@@ -106,12 +106,23 @@ export const MediaImage = Node.create<MediaImageOptions>({
           element.getAttribute('data-alignment') || 'center',
       },
     };
-  },
-  parseHTML() {
+  },  parseHTML() {
     return [
       {
         tag: 'figure.flex.flex-col',
         contentElement: 'figcaption',
+        getAttrs: (element) => {
+          // Don't parse if it's a video figure
+          if (element.getAttribute('data-media-type') === 'video' || element.querySelector('video')) {
+            return false;
+          }
+          // Only parse if it contains an img element
+          const img = element.querySelector('img');
+          if (!img) {
+            return false;
+          }
+          return {};
+        },
       },
     ];
   },

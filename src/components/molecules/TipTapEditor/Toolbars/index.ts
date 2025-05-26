@@ -8,4 +8,4 @@ export { default as ColorToolbar } from './ColorToolbar';
 export { default as LinkToolbar } from './LinkToolbar';
 export { default as ImageToolbar } from './ImageToolbar';
 export { default as TableToolbar } from './TableToolbar';
-// export { default as VideoToolbar } from './VideoToolbar';
+export { default as VideoToolbar } from './VideoToolbar';

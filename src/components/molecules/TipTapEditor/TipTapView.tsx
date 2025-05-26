@@ -8,14 +8,26 @@ interface TipTapViewProps {
 function TipTapView({ content, saveAsJson = true }: TipTapViewProps) {
   let contentToRender = content;
 
-  // If content is stored as JSON, extract the HTML content
+  // If content is stored as JSON, try to extract HTML content
   if (saveAsJson && content && content.trim().startsWith('{')) {
     try {
       const jsonContent = JSON.parse(content);
-      contentToRender =
-        typeof jsonContent.content === 'string' ? jsonContent.content : '';
-    } catch (e) {
-      console.error('Error parsing JSON content for preview', e);
+
+      // Try different possible structures for the HTML content
+      if (typeof jsonContent === 'string') {
+        contentToRender = jsonContent;
+      } else if (jsonContent.content && typeof jsonContent.content === 'string') {
+        contentToRender = jsonContent.content;
+      } else if (jsonContent.html && typeof jsonContent.html === 'string') {
+        contentToRender = jsonContent.html;
+      } else {
+        // If it's a TipTap JSON structure, fallback to treating as HTML
+        // This is a simplified approach for SSR compatibility
+        contentToRender = content;
+      }
+    } catch {
+      // Fallback to treating as HTML if JSON parsing fails
+      contentToRender = content;
     }
   }
 

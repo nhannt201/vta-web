@@ -32,41 +32,54 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
 
   content: 'inline*',
 
-  draggable: true,
+  draggable: false,
 
   isolating: true,
+  
+  selectable: true, // Ensure the node is selectable
+  
   addOptions() {
     return {
       HTMLAttributes: {
         class: 'relative my-6 w-full break-inside-avoid flex flex-col',
       },
     };
-  },
-
-  addAttributes() {
-    return {
-      src: {
+  },  addAttributes() {
+    return {      src: {
         default: null,
-        parseHTML: element =>
-          element.querySelector('video')?.getAttribute('src'),
+        parseHTML: element => {
+          const video = element.querySelector('video');
+          return video?.getAttribute('src') || null;
+        },
       },
       alt: {
         default: null,
+        parseHTML: element => {
+          const video = element.querySelector('video');
+          return video?.getAttribute('alt') || null;
+        },
       },
       width: {
         default: 640,
-        parseHTML: element =>
-          element.querySelector('video')?.getAttribute('width'),
+        parseHTML: element => {
+          const video = element.querySelector('video');
+          const width = video?.getAttribute('width');
+          return width ? parseInt(width) : 640;
+        },
       },
       height: {
         default: 360,
-        parseHTML: element =>
-          element.querySelector('video')?.getAttribute('height'),
-      },
-      controls: {
+        parseHTML: element => {
+          const video = element.querySelector('video');
+          const height = video?.getAttribute('height');
+          return height ? parseInt(height) : 360;
+        },
+      },      controls: {
         default: true,
-        parseHTML: element =>
-          element.querySelector('video')?.hasAttribute('controls'),
+        parseHTML: element => {
+          const video = element.querySelector('video');
+          return video?.getAttribute('controls') !== 'false';
+        },
       },
       mediaId: {
         default: null,
@@ -78,7 +91,10 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
             'data-media-id': attributes.mediaId,
           };
         },
-        parseHTML: element => element.getAttribute('data-media-id'),
+        parseHTML: element => {
+          const id = element.getAttribute('data-media-id');
+          return id ? parseInt(id) : null;
+        },
       },
       alignment: {
         default: 'center',
@@ -91,50 +107,77 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
           element.getAttribute('data-alignment') || 'center',
       },
     };
-  },
-  parseHTML() {
+  },  parseHTML() {
     return [
+      // First priority: figure with specific video marker
       {
-        tag: 'figure.flex.flex-col',
+        tag: 'figure[data-media-type="video"]',
+        priority: 100, // High priority to override MediaImage
+        contentElement: 'figcaption',
+        getAttrs: (element) => {
+          const video = element.querySelector('video');
+          if (!video) {
+            return false;
+          }
+          
+          const attrs = {
+            src: video.getAttribute('src'),
+            width: video.getAttribute('width') ? parseInt(video.getAttribute('width')!) : 640,
+            height: video.getAttribute('height') ? parseInt(video.getAttribute('height')!) : 360,
+            controls: video.getAttribute('controls') !== 'false',
+            alt: video.getAttribute('alt'),
+            mediaId: element.getAttribute('data-media-id') ? parseInt(element.getAttribute('data-media-id')!) : null,
+            alignment: element.getAttribute('data-alignment') || 'center',
+          };
+          
+          return attrs;
+        },
+      },
+      // Second priority: any figure with video element
+      {
+        tag: 'figure',
+        priority: 90, // Lower than specific marker but higher than MediaImage
+        getAttrs: (element) => {
+          const video = element.querySelector('video');
+          if (!video) {
+            return false;
+          }
+          
+          const attrs = {
+            src: video.getAttribute('src'),
+            width: video.getAttribute('width') ? parseInt(video.getAttribute('width')!) : 640,
+            height: video.getAttribute('height') ? parseInt(video.getAttribute('height')!) : 360,
+            controls: video.getAttribute('controls') !== 'false',
+            alt: video.getAttribute('alt'),
+            mediaId: element.getAttribute('data-media-id') ? parseInt(element.getAttribute('data-media-id')!) : null,
+            alignment: element.getAttribute('data-alignment') || 'center',
+          };
+          
+          return attrs;
+        },
         contentElement: 'figcaption',
       },
     ];
-  },
-
-  renderHTML({ HTMLAttributes }) {
-    const { src, width, height, controls, alignment, mediaId, ...rest } =
+  },  renderHTML({ HTMLAttributes }) {
+    const { src, width, height, controls, mediaId, ...rest } =
       HTMLAttributes;
 
-    // Function to return alignment classes based on alignment value
-    const getAlignmentClasses = (align: string = 'center') => {
-      switch (align) {
-        case 'left':
-          return 'items-start text-left';
-        case 'center':
-          return 'items-center text-center';
-        case 'right':
-          return 'items-end text-right';
-        default:
-          return 'text-center mx-auto';
-      }
-    };
+    // Video attributes - filter out null/undefined values
+    const videoAttributes: Record<string, unknown> = {};
+    if (src) videoAttributes.src = src;
+    if (width) videoAttributes.width = width;
+    if (height) videoAttributes.height = height;
+    if (controls) videoAttributes.controls = 'true';
+    videoAttributes.draggable = false;
+    videoAttributes.contenteditable = false;
 
-    // Video attributes
-    const videoAttributes = {
-      src,
-      controls: controls ? 'true' : null,
-      width,
-      height,
-      draggable: false,
-      contenteditable: false,
-    };
-
-    // Figure attributes with alignment classes
+    // Figure attributes - always centered for simplicity
     const figureAttributes = mergeAttributes(
       {
-        'data-alignment': alignment,
+        'data-alignment': 'center',
+        'data-media-type': 'video',
         'data-media-id': mediaId,
-        class: `my-6 w-full break-inside-avoid flex flex-col ${getAlignmentClasses(alignment as string)}`,
+        class: 'my-6 w-full break-inside-avoid flex flex-col mx-auto text-center',
       },
       rest,
     );
@@ -143,7 +186,6 @@ export const MediaVideo = Node.create<MediaVideoOptions>({
       'figure',
       figureAttributes,
       ['video', videoAttributes],
-      // Remove class from figcaption to inherit from figure
       ['figcaption', {}, 0],
     ];
   },

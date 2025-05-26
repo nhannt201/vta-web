@@ -71,14 +71,6 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
   const [altText, setAltText] = useState<string>(initialAltText);
   const [alignment, setAlignment] = useState<string>(initialAlignment);
 
-  // For videos, we'll add standard size options
-  const videoSizeOptions = [
-    { value: '640x360', label: '360p (640x360)' },
-    { value: '854x480', label: '480p (854x480)' },
-    { value: '1280x720', label: 'HD 720p (1280x720)' },
-    { value: '1920x1080', label: 'Full HD 1080p (1920x1080)' },
-  ];
-
   // Media type label for display
   const mediaTypeLabel =
     mediaType === 'image'
@@ -224,13 +216,18 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setCurrentPage(1); // Reset to first page when searching
-  };
-
-  const handleSelectMedia = (mediaFile: MediaFile) => {
+  }; const handleSelectMedia = (mediaFile: MediaFile) => {
     setSelectedFile(mediaFile);
-    setSelectedFormat('original'); // Reset to original format when selecting new media
     setCaption(mediaFile.caption || '');
     setAltText(mediaFile.alternativeText || '');
+
+    // For videos, don't set any specific format
+    if (mediaFile.mime.startsWith('video/')) {
+      setSelectedFormat('original');
+    } else {
+      setSelectedFormat('original'); // Reset to original format when selecting new media
+    }
+
     updatePreviewUrl(mediaFile, 'original');
 
     // Auto-select thumbnail for images if requested
@@ -350,41 +347,16 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
     return options;
   };
 
-  // Get video size options, including original size if available
-  const getVideoSizeOptions = () => {
-    if (!selectedFile) return videoSizeOptions;
-
-    // If the video has dimensions, add "Original" as first option
-    if (selectedFile.width && selectedFile.height) {
-      return [
-        {
-          value: `${selectedFile.width}x${selectedFile.height}`,
-          label: `Original (${selectedFile.width}x${selectedFile.height})`,
-        },
-        ...videoSizeOptions,
-      ];
-    }
-
-    return videoSizeOptions;
-  };
 
   // Update the handleConfirmSelection function to properly declare height variable
   const handleConfirmSelection = () => {
-    if (!selectedFile) return;
-
-    // For videos
+    if (!selectedFile) return;    // For videos
     if (isVideo(selectedFile)) {
-      let width = 640;
-      let height = 360;
+      // Always use default video dimensions (640x360) regardless of actual file dimensions
+      const width = 640;
+      const height = 360;
 
-      // Parse selected format for videos (format contains widthxheight)
-      if (selectedFormat && selectedFormat.includes('x')) {
-        const [w, h] = selectedFormat.split('x').map(Number);
-        if (!isNaN(w) && !isNaN(h)) {
-          width = w;
-          height = h;
-        }
-      } // Create metadata with all necessary information
+      // Create metadata with all necessary information
       const metadata = {
         ...selectedFile,
         width,
@@ -719,27 +691,19 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
                   : ''}
                 {(selectedFile.size / 1024).toFixed(2)} KB
               </p>
-            </div>
-
-            {/* Format selector - different for images and videos */}
-            <div className="mb-4">
-              <Select
-                id="format-select"
-                name="format"
-                label={
-                  isVideo(selectedFile)
-                    ? 'Kích thước video'
-                    : 'Kích thước hình ảnh'
-                }
-                options={
-                  isVideo(selectedFile)
-                    ? getVideoSizeOptions()
-                    : getFormatOptions()
-                }
-                value={selectedFormat}
-                onChange={handleFormatChange}
-              />
-            </div>
+            </div>            {/* Format selector - only show for images */}
+            {!isVideo(selectedFile) && (
+              <div className="mb-4">
+                <Select
+                  id="format-select"
+                  name="format"
+                  label="Kích thước hình ảnh"
+                  options={getFormatOptions()}
+                  value={selectedFormat}
+                  onChange={handleFormatChange}
+                />
+              </div>
+            )}
 
             {/* Alt text field */}
             <div className="mb-4">
@@ -763,23 +727,23 @@ const MediaSelector: React.FC<MediaSelectorProps> = ({
                 value={caption}
                 onChange={e => setCaption(e.target.value)}
               />
-            </div>
-
-            {/* Alignment selector */}
-            <div className="mb-4">
-              <Select
-                id="alignment-select"
-                name="alignment"
-                label="Căn chỉnh"
-                options={[
-                  { value: 'left', label: 'Căn trái' },
-                  { value: 'center', label: 'Căn giữa' },
-                  { value: 'right', label: 'Căn phải' },
-                ]}
-                value={alignment}
-                onChange={e => setAlignment(e.target.value)}
-              />
-            </div>
+            </div>            {/* Alignment selector - only show for images */}
+            {!isVideo(selectedFile) && (
+              <div className="mb-4">
+                <Select
+                  id="alignment-select"
+                  name="alignment"
+                  label="Căn chỉnh"
+                  options={[
+                    { value: 'left', label: 'Căn trái' },
+                    { value: 'center', label: 'Căn giữa' },
+                    { value: 'right', label: 'Căn phải' },
+                  ]}
+                  value={alignment}
+                  onChange={e => setAlignment(e.target.value)}
+                />
+              </div>
+            )}
 
             {/* Preview with the updated renderPreview function */}
             <div className="flex-1 border border-gray-100 rounded bg-white p-2 mb-4 flex items-center justify-center min-h-[200px]">

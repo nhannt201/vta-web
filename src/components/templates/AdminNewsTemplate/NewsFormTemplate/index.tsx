@@ -385,10 +385,13 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
             ) : (
               <EyeIcon className="h-4 w-4" />
             ),
-            variant: 'outline',
-            onClick: () => {
+            variant: 'outline', onClick: () => {
               setPreviewMode(!previewMode);
-              setEditorKey(prev => prev + 1);
+              // Only force re-render when switching FROM preview TO edit mode
+              // This helps preserve content when going back to edit mode
+              if (previewMode) {
+                setEditorKey(prev => prev + 1);
+              }
             },
           },
           {

@@ -10,6 +10,7 @@ import {
   LinkToolbar,
   TableToolbar,
   ImageToolbar,
+  VideoToolbar,
 } from './toolbars';
 
 interface EditorToolbarProps {
@@ -46,14 +47,13 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
 
       <ColorToolbar editor={editor} />
       <div className="h-6 w-px bg-gray-200 mx-1"></div>
-
       <div className="flex items-center gap-1">
         <LinkToolbar editor={editor} />
         <ImageToolbar editor={editor} editMode={false} />
-        {/* <VideoToolbar
-                    editor={editor}
-                    editMode={false}
-                /> */}
+        <VideoToolbar
+          editor={editor}
+          editMode={false}
+        />
         <TableToolbar
           editor={editor}
           showTableMenu={showTableMenu}
