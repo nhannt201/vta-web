@@ -10,6 +10,7 @@ import {
   getNewsHomepageData,
 } from '@/actions/newsActions';
 import { getSiteConfig } from '@/actions/siteConfigActions';
+import { getStaticPages } from '@/actions/staticPageActions';
 import { siteConfig } from '@/config/site';
 import NewsDetailTemplate from '@/components/templates/NewsDetailTemplate';
 import { getNewsDetailPageData } from '@/actions/newsDetailActions';
@@ -36,25 +37,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       return {}; // Return empty metadata for system paths and sitemap requests
     }
   }
-
-  // If no slug or homepage - sử dụng thông tin SEO từ site config
+  // If no slug or homepage - sử dụng thông tin SEO từ home page config
   if (!slug || slug.length === 0) {
     // Lấy cấu hình site từ Strapi
-    const response = await getSiteConfig();
-
-    const seoData = response.data?.seoConfig || {
-      siteName: siteConfig.name,
-      siteDescription: siteConfig.description,
-      siteKeywords: 'đặt vé máy bay,vietnam tickets,vé máy bay giá rẻ',
+    const response = await getSiteConfig();    // Lấy cấu hình home page từ static pages
+    const staticPagesResponse = await getStaticPages();
+    const homePageConfig = staticPagesResponse.data?.homePage;
+    const seoData = {
+      siteName: response.data?.seoConfig?.siteName || siteConfig.name,
+      siteDescription: response.data?.seoConfig?.siteDescription || siteConfig.description,
+      siteKeywords: response.data?.seoConfig?.siteKeywords || 'đặt vé máy bay,vietnam tickets,vé máy bay giá rẻ',
     };
-    // Đặt tiêu đề trang chủ là "Trang chủ" kết hợp với tên trang web
-    const pageTitle = `Trang chủ`;
+
+    // Ưu tiên homePageTitle, rồi mới đến siteConfig title
+    const pageTitle = homePageConfig?.homePageTitle || response.data?.seoConfig?.siteName || siteConfig.name;
 
     return {
       title: pageTitle,
       description: seoData.siteDescription,
-      keywords: seoData.siteKeywords?.split(',').map(k => k.trim()),
-      openGraph: {
+      keywords: seoData.siteKeywords?.split(',').map(k => k.trim()), openGraph: {
         title: pageTitle,
         description: seoData.siteDescription,
         locale: 'vi_VN',
@@ -174,7 +175,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
-
   // If no slug or empty slug, show homepage
   if (!slug || slug.length === 0) {
     // Tải dữ liệu tin tức cho trang chủ
@@ -188,9 +188,31 @@ export default async function Page({ params }: Props) {
       messengerUrl: "https://m.me/VietnamTicketsGlobal/",
       supportEmail: "info@vietnam-tickets.com",
       mainPhone: "028 3936 2020"
+    };    // Lấy cấu hình trang chủ từ static pages
+    const staticPagesResponse = await getStaticPages();
+    const homePageConfig = staticPagesResponse.data?.homePage || {
+      homePageTitle: '', // Optional - falls back to site config
+      heroTitle: 'Đặt vé máy bay dễ dàng & nhanh chóng',
+      heroDescription: 'Tìm và đặt các chuyến bay giá tốt nhất cho chuyến đi của bạn',
+      heroBackgroundImage: null,
+      heroTextOpacity: 1,
+      trustSectionTitle: 'Đối tác du lịch đáng tin cậy của bạn',
+      trustSectionSubtitle: 'Tại sao chọn Vietnam Tickets',
+      trustStats: [
+        { id: '1', label: 'Khách hàng', count: '150K+' },
+        { id: '2', label: 'Điểm đến', count: '500+' },
+        { id: '3', label: 'Đối tác hàng không', count: '25+' },
+        { id: '4', label: 'Năm kinh nghiệm', count: '15+' }
+      ]
     };
+    const heroImage = staticPagesResponse.data?.heroImage || null; // Ảnh nền Hero Section
 
-    return <HomePageTemplate newsData={newsData} contactConfig={contactConfig} />;
+    return <HomePageTemplate
+      newsData={newsData}
+      contactConfig={contactConfig}
+      homePageConfig={homePageConfig}
+      heroImage={heroImage}
+    />;
   }
   // Convert slug array to string path
   const slugPath = slug.join('/');

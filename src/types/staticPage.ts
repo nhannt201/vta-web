@@ -63,6 +63,24 @@ export interface SearchPageSeoConfig extends SeoPageConfig {
   searchResultText?: string;
 }
 
+// Home Page Configuration
+export interface HomePageSeoConfig {
+  // Page Title (optional - falls back to site config if empty)
+  homePageTitle?: string;
+  
+  heroTitle?: string;
+  heroDescription?: string;
+  heroBackgroundImage?: MediaFile | null;
+  heroTextOpacity?: number; // 0-1 for transparency
+  trustSectionTitle?: string;
+  trustSectionSubtitle?: string;
+  trustStats?: {
+    id: string;
+    label: string;
+    count: string;
+  }[];
+}
+
 // Privacy Policy Page Configuration
 export interface PrivacyPolicyTemplate {
   title: string;
@@ -121,11 +139,12 @@ export interface StaticPageConfig {
   flightPage: FlightPageSeoConfig;
   newsPage: NewsPageSeoConfig;
   searchPage: SearchPageSeoConfig;
+  homePage: HomePageSeoConfig;
   privacyPolicyThumbnail: MediaFile | null;
-  termsThumbnail: MediaFile | null;
-  flightPageThumbnail: MediaFile | null;
+  termsThumbnail: MediaFile | null;  flightPageThumbnail: MediaFile | null;
   newsPageThumbnail: MediaFile | null;
   searchPageThumbnail: MediaFile | null;
+  heroImage: MediaFile | null; // Đổi từ homePageThumbnail
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
@@ -142,12 +161,13 @@ export interface StaticPageUpdateRequest {
   terms?: Partial<TermsTemplate>;
   flightPage?: Partial<FlightPageSeoConfig>;
   newsPage?: Partial<NewsPageSeoConfig>;
-  searchPage?: Partial<SearchPageSeoConfig>;
+  searchPage?: Partial<SearchPageSeoConfig>;  homePage?: Partial<HomePageSeoConfig>;
   privacyPolicyThumbnail?: string | null;
   termsThumbnail?: string | null;
   flightPageThumbnail?: string | null;
   newsPageThumbnail?: string | null;
   searchPageThumbnail?: string | null;
+  heroImage?: string | null; // Đổi từ homePageThumbnail
 }
 
 // Privacy Policy specific update
@@ -203,6 +223,21 @@ export interface SearchPageSeoUpdateRequest {
   keywords?: string;
   indexFollow?: boolean;
   searchResultText?: string;
+}
+
+// Home Page SEO specific update
+export interface HomePageSeoUpdateRequest {
+  homePageTitle?: string;
+  heroTitle?: string;
+  heroDescription?: string;
+  heroTextOpacity?: number;
+  trustSectionTitle?: string;
+  trustSectionSubtitle?: string;
+  trustStats?: {
+    id: string;
+    label: string;
+    count: string;
+  }[];
 }
 
 // Custom Static Pages Response

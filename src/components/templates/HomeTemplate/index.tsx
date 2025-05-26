@@ -16,6 +16,8 @@ import MainLayout from '../../layouts/MainLayout';
 import MobileHomeSearchBottomNav from './MobileHomeSearchBottomNav';
 import useModalStore from '@/store/useModalStore';
 import { NewsHomePageData } from '@/types/news';
+import { HomePageSeoConfig } from '@/types/staticPage';
+import { MediaFile } from '@/types/media';
 
 interface HomeTemplateProps {
   newsData?: NewsHomePageData;
@@ -35,9 +37,16 @@ interface HomeTemplateProps {
     supportEmail?: string;
     mainPhone?: string;
   };
+  homePageConfig?: HomePageSeoConfig;
+  heroImage?: MediaFile | null; // Ảnh nền Hero Section
 }
 
-const HomeTemplate: React.FC<HomeTemplateProps> = ({ newsData, contactConfig }) => {
+const HomeTemplate: React.FC<HomeTemplateProps> = ({
+  newsData,
+  contactConfig,
+  homePageConfig,
+  heroImage
+}) => {
   const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
 
   // Check if we're on mobile view and set button position accordingly
@@ -57,11 +66,18 @@ const HomeTemplate: React.FC<HomeTemplateProps> = ({ newsData, contactConfig }) 
       window.removeEventListener('resize', checkIfMobile);
     };
   }, [setButtonsPosition]);
-
   return (
-    <MainLayout>
-      <HeroSection />
-      <TrustSection />
+    <MainLayout>      <HeroSection
+      title={homePageConfig?.heroTitle}
+      description={homePageConfig?.heroDescription}
+      backgroundImage={homePageConfig?.heroBackgroundImage || heroImage}
+      textOpacity={homePageConfig?.heroTextOpacity}
+    />
+      <TrustSection
+        title={homePageConfig?.trustSectionTitle}
+        subtitle={homePageConfig?.trustSectionSubtitle}
+        stats={homePageConfig?.trustStats}
+      />
       <GlobalDestinationsSection />
       {/* <PromotionsSection /> */}
       <VNDestinationsSection />

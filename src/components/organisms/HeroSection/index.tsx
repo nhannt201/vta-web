@@ -4,8 +4,21 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Title, Paragraph } from '../../atoms/Typography';
 import SearchForm from '../../molecules/SearchForm';
+import { MediaFile } from '@/types/media';
 
-const HeroSection = () => {
+interface HeroSectionProps {
+  title?: string;
+  description?: string;
+  backgroundImage?: MediaFile | null;
+  textOpacity?: number;
+}
+
+const HeroSection: React.FC<HeroSectionProps> = ({
+  title = 'Đặt vé máy bay dễ dàng & nhanh chóng',
+  description = 'Tìm và đặt các chuyến bay giá tốt nhất cho chuyến đi của bạn',
+  backgroundImage = null,
+  textOpacity = 1
+}) => {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [isShortScreen, setIsShortScreen] = useState(false);
 
@@ -71,12 +84,11 @@ const HeroSection = () => {
     <section
       className="relative overflow-hidden"
       style={getSectionStyle()}
-    >
-      {/* Background image - fixed positioning independent of section height */}
+    >      {/* Background image - fixed positioning independent of section height */}
       <div className="fixed inset-0 w-screen h-screen z-[-1]">
         <Image
-          src="/images/herosection/bg-sky.jpg"
-          alt="Sky background"
+          src={backgroundImage?.url || "/images/herosection/bg-sky.jpg"}
+          alt={backgroundImage?.alternativeText || "Sky background"}
           fill
           priority
           className="object-cover"
@@ -91,24 +103,24 @@ const HeroSection = () => {
 
       {/* Content */}
       <div className="relative px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto h-full flex items-center z-10">
-        <div className="flex flex-col lg:flex-row items-center gap-8 w-full">
-          {/* Text content */}
+        <div className="flex flex-col lg:flex-row items-center gap-8 w-full">          {/* Text content */}
           <div className="lg:w-5/12 text-center lg:text-left">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
               className="relative p-5 lg:p-7 rounded-xl backdrop-blur-sm"
+              style={{ opacity: textOpacity }}
             >
               <Title
                 className={`text-white mb-4 ${textSizes.title} font-bold leading-tight text-shadow-lg`}
               >
-                Đặt vé máy bay dễ dàng & nhanh chóng
+                {title}
               </Title>
               <Paragraph
                 className={`text-white mb-6 ${textSizes.paragraph} text-shadow-sm`}
               >
-                Tìm và đặt các chuyến bay giá tốt nhất cho chuyến đi của bạn
+                {description}
               </Paragraph>
             </motion.div>
           </div>

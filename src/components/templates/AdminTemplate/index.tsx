@@ -399,9 +399,8 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
 
   // Render menu items recursively to handle nested menus
   const renderMenuItems = (items: AdminMenuItem[], level = 0) => {
-    return items.map(item => {
-      // Skip users, subscriptions, and site-config menus for non-admin users
-      if ((item.id === 'users' || item.id === 'subscriptions' || item.id === 'site-config') && user?.role !== 'admin') {
+    return items.map(item => {      // Skip users, subscriptions, site-config, and static-pages menus for non-admin users
+      if ((item.id === 'users' || item.id === 'subscriptions' || item.id === 'site-config' || item.id === 'static-pages') && user?.role !== 'admin') {
         return null;
       }
 

@@ -49,18 +49,31 @@ export default async function StaticPagesConfigPage() {
             keywords: 'tin tức, du lịch, cẩm nang du lịch, Vietnam Tickets',
             indexFollow: true,
             postsPerPage: 8
-        },
-        searchPage: data.searchPage || {
+        }, searchPage: data.searchPage || {
             title: 'Tìm kiếm - Vietnam Tickets',
             description: 'Tìm kiếm vé máy bay, khách sạn, tour du lịch tại Vietnam Tickets',
             keywords: 'tìm kiếm, vé máy bay, khách sạn, tour du lịch',
             indexFollow: false
+        }, homePage: data.homePage || {
+            homePageTitle: '', // Optional - falls back to site config
+            heroTitle: 'Đặt vé máy bay dễ dàng & nhanh chóng',
+            heroDescription: 'Tìm và đặt các chuyến bay giá tốt nhất cho chuyến đi của bạn',
+            heroBackgroundImage: null,
+            heroTextOpacity: 1,
+            trustSectionTitle: 'Đối tác du lịch đáng tin cậy của bạn',
+            trustSectionSubtitle: 'Tại sao chọn Vietnam Tickets',
+            trustStats: [
+                { id: '1', label: 'Khách hàng', count: '150K+' },
+                { id: '2', label: 'Điểm đến', count: '500+' },
+                { id: '3', label: 'Đối tác hàng không', count: '25+' },
+                { id: '4', label: 'Năm kinh nghiệm', count: '15+' }
+            ]
         },
         privacyPolicyThumbnail: data.privacyPolicyThumbnail,
         termsThumbnail: data.termsThumbnail,
         flightPageThumbnail: data.flightPageThumbnail,
-        newsPageThumbnail: data.newsPageThumbnail,
-        searchPageThumbnail: data.searchPageThumbnail
+        newsPageThumbnail: data.newsPageThumbnail, searchPageThumbnail: data.searchPageThumbnail,
+        heroImage: data.heroImage // Ảnh nền Hero Section
     };
 
     return (

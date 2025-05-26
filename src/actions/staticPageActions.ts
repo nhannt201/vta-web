@@ -1,7 +1,7 @@
 'use server';
 
 import strapiClient from '@/services/api/strapiClient';
-import { StaticPageConfig, StaticPageResponse, StaticPageUpdateRequest, PrivacyPolicyTemplate, TermsTemplate, PrivacyPolicyUpdateRequest, TermsUpdateRequest, FlightPageSeoConfig, NewsPageSeoConfig, SearchPageSeoConfig, FlightPageSeoUpdateRequest, NewsPageSeoUpdateRequest, SearchPageSeoUpdateRequest } from '@/types/staticPage';
+import { StaticPageConfig, StaticPageResponse, StaticPageUpdateRequest, PrivacyPolicyTemplate, TermsTemplate, PrivacyPolicyUpdateRequest, TermsUpdateRequest, FlightPageSeoConfig, NewsPageSeoConfig, SearchPageSeoConfig, HomePageSeoConfig, FlightPageSeoUpdateRequest, NewsPageSeoUpdateRequest, SearchPageSeoUpdateRequest, HomePageSeoUpdateRequest } from '@/types/staticPage';
 import { getCurrentUser } from '@/utils/authUtils';
 import { canManageStaticPages } from '@/utils/roleUtils';
 
@@ -13,14 +13,14 @@ const staticPagesSingle = strapiClient.single('static-page');
  */
 export async function getStaticPages(): Promise<StaticPageResponse> {
   // Không kiểm tra quyền cho hàm này vì cũng được sử dụng ở frontend
-  try {
-    const response = await staticPagesSingle.find({
+  try {    const response = await staticPagesSingle.find({
       populate: [
         'privacyPolicyThumbnail', 
         'termsThumbnail', 
         'flightPageThumbnail', 
         'newsPageThumbnail', 
-        'searchPageThumbnail'
+        'searchPageThumbnail',
+        'heroImage' // Đổi từ homePageThumbnail
       ]
     });
     
@@ -105,6 +105,21 @@ export async function getStaticPages(): Promise<StaticPageResponse> {
         keywords: 'tìm kiếm, vé máy bay, khách sạn, tour du lịch',
         indexFollow: false,
         searchResultText: 'Kết quả tìm kiếm cho "[keyword]"'
+      };      // Default Home Page SEO config
+      const defaultHomePage: HomePageSeoConfig = {
+        homePageTitle: '', // Optional - will fall back to site config
+        heroTitle: 'Đặt vé máy bay dễ dàng & nhanh chóng',
+        heroDescription: 'Tìm và đặt các chuyến bay giá tốt nhất cho chuyến đi của bạn',
+        heroBackgroundImage: null,
+        heroTextOpacity: 1,
+        trustSectionTitle: 'Đối tác du lịch đáng tin cậy của bạn',
+        trustSectionSubtitle: 'Tại sao chọn Vietnam Tickets',
+        trustStats: [
+          { id: '1', label: 'Khách hàng', count: '150K+' },
+          { id: '2', label: 'Điểm đến', count: '500+' },
+          { id: '3', label: 'Đối tác hàng không', count: '25+' },
+          { id: '4', label: 'Năm kinh nghiệm', count: '15+' }
+        ]
       };
         
       response.data = {
@@ -112,14 +127,14 @@ export async function getStaticPages(): Promise<StaticPageResponse> {
         documentId: '0',
         privacyPolicy: defaultPrivacyPolicy,
         terms: defaultTerms,
-        flightPage: defaultFlightPage,
-        newsPage: defaultNewsPage,
+        flightPage: defaultFlightPage,        newsPage: defaultNewsPage,
         searchPage: defaultSearchPage,
+        homePage: defaultHomePage,
         privacyPolicyThumbnail: null,
-        termsThumbnail: null,
-        flightPageThumbnail: null,
+        termsThumbnail: null,        flightPageThumbnail: null,
         newsPageThumbnail: null,
         searchPageThumbnail: null,
+        heroImage: null, // Đổi từ homePageThumbnail
         createdAt: currentDate,
         updatedAt: currentDate,
         publishedAt: null
@@ -282,6 +297,42 @@ export async function updateStaticPages(
         updateData.searchPage = data.searchPage;
       }
     }
+
+    // Set Home Page configuration if provided
+    if (data.homePage !== undefined) {
+      if (Object.keys(data.homePage).length > 0) {
+        const currentConfig = await getStaticPages();
+        const currentHomePage = currentConfig.data?.homePage || {
+          title: 'Vietnam Tickets - Đặt vé máy bay, khách sạn & tour du lịch',
+          description: 'Đặt vé máy bay giá rẻ, khách sạn và tour du lịch tại Vietnam Tickets. Tìm kiếm và so sánh giá từ hàng trăm đối tác.',
+          keywords: 'vé máy bay, đặt vé, tour du lịch, khách sạn, Vietnam Tickets',
+          indexFollow: true,
+          heroTitle: 'Đặt vé máy bay dễ dàng & nhanh chóng',
+          heroDescription: 'Tìm và đặt các chuyến bay giá tốt nhất cho chuyến đi của bạn',
+          heroBackgroundImage: null,
+          heroTextOpacity: 1,
+          trustSectionTitle: 'Đối tác du lịch đáng tin cậy của bạn',
+          trustSectionSubtitle: 'Tại sao chọn Vietnam Tickets',
+          trustStats: [
+            { id: '1', label: 'Khách hàng', count: '150K+' },
+            { id: '2', label: 'Điểm đến', count: '500+' },
+            { id: '3', label: 'Đối tác hàng không', count: '25+' },
+            { id: '4', label: 'Năm kinh nghiệm', count: '15+' }
+          ]
+        };
+
+        const filteredHomePage = Object.fromEntries(
+          Object.entries(data.homePage).filter(([, v]) => v !== undefined)
+        );
+        
+        updateData.homePage = {
+          ...currentHomePage,
+          ...filteredHomePage
+        };
+      } else {
+        updateData.homePage = data.homePage;
+      }
+    }
     
     // Handle privacy policy thumbnail if provided
     if (data.privacyPolicyThumbnail !== undefined) {
@@ -306,7 +357,10 @@ export async function updateStaticPages(
     // Handle search page thumbnail if provided
     if (data.searchPageThumbnail !== undefined) {
       updateData.searchPageThumbnail = data.searchPageThumbnail;
-    }    
+    }    // Handle hero image (formerly homePageThumbnail) if provided
+    if (data.heroImage !== undefined) {
+      updateData.heroImage = data.heroImage;
+    }
     
     try {
       // Make the update request and handle the response
@@ -421,6 +475,26 @@ export async function updateSearchPageSeo(
     return await updateStaticPages({ searchPage });
   } catch (error) {
     console.error('Error updating search page configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the home page SEO configuration
+ */
+export async function updateHomePageSeo(
+  homePage: HomePageSeoUpdateRequest
+): Promise<{ data: StaticPageConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageStaticPages(user)) {
+    throw new Error('Không có quyền quản lý trang chủ');
+  }
+  
+  try {
+    return await updateStaticPages({ homePage });
+  } catch (error) {
+    console.error('Error updating home page configuration:', error);
     throw error;
   }
 }
@@ -679,7 +753,8 @@ export async function updateSearchPageWithThumbnail(
       title: 'Tìm kiếm - Vietnam Tickets',
       description: 'Tìm kiếm vé máy bay, khách sạn, tour du lịch tại Vietnam Tickets',
       keywords: 'tìm kiếm, vé máy bay, khách sạn, tour du lịch',
-      indexFollow: false
+      indexFollow: false,
+      searchResultText: 'Kết quả tìm kiếm cho "[keyword]"'
     };
     
     // Add search page config if provided
@@ -700,6 +775,72 @@ export async function updateSearchPageWithThumbnail(
     };
   } catch (error) {
     console.error('Error updating search page configuration and thumbnail:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the home page configuration and thumbnail image in a single request
+ */
+export async function updateHomePageWithThumbnail(
+  homePage: HomePageSeoUpdateRequest,
+  thumbnailId?: number | null
+): Promise<{ data: StaticPageConfig }> {
+  try {
+    // Get current user from auth context
+    const currentUser = await getCurrentUser();
+    const userId = currentUser?.id;
+
+    // Check if user exists
+    if (!currentUser || !userId) {
+      throw new Error('User not authenticated');
+    }
+
+    // Check if user has permission to manage static pages
+    if (!canManageStaticPages(currentUser)) {
+      throw new Error('Không có quyền quản lý trang chủ');
+    }
+    
+    const updateData: Record<string, unknown> = {};
+    
+    // First get the current config
+    const currentConfig = await getStaticPages();
+    const currentHomePage = currentConfig.data?.homePage || {
+      title: 'Vietnam Tickets - Đặt vé máy bay, khách sạn & tour du lịch',
+      description: 'Đặt vé máy bay giá rẻ, khách sạn và tour du lịch tại Vietnam Tickets. Tìm kiếm và so sánh giá từ hàng trăm đối tác.',
+      keywords: 'vé máy bay, đặt vé, tour du lịch, khách sạn, Vietnam Tickets',
+      indexFollow: true,
+      heroTitle: 'Đặt vé máy bay dễ dàng & nhanh chóng',
+      heroDescription: 'Tìm và đặt các chuyến bay giá tốt nhất cho chuyến đi của bạn',
+      heroBackgroundImage: null,
+      heroTextOpacity: 1,
+      trustSectionTitle: 'Đối tác du lịch đáng tin cậy của bạn',
+      trustSectionSubtitle: 'Tại sao chọn Vietnam Tickets',
+      trustStats: [
+        { id: '1', label: 'Khách hàng', count: '150K+' },
+        { id: '2', label: 'Điểm đến', count: '500+' },
+        { id: '3', label: 'Đối tác hàng không', count: '25+' },
+        { id: '4', label: 'Năm kinh nghiệm', count: '15+' }
+      ]
+    };
+    
+    // Add home page config if provided
+    updateData.homePage = {
+      ...currentHomePage,
+      ...homePage
+    };
+      // Add hero image if provided in params (undefined = don't update, null = remove image)
+    if (thumbnailId !== undefined) {
+      updateData.heroImage = thumbnailId;
+    }
+    
+    // Update the static pages configuration with a single API call
+    const response = await staticPagesSingle.update(updateData);    
+    return {
+      data: response.data as StaticPageConfig
+    };
+  } catch (error) {
+    console.error('Error updating home page configuration and thumbnail:', error);
     throw error;
   }
 }
