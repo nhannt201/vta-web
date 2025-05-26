@@ -203,8 +203,12 @@ const SubscriptionListTemplate: React.FC<SubscriptionListTemplateProps> = ({
                 ...rows.map(row => row.join(','))
             ].join('\n');
 
-            // Create download link
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            // Add UTF-8 BOM for Vietnamese character support
+            const BOM = '\uFEFF';
+            const csvContentWithBOM = BOM + csvContent;
+
+            // Create download link with proper UTF-8 encoding
+            const blob = new Blob([csvContentWithBOM], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.setAttribute('href', url);

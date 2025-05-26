@@ -154,7 +154,7 @@ export function canManageStaticPages(user?: AuthUser | null): boolean {
   if (!user) return false;
 
   // Admins and editors can manage static pages
-  return ['admin', 'editor'].includes(user.role);
+  return ['admin'].includes(user.role);
 }
 
 /**
