@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
         hostname: 'plugin.datacom.vn',
         pathname: '/**',
       },
+       {
+        protocol: 'https',
+        hostname: 'plg.datacom.vn',
+        pathname: '/**',
+      },
       {
         protocol: 'http',
         hostname: 'localhost',
@@ -48,6 +53,7 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '55mb', 
     },
   },
+    allowedDevOrigins: ['devhost.com'],
 };
 
 export default nextConfig;

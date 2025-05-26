@@ -67,12 +67,13 @@ const HomeTemplate: React.FC<HomeTemplateProps> = ({
     };
   }, [setButtonsPosition]);
   return (
-    <MainLayout>      <HeroSection
-      title={homePageConfig?.heroTitle}
-      description={homePageConfig?.heroDescription}
-      backgroundImage={homePageConfig?.heroBackgroundImage || heroImage}
-      textOpacity={homePageConfig?.heroTextOpacity}
-    />
+    <MainLayout>
+      <HeroSection
+        title={homePageConfig?.heroTitle}
+        description={homePageConfig?.heroDescription}
+        backgroundImage={homePageConfig?.heroBackgroundImage || heroImage}
+        textOpacity={homePageConfig?.heroTextOpacity}
+      />
       <TrustSection
         title={homePageConfig?.trustSectionTitle}
         subtitle={homePageConfig?.trustSectionSubtitle}

@@ -15,6 +15,7 @@ import { siteConfig } from '@/config/site';
 import NewsDetailTemplate from '@/components/templates/NewsDetailTemplate';
 import { getNewsDetailPageData } from '@/actions/newsDetailActions';
 import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
+import _startsWith from 'lodash/startsWith';
 
 type Props = {
   params: Promise<{
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       slugPath.includes('chrome.devtools') ||
       slugPath.startsWith('sitemap') ||
       slugPath.endsWith('.xml') ||
-      slugPath.startsWith('_next/')) {
+      _startsWith(slugPath, '_next/')) {
       return {}; // Return empty metadata for system paths and sitemap requests
     }
   }

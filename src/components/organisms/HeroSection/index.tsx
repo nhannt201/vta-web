@@ -84,7 +84,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       className="relative overflow-hidden"
       style={getSectionStyle()}
-    >      {/* Background image - fixed positioning independent of section height */}
+    >
+      {/* Background image - fixed positioning independent of section height */}
       <div className="fixed inset-0 w-screen h-screen z-[-1]">
         <Image
           src={backgroundImage?.url || "/images/herosection/bg-sky.jpg"}
@@ -103,7 +104,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Content */}
       <div className="relative px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto h-full flex items-center z-10">
-        <div className="flex flex-col lg:flex-row items-center gap-8 w-full">          {/* Text content */}
+        <div className="flex flex-col lg:flex-row items-center gap-8 w-full">
+          {/* Text content */}
           <div className="lg:w-5/12 text-center lg:text-left">
             <motion.div
               initial={{ opacity: 0, y: 30 }}

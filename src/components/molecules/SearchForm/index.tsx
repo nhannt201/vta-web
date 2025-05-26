@@ -7,7 +7,8 @@ import {
 } from '@heroicons/react/24/outline';
 import FlyingMask from '../../molecules/FlyingMask';
 
-import FlightSearchForm from './FlightSearchForm';
+// Dùng V2 để trả trực tiếp về trang dùng plugin của datacom
+import FlightSearchForm from './FlightSearchFormV2';
 
 // Main SearchForm component that serves as a container for the form variants
 const SearchForm = () => {
