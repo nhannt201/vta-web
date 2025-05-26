@@ -11,7 +11,7 @@ import MobileHotNewsCompactRow from './MobileHotNewsCompactRow';
 import MobileNewsBottomNav from './MobileNewsBottomNav';
 import ModernHotNewsSection from './ModernHotNewsSection';
 import { NewsHomePageData } from '@/types/news';
-import { Link } from 'lucide-react';
+import Button from '@/components/atoms/Button';
 
 interface NewsTemplateProps {
   newsData: NewsHomePageData;
@@ -141,15 +141,17 @@ const NewsTemplate: React.FC<NewsTemplateProps> = ({ newsData }) => {
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-700 mb-2 sm:mb-3">Chưa có bài viết</h2>
           <p className="text-gray-500 max-w-lg mb-6 sm:mb-8 text-sm sm:text-base md:text-lg">
             Hiện tại chưa có bài viết hoặc danh mục tin tức nào. Chúng tôi sẽ cập nhật thông tin mới nhất trong thời gian sớm nhất.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center w-full sm:w-auto">
-            <Link href="/" className="inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-3 border border-transparent text-sm sm:text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition-colors duration-300 w-full sm:w-auto">
+          </p>          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center w-full sm:w-auto">
+            <Button
+              href="/"
+              variant="primary"
+              className="inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-medium w-full sm:w-auto"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
               </svg>
               Về trang chủ
-            </Link>
-
+            </Button>
           </div>
         </div>
       ) : (
