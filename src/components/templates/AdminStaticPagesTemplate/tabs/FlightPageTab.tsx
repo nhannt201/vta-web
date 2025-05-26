@@ -373,9 +373,8 @@ const FlightPageTab: React.FC<FlightPageTabProps> = ({ initialData, onUpdateSucc
                                         <h4 className="text-sm font-medium text-gray-700">Tính năng nổi bật</h4>                                        <Button
                                             type="button"
                                             onClick={handleAddFeature}
-                                            variant="outline"
                                             size="sm"
-                                            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 border-blue-200 hover:border-blue-300 hover:bg-blue-50"
+                                            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
                                         >
                                             <Plus size={16} />
                                             Thêm tính năng
@@ -389,9 +388,8 @@ const FlightPageTab: React.FC<FlightPageTabProps> = ({ initialData, onUpdateSucc
                                                     <Button
                                                         type="button"
                                                         onClick={() => handleRemoveFeature(index)}
-                                                        variant="outline"
                                                         size="sm"
-                                                        className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300 hover:bg-red-50 flex items-center gap-1"
+                                                        className="bg-red-600 hover:bg-red-700 text-white flex items-center gap-1"
                                                     >
                                                         <Trash2 size={14} />
                                                         Xóa
