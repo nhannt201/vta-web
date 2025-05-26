@@ -11,6 +11,19 @@ import {
 } from '@heroicons/react/24/outline';
 import { MapPinIcon } from '@heroicons/react/24/solid';
 
+interface GlobalDestinationContentProps {
+  subtitle?: string;
+  mainTitle?: string;
+  description?: string;
+  buttonText?: string;
+  popularSubtitle?: string;
+  popularTitle?: string;
+}
+
+interface GlobalDestinationsSectionProps {
+  content?: GlobalDestinationContentProps;
+}
+
 // Featured destinations with hotel info
 const featuredDestinations = [
   {
@@ -343,7 +356,7 @@ const DestinationCard = ({
   );
 };
 
-const GlobalDestinationsSection = () => {
+const GlobalDestinationsSection: React.FC<GlobalDestinationsSectionProps> = ({ content }) => {
   return (
     <section className="py-16 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden">
       {/* Top Section with Hero Content */}
@@ -362,7 +375,7 @@ const GlobalDestinationsSection = () => {
               transition={{ duration: 0.5, delay: 0.3 }}
             >
               <Subtitle className="text-blue-600 mb-2">
-                Khám phá thế giới
+                {content?.subtitle || 'Khám phá thế giới'}
               </Subtitle>
             </motion.div>
             <motion.div
@@ -373,9 +386,15 @@ const GlobalDestinationsSection = () => {
               transition={{ duration: 0.6, delay: 0.5 }}
             >
               <h2 className="text-4xl sm:text-5xl font-bold mb-4">
-                <span className="block">KHÁM PHÁ</span>
-                <span className="block">THẾ GIỚI CÙNG</span>
-                <span className="text-blue-600">VIETNAM TICKETS</span>
+                {content?.mainTitle ? (
+                  <span className="block">{content.mainTitle}</span>
+                ) : (
+                  <>
+                    <span className="block">KHÁM PHÁ</span>
+                    <span className="block">THẾ GIỚI CÙNG</span>
+                    <span className="text-blue-600">VIETNAM TICKETS</span>
+                  </>
+                )}
               </h2>
             </motion.div>
 
@@ -386,9 +405,7 @@ const GlobalDestinationsSection = () => {
               transition={{ duration: 0.7, delay: 0.7 }}
             >
               <Paragraph className="mb-8 text-gray-600">
-                Với hơn 500 điểm đến hấp dẫn trên toàn thế giới, Vietnam Tickets
-                mang đến cho bạn trải nghiệm du lịch tuyệt vời với mức giá không
-                thể tốt hơn.
+                {content?.description || 'Với hơn 500 điểm đến hấp dẫn trên toàn thế giới, Vietnam Tickets mang đến cho bạn trải nghiệm du lịch tuyệt vời với mức giá không thể tốt hơn.'}
               </Paragraph>
             </motion.div>
 
@@ -404,7 +421,7 @@ const GlobalDestinationsSection = () => {
                 href="/ve-may-bay"
                 className="px-6 py-3 text-base font-medium"
               >
-                Đặt vé ngay
+                {content?.buttonText || 'Đặt vé ngay'}
               </Button>
 
               {/* <Button
@@ -446,10 +463,10 @@ const GlobalDestinationsSection = () => {
         >
           <div>
             <Subtitle className="text-blue-600 mb-1">
-              Điểm đến phổ biến
+              {content?.popularSubtitle || 'Điểm đến phổ biến'}
             </Subtitle>
             <Title variant="h2" className="text-2xl sm:text-3xl">
-              Những điểm đến hấp dẫn
+              {content?.popularTitle || 'Những điểm đến hấp dẫn'}
             </Title>
           </div>
 

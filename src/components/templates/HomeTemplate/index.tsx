@@ -77,13 +77,18 @@ const HomeTemplate: React.FC<HomeTemplateProps> = ({
         title={homePageConfig?.trustSectionTitle}
         subtitle={homePageConfig?.trustSectionSubtitle}
         stats={homePageConfig?.trustStats}
+      />      <GlobalDestinationsSection
+        content={homePageConfig?.globalDestinationContent}
       />
-      <GlobalDestinationsSection />
       {/* <PromotionsSection /> */}
-      <VNDestinationsSection />
+      <VNDestinationsSection
+        content={homePageConfig?.vnDestinationContent}
+      />
       {/* <FeaturedStaysSection /> */}
       {/* <ExploreStaysSection /> */}
-      <Testimonials />
+      <Testimonials
+        content={homePageConfig?.testimonialsContent}
+      />
       <NewsSection newsData={newsData} />
       <Newsletter />
       <ContactSection

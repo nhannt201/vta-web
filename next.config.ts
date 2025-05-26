@@ -11,26 +11,16 @@ const nextConfig: NextConfig = {
         hostname: 'picsum.photos',
         pathname: '/**',
       },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.pexels.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'i.pravatar.cc',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'commondatastorage.googleapis.com',
-        pathname: '/**',
-      },
+      // {
+      //   protocol: 'https',
+      //   hostname: 'images.unsplash.com',
+      //   pathname: '/**',
+      // },
+      // {
+      //   protocol: 'https',
+      //   hostname: 'images.pexels.com',
+      //   pathname: '/**',
+      // },
       {
         protocol: 'https',
         hostname: 'plugin.datacom.vn',
@@ -48,8 +38,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: '/uploads/:path*',
-        destination: `${process.env.STRAPI_BASE_URL}/uploads/:path*`,
+        source: '/media/:path*',
+        destination: `${process.env.STRAPI_BASE_URL}/media/:path*`,
       },
     ];
   },

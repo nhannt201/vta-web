@@ -74,5 +74,5 @@ export const formatDate = (dateString: string): string => {
  * @returns URL string
  */
 export const getMediaUrl = (hash: string, ext: string): string => {
-  return `/uploads/${hash}${ext}`;
+  return `/media/${hash}${ext}`;
 };

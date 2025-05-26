@@ -10,52 +10,65 @@ import {
   ChatBubbleLeftIcon,
   UserCircleIcon,
 } from '@heroicons/react/24/outline';
+import { TestimonialItem } from '@/types/staticPage';
 
-// Enhanced mock data for testimonials
-const testimonials = [
+interface TestimonialsContentProps {
+  subtitle?: string;
+  title?: string;
+  description?: string;
+  statsTitle?: string;
+  statsSubtitle?: string;
+  rating?: number;
+  ratingText?: string;
+  testimonials?: TestimonialItem[];
+}
+
+interface TestimonialsProps {
+  content?: TestimonialsContentProps;
+}
+
+// Default testimonials data - used as fallback
+const defaultTestimonials: TestimonialItem[] = [
   {
-    id: 1,
-    content:
-      'Vietnam Tickets mang đến trải nghiệm đặt vé máy bay tuyệt vời nhất mà tôi từng có. Giao diện trực quan, thanh toán nhanh chóng và luôn tìm được giá tốt nhất cho mọi chuyến đi của tôi.',
-    author: 'Nguyễn Thị Minh',
-    position: 'Product Manager, FPT Software',
+    id: '1',
+    name: 'Nguyễn Thị Minh',
+    position: 'Product Manager',
+    company: 'FPT Software',
     rating: 5,
-    location: 'Hà Nội',
-    travelType: 'Du lịch công tác',
+    comment: 'Vietnam Tickets mang đến trải nghiệm đặt vé máy bay tuyệt vời nhất mà tôi từng có. Giao diện trực quan, thanh toán nhanh chóng và luôn tìm được giá tốt nhất cho mọi chuyến đi của tôi.'
   },
   {
-    id: 2,
-    content:
-      'Chuyến du lịch gia đình đến Đà Nẵng của chúng tôi thành công rực rỡ nhờ Vietnam Tickets. Từ vé máy bay đến phòng khách sạn và tour tham quan, mọi thứ đều được sắp xếp hoàn hảo, không một sai sót.',
-    author: 'Trần Văn Hùng',
-    position: 'Giảng viên Đại học',
+    id: '2',
+    name: 'Trần Văn Hùng',
+    position: 'Giảng viên',
+    company: 'Đại học Bách Khoa',
     rating: 5,
-    location: 'TP. Hồ Chí Minh',
-    travelType: 'Du lịch gia đình',
+    comment: 'Chuyến du lịch gia đình đến Đà Nẵng của chúng tôi thành công rực rỡ nhờ Vietnam Tickets. Từ vé máy bay đến phòng khách sạn và tour tham quan, mọi thứ đều được sắp xếp hoàn hảo, không một sai sót.'
   },
   {
-    id: 3,
-    content:
-      'Tôi đã tiết kiệm được hơn 35% chi phí cho chuyến du lịch châu Âu nhờ đặt combo qua Vietnam Tickets. Dịch vụ hỗ trợ khách hàng 24/7 thực sự đáng tin cậy, đặc biệt khi tôi gặp vấn đề về lịch bay.',
-    author: 'Phạm Thị Lan',
-    position: 'Marketing Director, Shopee',
+    id: '3',
+    name: 'Phạm Thị Lan',
+    position: 'Marketing Director',
+    company: 'Shopee',
     rating: 4,
-    location: 'Đà Nẵng',
-    travelType: 'Du lịch quốc tế',
+    comment: 'Tôi đã tiết kiệm được hơn 35% chi phí cho chuyến du lịch châu Âu nhờ đặt combo qua Vietnam Tickets. Dịch vụ hỗ trợ khách hàng 24/7 thực sự đáng tin cậy, đặc biệt khi tôi gặp vấn đề về lịch bay.'
   },
   {
-    id: 4,
-    content:
-      'Vietnam Tickets không chỉ giúp tôi tìm được những chuyến bay giá rẻ mà còn gợi ý những điểm đến tuyệt vời phù hợp với ngân sách. Đặc biệt ấn tượng với tính năng so sánh giá và đặt phòng nhanh chóng.',
-    author: 'Lê Thanh Tùng',
-    position: 'Freelance Photographer',
+    id: '4',
+    name: 'Lê Thanh Tùng',
+    position: 'Freelance',
+    company: 'Photographer',
     rating: 5,
-    location: 'Nha Trang',
-    travelType: 'Du lịch khám phá',
+    comment: 'Vietnam Tickets không chỉ giúp tôi tìm được những chuyến bay giá rẻ mà còn gợi ý những điểm đến tuyệt vời phù hợp với ngân sách. Đặc biệt ấn tượng với tính năng so sánh giá và đặt phòng nhanh chóng.'
   },
 ];
 
-const Testimonials = () => {
+const Testimonials: React.FC<TestimonialsProps> = ({ content }) => {
+  // Use dynamic testimonials from content or fallback to default
+  const testimonials = content?.testimonials && content.testimonials.length > 0
+    ? content.testimonials
+    : defaultTestimonials;
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoplayEnabled, setAutoplayEnabled] = useState(true);
 
@@ -126,36 +139,31 @@ const Testimonials = () => {
           {/* New two-column layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left column - Text content */}
-            <div className="lg:col-span-5">
-              <div className="mb-6">
-                <Subtitle className="text-blue-600 mb-1 text-sm sm:text-base">
-                  Đánh giá từ khách hàng
-                </Subtitle>
-                <Title
-                  variant="h2"
-                  className="mb-3 text-xl sm:text-2xl md:text-3xl font-bold"
-                >
-                  Khách hàng nghĩ gì về chúng tôi?
-                </Title>
-                <div className="w-16 h-1 bg-blue-500 mb-4 rounded-full"></div>
-                <Paragraph className="text-gray-600 text-sm sm:text-base">
-                  Khám phá những trải nghiệm thực tế từ hàng nghìn khách hàng đã
-                  sử dụng dịch vụ của Vietnam Tickets. Chúng tôi tự hào mang đến
-                  dịch vụ đặt vé và hỗ trợ du lịch tốt nhất cho mọi hành trình
-                  của bạn.
-                </Paragraph>
-              </div>
+            <div className="lg:col-span-5">              <div className="mb-6">
+              <Subtitle className="text-blue-600 mb-1 text-sm sm:text-base">
+                {content?.subtitle || 'Đánh giá từ khách hàng'}
+              </Subtitle>
+              <Title
+                variant="h2"
+                className="mb-3 text-xl sm:text-2xl md:text-3xl font-bold"
+              >
+                {content?.title || 'Khách hàng nghĩ gì về chúng tôi?'}
+              </Title>
+              <div className="w-16 h-1 bg-blue-500 mb-4 rounded-full"></div>
+              <Paragraph className="text-gray-600 text-sm sm:text-base">
+                {content?.description || 'Khám phá những trải nghiệm thực tế từ hàng nghìn khách hàng đã sử dụng dịch vụ của Vietnam Tickets. Chúng tôi tự hào mang đến dịch vụ đặt vé và hỗ trợ du lịch tốt nhất cho mọi hành trình của bạn.'}
+              </Paragraph>
+            </div>
 
               <div className="hidden lg:block">
                 <div className="bg-white p-5 rounded-lg shadow-sm border border-blue-100">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="bg-blue-50 p-2 rounded-full">
                       <StarIcon className="w-6 h-6 text-yellow-500" />
-                    </div>
-                    <div>
-                      <h4 className="font-medium">Đánh giá xuất sắc</h4>
+                    </div>                    <div>
+                      <h4 className="font-medium">{content?.statsTitle || 'Đánh giá xuất sắc'}</h4>
                       <p className="text-sm text-gray-500">
-                        Trên 95% khách hàng hài lòng
+                        {content?.statsSubtitle || 'Trên 95% khách hàng hài lòng'}
                       </p>
                     </div>
                   </div>
@@ -164,7 +172,9 @@ const Testimonials = () => {
                     {[...Array(5)].map((_, i) => (
                       <StarIcon key={i} className="w-5 h-5 text-yellow-500" />
                     ))}
-                    <span className="text-lg font-semibold ml-2">4.9/5</span>
+                    <span className="text-lg font-semibold ml-2">
+                      {content?.ratingText || '4.9/5'}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -185,11 +195,10 @@ const Testimonials = () => {
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.5 }}
                       className="p-6 md:p-8"
-                    >
-                      <div className="flex justify-between items-start mb-6">
+                    >                      <div className="flex justify-between items-start mb-6">
                         <div>
                           <h4 className="font-semibold text-gray-900 mb-2">
-                            {testimonials[activeIndex].author}
+                            {testimonials[activeIndex].name}
                           </h4>
                           <div className="flex mb-2">
                             {[...Array(5)].map((_, i) => (
@@ -205,10 +214,10 @@ const Testimonials = () => {
                           <div className="flex flex-wrap gap-2">
                             <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs flex items-center">
                               <UserCircleIcon className="h-3 w-3 mr-1" />
-                              {testimonials[activeIndex].location}
+                              {testimonials[activeIndex].position}
                             </span>
                             <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs">
-                              {testimonials[activeIndex].travelType}
+                              {testimonials[activeIndex].company}
                             </span>
                           </div>
                         </div>
@@ -234,20 +243,18 @@ const Testimonials = () => {
                             <ChevronRightIcon className="w-4 h-4" />
                           </button>
                         </div>
-                      </div>
-
-                      <div className="relative mb-4">
+                      </div>                      <div className="relative mb-4">
                         <ChatBubbleLeftIcon className="h-6 w-6 text-blue-500 absolute -top-3 -left-1" />
                         <div className="pl-4 border-l-2 border-blue-100">
                           <p className="text-gray-700 italic">
-                            &quot;{testimonials[activeIndex].content}&quot;
+                            &quot;{testimonials[activeIndex].comment}&quot;
                           </p>
                         </div>
                       </div>
 
                       <div className="mt-6">
                         <p className="text-sm text-gray-600">
-                          {testimonials[activeIndex].position}
+                          {testimonials[activeIndex].position} - {testimonials[activeIndex].company}
                         </p>
                       </div>
                     </motion.div>
@@ -265,7 +272,7 @@ const Testimonials = () => {
                           : 'bg-gray-300 hover:bg-blue-300 w-2.5 h-2.5'
                           }`}
                         onClick={() => setActiveIndex(index)}
-                        aria-label={`Xem đánh giá của ${item.author}`}
+                        aria-label={`Xem đánh giá của ${item.name}`}
                       />
                     ))}
                   </div>

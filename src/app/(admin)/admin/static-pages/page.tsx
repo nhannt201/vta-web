@@ -49,12 +49,14 @@ export default async function StaticPagesConfigPage() {
             keywords: 'tin tức, du lịch, cẩm nang du lịch, Vietnam Tickets',
             indexFollow: true,
             postsPerPage: 8
-        }, searchPage: data.searchPage || {
+        },
+        searchPage: data.searchPage || {
             title: 'Tìm kiếm - Vietnam Tickets',
             description: 'Tìm kiếm vé máy bay, khách sạn, tour du lịch tại Vietnam Tickets',
             keywords: 'tìm kiếm, vé máy bay, khách sạn, tour du lịch',
             indexFollow: false
-        }, homePage: data.homePage || {
+        },
+        homePage: data.homePage || {
             homePageTitle: '', // Optional - falls back to site config
             heroTitle: 'Đặt vé máy bay dễ dàng & nhanh chóng',
             heroDescription: 'Tìm và đặt các chuyến bay giá tốt nhất cho chuyến đi của bạn',
@@ -67,12 +69,37 @@ export default async function StaticPagesConfigPage() {
                 { id: '2', label: 'Điểm đến', count: '500+' },
                 { id: '3', label: 'Đối tác hàng không', count: '25+' },
                 { id: '4', label: 'Năm kinh nghiệm', count: '15+' }
-            ]
+            ],            // Global Destinations Section Content
+            globalDestinationContent: {
+                subtitle: 'Khám phá thế giới',
+                mainTitle: 'KHÁM PHÁ THẾ GIỚI CÙNG VIETNAM TICKETS',
+                description: 'Với hơn 500 điểm đến hấp dẫn trên toàn thế giới, Vietnam Tickets mang đến cho bạn trải nghiệm du lịch tuyệt vời với mức giá không thể tốt hơn.',
+                buttonText: 'Đặt vé ngay',
+                popularSubtitle: 'Điểm đến phổ biến',
+                popularTitle: 'Những điểm đến hấp dẫn'
+            },
+            // VN Destinations Section Content
+            vnDestinationContent: {
+                subtitle: 'Điểm đến nổi bật',
+                title: 'Khám phá Việt Nam',
+                description: 'Việt Nam với vẻ đẹp thiên nhiên đa dạng, văn hóa phong phú và ẩm thực đặc sắc. Hãy khám phá những điểm đến tuyệt vời nhất tại đây.'
+            },
+            // Testimonials Section Content
+            testimonialsContent: {
+                subtitle: 'Đánh giá từ khách hàng',
+                title: 'Khách hàng nghĩ gì về chúng tôi?',
+                description: 'Khám phá những trải nghiệm thực tế từ hàng nghìn khách hàng đã sử dụng dịch vụ của Vietnam Tickets. Chúng tôi tự hào mang đến dịch vụ đặt vé và hỗ trợ du lịch tốt nhất cho mọi hành trình của bạn.',
+                statsTitle: 'Đánh giá xuất sắc',
+                statsSubtitle: 'Trên 95% khách hàng hài lòng',
+                rating: 4.9,
+                ratingText: '4.9/5'
+            }
         },
         privacyPolicyThumbnail: data.privacyPolicyThumbnail,
         termsThumbnail: data.termsThumbnail,
         flightPageThumbnail: data.flightPageThumbnail,
-        newsPageThumbnail: data.newsPageThumbnail, searchPageThumbnail: data.searchPageThumbnail,
+        newsPageThumbnail: data.newsPageThumbnail,
+        searchPageThumbnail: data.searchPageThumbnail,
         heroImage: data.heroImage // Ảnh nền Hero Section
     };
 

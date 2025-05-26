@@ -9,6 +9,16 @@ import Link from 'next/link';
 import { Paragraph, Subtitle, Title } from '@/components/atoms/Typography';
 import Image from 'next/image';
 
+interface VNDestinationContentProps {
+  subtitle?: string;
+  title?: string;
+  description?: string;
+}
+
+interface VNDestinationsSectionProps {
+  content?: VNDestinationContentProps;
+}
+
 // Enhanced mock data for destinations
 // const destinations: DestinationCardData[] = [
 //   {
@@ -253,7 +263,7 @@ const topDestinations = [
 //   );
 // };
 
-const VNDestinationsSection = () => {
+const VNDestinationsSection: React.FC<VNDestinationsSectionProps> = ({ content }) => {
   const SIZE_FIXED = 650; // Fixed size for the map
   // Calculate arrow paths on component mount and window resize
   // const [arrowPaths, setArrowPaths] = React.useState<Record<string, string>>(
@@ -490,23 +500,21 @@ const VNDestinationsSection = () => {
 
   return (
     <div className="relative bg-white py-16">
-      <div className="container px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto">
-        <motion.div
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true, margin: '-100px' }}
-        >
-          <Subtitle className="text-blue-600 mb-2">Điểm đến nổi bật</Subtitle>
-          <Title variant="h2" className="mb-4">
-            Khám phá Việt Nam
-          </Title>
-          <Paragraph className="text-gray-600 mb-6 max-w-2xl mx-auto">
-            Việt Nam với vẻ đẹp thiên nhiên đa dạng, văn hóa phong phú và ẩm
-            thực đặc sắc. Hãy khám phá những điểm đến tuyệt vời nhất tại đây.
-          </Paragraph>
-        </motion.div>
+      <div className="container px-4 md:px-8 lg:px-12 xl:px-16 max-w-screen-xl mx-auto">        <motion.div
+        className="text-center mb-12"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7 }}
+        viewport={{ once: true, margin: '-100px' }}
+      >
+        <Subtitle className="text-blue-600 mb-2">{content?.subtitle || 'Điểm đến nổi bật'}</Subtitle>
+        <Title variant="h2" className="mb-4">
+          {content?.title || 'Khám phá Việt Nam'}
+        </Title>
+        <Paragraph className="text-gray-600 mb-6 max-w-2xl mx-auto">
+          {content?.description || 'Việt Nam với vẻ đẹp thiên nhiên đa dạng, văn hóa phong phú và ẩm thực đặc sắc. Hãy khám phá những điểm đến tuyệt vời nhất tại đây.'}
+        </Paragraph>
+      </motion.div>
 
         {/* Map with destinations section - hidden on small screens */}
         {isMapVisible && (

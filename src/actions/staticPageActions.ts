@@ -119,7 +119,54 @@ export async function getStaticPages(): Promise<StaticPageResponse> {
           { id: '2', label: 'Điểm đến', count: '500+' },
           { id: '3', label: 'Đối tác hàng không', count: '25+' },
           { id: '4', label: 'Năm kinh nghiệm', count: '15+' }
-        ]
+        ],
+        globalDestinationContent: {
+          subtitle: 'Khám phá thế giới',
+          mainTitle: 'KHÁM PHÁ THẾ GIỚI CÙNG VIETNAM TICKETS',
+          description: 'Với hơn 500 điểm đến hấp dẫn trên toàn thế giới, Vietnam Tickets mang đến cho bạn những trải nghiệm du lịch tuyệt vời với giá cả phải chăng nhất.',
+          buttonText: 'Đặt vé ngay',
+          popularSubtitle: 'Điểm đến phổ biến',
+          popularTitle: 'Những điểm đến hấp dẫn nhất'
+        },
+        vnDestinationContent: {
+          subtitle: 'Điểm đến nổi bật',
+          title: 'Khám phá Việt Nam',
+          description: 'Việt Nam với vẻ đẹp thiên nhiên đa dạng và văn hóa phong phú, từ vịnh Hạ Long huyền thoại đến những bãi biển tuyệt đẹp miền Trung và Nam.'
+        },
+        testimonialsContent: {
+          subtitle: 'Đánh giá từ khách hàng',
+          title: 'Khách hàng nghĩ gì về chúng tôi?',
+          description: 'Khám phá những trải nghiệm thực tế từ hàng nghìn khách hàng đã sử dụng dịch vụ của Vietnam Tickets.',
+          statsTitle: 'Đánh giá xuất sắc',
+          statsSubtitle: 'Trên 95% khách hàng hài lòng',
+          rating: 4.9,
+          ratingText: '4.9/5',
+          testimonials: [            {
+              id: '1',
+              name: 'Nguyễn Thị Minh',
+              position: 'Product Manager',
+              company: 'FPT Software',
+              rating: 5,
+              comment: 'Vietnam Tickets mang đến trải nghiệm đặt vé máy bay tuyệt vời nhất mà tôi từng có. Giao diện trực quan, thanh toán nhanh chóng và luôn tìm được giá tốt nhất.'
+            },
+            {
+              id: '2',
+              name: 'Trần Văn Hùng',
+              position: 'Giảng viên',
+              company: 'Đại học Bách Khoa',
+              rating: 5,
+              comment: 'Dịch vụ tuyệt vời, hỗ trợ khách hàng nhiệt tình và chuyên nghiệp. Chuyến du lịch gia đình của chúng tôi thành công rực rỡ.'
+            },
+            {
+              id: '3',
+              name: 'Phạm Thị Lan',
+              position: 'Marketing Director',
+              company: 'Shopee',
+              rating: 4,
+              comment: 'Tôi đã tiết kiệm được hơn 35% chi phí cho chuyến du lịch châu Âu nhờ đặt combo qua Vietnam Tickets. Dịch vụ hỗ trợ 24/7 thực sự đáng tin cậy.'
+            }
+          ]
+        }
       };
         
       response.data = {
@@ -802,8 +849,7 @@ export async function updateHomePageWithThumbnail(
     }
     
     const updateData: Record<string, unknown> = {};
-    
-    // First get the current config
+      // First get the current config
     const currentConfig = await getStaticPages();
     const currentHomePage = currentConfig.data?.homePage || {
       title: 'Vietnam Tickets - Đặt vé máy bay, khách sạn & tour du lịch',
@@ -821,7 +867,29 @@ export async function updateHomePageWithThumbnail(
         { id: '2', label: 'Điểm đến', count: '500+' },
         { id: '3', label: 'Đối tác hàng không', count: '25+' },
         { id: '4', label: 'Năm kinh nghiệm', count: '15+' }
-      ]
+      ],
+      globalDestinationContent: {
+        subtitle: 'Khám phá thế giới',
+        mainTitle: 'KHÁM PHÁ THẾ GIỚI CÙNG VIETNAM TICKETS',
+        description: 'Với hơn 500 điểm đến hấp dẫn trên toàn thế giới, chúng tôi mang đến cho bạn những trải nghiệm du lịch tuyệt vời nhất với giá cả phải chăng.',
+        buttonText: 'Đặt vé ngay',
+        popularSubtitle: 'Điểm đến phổ biến',
+        popularTitle: 'ĐIỂM ĐẾN HOT NHẤT'
+      },
+      vnDestinationContent: {
+        subtitle: 'Điểm đến nổi bật',
+        title: 'Du lịch Việt Nam',
+        description: 'Việt Nam với vẻ đẹp thiên nhiên đa dạng, văn hóa phong phú và ẩm thực đặc sắc đang chờ đón bạn khám phá.'
+      },
+      testimonialsContent: {
+        subtitle: 'Đánh giá từ khách hàng',
+        title: 'Khách hàng nghĩ gì về chúng tôi?',
+        description: 'Khám phá những trải nghiệm thực tế và đánh giá chân thật từ hàng nghìn khách hàng đã sử dụng dịch vụ của chúng tôi.',
+        statsTitle: 'Đánh giá xuất sắc',
+        statsSubtitle: 'Trên 95% khách hàng hài lòng',
+        rating: 4.9,
+        ratingText: '4.9/5'
+      }
     };
     
     // Add home page config if provided

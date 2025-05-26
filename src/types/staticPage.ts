@@ -2,6 +2,46 @@
 
 import { MediaFile } from "./media";
 
+// Testimonial Item Interface
+export interface TestimonialItem {
+  id: string;
+  name: string;
+  position: string;
+  company: string;
+  rating: number;
+  comment: string;
+  avatar?: string;
+}
+
+// Testimonials Content Interface
+export interface TestimonialsContent {
+  subtitle?: string; // "Đánh giá từ khách hàng"
+  title?: string; // "Khách hàng nghĩ gì về chúng tôi?"
+  description?: string; // Description paragraph
+  statsTitle?: string; // "Đánh giá xuất sắc"
+  statsSubtitle?: string; // "Trên 95% khách hàng hài lòng"
+  rating?: number; // 4.9
+  ratingText?: string; // "4.9/5"
+  testimonials?: TestimonialItem[]; // Dynamic testimonials list
+}
+
+// Global Destinations Content Interface
+export interface GlobalDestinationContent {
+  subtitle?: string;
+  mainTitle?: string;
+  description?: string;
+  buttonText?: string;
+  popularSubtitle?: string;
+  popularTitle?: string;
+}
+
+// VN Destinations Content Interface
+export interface VNDestinationContent {
+  subtitle?: string;
+  title?: string;
+  description?: string;
+}
+
 export interface StaticPagePagination {
   page: number;
   pageSize: number;
@@ -79,6 +119,14 @@ export interface HomePageSeoConfig {
     label: string;
     count: string;
   }[];
+    // Global Destinations Section Content
+  globalDestinationContent?: GlobalDestinationContent;
+  
+  // VN Destinations Section Content
+  vnDestinationContent?: VNDestinationContent;
+  
+  // Testimonials Section Content
+  testimonialsContent?: TestimonialsContent;
 }
 
 // Privacy Policy Page Configuration
@@ -238,6 +286,14 @@ export interface HomePageSeoUpdateRequest {
     label: string;
     count: string;
   }[];
+    // Global Destinations Section Content
+  globalDestinationContent?: GlobalDestinationContent;
+  
+  // VN Destinations Section Content
+  vnDestinationContent?: VNDestinationContent;
+  
+  // Testimonials Section Content
+  testimonialsContent?: TestimonialsContent;
 }
 
 // Custom Static Pages Response
