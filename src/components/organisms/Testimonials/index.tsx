@@ -81,7 +81,7 @@ const Testimonials: React.FC<TestimonialsProps> = ({ content }) => {
     }, 6000);
 
     return () => clearInterval(timer);
-  }, [activeIndex, autoplayEnabled]);
+  }, [activeIndex, autoplayEnabled, testimonials.length]);
 
   // Pause autoplay on hover
   const handleMouseEnter = () => setAutoplayEnabled(false);

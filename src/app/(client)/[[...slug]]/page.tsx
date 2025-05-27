@@ -16,6 +16,7 @@ import NewsDetailTemplate from '@/components/templates/NewsDetailTemplate';
 import { getNewsDetailPageData } from '@/actions/newsDetailActions';
 import TipTapView from '@/components/molecules/TipTapEditor/TipTapView';
 import _startsWith from 'lodash/startsWith';
+import DynamicPageStructuredData from '@/components/seo/DynamicPageStructuredData';
 
 type Props = {
   params: Promise<{
@@ -183,6 +184,7 @@ export default async function Page({ params }: Props) {
 
     // Lấy cấu hình liên hệ từ Strapi
     const siteConfigResponse = await getSiteConfig();
+    const siteConfig = siteConfigResponse.data;
     const contactConfig = siteConfigResponse.data?.contactConfig || {
       branches: [],
       faqItems: [],
@@ -205,15 +207,25 @@ export default async function Page({ params }: Props) {
         { id: '3', label: 'Đối tác hàng không', count: '25+' },
         { id: '4', label: 'Năm kinh nghiệm', count: '15+' }
       ]
-    };
-    const heroImage = staticPagesResponse.data?.heroImage || null; // Ảnh nền Hero Section
+    }; const heroImage = staticPagesResponse.data?.heroImage || null; // Ảnh nền Hero Section
 
-    return <HomePageTemplate
-      newsData={newsData}
-      contactConfig={contactConfig}
-      homePageConfig={homePageConfig}
-      heroImage={heroImage}
-    />;
+    return (
+      <>
+        {/* Structured Data for Homepage */}
+        {siteConfig && (
+          <DynamicPageStructuredData
+            siteConfig={siteConfig}
+            pageType="homepage"
+          />
+        )}
+        <HomePageTemplate
+          newsData={newsData}
+          contactConfig={contactConfig}
+          homePageConfig={homePageConfig}
+          heroImage={heroImage}
+        />
+      </>
+    );
   }
   // Convert slug array to string path
   const slugPath = slug.join('/');
@@ -234,13 +246,31 @@ export default async function Page({ params }: Props) {
     const newsItem = response.data;
     const relatedArticles = response.related || [];
     const prevArticle = response.prevArticle || null;
-    const nextArticle = response.nextArticle || null;
-
-    // Get additional data for the page
+    const nextArticle = response.nextArticle || null;    // Get additional data for the page
     const additionalData = await getNewsDetailPageData(newsItem);
+
+    // Get site config for structured data
+    const siteConfigResponse = await getSiteConfig();
+    const siteConfig = siteConfigResponse.data;
+
+    // Create breadcrumbs for news detail
+    const breadcrumbs = [
+      { name: 'Trang chủ', url: '/', position: 1 },
+      { name: 'Tin tức', url: '/tin-tuc', position: 2 },
+      { name: newsItem.title, url: `/${newsItem.slug}`, position: 3 }
+    ];
 
     return (
       <Suspense fallback={<AppLoading />}>
+        {/* Structured Data for News Detail */}
+        {siteConfig && (
+          <DynamicPageStructuredData
+            siteConfig={siteConfig}
+            pageType="newsDetail"
+            newsItem={newsItem}
+            breadcrumbs={breadcrumbs}
+          />
+        )}
         <LayoutWrapper>
           <NewsDetailTemplate
             article={newsItem}

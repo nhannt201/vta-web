@@ -5,6 +5,8 @@ import { Metadata } from 'next';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import nextDynamic from 'next/dynamic';
 import { getStaticPages } from '@/actions/staticPageActions';
+import { getSiteConfig } from '@/actions/siteConfigActions';
+import SearchPageStructuredData from '@/components/seo/SearchPageStructuredData';
 
 const SearchTemplate = nextDynamic(
   () => import('@/components/templates/SearchTemplate'),
@@ -116,9 +118,29 @@ export const generateMetadata = async ({
 export default async function SearchPage({ searchParams }: Props) {
   const params = await searchParams;
   const query = params.q || '';
+
+  // Get site config and search page config for structured data
+  const siteConfigResponse = await getSiteConfig();
+  const siteConfig = siteConfigResponse.data;
+
+  // Create breadcrumbs for search page
+  const breadcrumbs = [
+    { name: 'Trang chủ', url: '/', position: 1 },
+    { name: 'Tìm kiếm', url: '/tim-kiem', position: 2 }
+  ];
+
   return (
-    <LayoutWrapper>
-      <SearchTemplate query={query} />
-    </LayoutWrapper>
+    <>
+      {/* Structured Data for Search Page */}
+      {siteConfig && (
+        <SearchPageStructuredData
+          siteConfig={siteConfig}
+          breadcrumbs={breadcrumbs}
+        />
+      )}
+      <LayoutWrapper>
+        <SearchTemplate query={query} />
+      </LayoutWrapper>
+    </>
   );
 }

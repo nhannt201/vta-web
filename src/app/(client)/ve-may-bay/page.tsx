@@ -7,9 +7,12 @@ import DatacomFlightPluginWrapper from '@/components/organisms/DatacomFlightPlug
 import DefaultFlightSearch from '@/components/organisms/DefaultFlightSearch';
 import { DatacomFlightSearchParams, parseDatacomFlightParams, parseDateFromDatacom } from '@/utils/datacomFlightParamsUtils';
 import { getStaticPages } from '@/actions/staticPageActions';
+import { getSiteConfig } from '@/actions/siteConfigActions';
 import { getCityNameFromCode } from '@/utils/geocodeUtils';
 import truncate from 'lodash/truncate';
 import _isEmpty from 'lodash/isEmpty';
+import FlightPageStructuredData from '@/components/seo/FlightPageStructuredData';
+
 /**
  * Replace dynamic placeholders in text with actual values
  * @param text The text containing placeholders like [origin], [destination], etc.
@@ -275,25 +278,101 @@ export default async function FlightPage({
     const params = await searchParams;
     const hasParams = !_isEmpty(params);
 
+    // Get site configuration for structured data
+    const siteConfigResponse = await getSiteConfig();
+    const siteConfig = siteConfigResponse.data;
+
+    // Get flight page config - same as generateMetadata
+    const staticPagesData = await getStaticPages();
+    const flightPageConfig = staticPagesData.data?.flightPage;
+
+    // Parse flight parameters for structured data
+    let originCity = '';
+    let destinationCity = '';
+    let flightRoute = '';
+    const breadcrumbs = [
+        { name: 'Trang chủ', url: '/', position: 1 },
+        { name: 'Vé máy bay', url: '/ve-may-bay', position: 2 }
+    ];
+
+    if (hasParams) {
+        try {
+            // Check if using new datacom format or old format
+            if (params.dtcr && params.dtcp) {
+                // New datacom format
+                const flightParams = parseDatacomFlightParams(params.dtcr as string, params.dtcp as string);
+                if (flightParams.origin) {
+                    originCity = getCityNameFromCode(flightParams.origin);
+                }
+                if (flightParams.destination) {
+                    destinationCity = getCityNameFromCode(flightParams.destination);
+                }
+            } else {
+                // Old format - check for direct params
+                if (params.origin) {
+                    originCity = getCityNameFromCode(params.origin as string);
+                }
+                if (params.destination) {
+                    destinationCity = getCityNameFromCode(params.destination as string);
+                }
+            }
+
+            // Create flight route description
+            if (originCity && destinationCity) {
+                flightRoute = `Vé máy bay ${originCity} đi ${destinationCity}`;
+
+                // Add route-specific breadcrumb with proper title
+                breadcrumbs.push({
+                    name: flightRoute,
+                    url: `/ve-may-bay?${new URLSearchParams(params as Record<string, string>).toString()}`,
+                    position: 3
+                });
+            }
+        } catch (error) {
+            console.error('Error parsing flight params for structured data:', error);
+        }
+    }
+
     // If no params, show the default search page
     if (!hasParams) {
         // Get static page configuration for DefaultFlightSearch content
-        const staticPagesData = await getStaticPages();
         const defaultFlightSearchContent = staticPagesData.data?.flightPage?.defaultFlightSearchContent;
 
         return (
-            <DefaultFlightSearch content={defaultFlightSearchContent} />
+            <>
+                {/* Structured Data for Flight Service */}
+                {siteConfig && (
+                    <FlightPageStructuredData
+                        siteConfig={siteConfig}
+                        breadcrumbs={breadcrumbs}
+                        flightPageConfig={flightPageConfig}
+                    />
+                )}
+                <DefaultFlightSearch content={defaultFlightSearchContent} />
+            </>
         );
-    } return (
-        <LayoutWrapper className="pb-6">
-            <div className="min-h-screen bg-gray-50">
-                <DatacomFlightPluginWrapper
-                    flightUrl="/ve-may-bay"
-                    apiKey="DTC10978"
-                    className="w-full"
-                    initialHasParams={hasParams}
+    }
+
+    return (
+        <>
+            {/* Structured Data for Flight Search Results */}
+            {siteConfig && (
+                <FlightPageStructuredData
+                    siteConfig={siteConfig}
+                    breadcrumbs={breadcrumbs}
+                    flightPageConfig={flightPageConfig}
                 />
-            </div>
-        </LayoutWrapper>
+            )}
+            <LayoutWrapper className="pb-6">
+                <div className="min-h-screen bg-gray-50">
+                    <DatacomFlightPluginWrapper
+                        flightUrl="/ve-may-bay"
+                        apiKey="DTC10978"
+                        className="w-full"
+                        initialHasParams={hasParams}
+                    />
+                </div>
+            </LayoutWrapper>
+        </>
     );
 }

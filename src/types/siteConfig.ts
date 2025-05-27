@@ -182,7 +182,43 @@ export interface SiteConfig {
   publishedAt: string | null;
 }
 
+// Article Metadata interface for news/blog posts
+export interface ArticleMetadata {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  content: string;
+  keywords: string;
+  author: {
+    name: string;
+    url?: string;
+  };
+  publishedAt: string;
+  updatedAt: string;
+  category?: string;
+  tags?: string[];
+  thumbnail?: MediaFile;
+  readingTime?: number;
+  featured?: boolean;
+}
+
+// Breadcrumb Item for article pages
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+  position: number;
+}
+
 // Request types
+export interface SiteConfigUpdateRequest {
+  robots?: string;
+  seoConfig?: SeoConfig | Partial<SeoConfig>;
+  analyticsConfig?: AnalyticsConfig | Partial<AnalyticsConfig>;
+  contactConfig?: ContactConfig | Partial<ContactConfig>;
+  footerConfig?: FooterConfig | Partial<FooterConfig>;
+  headerConfig?: HeaderConfig | Partial<HeaderConfig>;
+}
 export interface SiteConfigUpdateRequest {
   robots?: string;
   seoConfig?: SeoConfig | Partial<SeoConfig>;

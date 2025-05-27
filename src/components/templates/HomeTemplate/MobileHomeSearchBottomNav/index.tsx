@@ -8,7 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { motion } from 'framer-motion'; // Import motion from framer-motion
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
-import FlightSearchForm from '@/components/molecules/SearchForm/FlightSearchForm';
+import FlightSearchForm from '@/components/molecules/SearchForm/FlightSearchFormV2';
 import HotelSearchForm from '@/components/molecules/SearchForm/HotelSearchForm';
 import TourSearchForm from '@/components/molecules/SearchForm/TourSearchForm';
 import useModalStore from '@/store/useModalStore';
@@ -95,7 +95,7 @@ const MobileHomeSearchBottomNav: React.FC = () => {
   return (
     <>      {/* Bottom navigation bar - updated with light theme to match header */}
       <motion.div
-        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 flex divide-x divide-gray-200 lg:hidden"
+        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 flex divide-x divide-gray-200 lg:hidden pb-2"
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
         transition={{

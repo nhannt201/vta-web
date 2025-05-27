@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { getSiteConfig } from '@/actions/siteConfigActions';
 import { getStaticPages } from '@/actions/staticPageActions';
+import StaticPageStructuredData from '@/components/seo/StaticPageStructuredData';
 
 // Động metadata để lấy từ Strapi
 export async function generateMetadata(): Promise<Metadata> {
@@ -55,14 +56,31 @@ const TermsPage = async () => {
     keywords: 'điều khoản, dịch vụ, quy định',
     sections: []
   };
+  // Create breadcrumbs for terms page
+  const breadcrumbs = [
+    { name: 'Trang chủ', url: '/', position: 1 },
+    { name: 'Điều khoản dịch vụ', url: '/dieu-khoan-dich-vu', position: 2 }
+  ];
 
   return (
-    <LayoutWrapper>
-      <TermsTemplate
-        contactConfig={contactConfig}
-        terms={terms}
-      />
-    </LayoutWrapper>
+    <>
+      {/* Structured Data for Terms Page */}
+      {siteConfigResponse.data && (
+        <StaticPageStructuredData
+          siteConfig={siteConfigResponse.data}
+          pageTitle={terms.title}
+          pageDescription={terms.description}
+          pageUrl="/dieu-khoan-dich-vu"
+          breadcrumbs={breadcrumbs}
+        />
+      )}
+      <LayoutWrapper>
+        <TermsTemplate
+          contactConfig={contactConfig}
+          terms={terms}
+        />
+      </LayoutWrapper>
+    </>
   );
 };
 

@@ -91,7 +91,7 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
   return (
     <>      {/* Bottom navigation bar - Height matched with MobileHotelSearchPanel */}
       <motion.div
-        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40"
+        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40 pb-2"
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
         transition={{

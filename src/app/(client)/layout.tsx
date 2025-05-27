@@ -13,6 +13,8 @@ import AnalyticsHead from '@/components/providers/AnalyticsHead';
 import { getSiteConfig } from '@/actions/siteConfigActions';
 import { SeoConfig } from '@/types/siteConfig';
 import { getOptimizedImageFormats, getSocialImages } from '@/utils/seoUtils';
+import StructuredData from '@/components/seo/StructuredData';
+import { generateOrganizationSchema, generateWebSiteSchema } from '@/utils/schemaUtils';
 
 const LazyFixedActionButtons = lazy(
   () => import('@/components/atoms/FixedActionButtons'),
@@ -53,8 +55,6 @@ export async function generateMetadata(): Promise<Metadata> {
         'đặt vé máy bay',
         'đặt phòng khách sạn',
         'tour du lịch',
-        'vietnam tickets',
-        'vé máy bay giá rẻ',
       ],
       authors: [{ name: seoData.siteAuthor || 'VietName Tickets Team' }],
       // Thêm robots meta tag dựa trên cài đặt allowIndexing
@@ -148,17 +148,38 @@ export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
-}) {  // Fetch site configuration for footer, contact, header, and analytics
+}) {
+  // Fetch site configuration for footer, contact, header, and analytics
   const siteConfigResponse = await getSiteConfig();
   const footerConfig = siteConfigResponse.data?.footerConfig;
   const contactConfig = siteConfigResponse.data?.contactConfig;
   const headerConfig = siteConfigResponse.data?.headerConfig;
   const analyticsConfig = siteConfigResponse.data?.analyticsConfig;
+
+  // Generate base structured data schemas safely
+  let organizationSchema = null;
+  let websiteSchema = null;
+
+  try {
+    if (siteConfigResponse.data) {
+      organizationSchema = generateOrganizationSchema(siteConfigResponse.data);
+      websiteSchema = generateWebSiteSchema(siteConfigResponse.data);
+    }
+  } catch (error) {
+    console.error('Error generating structured data:', error);
+  }
+
   return (
     <html lang="vi" className="scroll-smooth">
       <body className="antialiased suppressHydrationWarning">
         <AnalyticsProvider analyticsConfig={analyticsConfig} />
-        <AnalyticsHead analyticsConfig={analyticsConfig} />
+        <AnalyticsHead analyticsConfig={analyticsConfig} />        {/* Base Structured Data - Only Organization and Website schemas */}
+        {organizationSchema && websiteSchema && (
+          <StructuredData
+            schemas={[organizationSchema, websiteSchema]}
+          />
+        )}
+
         <QueryProvider>
           <Header headerConfig={headerConfig} />
           <main className={inter.className}>{children}</main>

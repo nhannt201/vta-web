@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { getSiteConfig } from '@/actions/siteConfigActions';
 import { getStaticPages } from '@/actions/staticPageActions';
+import StaticPageStructuredData from '@/components/seo/StaticPageStructuredData';
 
 // Động metadata để lấy từ Strapi
 export async function generateMetadata(): Promise<Metadata> {
@@ -52,16 +53,34 @@ const PrivacyPolicyPage = async () => {
   const privacyPolicy = staticPagesResponse.data?.privacyPolicy || {
     title: 'Chính sách quyền riêng tư',
     description: 'Chính sách quyền riêng tư của chúng tôi',
-    keywords: 'quyền riêng tư, chính sách, thông tin cá nhân',
-    sections: []
+    keywords: 'quyền riêng tư, chính sách, thông tin cá nhân', sections: []
   };
+
+  // Create breadcrumbs for privacy policy page
+  const breadcrumbs = [
+    { name: 'Trang chủ', url: '/', position: 1 },
+    { name: 'Chính sách quyền riêng tư', url: '/chinh-sach-quyen-rieng-tu', position: 2 }
+  ];
+
   return (
-    <LayoutWrapper>
-      <PrivacyPolicyTemplate
-        contactConfig={contactConfig}
-        privacyPolicy={privacyPolicy}
-      />
-    </LayoutWrapper>
+    <>
+      {/* Structured Data for Privacy Policy Page */}
+      {siteConfigResponse.data && (
+        <StaticPageStructuredData
+          siteConfig={siteConfigResponse.data}
+          pageTitle={privacyPolicy.title}
+          pageDescription={privacyPolicy.description}
+          pageUrl="/chinh-sach-quyen-rieng-tu"
+          breadcrumbs={breadcrumbs}
+        />
+      )}
+      <LayoutWrapper>
+        <PrivacyPolicyTemplate
+          contactConfig={contactConfig}
+          privacyPolicy={privacyPolicy}
+        />
+      </LayoutWrapper>
+    </>
   );
 };
 
