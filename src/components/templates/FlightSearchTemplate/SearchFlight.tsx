@@ -8,19 +8,18 @@ import {
 import Button from '@/components/atoms/Button';
 import DateRangePicker from '@/components/molecules/DateRangePicker';
 import { formStyles } from '@/styles/formStyles';
-import AirportInput from '@/components/molecules/SearchForm/AirportInput';
+import AirportInput from '@/components/atoms/AirportInput';
 import PassengersSelect from '@/components/molecules/PassengersSelect';
-import { geocodeData } from '@/components/molecules/SearchForm/AirportInput/data';
-import { Airport } from '@/components/molecules/SearchForm/AirportInput/types';
+import { Airport } from '@/components/atoms/AirportInput/types';
 import { FlightSearchParams } from './index';
 import { useRouter } from 'next/navigation';
-import { GeoCodeItem } from '@/components/molecules/SearchForm/AirportInput/data';
 
 import {
   createCompactFlightQuery,
   FlightSearchParams as CompactFlightParams,
 } from '@/utils/flightParamsUtils';
 import { useFlightBookingStore } from '@/store/useFlightBookingStore';
+import { geocodeData, GeoCodeItem } from '@/data/geocode';
 
 interface SearchFlightProps {
   searchParams: FlightSearchParams;

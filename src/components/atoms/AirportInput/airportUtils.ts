@@ -1,4 +1,4 @@
-import { GeoCodeItem } from './data';
+import { GeoCodeItem } from '@/data/geocode';
 import { Airport } from './types';
 
 // Calculate search score for each airport based on multiple criteria

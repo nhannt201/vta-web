@@ -9,13 +9,13 @@ import {
 import Button from '../../atoms/Button';
 import DateRangePicker from '../../molecules/DateRangePicker';
 import { formStyles } from '@/styles/formStyles';
-import AirportInput from './AirportInput';
+import AirportInput from '../../atoms/AirportInput';
 import PassengersSelect from '../PassengersSelect';
-import { geocodeData } from './AirportInput/data';
 import {
   createCompactFlightQuery,
   FlightSearchParams,
 } from '@/utils/flightParamsUtils';
+import { geocodeData } from '@/data/geocode';
 
 // Define necessary interfaces
 interface Passengers {
@@ -246,9 +246,8 @@ const FlightSearchForm: React.FC<FlightSearchFormProps> = ({
           aria-label="Đổi điểm đi - điểm đến"
         >
           <ArrowsRightLeftIcon
-            className={`h-3.5 w-3.5 text-blue-600 transition-transform duration-300 ${
-              isSwapping ? 'rotate-180' : ''
-            }`}
+            className={`h-3.5 w-3.5 text-blue-600 transition-transform duration-300 ${isSwapping ? 'rotate-180' : ''
+              }`}
           />
         </button>
 

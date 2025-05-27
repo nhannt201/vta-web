@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { addDays } from 'date-fns';
+import { useRouter } from 'next/navigation';
 import {
     MagnifyingGlassIcon,
     ArrowsRightLeftIcon,
@@ -8,15 +9,15 @@ import {
 import Button from '../../atoms/Button';
 import DateRangePicker from '../../molecules/DateRangePicker';
 import { formStyles } from '@/styles/formStyles';
-import AirportInput from './AirportInput';
+import AirportInput from '../../atoms/AirportInput';
 import PassengersSelect from '../PassengersSelect';
-import { geocodeData } from './AirportInput/data';
 import {
     createDatacomFlightQuery,
     formatDateForDatacom,
     validatePassengers,
     DatacomFlightSearchParams,
 } from '@/utils/datacomFlightParamsUtils';
+import { geocodeData } from '@/data/geocode';
 
 // Define necessary interfaces
 interface Passengers {
@@ -44,6 +45,7 @@ const FlightSearchFormV2: React.FC<FlightSearchFormV2Props> = ({
     tripType = 'roundtrip',
     onTripTypeChange,
 }) => {
+    const router = useRouter();
 
     // Local state management
     const [origin, setOrigin] = useState<string>('');
@@ -198,12 +200,11 @@ const FlightSearchFormV2: React.FC<FlightSearchFormV2Props> = ({
                 infants: passengers.infants,
                 tripType: tripType === 'roundtrip' ? 'roundTrip' : 'oneWay',
             };
-
             // Create query string using Datacom format
             const queryString = createDatacomFlightQuery(datacomParams);
 
             // Navigate to flight search results with Datacom query parameters
-            window.open(`/ve-may-bay?${queryString}`, '_blank');
+            router.push(`/ve-may-bay?${queryString}`);
         } catch (error) {
             console.error('Error creating flight search query:', error);
             setErrors([error instanceof Error ? error.message : 'Có lỗi xảy ra khi tạo tìm kiếm']);

@@ -1,4 +1,4 @@
-import { GeoCodeItem } from './data';
+import { GeoCodeItem } from "@/data/geocode";
 
 export interface Airport {
   code: string;

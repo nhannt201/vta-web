@@ -7,7 +7,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { formStyles } from '@/styles/formStyles';
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
-import { geocodeData, GeoCodeItem } from './data';
 import { AirportInputProps, GroupedAirports } from './types';
 import HighlightMatch from './HighlightMatch';
 import {
@@ -15,6 +14,7 @@ import {
   convertToAirport,
   isAirportSelected,
 } from './airportUtils';
+import { geocodeData, GeoCodeItem } from '@/data/geocode';
 
 const AirportInput: React.FC<AirportInputProps> = ({
   value,
@@ -345,8 +345,8 @@ const AirportInput: React.FC<AirportInputProps> = ({
         // Also filter out the selected airport as it's already shown at the top
         const airportsWithoutSelected = selectedAirport
           ? filteredAirports.filter(
-              airport => airport.code !== selectedAirport.code,
-            )
+            airport => airport.code !== selectedAirport.code,
+          )
           : filteredAirports;
 
         // Sort by featured/popular first, then alphabetically

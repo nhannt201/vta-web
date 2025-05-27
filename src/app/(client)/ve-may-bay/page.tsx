@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import React from 'react';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { Metadata } from 'next';
-import DatacomFlightPlugin from '@/components/organisms/DatacomFlightPlugin';
+import DatacomFlightPluginWrapper from '@/components/organisms/DatacomFlightPlugin/DatacomFlightPluginWrapper';
 import DefaultFlightSearch from '@/components/organisms/DefaultFlightSearch';
 import { DatacomFlightSearchParams, parseDatacomFlightParams, parseDateFromDatacom } from '@/utils/datacomFlightParamsUtils';
 import { getStaticPages } from '@/actions/staticPageActions';
@@ -272,20 +272,16 @@ export default async function FlightPage({
         return (
             <DefaultFlightSearch content={defaultFlightSearchContent} />
         );
-    }
-
-    return (
-
+    } return (
         <LayoutWrapper className="pb-4">
             <div className="min-h-screen bg-gray-50">
-                <DatacomFlightPlugin
+                <DatacomFlightPluginWrapper
                     flightUrl="/ve-may-bay"
                     apiKey="DTC10978"
                     className="w-full"
-                    hasParams={hasParams}
+                    initialHasParams={hasParams}
                 />
             </div>
         </LayoutWrapper>
-
     );
 }
