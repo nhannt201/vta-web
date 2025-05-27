@@ -270,7 +270,7 @@ export default async function FlightPage({
             <DefaultFlightSearch content={defaultFlightSearchContent} />
         );
     } return (
-        <LayoutWrapper className="pb-4">
+        <LayoutWrapper className="pb-6">
             <div className="min-h-screen bg-gray-50">
                 <DatacomFlightPluginWrapper
                     flightUrl="/ve-may-bay"

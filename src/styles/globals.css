@@ -975,3 +975,9 @@ body::after {
     height: 48px !important;
   }
 }
+
+/* Datacom Plugin CSS Overrides */
+/* Override primary color from datacom plugin */
+:root {
+  --pri-cl: #155dfc !important;
+}
