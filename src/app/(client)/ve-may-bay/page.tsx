@@ -7,6 +7,7 @@ import DatacomFlightPluginWrapper from '@/components/organisms/DatacomFlightPlug
 import DefaultFlightSearch from '@/components/organisms/DefaultFlightSearch';
 import { DatacomFlightSearchParams, parseDatacomFlightParams, parseDateFromDatacom } from '@/utils/datacomFlightParamsUtils';
 import { getStaticPages } from '@/actions/staticPageActions';
+import { getCityNameFromCode } from '@/utils/geocodeUtils';
 import truncate from 'lodash/truncate';
 import _isEmpty from 'lodash/isEmpty';
 /**
@@ -37,12 +38,10 @@ const replaceDynamicText = (
             } else {
                 safeParams[key] = '';
             }
-        }
-
-        // Define replacement map with fallbacks
+        }        // Define replacement map - params already contain city names
         const replacements = {
-            '[origin]': safeParams.origin && safeParams.origin.length === 3 ? safeParams.origin : 'HAN',
-            '[destination]': safeParams.destination && safeParams.destination.length === 3 ? safeParams.destination : 'SGN',
+            '[origin]': safeParams.origin || 'điểm đi',
+            '[destination]': safeParams.destination || 'điểm đến',
             '[departDate]': safeParams.departDate || 'ngày đi',
             '[returnDate]': safeParams.returnDate || 'ngày về',
             '[tripType]': safeParams.returnDate ? 'khứ hồi' : 'một chiều',
@@ -173,12 +172,10 @@ export async function generateMetadata({
         }
     } catch (error) {
         console.error('Error parsing dates:', error);
-    }
-
-    // Create dynamic replacements map with validated data
+    }    // Create dynamic replacements map with validated data - use city names
     const replacements: Record<string, string | undefined> = {
-        origin: flightParams.origin,
-        destination: flightParams.destination,
+        origin: getCityNameFromCode(flightParams.origin),
+        destination: getCityNameFromCode(flightParams.destination),
         departDate: departDateDisplay,
         returnDate: returnDateDisplay,
         adults: flightParams.adults?.toString(),
@@ -189,12 +186,14 @@ export async function generateMetadata({
     // For valid routes, use custom route title format
     let title = '';
     let description = '';
-    let keywords = '';
-
-    // Handle route-specific title with safer approach
+    let keywords = '';    // Handle route-specific title with safer approach
     try {
-        // Use hardcoded format for maximum safety if needed
-        title = `Vé máy bay ${flightParams.origin} đi ${flightParams.destination}`;
+        // Convert airport codes to city names for display
+        const originCityName = getCityNameFromCode(flightParams.origin);
+        const destinationCityName = getCityNameFromCode(flightParams.destination);
+
+        // Use city names instead of airport codes for better SEO
+        title = `Vé máy bay ${originCityName} đi ${destinationCityName}`;
 
         // Only attempt to use custom format if it doesn't contain suspicious patterns
         const routeFormat = flightPageConfig.routeTitleFormat || '';
@@ -213,11 +212,9 @@ export async function generateMetadata({
         } else {
             const oneWayText = flightPageConfig.oneWayText || ' - Một chiều';
             title = `${title}${oneWayText}`;
-        }
-
-        // Generate description and keywords with direct concatenation
-        description = `Tìm vé máy bay giá rẻ từ ${flightParams.origin} đến ${flightParams.destination}. So sánh giá vé, đặt vé nhanh chóng và tiện lợi tại Vietnam Tickets.`;
-        keywords = `vé máy bay ${flightParams.origin} đi ${flightParams.destination}, vé máy bay giá rẻ, đặt vé máy bay, mua vé máy bay`;
+        }        // Generate description and keywords with city names for better SEO
+        description = `Tìm vé máy bay giá rẻ từ ${originCityName} đến ${destinationCityName}. So sánh giá vé, đặt vé nhanh chóng và tiện lợi tại Vietnam Tickets.`;
+        keywords = `vé máy bay ${originCityName} đi ${destinationCityName}, vé máy bay giá rẻ, đặt vé máy bay, mua vé máy bay`;
     } catch (error) {
         console.error('Error generating title:', error);
         // Fallback to safe defaults
