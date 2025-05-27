@@ -88,7 +88,7 @@ export async function generateMetadata({
     const flightPageThumbnail = staticPagesData.data?.flightPageThumbnail;    // Parse Datacom parameters
     const params = (await searchParams) || {};
     const dtcr = typeof params.dtcr === 'string' ? params.dtcr : undefined;
-    const dtcp = typeof params.dtcp === 'string' ? params.dtcp : undefined;
+    const dtcp = typeof params.dtcp === 'string' ? params.dtcp : '100';
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
 
