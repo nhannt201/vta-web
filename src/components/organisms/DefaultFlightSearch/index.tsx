@@ -55,16 +55,16 @@ const DefaultFlightSearch: React.FC<DefaultFlightSearchProps> = ({ content }) =>
             title: 'Đặt vé nhanh chóng',
             description: 'Quy trình đặt vé đơn giản, nhanh chóng giúp bạn tiết kiệm thời gian và công sức.',
             iconName: 'Clock',
-            gradientFrom: 'blue-600',
-            gradientTo: 'blue-700'
+            gradientFrom: 'blue-500',
+            gradientTo: 'blue-600'
         },
         {
             id: 'feature3',
             title: 'Thanh toán an toàn',
             description: 'Thanh toán an toàn, bảo mật với nhiều phương thức thanh toán khác nhau.',
             iconName: 'CreditCard',
-            gradientFrom: 'blue-700',
-            gradientTo: 'blue-800'
+            gradientFrom: 'blue-500',
+            gradientTo: 'blue-600'
         }
     ]; const features = content?.features || defaultFeatures;
 

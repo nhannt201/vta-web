@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import useModalStore from '@/store/useModalStore';
+import { simpleCleanupDatacom, setupSimpleCleanup } from '@/utils/simpleDatacomCleanup';
 
 // Extend Window interface to include Datacom plugin
 declare global {
@@ -113,7 +114,27 @@ const DatacomFlightPlugin: React.FC<DatacomFlightPluginProps> = ({
             observer.disconnect();
             clearInterval(interval);
         };
-    }, [setShowFixedButtons]);    // Load Datacom script and handle re-initialization
+    }, [setShowFixedButtons]);
+
+    // Setup cleanup when component unmounts
+    useEffect(() => {
+        return () => {
+            simpleCleanupDatacom();
+        };
+    }, []);
+
+    // Setup navigation cleanup listeners
+    useEffect(() => {
+        const cleanupListeners = setupSimpleCleanup();
+
+        return () => {
+            if (cleanupListeners) {
+                cleanupListeners();
+            }
+        };
+    }, []);
+
+    // Load Datacom script and handle re-initialization
     useEffect(() => {
         const loadDatacomScript = () => {
             // Check if script already exists
@@ -202,13 +223,27 @@ const DatacomFlightPlugin: React.FC<DatacomFlightPluginProps> = ({
             return () => {
                 clearTimeout(timeoutId);
             };
-        }
-
-        // Cleanup function
+        }        // Cleanup function
         return () => {
             // Note: We don't remove the script on unmount as it might be used by other components
         };
-    }, [currentHasParams, shouldRender]);    // Update plugin attributes when search params change
+    }, [currentHasParams, shouldRender]);    // Additional cleanup for navigation changes
+    useEffect(() => {
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                // Page is being hidden (e.g., tab switch or navigation)
+                simpleCleanupDatacom();
+            }
+        };
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, []);
+
+    // Update plugin attributes when search params change
     useEffect(() => {
         if (pluginRef.current && currentHasParams && scriptLoadedRef.current) {
             // Pass search parameters to the plugin
@@ -245,20 +280,19 @@ const DatacomFlightPlugin: React.FC<DatacomFlightPluginProps> = ({
                 setTimeout(reinitializePlugin, 300);
             }
         }
-    }, [searchParams, currentHasParams]);// Don't render anything if conditions aren't met
+    }, [searchParams, currentHasParams]);    // Don't render anything if conditions aren't met
     if (!shouldRender) {
         return null;
     }
 
     return (
-        <div className={`datacom-plugin-container ${className}`}>
-            <div
-                ref={pluginRef}
-                id="dtc-plugin"
-                data-flight-url={flightUrl}
-                data-key={apiKey}
-                className="w-full min-h-screen"
-            />
+        <div className={`datacom-plugin-container ${className}`}>            <div
+            ref={pluginRef}
+            id="dtc-plugin"
+            data-flight-url={flightUrl}
+            data-key={apiKey}
+            className="w-full min-h-screen"
+        />
         </div>
     );
 };

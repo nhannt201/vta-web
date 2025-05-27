@@ -85,15 +85,30 @@ export async function generateMetadata({
         oneWayText: ' - Một chiều',
         roundTripText: ' - Khứ hồi',
     };
-    const flightPageThumbnail = staticPagesData.data?.flightPageThumbnail;
-
-    // Parse Datacom parameters
+    const flightPageThumbnail = staticPagesData.data?.flightPageThumbnail;    // Parse Datacom parameters
     const params = (await searchParams) || {};
     const dtcr = typeof params.dtcr === 'string' ? params.dtcr : undefined;
     const dtcp = typeof params.dtcp === 'string' ? params.dtcp : undefined;
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
-    const canonicalUrl = `${baseUrl}/ve-may-bay`;
+
+    // Build canonical URL with current params
+    let canonicalUrl = `${baseUrl}/ve-may-bay`;
+    const urlParams = new URLSearchParams();
+
+    // Add all existing params to canonical URL
+    Object.entries(params).forEach(([key, value]) => {
+        if (value && typeof value === 'string') {
+            urlParams.append(key, value);
+        } else if (Array.isArray(value) && value.length > 0) {
+            // For array values, use the first value
+            urlParams.append(key, value[0]);
+        }
+    });
+
+    if (urlParams.toString()) {
+        canonicalUrl = `${canonicalUrl}?${urlParams.toString()}`;
+    }
 
     // Set robots based on configuration
     const robots = flightPageConfig.indexFollow
