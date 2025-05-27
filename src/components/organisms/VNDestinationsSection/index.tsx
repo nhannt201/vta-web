@@ -85,135 +85,15 @@ const topDestinations = [
   },
 ];
 
-// Create an animated location icon component
-// const AnimatedLocationIcon = () => {
-//   return (
-//     <div className="relative w-24 h-24 flex items-center justify-center">
-//       {/* Pulsing circle background */}
-//       <motion.div
-//         className="absolute w-16 h-16 bg-blue-100 rounded-full"
-//         animate={{
-//           scale: [1, 1.2, 1],
-//           opacity: [0.7, 0.5, 0.7],
-//         }}
-//         transition={{
-//           duration: 2,
-//           repeat: Infinity,
-//           ease: 'easeInOut',
-//         }}
-//       />
-
-//       {/* Smaller pulsing circle */}
-//       <motion.div
-//         className="absolute w-12 h-12 bg-blue-200 rounded-full"
-//         animate={{
-//           scale: [1, 1.3, 1],
-//           opacity: [0.5, 0.8, 0.5],
-//         }}
-//         transition={{
-//           duration: 2.5,
-//           repeat: Infinity,
-//           ease: 'easeInOut',
-//           delay: 0.3,
-//         }}
-//       />
-
-//       {/* Globe icon with rotation */}
-//       <motion.div
-//         className="relative z-10"
-//         animate={{ rotate: [0, 10, -10, 0] }}
-//         transition={{
-//           duration: 4,
-//           repeat: Infinity,
-//           ease: 'easeInOut',
-//         }}
-//       >
-//         <GlobeAsiaAustraliaIcon className="h-10 w-10 text-blue-600" />
-//       </motion.div>
-
-//       {/* Bouncing pin */}
-//       <motion.div
-//         className="absolute bottom-2 right-2"
-//         animate={{ y: [0, -5, 0] }}
-//         transition={{
-//           duration: 1.5,
-//           repeat: Infinity,
-//           ease: 'easeInOut',
-//         }}
-//       >
-//         <MapPinIcon className="h-8 w-8 text-red-500" />
-//       </motion.div>
-//     </div>
-//   );
-// };
-
-// const DestinationCard = ({
-//   destination,
-//   index,
-// }: {
-//   destination: DestinationCardData;
-//   index: number;
-// }) => {
-//   return (
-//     <BaseCard
-//       id={destination.id}
-//       image={destination.image}
-//       title={destination.title}
-//       description={destination.description}
-//       index={index}
-//       actionLink=""
-//       actionText=""
-//       cardHeight="h-[420px] sm:h-[480px] lg:h-[500px]"
-//     >
-//       {/* Featured badge */}
-//       {destination.featured && <FeatureBadge />}
-
-//       {/* Location info */}
-//       <BottomImageBar>
-//         <IconContent
-//           icon={<MapPinIcon className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />}
-//           text={destination.location}
-//         />
-//       </BottomImageBar>
-
-//       <ContentRow
-//         fixedHeight="min-h-[1.5rem] sm:min-h-[1.75rem]"
-//         className="mb-2"
-//       >
-//         <RatingDisplay rating={destination.rating} />
-//       </ContentRow>
-
-//       {/* Activities with improved overflow handling */}
-//       <ContentRow className="mb-3">
-//         <TagsRow
-//           tags={destination.activities}
-//           maxTags={3}
-//           className="flex-wrap"
-//         />
-//       </ContentRow>
-
-//       {/* Button with proper spacing for all screen sizes */}
-//       <ContentRow className="mt-auto pb-2 sm:pb-3 lg:pb-4">
-//         <Button
-//           variant="primary"
-//           href={`/tour-du-lich`}
-//           className="w-full text-center justify-center text-xs sm:text-sm py-1.5 sm:py-2 lg:py-2.5"
-//         >
-//           Khám phá ngay
-//         </Button>
-//       </ContentRow>
-//     </BaseCard>
-//   );
-// };
-
 const VNDestinationsSection: React.FC<VNDestinationsSectionProps> = ({ content }) => {
   const SIZE_FIXED = 650; // Fixed size for the map
   // Calculate arrow paths on component mount and window resize
-  // const [arrowPaths, setArrowPaths] = React.useState<Record<string, string>>(
-  //   {},
-  // );
+  const [arrowPaths, setArrowPaths] = React.useState<Record<string, string>>(
+    {},
+  );
   const [isMapVisible, setIsMapVisible] = React.useState(true);
   const [mapInView, setMapInView] = React.useState(false);
+  const [showPathLines, setShowPathLines] = React.useState(true);
 
   // Track which destination is being hovered over
   const [hoveredDestination, setHoveredDestination] = React.useState<
@@ -289,83 +169,90 @@ const VNDestinationsSection: React.FC<VNDestinationsSectionProps> = ({ content }
         setIsMapVisible(true);
       }
 
-      const pathsObj: Record<string, string> = {};
+      // Hide path lines on screens smaller than 1200px
+      if (window.innerWidth < 1200) {
+        setShowPathLines(false);
+      } else {
+        setShowPathLines(true);
+      } const pathsObj: Record<string, string> = {};
 
       topDestinations.forEach(dest => {
-        // Get responsive container dimensions
-        const container = document.querySelector('.container');
-        if (!container) return;
-
-        const containerRect = container.getBoundingClientRect();
-        const mapCenter = containerRect.width / 2;
-
-        // Calculate dot exact center position and radius
+        // Calculate dot position relative to map
         const dotX = parseInt(dest.mapPosition.left.replace('%', ''));
         const dotY = parseInt(dest.mapPosition.top.replace('%', ''));
-        const dotCenterX = mapCenter - SIZE_FIXED / 2 + (dotX * SIZE_FIXED) / 100;
-        const dotCenterY = (dotY * SIZE_FIXED) / 100;
-
-        // Card position based on its location
+        const dotCenterX = (dotX * SIZE_FIXED) / 100;
+        const dotCenterY = (dotY * SIZE_FIXED) / 100;        // Card position relative to the entire container (700px height)
         let cardX, cardY;
-        const cardWidth = 256; // Width of destination card (w-64)
+        const cardHeight = 200; // Approximate height based on content
+        // Container dimensions match actual layout
+        const containerWidth = 1200; // SVG viewBox width
+        const mapOffsetX = (containerWidth - SIZE_FIXED) / 2; // Center map horizontally
+        const mapOffsetY = -10; // Dịch xuống dưới một chút từ -35
 
         switch (dest.boxPosition) {
           case 'top-left':
-            // Right edge of the card
-            cardX = cardWidth + 40;
-            cardY = 80;
+            // Right edge of left card
+            cardX = mapOffsetX - 40;
+            cardY = mapOffsetY + 40 + cardHeight / 2;
             break;
           case 'top-right':
-            // Left edge of the card
-            cardX = containerRect.width - 100;
-            cardY = 100;
+            // Left edge of right card
+            cardX = mapOffsetX + SIZE_FIXED + 40;
+            cardY = mapOffsetY + 40 + cardHeight / 2;
             break;
           case 'bottom-left':
-            // Right edge of the card
-            cardX = cardWidth + 40;
-            cardY = 620;
+            // Right edge of left card
+            cardX = mapOffsetX - 40;
+            cardY = mapOffsetY + SIZE_FIXED - 40 - cardHeight / 2;
             break;
           case 'bottom-right':
-            // Left edge of the card
-            cardX = containerRect.width - 170;
-            cardY = 550;
+            // Left edge of right card
+            cardX = mapOffsetX + SIZE_FIXED + 40;
+            cardY = mapOffsetY + SIZE_FIXED - 40 - cardHeight / 2;
             break;
           default:
             cardX = 0;
             cardY = 0;
+        }        // Adjust dot position to match map offset
+        const adjustedDotX = mapOffsetX + dotCenterX;
+        let adjustedDotY = mapOffsetY + dotCenterY;        // Fine-tune Y position based on destination color
+        if (dest.color === 'bg-blue-500') {
+          // Xanh dương đúng rồi - không điều chỉnh
+          adjustedDotY = adjustedDotY;
+        } else if (dest.color === 'bg-green-500') {
+          // Xanh lá dịch lên một ít từ vị trí viền dưới
+          adjustedDotY = adjustedDotY + 20;
+        } else if (dest.color === 'bg-yellow-500') {
+          // Cam cần lên trên ít hơn
+          adjustedDotY = adjustedDotY - 8;
         }
 
-        // Adjust dot radius based on direction to fix arrow endings
-        let dotRadius = 6; // Base size for dot hit area
+        // Calculate the distance and angle for proper line ending
+        const dx = adjustedDotX - cardX;
+        const dy = adjustedDotY - cardY;
+        const angle = Math.atan2(dy, dx);        // Set dot radius to control line length based on color
+        let dotRadius = 10; // Default radius
 
-        // For right side arrows (which currently don't touch the dots), use a smaller radius
-        if (dest.boxPosition === 'top-right') {
-          dotRadius = -8; // Smaller value to extend the arrow closer to dot center
+        // Adjust dot radius based on color for different line lengths
+        if (dest.color === 'bg-green-500') {
+          dotRadius = 15; // Xanh lá - ngắn lại
+        } else if (dest.color === 'bg-yellow-500') {
+          dotRadius = 15; // Cam - ngắn lại  
+        } else if (dest.color === 'bg-red-500') {
+          dotRadius = 6; // Đỏ - dài thêm
+        } else if (dest.color === 'bg-blue-500') {
+          dotRadius = 6; // Xanh dương - dài thêm
         }
 
-        // Special adjustment for Hội An (bottom-right) to make arrow end lower
-        if (dest.boxPosition === 'bottom-right') {
-          dotRadius = -10; // More negative value to make the arrow go further down
-        }
+        // Calculate where the line should end (at dot edge)
+        const stopX = adjustedDotX - Math.cos(angle) * dotRadius;
+        const stopY = adjustedDotY - Math.sin(angle) * dotRadius;
 
-        // For left side arrows (which go through the dots), use a larger radius
-        if (
-          dest.boxPosition === 'top-left' ||
-          dest.boxPosition === 'bottom-left'
-        ) {
-          dotRadius = 22; // Larger value to stop the arrow earlier
-        }
-
-        // Calculate the angle to determine where the arrow should stop at the dot's edge
-        const angle = Math.atan2(dotCenterY - cardY, dotCenterX - cardX);
-        const stopX = dotCenterX - Math.cos(angle) * dotRadius;
-        const stopY = dotCenterY - Math.sin(angle) * dotRadius;
-
-        // Create SVG path from card to dot's edge (not center)
+        // Create SVG path from card edge to very close to dot center
         pathsObj[dest.id] = `M${cardX},${cardY} L${stopX},${stopY}`;
       });
 
-      // setArrowPaths(pathsObj);
+      setArrowPaths(pathsObj);
     };
 
     // Calculate initial paths
@@ -566,15 +453,31 @@ const VNDestinationsSection: React.FC<VNDestinationsSectionProps> = ({ content }
                     );
                   })}
                 </motion.div>
-              </div>
-
-              {/* SVG layer for connection arrows with restored animations */}
-              {/* Temporarily commented out
+              </div>              {/* SVG layer for connection arrows with restored animations */}
               <svg
                 className="absolute inset-0 w-full h-full"
                 style={{ pointerEvents: 'none' }}
+                viewBox="0 0 1200 700"
+                preserveAspectRatio="xMidYMid meet"
               >
-                {topDestinations.map((destination, index) => {
+                {/* Define arrow markers */}
+                <defs>
+                  <marker
+                    id="arrowhead"
+                    markerWidth="10"
+                    markerHeight="7"
+                    refX="9"
+                    refY="3.5"
+                    orient="auto"
+                  >
+                    <polygon
+                      points="0 0, 10 3.5, 0 7"
+                      fill="currentColor"
+                    />
+                  </marker>
+                </defs>
+
+                {showPathLines && topDestinations.map((destination, index) => {
                   const pathColor = destination.color.replace('bg-', '');
                   const strokeColor =
                     {
@@ -584,7 +487,7 @@ const VNDestinationsSection: React.FC<VNDestinationsSectionProps> = ({ content }
                       'yellow-500': '#eab308',
                     }[pathColor] || '#3b82f6';
 
-                  // No lines visible during any hover
+                  // Hide lines when any destination is hovered
                   const anyHovered = hoveredDestination !== null;
 
                   return (
@@ -595,6 +498,7 @@ const VNDestinationsSection: React.FC<VNDestinationsSectionProps> = ({ content }
                       strokeWidth="2"
                       strokeDasharray="5,5"
                       fill="none"
+                      markerEnd=""
                       initial={{ pathLength: 0, opacity: 0 }}
                       animate={
                         !mapInView
@@ -610,11 +514,11 @@ const VNDestinationsSection: React.FC<VNDestinationsSectionProps> = ({ content }
                             ? 0.6 + index * 0.2
                             : 0,
                       }}
+                      style={{ color: strokeColor }}
                     />
                   );
                 })}
               </svg>
-              */}
 
               {/* Destination boxes around the map with staggered animation */}
               {topDestinations.map((destination, index) => {
