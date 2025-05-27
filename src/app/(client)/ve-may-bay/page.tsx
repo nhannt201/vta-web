@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import React from 'react';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { Metadata } from 'next';
-import DatacomFlightPluginWrapper from '@/components/organisms/DatacomFlightPlugin/DatacomFlightPluginWrapper';
+import DatacomFlightSSR from '@/components/organisms/DatacomFlightPlugin/DatacomFlightSSR';
 import DefaultFlightSearch from '@/components/organisms/DefaultFlightSearch';
 import { DatacomFlightSearchParams, parseDatacomFlightParams, parseDateFromDatacom } from '@/utils/datacomFlightParamsUtils';
 import { getStaticPages } from '@/actions/staticPageActions';
@@ -336,9 +336,7 @@ export default async function FlightPage({
     // If no params, show the default search page
     if (!hasParams) {
         // Get static page configuration for DefaultFlightSearch content
-        const defaultFlightSearchContent = staticPagesData.data?.flightPage?.defaultFlightSearchContent;
-
-        return (
+        const defaultFlightSearchContent = staticPagesData.data?.flightPage?.defaultFlightSearchContent; return (
             <>
                 {/* Structured Data for Flight Service */}
                 {siteConfig && (
@@ -349,6 +347,7 @@ export default async function FlightPage({
                     />
                 )}
                 <DefaultFlightSearch content={defaultFlightSearchContent} />
+                {/* NO DatacomFlightSSR component here since we're using DefaultFlightSearch */}
             </>
         );
     }
@@ -365,12 +364,17 @@ export default async function FlightPage({
             )}
             <LayoutWrapper className="pb-6">
                 <div className="min-h-screen bg-gray-50">
-                    <DatacomFlightPluginWrapper
-                        flightUrl="/ve-may-bay"
-                        apiKey="DTC10978"
-                        className="w-full"
-                        initialHasParams={hasParams}
-                    />
+                    {/* Server-rendered container for Datacom plugin */}
+                    <div className="datacom-ssr-container w-full">
+                        <div
+                            id="dtc-plugin"
+                            data-flight-url="/ve-may-bay"
+                            data-key="DTC10978"
+                            className="w-full min-h-screen"
+                        />
+                    </div>
+                    {/* Client-side script loader - no props needed */}
+                    <DatacomFlightSSR />
                 </div>
             </LayoutWrapper>
         </>

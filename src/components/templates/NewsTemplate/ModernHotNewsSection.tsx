@@ -81,6 +81,7 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
                   src={news.image?.url || '/images/placeholder.jpg'}
                   alt={news.title}
                   fill
+                  priority
                   className="object-cover"
                   sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 />
