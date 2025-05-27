@@ -24,6 +24,15 @@ interface GlobalDestinationsSectionProps {
   content?: GlobalDestinationContentProps;
 }
 
+// Function to generate current date in DDMMYYYY format
+const getCurrentDateFormatted = () => {
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const year = now.getFullYear();
+  return `${day}${month}${year}`;
+};
+
 // Featured destinations with hotel info
 const featuredDestinations = [
   {
@@ -32,7 +41,7 @@ const featuredDestinations = [
     country: 'Pháp',
     hotel: 'Từ 350 khách sạn',
     price: 'Từ 12,500,000 VND',
-    href: '/ve-may-bay?q=HAN.CDG',
+    href: `/ve-may-bay?dtcr=HANCDG${getCurrentDateFormatted()}`,
     image:
       '/images/destinations/paris.jpg',
   },
@@ -42,7 +51,7 @@ const featuredDestinations = [
     country: 'Hoa Kỳ',
     hotel: 'Từ 510 khách sạn',
     price: 'Từ 25,800,000 VND',
-    href: '/ve-may-bay?q=HAN.NYC',
+    href: `/ve-may-bay?dtcr=HANNYC${getCurrentDateFormatted()}`,
     image:
       '/images/destinations/new-york.jpg',
   },
@@ -52,7 +61,7 @@ const featuredDestinations = [
     country: 'Anh Quốc',
     hotel: 'Từ 480 khách sạn',
     price: 'Từ 21,300,000 VND',
-    href: '/ve-may-bay?q=HAN.LON',
+    href: `/ve-may-bay?dtcr=HANLON${getCurrentDateFormatted()}`,
     image:
       '/images/destinations/london.jpg',
   },
@@ -62,7 +71,7 @@ const featuredDestinations = [
     country: 'UAE',
     hotel: 'Từ 320 khách sạn',
     price: 'Từ 18,900,000 VND',
-    href: '/ve-may-bay?q=HAN.DXB',
+    href: `/ve-may-bay?dtcr=HANDXB${getCurrentDateFormatted()}`,
     image:
       '/images/destinations/dubai.jpg',
   },

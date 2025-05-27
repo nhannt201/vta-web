@@ -19,71 +19,14 @@ interface VNDestinationsSectionProps {
   content?: VNDestinationContentProps;
 }
 
-// Enhanced mock data for destinations
-// const destinations: DestinationCardData[] = [
-//   {
-//     id: 1,
-//     image: 'https://picsum.photos/800/600?random=20',
-//     title: 'Hạ Long Bay',
-//     location: 'Quảng Ninh, Việt Nam',
-//     description:
-//       'Vịnh Hạ Long là một trong những kỳ quan thiên nhiên của thế giới, nổi tiếng với hàng nghìn hòn đảo đá vôi và vùng biển xanh trong.',
-//     rating: 4.8,
-//     activities: ['Thăm động', 'Chèo thuyền', 'Lặn biển', 'Câu cá', 'Leo núi'],
-//     featured: true,
-//   },
-//   {
-//     id: 2,
-//     image: 'https://picsum.photos/800/600?random=21',
-//     title: 'Hội An',
-//     location: 'Quảng Nam, Việt Nam',
-//     description:
-//       'Thành phố cổ Hội An là điểm đến được UNESCO công nhận với kiến trúc độc đáo và không khí yên bình đầy mê hoặc.',
-//     rating: 4.9,
-//     activities: ['Phố cổ', 'Đèn lồng', 'Ẩm thực'],
-//     featured: true,
-//   },
-//   {
-//     id: 3,
-//     image: 'https://picsum.photos/800/600?random=22',
-//     title: 'Phú Quốc',
-//     location: 'Kiên Giang, Việt Nam',
-//     description:
-//       'Hòn đảo thiên đường với bãi biển cát trắng, nước biển trong xanh và ẩm thực hải sản phong phú.',
-//     rating: 4.7,
-//     activities: ['Tắm biển', 'Lặn ngắm san hô', 'Tour đảo'],
-//   },
-//   {
-//     id: 4,
-//     image: 'https://picsum.photos/800/600?random=23',
-//     title: 'Sapa',
-//     location: 'Lào Cai, Việt Nam',
-//     description:
-//       'Thị trấn miền núi nổi tiếng với ruộng bậc thang, bản làng dân tộc thiểu số và cảnh quan hùng vĩ.',
-//     rating: 4.6,
-//     activities: ['Trekking', 'Homestay', 'Thăm bản'],
-//   },
-//   {
-//     id: 5,
-//     image: 'https://picsum.photos/800/600?random=24',
-//     title: 'Đà Lạt',
-//     location: 'Lâm Đồng, Việt Nam',
-//     description:
-//       'Thành phố ngàn hoa với khí hậu mát mẻ quanh năm, đồi thông, hồ nước và kiến trúc Pháp cổ điển.',
-//     rating: 4.8,
-//     activities: ['Vườn hoa', 'Chèo thuyền', 'Cắm trại'],
-//   },
-//   {
-//     id: 6,
-//     image: 'https://picsum.photos/800/600?random=25',
-//     title: 'Ninh Bình',
-//     location: 'Ninh Bình, Việt Nam',
-//     description:
-//       'Được mệnh danh là "Hạ Long trên cạn" với những danh lam thắng cảnh nổi tiếng như Tam Cốc - Bích Động, Tràng An.',
-//     rating: 4.7,
-//     activities: ['Đi thuyền', 'Leo núi', 'Khám phá đền'],
-//   },
-// ];
+// Function to generate current date in DDMMYYYY format
+const getCurrentDateFormatted = () => {
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const year = now.getFullYear();
+  return `${day}${month}${year}`;
+};
 
 // Top destinations to be displayed around the map
 const topDestinations = [
@@ -98,7 +41,7 @@ const topDestinations = [
     boxPosition: 'top-left', // Box position relative to map
     color: 'bg-yellow-500',
     image: '/images/destinations/sapa.png', // Mock image path
-    href: '/ve-may-bay?q=SGN.HAN'
+    href: `/ve-may-bay?dtcr=SGNTDS${getCurrentDateFormatted()}`
   },
   {
     id: 2,
@@ -112,7 +55,7 @@ const topDestinations = [
     boxPosition: 'top-right', // Box position relative to map
     color: 'bg-blue-500',
     image: '/images/destinations/halong.jpg', // Mock image path
-    href: '/ve-may-bay?q=SGN.HPH'
+    href: `/ve-may-bay?dtcr=SGNHPH${getCurrentDateFormatted()}`
   },
   {
     id: 3,
@@ -125,7 +68,7 @@ const topDestinations = [
     boxPosition: 'bottom-left', // Box position relative to map
     color: 'bg-green-500',
     image: '/images/destinations/phuquoc.jpg', // Mock image path
-    href: '/ve-may-bay?q=HAN.PQC'
+    href: `/ve-may-bay?dtcr=HANPQC${getCurrentDateFormatted()}`
   },
   {
     id: 4,
@@ -138,7 +81,7 @@ const topDestinations = [
     boxPosition: 'bottom-right', // Box position relative to
     color: 'bg-red-500',
     image: '/images/destinations/hoian.jpg', // Mock image path
-    href: '/ve-may-bay?q=SGN.DAD'
+    href: `/ve-may-bay?dtcr=SGNDAD${getCurrentDateFormatted()}`
   },
 ];
 
