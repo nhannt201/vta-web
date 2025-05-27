@@ -1,7 +1,7 @@
 'use server';
 
 import strapiClient from '@/services/api/strapiClient';
-import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig, PageMetadata, ContactConfig, FooterConfig, HeaderConfig } from '@/types/siteConfig';
+import { SiteConfig, SiteConfigResponse, SiteConfigUpdateRequest, SeoConfig, PageMetadata, ContactConfig, FooterConfig, HeaderConfig, AnalyticsConfig } from '@/types/siteConfig';
 import { getCurrentUser } from '@/utils/authUtils';
 import { canManageSiteConfig } from '@/utils/roleUtils';
 
@@ -17,8 +17,7 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
     const response = await siteConfigSingle.find({populate: ['thumbnail']});
     if (!response.data) {
       const currentDate = new Date().toISOString();   
-      
-      response.data = {
+        response.data = {
         id: 0,
         documentId: '0',
         robots: '',
@@ -42,7 +41,17 @@ export async function getSiteConfig(): Promise<SiteConfigResponse> {
             site: '',
             cardType: 'summary_large_image'
           }
-        },        contactConfig: {
+        },
+        analyticsConfig: {
+          googleTagManagerId: '',
+          googleAnalyticsId: '',
+          enableGoogleTagManager: false,
+          enableGoogleAnalytics: false,
+          enableDebugMode: false,
+          customEvents: true,
+          enableConversion: false,
+          enableEcommerce: false
+        },contactConfig: {
           branches: [],
           faqItems: [],
           messengerUrl: 'https://m.me/VietnamTicketsGlobal/',
@@ -160,6 +169,26 @@ export async function updateSiteConfig(
         };
       } else {
         updateData.seoConfig = data.seoConfig;
+      }
+    }
+    
+    // Set analytics configuration if provided
+    if (data.analyticsConfig !== undefined) {
+      // If we're updating specific fields within analyticsConfig,
+      // make sure we don't overwrite the entire object
+      if (Object.keys(data.analyticsConfig).length > 0) {
+        // First get the current config
+        const currentConfig = await getSiteConfig();
+        // Use the proper Strapi v5 structure
+        const currentAnalyticsConfig = currentConfig.data?.analyticsConfig || {};
+        
+        // Then merge with the updates
+        updateData.analyticsConfig = {
+          ...currentAnalyticsConfig,
+          ...data.analyticsConfig
+        };
+      } else {
+        updateData.analyticsConfig = data.analyticsConfig;
       }
     }
     
@@ -463,6 +492,26 @@ export async function updateHeaderConfig(
     return await updateSiteConfig({ headerConfig });
   } catch (error) {
     console.error('Error updating header configuration:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update the analytics configuration
+ */
+export async function updateAnalyticsConfig(
+  analyticsConfig: Partial<AnalyticsConfig>
+): Promise<{ data: SiteConfig }> {
+  // Check permissions
+  const user = await getCurrentUser();
+  if (!user || !canManageSiteConfig(user)) {
+    throw new Error('Không có quyền quản lý cấu hình analytics');
+  }
+  
+  try {
+    return await updateSiteConfig({ analyticsConfig });
+  } catch (error) {
+    console.error('Error updating analytics configuration:', error);
     throw error;
   }
 }

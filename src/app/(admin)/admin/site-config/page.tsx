@@ -50,6 +50,16 @@ export default async function SiteConfigPage() {
             customNavItems: [],
             showDefaultItems: true,
             defaultItemTitles: {}
+        }, analyticsConfig: data.analyticsConfig || {
+            googleTagManagerId: '',
+            googleAnalyticsId: '',
+            googleSiteVerification: '',
+            enableGoogleTagManager: false,
+            enableGoogleAnalytics: false,
+            enableDebugMode: false,
+            customEvents: true,
+            enableConversion: false,
+            enableEcommerce: false
         },
         thumbnail: data.thumbnail
     };

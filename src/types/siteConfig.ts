@@ -34,6 +34,19 @@ export interface SeoImage {
   }
 }
 
+// Analytics Configuration type
+export interface AnalyticsConfig {
+  googleTagManagerId?: string; // GTM ID (GTM-XXXXXXX)
+  googleAnalyticsId?: string; // GA4 Measurement ID (G-XXXXXXXXXX)
+  googleSiteVerification?: string; // Google Site Verification Meta Tag (content value)
+  enableGoogleTagManager: boolean;
+  enableGoogleAnalytics: boolean;
+  enableDebugMode?: boolean; // Chế độ debug cho development
+  customEvents?: boolean; // Cho phép theo dõi custom events
+  enableConversion?: boolean; // Theo dõi conversion tracking
+  enableEcommerce?: boolean; // Theo dõi e-commerce
+}
+
 // SEO Configuration type
 export interface SeoConfig {
   siteName: string;
@@ -159,6 +172,7 @@ export interface SiteConfig {
   documentId: string;
   robots: string;
   seoConfig: SeoConfig;
+  analyticsConfig?: AnalyticsConfig;
   contactConfig?: ContactConfig;
   footerConfig?: FooterConfig;
   headerConfig?: HeaderConfig;
@@ -172,6 +186,7 @@ export interface SiteConfig {
 export interface SiteConfigUpdateRequest {
   robots?: string;
   seoConfig?: SeoConfig | Partial<SeoConfig>;
+  analyticsConfig?: AnalyticsConfig | Partial<AnalyticsConfig>;
   contactConfig?: ContactConfig | Partial<ContactConfig>;
   footerConfig?: FooterConfig | Partial<FooterConfig>;
   headerConfig?: HeaderConfig | Partial<HeaderConfig>;

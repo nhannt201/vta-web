@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSiteConfig } from '@/actions/siteConfigActions';
-import { SiteConfig, SeoConfig, ContactConfig, FooterConfig, HeaderConfig } from '@/types/siteConfig';
+import { SiteConfig, SeoConfig, ContactConfig, FooterConfig, HeaderConfig, AnalyticsConfig } from '@/types/siteConfig';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import { toast } from 'react-hot-toast';
 import useAdminStore from '@/store/useAdminStore';
@@ -11,10 +11,11 @@ import TabContainer, { TabItem } from '@/components/molecules/TabContainer';
 import RobotsTab from './tabs/RobotsTab';
 import SeoTab from './tabs/SeoTab';
 import ContactConfigTab from './tabs/ContactConfigTab';
-import { FileTextIcon, Globe, Phone, Layout, Navigation } from 'lucide-react';
-import { MediaFile } from '@/types/media';
 import FooterConfigTab from './tabs/FooterConfigTab';
 import HeaderConfigTab from './tabs/HeaderConfigTab';
+import AnalyticsTab from './tabs/AnalyticsTab';
+import { FileTextIcon, Globe, Phone, Layout, Navigation, BarChart3 } from 'lucide-react';
+import { MediaFile } from '@/types/media';
 
 interface AdminSiteConfigTemplateProps {
     initialData?: {
@@ -23,6 +24,7 @@ interface AdminSiteConfigTemplateProps {
         contactConfig?: ContactConfig;
         footerConfig?: FooterConfig;
         headerConfig?: HeaderConfig;
+        analyticsConfig?: AnalyticsConfig;
         thumbnail?: MediaFile | null;
     };
 }
@@ -74,6 +76,19 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
             showDefaultItems: true,
             defaultItemTitles: {}
         }
+    );    // Analytics configuration state
+    const [analyticsConfig, setAnalyticsConfig] = useState<AnalyticsConfig>(
+        initialData?.analyticsConfig || {
+            googleTagManagerId: '',
+            googleAnalyticsId: '',
+            googleSiteVerification: '',
+            enableGoogleTagManager: false,
+            enableGoogleAnalytics: false,
+            enableDebugMode: false,
+            customEvents: true,
+            enableConversion: false,
+            enableEcommerce: false
+        }
     );
 
     // Helper function to update site config
@@ -100,6 +115,11 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
     // Helper function to handle header config updates
     const handleUpdateHeaderConfig = (updatedHeaderConfig: HeaderConfig) => {
         setHeaderConfig(updatedHeaderConfig);
+    };
+
+    // Helper function to handle analytics config updates
+    const handleUpdateAnalyticsConfig = (updatedAnalyticsConfig: AnalyticsConfig) => {
+        setAnalyticsConfig(updatedAnalyticsConfig);
     };
 
     // Helper function to update thumbnail image
@@ -173,6 +193,17 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
                 setHeaderConfig(data.headerConfig || {
                     customNavItems: [],
                     showDefaultItems: true
+                });                // Update analytics configuration
+                setAnalyticsConfig(data.analyticsConfig || {
+                    googleTagManagerId: '',
+                    googleAnalyticsId: '',
+                    googleSiteVerification: '',
+                    enableGoogleTagManager: false,
+                    enableGoogleAnalytics: false,
+                    enableDebugMode: false,
+                    customEvents: true,
+                    enableConversion: false,
+                    enableEcommerce: false
                 });
             } catch (err) {
                 console.error('Error loading site configuration:', err);
@@ -265,6 +296,21 @@ const AdminSiteConfigTemplate: React.FC<AdminSiteConfigTemplateProps> = ({
             content: (<HeaderConfigTab
                 initialData={headerConfig}
                 onUpdateSuccess={handleUpdateHeaderConfig}
+            />
+            )
+        }, {
+            id: 'analytics',
+            label: (
+                <div className="flex items-center">
+                    <BarChart3 size={18} className="mr-2" />
+                    Analytics
+                </div>
+            ),
+            content: (<AnalyticsTab
+                analyticsConfig={analyticsConfig}
+                setAnalyticsConfig={handleUpdateAnalyticsConfig}
+                isLoading={isLoading}
+                onSaveComplete={() => toast.success('Đã lưu cấu hình Analytics thành công')}
             />
             )
         }
