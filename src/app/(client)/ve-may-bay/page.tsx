@@ -274,6 +274,9 @@ export default async function FlightPage({
     const params = await searchParams;
     const hasParams = !_isEmpty(params);
 
+    // Check if any param starts with "dtc" (dtcr, dtcp, dtcdo, dtcna, dtcpc, dtcs, dtcc, dtcm, etc.)
+    const hasDtcParams = hasParams && Object.keys(params || {}).some(key => key.startsWith('dtc'));
+
     // Get site configuration for structured data
     const siteConfigResponse = await getSiteConfig();
     const siteConfig = siteConfigResponse.data;
@@ -291,7 +294,7 @@ export default async function FlightPage({
         { name: 'Vé máy bay', url: '/ve-may-bay', position: 2 }
     ];
 
-    if (hasParams) {
+    if (hasDtcParams) {
         try {
             // Check if using new datacom format or old format
             if (params.dtcr && params.dtcp) {
@@ -328,11 +331,12 @@ export default async function FlightPage({
             console.error('Error parsing flight params for structured data:', error);
         }
     }
-
-    // If no params, show the default search page
-    if (!hasParams) {
+    // If no dtc params, show the default search page (even if other params exist)
+    if (!hasDtcParams) {
         // Get static page configuration for DefaultFlightSearch content
-        const defaultFlightSearchContent = staticPagesData.data?.flightPage?.defaultFlightSearchContent; return (
+        const defaultFlightSearchContent = staticPagesData.data?.flightPage?.defaultFlightSearchContent;
+
+        return (
             <>
                 {/* Structured Data for Flight Service */}
                 {siteConfig && (
@@ -348,6 +352,7 @@ export default async function FlightPage({
         );
     }
 
+    // Only render DatacomFlightPlugin when we have dtc params
     return (
         <>
             {/* Structured Data for Flight Search Results */}
