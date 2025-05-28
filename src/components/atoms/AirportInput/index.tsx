@@ -103,55 +103,6 @@ const AirportInput: React.FC<AirportInputProps> = ({
     }
   };
 
-  // Try to auto-complete when user stops typing
-  const tryAutoComplete = (term: string) => {
-    if (!term) return;
-
-    const allAirports = getAllAirports();
-    const searchTermLower = term.toLowerCase();
-
-    const filteredAirports = filterOutAirport
-      ? allAirports.filter(airport => airport.code !== filterOutAirport.code)
-      : allAirports;
-
-    // Exact match with a code
-    const exactCodeMatch = filteredAirports.find(
-      airport => airport.code.toLowerCase() === searchTermLower,
-    );
-
-    if (exactCodeMatch) {
-      handleSelectAirport(exactCodeMatch);
-      return;
-    }
-
-    // Exact match with a city name
-    const exactCityMatch = filteredAirports.find(
-      airport => airport.cityName.toLowerCase() === searchTermLower,
-    );
-
-    if (exactCityMatch) {
-      handleSelectAirport(exactCityMatch);
-      return;
-    }
-
-    // Check for perfect match with "City (CODE)" format
-    const cityCodeRegex = /^(.+)\s+\(([A-Z]{3})\)$/i;
-    const match = term.match(cityCodeRegex);
-
-    if (match) {
-      const [, cityName, code] = match;
-      const cityCodeMatch = filteredAirports.find(
-        airport =>
-          airport.code.toLowerCase() === code.toLowerCase() &&
-          airport.cityName.toLowerCase() === cityName.toLowerCase(),
-      );
-
-      if (cityCodeMatch) {
-        handleSelectAirport(cityCodeMatch);
-      }
-    }
-  };
-
   // Handle input focus
   const handleInputFocus = () => {
     if (isMobileView) {
