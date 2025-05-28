@@ -79,6 +79,15 @@ export default function DatacomFlightPlugin() {
     const toggleAirportList = (show: boolean) => {
         const airportList = document.getElementById('dtcListAirport');
         if (airportList) {
+            // Only hide the airport list if there are no URL parameters
+            if (!show) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const hasUrlParams = urlParams.toString().length > 0;
+                // If we have URL parameters, don't hide the airport list
+                if (hasUrlParams) {
+                    return;
+                }
+            }
             airportList.style.display = show ? 'block' : 'none';
         }
     };
@@ -100,7 +109,11 @@ export default function DatacomFlightPlugin() {
                 }
             } else if (!success) {
                 setIsLoading(false);
-                toggleAirportList(false); // Hide airport list when plugin initialization fails
+                // Don't hide airport list if URL parameters exist
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.toString().length === 0) {
+                    toggleAirportList(false);
+                }
             }
         };
 
@@ -118,7 +131,11 @@ export default function DatacomFlightPlugin() {
         // Handle empty content event - show loading again
         const handleEmptyContent = () => {
             setIsLoading(true);
-            toggleAirportList(false); // Hide airport list when content is empty
+            // Don't hide airport list if URL parameters exist
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.toString().length === 0) {
+                toggleAirportList(false);
+            }
         };
 
         // Add event listeners
@@ -129,11 +146,20 @@ export default function DatacomFlightPlugin() {
         // Fallback timeout to hide loading spinner if no event received
         const fallbackTimeout = setTimeout(() => {
             setIsLoading(false);
-            // Don't change airport list visibility in fallback case
+            // Don't hide airport list in fallback case if URL parameters exist
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.toString().length === 0) {
+                toggleAirportList(false);
+            }
         }, 3000);
 
         // Initial check for airport list visibility
-        toggleAirportList(false); // Hide by default until plugin is active
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.toString().length > 0) {
+            toggleAirportList(true); // Show if URL parameters exist
+        } else {
+            toggleAirportList(false); // Hide by default until plugin is active
+        }
 
         // Cleanup
         return () => {
@@ -141,7 +167,11 @@ export default function DatacomFlightPlugin() {
             window.removeEventListener('datacomPluginContentReady', handleContentReady as EventListener);
             window.removeEventListener('datacomPluginEmptyContent', handleEmptyContent as EventListener);
             clearTimeout(fallbackTimeout);
-            toggleAirportList(false); // Hide when component unmounts
+            // Don't hide when component unmounts if URL parameters exist
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.toString().length === 0) {
+                toggleAirportList(false);
+            }
         };
     }, []);
 

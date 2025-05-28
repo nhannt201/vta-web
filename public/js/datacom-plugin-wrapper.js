@@ -111,6 +111,15 @@ if (window.datacomPluginWrapperLoaded) {
         const toggleAirportList = (show) => {
             const airportList = document.getElementById('dtcListAirport');
             if (airportList) {
+                // Only hide the airport list if there are no URL parameters
+                if (!show) {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const hasUrlParams = urlParams.toString().length > 0;
+                    // If we have URL parameters, don't hide the airport list
+                    if (hasUrlParams) {
+                        return;
+                    }
+                }
                 airportList.style.display = show ? 'block' : 'none';
             }
         };
@@ -292,9 +301,12 @@ if (window.datacomPluginWrapperLoaded) {
                 // Stop any existing content monitor
                 stopContentMonitor();
                 
-                // Hide airport list during URL change
-                if (window.datacomPluginWrapper && window.datacomPluginWrapper.toggleAirportList) {
+                // Only hide airport list if there are no URL parameters
+                if (!newUrlParams && window.datacomPluginWrapper && window.datacomPluginWrapper.toggleAirportList) {
                     window.datacomPluginWrapper.toggleAirportList(false);
+                } else if (newUrlParams && window.datacomPluginWrapper && window.datacomPluginWrapper.toggleAirportList) {
+                    // Show airport list if there are URL parameters
+                    window.datacomPluginWrapper.toggleAirportList(true);
                 }
                 
                 // Clean up and reinitialize
@@ -320,8 +332,11 @@ if (window.datacomPluginWrapperLoaded) {
         const cleanup = () => {
             isPluginActive = false;
             
-            // Hide airport list during cleanup
-            toggleAirportList(false);
+            // Only hide airport list if there are no URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.toString().length === 0) {
+                toggleAirportList(false);
+            }
             
             // Stop content monitoring
             stopContentMonitor();
@@ -353,8 +368,11 @@ if (window.datacomPluginWrapperLoaded) {
             // Stop any existing content monitor
             stopContentMonitor();
             
-            // Hide airport list during reinitialization
-            toggleAirportList(false);
+            // Check for URL parameters before hiding airport list
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.toString().length === 0) {
+                toggleAirportList(false);
+            }
             
             cleanup();
             
