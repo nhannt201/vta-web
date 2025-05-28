@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Script from 'next/script';
 import Button from '@/components/atoms/Button';
+import useModalStore from '@/store/useModalStore';
 
 // Type declaration for global wrapper
 declare global {
@@ -28,6 +29,55 @@ export default function DatacomFlightPlugin({
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
 
+    // Get modal store functions
+    const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
+    const setShowFixedButtons = useModalStore(state => state.setShowFixedButtons);
+
+    // Effect to set button position based on device and observe modal elements
+    useEffect(() => {
+        // Check if mobile and set position to 'top'
+        const checkMobile = () => {
+            const isMobileDevice = window.innerWidth < 768;
+            if (isMobileDevice) {
+                setButtonsPosition('top');
+            } else {
+                setButtonsPosition('bottom');
+            }
+        };
+
+        // Initial check for mobile
+        checkMobile();
+
+        // Add resize listener
+        window.addEventListener('resize', checkMobile);
+
+        // Set up mutation observer to watch for modal elements
+        const observer = new MutationObserver((mutations) => {
+            for (const mutation of mutations) {
+                if (mutation.type === 'attributes' || mutation.type === 'childList') {
+                    // Check if any element with dtc-modal-show or dtc-show exists
+                    const hasModalElements = document.querySelector('.dtc-modal-show, .dtc-show');
+
+                    // Hide buttons when modal is shown, show them otherwise
+                    setShowFixedButtons(!hasModalElements);
+                }
+            }
+        });
+
+        // Start observing the entire document for changes
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class']
+        });
+
+        // Cleanup
+        return () => {
+            window.removeEventListener('resize', checkMobile);
+            observer.disconnect();
+        };
+    }, [setButtonsPosition, setShowFixedButtons]);
 
     // Listen for plugin initialization events from wrapper
     useEffect(() => {
