@@ -90,6 +90,12 @@ const Header: React.FC<HeaderProps> = ({ headerConfig }) => {
     }
   };
 
+  // Close all modals function
+  const closeAllModals = () => {
+    setIsMobileMenuOpen(false);
+    setIsSearchModalOpen(false);
+  };
+
   // Get search button size classes based on screen height
   const getSearchButtonClasses = () => {
     if (isShortScreen) {
@@ -203,7 +209,11 @@ const Header: React.FC<HeaderProps> = ({ headerConfig }) => {
                 </button>
               </div>
               <div className="overflow-y-auto h-[calc(100%-56px)]">
-                <MobileNavigation currentPath={pathname} headerConfig={headerConfig} />
+                <MobileNavigation
+                  currentPath={pathname}
+                  headerConfig={headerConfig}
+                  closeMenu={closeAllModals} // Pass the closeAllModals function
+                />
               </div>
             </motion.div>
           )}

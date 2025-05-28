@@ -52,7 +52,7 @@ const MobileSearchModal: React.FC<MobileSearchModalProps> = ({
 
       // Navigate to search results
       router.push(`/tim-kiem?q=${encodeURIComponent(searchQuery)}`);
-      onClose();
+      onClose(); // Make sure to close the modal
     }
   };
 
@@ -67,7 +67,7 @@ const MobileSearchModal: React.FC<MobileSearchModalProps> = ({
       localStorage.setItem('recentSearches', JSON.stringify(newRecentSearches));
 
       router.push(`/tim-kiem?q=${encodeURIComponent(query)}`);
-      onClose();
+      onClose(); // Make sure to close the modal
     }, 150);
   };
 

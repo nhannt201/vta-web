@@ -13,11 +13,13 @@ type NavigationItem = NavItem | (HeaderNavItem & { submenu?: undefined });
 interface MobileNavigationProps {
   currentPath: string;
   headerConfig?: HeaderConfig;
+  closeMenu?: () => void; // Add a callback to close the menu
 }
 
 const MobileNavigation: React.FC<MobileNavigationProps> = ({
   currentPath,
   headerConfig,
+  closeMenu,
 }) => {
   // Get active menu type from store
   const activeMenuType = useActiveMenuStore(
@@ -66,6 +68,7 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({
             activeMenuType={activeMenuType}
             isFirst={index === 0}
             isLast={index === filteredItems.length - 1}
+            closeMenu={closeMenu} // Pass the closeMenu function to each MenuItem
           />
         ))}
       </ul>
@@ -80,12 +83,14 @@ const MobileMenuItem = ({
   activeMenuType,
   isFirst = false,
   isLast = false,
+  closeMenu,
 }: {
   item: NavigationItem;
   currentPath: string;
   activeMenuType: string | null;
   isFirst?: boolean;
   isLast?: boolean;
+  closeMenu?: () => void;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -124,6 +129,7 @@ const MobileMenuItem = ({
           ? 'text-blue-600'
           : 'text-gray-700 hover:text-blue-600'
           }`}
+        onClick={closeMenu} // Close the menu when a link is clicked
       >
           {item.title}
         </Link>
@@ -148,6 +154,7 @@ const MobileMenuItem = ({
                 prefetch
                 href={submenu.href}
                 className="block text-base font-bold text-gray-700 uppercase tracking-wider mb-2 hover:text-blue-600 transition-colors"
+                onClick={closeMenu} // Close the menu when a submenu link is clicked
               >
                 {submenu.title}
               </Link>
@@ -168,6 +175,7 @@ const MobileMenuItem = ({
                           ? 'bg-blue-50 text-blue-600 font-medium'
                           : 'text-gray-600 hover:text-blue-600 hover:bg-gray-100'
                           }`}
+                        onClick={closeMenu} // Close the menu when a subitem link is clicked
                       >
                         <ChevronRightIcon className="h-4 w-4 mr-2 flex-shrink-0" />
                         {subItem.title}
