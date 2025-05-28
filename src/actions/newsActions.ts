@@ -441,7 +441,7 @@ export async function getNewsByTag(
  */
 export async function getNewsArticleBySlug(
   slug: string,
-): Promise<SingleNewsResponse> {
+): Promise<SingleNewsResponse | null> {
   try {
     // Get the article by slug
     const response = (await newsCollection.find({
@@ -449,10 +449,9 @@ export async function getNewsArticleBySlug(
         slug: { $eq: slug },
       },
       populate: ['category', 'tags', 'image', 'createdByUser'],
-    })) as NewsResponse;
-
-    if (!response?.data || response.data.length === 0) {
-      throw new Error(`News article with slug ${slug} not found`);
+    })) as NewsResponse;   
+     if (!response?.data || response.data.length === 0) {
+      return null;
     }
 
     const article = response.data[0];
@@ -530,12 +529,9 @@ export async function getNewsArticleBySlug(
           }
         }
       }
-    }
-
-    return result;
+    }    return result;
   } catch (error) {
-    console.error(`Error getting news article with slug ${slug}:`, error);
-    throw error;
+    return null;
   }
 }
 

@@ -80,10 +80,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // Convert slug array to string path
   const slugPath = slug.join('/');
-
   try {
     // Try to get the news article by slug
     const response = await getNewsArticleBySlug(slugPath);
+
+    // If no response or no data, return empty metadata
+    if (!response || !response.data) {
+      return {};
+    }
+
     const newsItem = response.data;
 
     // Prepare images for OpenGraph
@@ -239,14 +244,19 @@ export default async function Page({ params }: Props) {
     // Return empty fragment for system paths and sitemap requests
     return <></>;
   }
-
   try {
     // Try to get the news article by slug
     const response = await getNewsArticleBySlug(slugPath);
+
+    // If no response or no data, return 404
+    if (!response || !response.data) {
+      notFound();
+    }
+
     const newsItem = response.data;
     const relatedArticles = response.related || [];
     const prevArticle = response.prevArticle || null;
-    const nextArticle = response.nextArticle || null;    // Get additional data for the page
+    const nextArticle = response.nextArticle || null;// Get additional data for the page
     const additionalData = await getNewsDetailPageData(newsItem);
 
     // Get site config for structured data
