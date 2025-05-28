@@ -20,13 +20,8 @@ declare global {
     }
 }
 
-interface DatacomFlightPluginProps {
-    flightUrl: string;
-}
 
-export default function DatacomFlightPlugin({
-    flightUrl,
-}: DatacomFlightPluginProps) {
+export default function DatacomFlightPlugin() {
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
 

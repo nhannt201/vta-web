@@ -14,12 +14,7 @@ import _isEmpty from 'lodash/isEmpty';
 import FlightPageStructuredData from '@/components/seo/FlightPageStructuredData';
 import DatacomFlightPlugin from '@/components/organisms/DatacomFlightPlugin';
 
-/**
- * Replace dynamic placeholders in text with actual values
- * @param text The text containing placeholders like [origin], [destination], etc.
- * @param params The parameters to replace placeholders with
- * @returns The text with placeholders replaced
- */
+
 const replaceDynamicText = (
     text: string,
     params: Record<string, string | undefined>
@@ -364,16 +359,14 @@ export default async function FlightPage({
                 />
             )}
             <LayoutWrapper className="pb-6">
-                {/* Pre-render plugin container for server-side rendering */}
+
                 <div
                     id="dtc-plugin"
                     data-flight-url="/ve-may-bay"
                     data-key="DTC10978"
                 />
 
-                <DatacomFlightPlugin
-                    flightUrl="/ve-may-bay"
-                />
+                <DatacomFlightPlugin />
             </LayoutWrapper>
         </>
     );
