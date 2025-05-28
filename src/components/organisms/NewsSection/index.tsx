@@ -43,7 +43,7 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
   const readTime = calculateReadTime(news.content);
 
   return (
-    <div className="bg-white rounded-xl overflow-hidden shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+    <div className="bg-white rounded-xl overflow-hidden shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-1 h-full flex flex-col">
       <div className="relative h-48">
         <Image
           src={imageUrl}
@@ -62,7 +62,7 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
         </div>
       </div>
 
-      <div className="p-5">
+      <div className="p-5 flex flex-col flex-grow">
         <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
           <div className="flex items-center gap-1">
             <CalendarIcon className="h-3.5 w-3.5" />
@@ -74,21 +74,21 @@ const NewsCard = ({ news }: { news: NewsItem }) => {
           </div>
         </div>
 
-        <h3 className="text-lg font-bold mb-2 line-clamp-2 h-14">
+        <h3 className="text-lg font-bold mb-2 line-clamp-2 min-h-[3.5rem]">
           <Link
             href={articleUrl}
-            className="text-gray-800 hover:text-blue-600 transition-colors"
+            className="text-gray-800 hover:text-blue-600 transition-colors block"
             prefetch
           >
             {news.title}
           </Link>
         </h3>
 
-        <p className="text-sm text-gray-600 mb-4 line-clamp-3 h-[4.5rem]">
+        <p className="text-sm text-gray-600 mb-4 line-clamp-2 h-[2.5rem]">
           {news.excerpt}
         </p>
 
-        <div className="flex justify-between items-center pt-3 border-t border-gray-100">
+        <div className="flex justify-between items-center pt-3 border-t border-gray-100 mt-auto">
           <span className="text-xs text-gray-500">
             {news.createdByUser?.fullName
               ? `${news.createdByUser?.fullName}`

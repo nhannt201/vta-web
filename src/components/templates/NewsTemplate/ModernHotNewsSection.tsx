@@ -111,11 +111,11 @@ const ModernHotNewsSection: React.FC<ModernHotNewsSectionProps> = ({
               </div>
 
               <div className="p-4 flex flex-col flex-grow">
-                <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-2 line-clamp-2 group-hover:text-blue-700 transition-colors">
+                <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-2 line-clamp-2 group-hover:text-blue-700 transition-colors min-h-[2.5rem] sm:min-h-[3rem] flex items-start">
                   {news.title}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-2 flex-grow">
+                <p className="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-3 flex-grow min-h-[3em] sm:min-h-[4.5em]">
                   {news.excerpt}
                 </p>
               </div>

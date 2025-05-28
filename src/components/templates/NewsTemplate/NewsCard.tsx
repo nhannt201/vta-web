@@ -26,7 +26,7 @@ export const NewsCategoryBadge: React.FC<{
 
 const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
   return (<Link href={`/${news.slug}`} className="block h-full" prefetch>
-    <div className="bg-white rounded-2xl shadow-md overflow-hidden h-full flex flex-col group hover:shadow-lg transition-shadow duration-300">
+    <div className="bg-white rounded-2xl shadow-md overflow-hidden h-full flex flex-col group hover:shadow-lg transition-shadow duration-300 flex flex-col">
       <div className="relative aspect-[4/3] sm:aspect-[16/10]">
         <Image
           src={news.image?.url || '/images/placeholder.jpg'}
@@ -53,16 +53,17 @@ const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
             color={news.category?.color}
           />
         </div>
-      </div>
+      </div>      <div className="p-3 sm:p-4 flex flex-col h-full">
+        <div className="flex-grow">
+          <h3 className="text-sm sm:text-base md:text-lg font-bold mb-2 group-hover:text-blue-700 transition-colors line-clamp-2 min-h-[2.5rem] sm:min-h-[3rem] md:min-h-[3.5rem] flex items-start">
+            {news.title}
+          </h3>
 
-      <div className="p-3 sm:p-4 flex flex-col flex-grow">
-        <h3 className="text-sm sm:text-base md:text-lg font-bold mb-2 line-clamp-2 group-hover:text-blue-700 transition-colors">
-          {news.title}
-        </h3>
-
-        <p className="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-2 flex-grow">
-          {news.excerpt}
-        </p>          <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-500">
+          <p className="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-3 min-h-[3em] sm:min-h-[4.5em]">
+            {news.excerpt}
+          </p>
+        </div>
+        <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-500 mt-auto">
           <div className="flex items-center gap-1">
             <CalendarIcon className="h-3.5 w-3.5" />
             <span>{formatDate(news.publishedAt || news.updatedAt)}</span>
