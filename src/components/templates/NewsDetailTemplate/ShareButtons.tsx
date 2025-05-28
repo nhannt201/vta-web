@@ -4,44 +4,53 @@ import React from 'react';
 const ShareButtons: React.FC = () => {
   // Function to handle sharing
   const handleShare = (platform: string) => {
+    if (typeof window === 'undefined') return; // Đảm bảo chỉ chạy phía client
+
     const url = window.location.href;
     const title = document.title;
 
     switch (platform) {
       case 'facebook':
         window.open(
-          `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-            url,
-          )}`,
-          '_blank',
+          `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+          '_blank'
         );
         break;
       case 'twitter':
         window.open(
           `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-            title,
+            title
           )}&url=${encodeURIComponent(url)}`,
-          '_blank',
+          '_blank'
         );
         break;
       case 'email':
         window.open(
-          `mailto:?subject=${encodeURIComponent(
-            title,
-          )}&body=${encodeURIComponent(url)}`,
-          '_blank',
+          `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`,
+          '_blank'
         );
         break;
       default:
-        // Copy link to clipboard
-        navigator.clipboard
-          .writeText(url)
-          .then(() => {
-            alert('Đã sao chép link vào clipboard!');
-          })
-          .catch(err => {
-            console.error('Không thể sao chép: ', err);
-          });
+        // Kiểm tra API clipboard có tồn tại không
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard
+            .writeText(url)
+            .then(() => {
+              alert('Đã sao chép link vào clipboard!');
+            })
+            .catch(err => {
+              console.error('Không thể sao chép: ', err);
+            });
+        } else {
+          // Fallback nếu clipboard API không hỗ trợ
+          const textArea = document.createElement('textarea');
+          textArea.value = url;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          alert('Đã sao chép link (dùng fallback)!');
+        }
     }
   };
 
