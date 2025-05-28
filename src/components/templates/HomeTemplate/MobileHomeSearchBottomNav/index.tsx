@@ -9,8 +9,6 @@ import {
 import { motion } from 'framer-motion'; // Import motion from framer-motion
 import SlideUpModal from '@/components/atoms/Modal/SlideUpModal';
 import FlightSearchForm from '@/components/molecules/SearchForm/FlightSearchFormV2';
-import HotelSearchForm from '@/components/molecules/SearchForm/HotelSearchForm';
-import TourSearchForm from '@/components/molecules/SearchForm/TourSearchForm';
 import useModalStore from '@/store/useModalStore';
 
 const MobileHomeSearchBottomNav: React.FC = () => {
@@ -187,7 +185,7 @@ const MobileHomeSearchBottomNav: React.FC = () => {
         </div>
       </SlideUpModal>
 
-      <SlideUpModal
+      {/* <SlideUpModal
         isOpen={activeModal === 'hotel'}
         onClose={closeModal}
         title="Tìm khách sạn"
@@ -207,7 +205,7 @@ const MobileHomeSearchBottomNav: React.FC = () => {
         <div className="p-5 pt-2">
           <TourSearchForm />
         </div>
-      </SlideUpModal>
+      </SlideUpModal> */}
     </>
   );
 };
