@@ -41,7 +41,7 @@ const topDestinations = [
     boxPosition: 'top-left', // Box position relative to map
     color: 'bg-yellow-500',
     image: '/images/destinations/sapa.png', // Mock image path
-    href: `/ve-may-bay?dtcr=SGNTDS${getCurrentDateFormatted()}`
+    href: `/ve-may-bay?dtcr=SGNHAN${getCurrentDateFormatted()}`
   },
   {
     id: 2,
