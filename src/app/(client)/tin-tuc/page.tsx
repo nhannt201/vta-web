@@ -8,6 +8,7 @@ import { getStaticPages } from '@/actions/staticPageActions';
 import { getSiteConfig } from '@/actions/siteConfigActions';
 import { AutoStructuredData } from '@/components/seo';
 
+// This function generates metadata for the page, which is properly placed in the HEAD section
 export async function generateMetadata(): Promise<Metadata> {
   // Get SEO configuration for news page
   const staticPagesData = await getStaticPages();
@@ -95,16 +96,14 @@ export default async function NewsPage() {
     ];
 
     return (
-      <>        {/* Structured Data for News Page */}
-        {siteConfig && (
-          <AutoStructuredData
-            pageType="news-listing"
-            siteConfig={siteConfig}
-            breadcrumbs={breadcrumbs}
-            newsData={safeNewsData}
-            pageConfig={newsPageConfig}
-          />
-        )}
+      <>
+        <AutoStructuredData
+          pageType="news-listing"
+          siteConfig={siteConfig}
+          breadcrumbs={breadcrumbs}
+          newsData={safeNewsData}
+          pageConfig={newsPageConfig}
+        />
         <LayoutWrapper>
           <NewsTemplate newsData={safeNewsData} />
         </LayoutWrapper>
@@ -139,16 +138,14 @@ export default async function NewsPage() {
     ];
 
     return (
-      <>        {/* Structured Data for News Page */}
-        {siteConfig && (
-          <AutoStructuredData
-            pageType="news-listing"
-            siteConfig={siteConfig}
-            breadcrumbs={breadcrumbs}
-            newsData={emptyNewsData}
-            pageConfig={newsPageConfig}
-          />
-        )}
+      <>
+        <AutoStructuredData
+          pageType="news-listing"
+          siteConfig={siteConfig}
+          breadcrumbs={breadcrumbs}
+          newsData={emptyNewsData}
+          pageConfig={newsPageConfig}
+        />
         <LayoutWrapper>
           <NewsTemplate newsData={emptyNewsData} />
         </LayoutWrapper>
