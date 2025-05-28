@@ -54,36 +54,38 @@ const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles 
 
     if (!articles || articles.length === 0) {
         return null;
-    }
+    } return (
+        <div className="my-6 md:my-8 lg:my-12">
+            {/* Header section with improved mobile layout */}
+            <div className="border-b border-gray-200 mb-4 pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
+                            Cùng chuyên mục
+                        </h2>
+                        {category && (
+                            <span
+                                className={`inline-flex items-center text-xs sm:text-sm font-medium rounded-full px-2.5 py-1 w-fit ${!category.color ? 'bg-blue-100 text-blue-800' : ''}`}
+                                style={
+                                    category.color
+                                        ? { backgroundColor: `${category.color}20`, color: category.color }
+                                        : {}
+                                }
+                            >
+                                {category.name}
+                            </span>
+                        )}
+                    </div>
 
-    return (
-        <div className="my-8 md:my-12">
-            <div className="border-b border-gray-200 mb-4 pb-2 flex items-center justify-between">
-                <div className="flex items-center">
-                    <h2 className="text-xl md:text-2xl font-bold text-gray-900">Cùng chuyên mục</h2>
-                    {category && (
-                        <span
-                            className={`ml-3 text-sm font-medium rounded-md px-2.5 py-1 ${!category.color ? 'bg-blue-100 text-blue-800' : ''}`}
-                            style={
-                                category.color
-                                    ? { backgroundColor: `${category.color}20`, color: category.color }
-                                    : {}
-                            }
-                        >
-                            {category.name}
-                        </span>
-                    )}
+                    <Link
+                        href={`/tim-kiem?q=${category.name}`}
+                        className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors duration-200 self-start sm:self-auto"
+                    >
+                        Xem tất cả <ChevronRightIcon className="h-4 w-4" />
+                    </Link>
                 </div>
-
-                <Link
-                    href={`/tim-kiem?q=${category.name}`}
-                    className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors duration-200"
-                >
-                    Xem tất cả <ChevronRightIcon className="h-4 w-4 ml-1" />
-                </Link>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            </div>            {/* Grid with improved mobile responsiveness */}
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
                 {articles.slice(0, 5).map(item => {
                     const imageUrl = getBestImageUrl(item);
                     // Collect all available formats for srcSet
@@ -99,15 +101,16 @@ const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles 
                         <Link
                             key={item.id}
                             href={`/${item.slug}`}
-                            className="group bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col"
+                            className="group bg-white rounded-lg sm:rounded-xl lg:rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col touch-manipulation"
                         >
-                            <div className="aspect-[4/3] relative overflow-hidden">
+                            {/* Image container with improved aspect ratio for mobile */}
+                            <div className="aspect-[3/2] sm:aspect-[4/3] relative overflow-hidden">
                                 {imageUrl ? (
                                     <Image
                                         src={imageUrl}
                                         alt={item.title}
                                         fill
-                                        sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
+                                        sizes="(max-width: 480px) 100vw, (max-width: 640px) 50vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
                                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                                         loading="lazy"
                                         blurDataURL={formatUrls.thumbnail || undefined}
@@ -124,17 +127,18 @@ const CategoryNewsGrid: React.FC<CategoryNewsGridProps> = ({ category, articles 
                                     />
                                 ) : (
                                     <div className="flex items-center justify-center h-full w-full bg-gray-100">
-                                        <NewspaperIcon className="h-8 w-8 text-gray-400" />
+                                        <NewspaperIcon className="h-6 w-6 sm:h-8 sm:w-8 text-gray-400" />
                                     </div>
                                 )}
                             </div>
 
-                            <div className="p-3 flex-1 flex flex-col">
-                                <h3 className="font-medium text-gray-900 line-clamp-2 text-sm group-hover:text-blue-600 transition-colors">
+                            {/* Content with improved mobile typography */}
+                            <div className="p-2.5 sm:p-3 lg:p-4 flex-1 flex flex-col">
+                                <h3 className="font-medium text-gray-900 line-clamp-2 text-sm sm:text-sm lg:text-base group-hover:text-blue-600 transition-colors leading-tight">
                                     {item.title}
                                 </h3>
 
-                                <div className="text-xs text-gray-500 mt-auto pt-2">
+                                <div className="text-xs text-gray-500 mt-auto pt-2 sm:pt-2.5">
                                     {formatDate(item.publishedAt || item.createdAt)}
                                 </div>
                             </div>
