@@ -164,6 +164,8 @@ const SearchTemplate = ({ query }: { query: string }) => {
                           src={result.image.url}
                           alt={result.title}
                           fill
+                          sizes="(max-width: 768px) 100vw, 25vw"
+                          priority
                           className="object-cover"
                         />
                       </div>
