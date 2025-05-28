@@ -530,7 +530,7 @@ export async function getNewsArticleBySlug(
         }
       }
     }    return result;
-  } catch (error) {
+  } catch  {
     return null;
   }
 }
