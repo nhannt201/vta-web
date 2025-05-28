@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import React from 'react';
 import LayoutWrapper from '@/components/layouts/LayoutWrapper';
 import { Metadata } from 'next';
-import DatacomFlightSSR from '@/components/organisms/DatacomFlightPlugin/DatacomFlightSSR';
+
 import DefaultFlightSearch from '@/components/organisms/DefaultFlightSearch';
 import { DatacomFlightSearchParams, parseDatacomFlightParams, parseDateFromDatacom } from '@/utils/datacomFlightParamsUtils';
 import { getStaticPages } from '@/actions/staticPageActions';
@@ -12,6 +12,7 @@ import { getCityNameFromCode } from '@/utils/geocodeUtils';
 import truncate from 'lodash/truncate';
 import _isEmpty from 'lodash/isEmpty';
 import FlightPageStructuredData from '@/components/seo/FlightPageStructuredData';
+import DatacomFlightPlugin from '@/components/organisms/DatacomFlightPlugin';
 
 /**
  * Replace dynamic placeholders in text with actual values
@@ -363,19 +364,16 @@ export default async function FlightPage({
                 />
             )}
             <LayoutWrapper className="pb-6">
-                <div className="min-h-screen bg-gray-50">
-                    {/* Server-rendered container for Datacom plugin */}
-                    <div className="datacom-ssr-container w-full">
-                        <div
-                            id="dtc-plugin"
-                            data-flight-url="/ve-may-bay"
-                            data-key="DTC10978"
-                            className="w-full min-h-screen"
-                        />
-                    </div>
-                    {/* Client-side script loader - no props needed */}
-                    <DatacomFlightSSR />
-                </div>
+                {/* Pre-render plugin container for server-side rendering */}
+                <div
+                    id="dtc-plugin"
+                    data-flight-url="/ve-may-bay"
+                    data-key="DTC10978"
+                />
+
+                <DatacomFlightPlugin
+                    flightUrl="/ve-may-bay"
+                />
             </LayoutWrapper>
         </>
     );
