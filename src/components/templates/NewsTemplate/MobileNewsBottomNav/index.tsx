@@ -100,32 +100,29 @@ const MobileNewsBottomNav: React.FC<MobileNewsBottomNavProps> = ({
           damping: 30,
           duration: 0.4,
         }}
-      >
-        <div className="grid grid-cols-3 h-16 divide-x divide-gray-200">          {/* Hot News */}
+      >        <div className="grid grid-cols-3 h-11 divide-x divide-gray-200">
+          {/* Hot News */}
           <button
             onClick={() => onCategoryChange('Tin hot')}
-            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+            className="flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <FireIcon className="h-5 w-5 mb-1 text-gray-700" />
-            <span>Tin hot</span>
+            <FireIcon className="h-6 w-6 text-gray-700" />
           </button>
 
           {/* Categories Button - Changed to show active category color */}
           <button
             onClick={() => setIsCategoryModalOpen(true)}
-            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+            className="flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <Squares2X2Icon className="h-5 w-5 mb-1 text-gray-700" />
-            <span>Danh mục</span>
+            <Squares2X2Icon className="h-6 w-6 text-gray-700" />
           </button>
 
           {/* Contact button */}
           <button
             onClick={handleContactClick}
-            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+            className="flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <PhoneIcon className="h-5 w-5 mb-1 text-gray-700" />
-            <span>Liên hệ</span>
+            <PhoneIcon className="h-6 w-6 text-gray-700" />
           </button>
         </div>
       </motion.div>

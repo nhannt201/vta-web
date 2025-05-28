@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowPathRoundedSquareIcon, ArrowLongRightIcon } from '@heroicons/react/24/outline';
 import { Plane, Cloud, Star, Sparkles, Heart, MapPin, Clock, CreditCard } from 'lucide-react';
 import FlightSearchFormV2 from '../../molecules/SearchForm/FlightSearchFormV2';
 import { DefaultFlightSearchContent } from '@/types/staticPage';
+import useModalStore from '@/store/useModalStore';
 
 // Icon mapping for dynamic icons
 const iconMap = {
@@ -24,11 +25,17 @@ interface DefaultFlightSearchProps {
 }
 
 const DefaultFlightSearch: React.FC<DefaultFlightSearchProps> = ({ content }) => {
+    const setButtonsPosition = useModalStore(state => state.setButtonsPosition);
+
     const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
     const { scrollY } = useScroll();
     const y1 = useTransform(scrollY, [0, 300], [0, -50]);
     // Comment out unused variable to fix the lint error
     // const y2 = useTransform(scrollY, [0, 300], [0, -100]);
+
+    useEffect(() => {
+        setButtonsPosition('bottom');
+    }, []);
 
     const handleTripTypeChange = (newTripType: 'roundtrip' | 'oneway') => {
         setTripType(newTripType);

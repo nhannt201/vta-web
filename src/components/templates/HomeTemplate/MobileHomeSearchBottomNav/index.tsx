@@ -95,7 +95,7 @@ const MobileHomeSearchBottomNav: React.FC = () => {
   return (
     <>      {/* Bottom navigation bar - updated with light theme to match header */}
       <motion.div
-        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 flex divide-x divide-gray-200 lg:hidden pb-2"
+        className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 flex divide-x divide-gray-200 lg:hidden pb-2 h-11"
         initial={{ y: 100 }} // Start position below the screen
         animate={{ y: 0 }} // End position at normal position
         transition={{
@@ -107,34 +107,34 @@ const MobileHomeSearchBottomNav: React.FC = () => {
       >
         <button
           onClick={() => setActiveModal('flight')}
-          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+          className="flex-1 flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
-          <PaperAirplaneIcon className="h-5 w-5 mb-1 text-gray-700" />
-          {!isExtremelySmallScreen && <span>Vé máy bay</span>}
+          <PaperAirplaneIcon className="h-6 w-6 text-gray-700" />
+          {!isExtremelySmallScreen && <span className="ml-2">Vé máy bay</span>}
         </button>
 
         {/* <button
           onClick={() => setActiveModal('hotel')}
-          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+          className="flex-1 flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
-          <BuildingOfficeIcon className="h-5 w-5 mb-1 text-gray-700" />
-          {!isExtremelySmallScreen && <span>Khách sạn</span>}
+          <BuildingOfficeIcon className="h-6 w-6 text-gray-700" />
+          {!isExtremelySmallScreen && <span className="ml-2">Khách sạn</span>}
         </button>
 
         <button
           onClick={() => setActiveModal('tour')}
-          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+          className="flex-1 flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
-          <GlobeAsiaAustraliaIcon className="h-5 w-5 mb-1 text-gray-700" />
-          {!isExtremelySmallScreen && <span>Tour du lịch</span>}
+          <GlobeAsiaAustraliaIcon className="h-6 w-6 text-gray-700" />
+          {!isExtremelySmallScreen && <span className="ml-2">Tour du lịch</span>}
         </button> */}
 
         <button
           onClick={handleContactClick}
-          className="flex-1 py-3 flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+          className="flex-1 flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
-          <PhoneIcon className="h-5 w-5 mb-1 text-gray-700" />
-          {!isExtremelySmallScreen && <span>Liên hệ</span>}
+          <PhoneIcon className="h-6 w-6 text-gray-700" />
+          {!isExtremelySmallScreen && <span className="ml-2">Liên hệ</span>}
         </button>
       </motion.div>
 

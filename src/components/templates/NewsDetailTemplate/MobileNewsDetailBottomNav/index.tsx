@@ -74,24 +74,21 @@ const MobileNewsDetailBottomNav: React.FC<MobileNewsDetailBottomNavProps> = ({
           damping: 30,
           duration: 0.4,
         }}
-      >
-        <div className="grid grid-cols-2 h-[60px] divide-x divide-gray-200">
+      >        <div className="grid grid-cols-2 h-11 divide-x divide-gray-200">
           {/* Share Button */}
           <button
             onClick={() => setIsShareModalOpen(true)}
-            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+            className="flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <ShareIcon className="h-5 w-5 mb-1.5 text-gray-700" />
-            <span>Chia sẻ</span>
+            <ShareIcon className="h-6 w-6 text-gray-700" />
           </button>
 
           {/* Contact button */}
           <button
             onClick={handleContactClick}
-            className="flex flex-col items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+            className="flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
           >
-            <PhoneIcon className="h-5 w-5 mb-1.5 text-gray-700" />
-            <span>Liên hệ</span>
+            <PhoneIcon className="h-6 w-6 text-gray-700" />
           </button>
         </div>
       </motion.div>
