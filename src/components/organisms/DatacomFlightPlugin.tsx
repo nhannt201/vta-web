@@ -15,6 +15,7 @@ declare global {
             isActive: () => boolean;
             getCurrentParams: () => string;
             shouldInitialize: () => boolean;
+            toggleAirportList: (show: boolean) => void;
         };
     }
 }
@@ -79,6 +80,14 @@ export default function DatacomFlightPlugin({
         };
     }, [setButtonsPosition, setShowFixedButtons]);
 
+    // Function to toggle visibility of dtcListAirport
+    const toggleAirportList = (show: boolean) => {
+        const airportList = document.getElementById('dtcListAirport');
+        if (airportList) {
+            airportList.style.display = show ? 'block' : 'none';
+        }
+    };
+
     // Listen for plugin initialization events from wrapper
     useEffect(() => {
         const handlePluginInitialized = (event: CustomEvent) => {
@@ -88,6 +97,7 @@ export default function DatacomFlightPlugin({
             // This ensures loading spinner remains visible if plugin is empty
             if (success && hasContent) {
                 setIsLoading(false);
+                toggleAirportList(true); // Show airport list when plugin is active
 
                 const pluginElement = document.getElementById('dtc-plugin');
                 if (pluginElement) {
@@ -95,12 +105,14 @@ export default function DatacomFlightPlugin({
                 }
             } else if (!success) {
                 setIsLoading(false);
+                toggleAirportList(false); // Hide airport list when plugin initialization fails
             }
         };
 
         // Handle content ready event - this is when we actually have content
         const handleContentReady = () => {
             setIsLoading(false);
+            toggleAirportList(true); // Show airport list when content is ready
 
             const pluginElement = document.getElementById('dtc-plugin');
             if (pluginElement) {
@@ -111,6 +123,7 @@ export default function DatacomFlightPlugin({
         // Handle empty content event - show loading again
         const handleEmptyContent = () => {
             setIsLoading(true);
+            toggleAirportList(false); // Hide airport list when content is empty
         };
 
         // Add event listeners
@@ -121,7 +134,11 @@ export default function DatacomFlightPlugin({
         // Fallback timeout to hide loading spinner if no event received
         const fallbackTimeout = setTimeout(() => {
             setIsLoading(false);
+            // Don't change airport list visibility in fallback case
         }, 3000);
+
+        // Initial check for airport list visibility
+        toggleAirportList(false); // Hide by default until plugin is active
 
         // Cleanup
         return () => {
@@ -129,9 +146,9 @@ export default function DatacomFlightPlugin({
             window.removeEventListener('datacomPluginContentReady', handleContentReady as EventListener);
             window.removeEventListener('datacomPluginEmptyContent', handleEmptyContent as EventListener);
             clearTimeout(fallbackTimeout);
+            toggleAirportList(false); // Hide when component unmounts
         };
     }, []);
-
 
     const handleScriptLoad = () => {
         // Let the wrapper handle initialization logic

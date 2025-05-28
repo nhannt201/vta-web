@@ -107,6 +107,14 @@ if (window.datacomPluginWrapperLoaded) {
         let currentUrlParams = '';
         let contentCheckTimer = null;
         
+        // Toggle airport list visibility
+        const toggleAirportList = (show) => {
+            const airportList = document.getElementById('dtcListAirport');
+            if (airportList) {
+                airportList.style.display = show ? 'block' : 'none';
+            }
+        };
+        
         // Check if plugin should initialize
         const shouldInitialize = () => {
             // Check if urlParams exist
@@ -193,6 +201,9 @@ if (window.datacomPluginWrapperLoaded) {
                         isPluginActive = true;
                         currentUrlParams = new URLSearchParams(window.location.search).toString();
                         
+                        // Show airport list when plugin is active
+                        toggleAirportList(true);
+                        
                         // Start monitoring for empty content
                         startContentMonitor();
                         
@@ -225,6 +236,7 @@ if (window.datacomPluginWrapperLoaded) {
                             }));
                         }, 500);
                     } catch (error) {
+                        toggleAirportList(false); // Hide airport list on error
                         window.location.reload();
                         window.dispatchEvent(new CustomEvent('datacomPluginInitialized', { 
                             detail: { success: false, reason: 'initialization error' }
@@ -234,6 +246,7 @@ if (window.datacomPluginWrapperLoaded) {
                     if (retryCount < maxRetries) {
                         setTimeout(() => tryInitialize(retryCount + 1, maxRetries), 100);
                     } else {
+                        toggleAirportList(false); // Hide airport list when initialization fails
                         window.dispatchEvent(new CustomEvent('datacomPluginInitialized', { 
                             detail: { success: false, reason: 'dtcPlugin not available' }
                         }));
@@ -242,6 +255,7 @@ if (window.datacomPluginWrapperLoaded) {
             } else if (retryCount < maxRetries) {
                 setTimeout(() => tryInitialize(retryCount + 1, maxRetries), 100);
             } else {
+                toggleAirportList(false); // Hide airport list when initialization conditions not met
                 window.dispatchEvent(new CustomEvent('datacomPluginInitialized', { 
                     detail: { success: false, reason: 'initialization conditions not met' }
                 }));
@@ -278,6 +292,11 @@ if (window.datacomPluginWrapperLoaded) {
                 // Stop any existing content monitor
                 stopContentMonitor();
                 
+                // Hide airport list during URL change
+                if (window.datacomPluginWrapper && window.datacomPluginWrapper.toggleAirportList) {
+                    window.datacomPluginWrapper.toggleAirportList(false);
+                }
+                
                 // Clean up and reinitialize
                 cleanup();
                 
@@ -300,6 +319,9 @@ if (window.datacomPluginWrapperLoaded) {
         // Simple cleanup function
         const cleanup = () => {
             isPluginActive = false;
+            
+            // Hide airport list during cleanup
+            toggleAirportList(false);
             
             // Stop content monitoring
             stopContentMonitor();
@@ -331,6 +353,9 @@ if (window.datacomPluginWrapperLoaded) {
             // Stop any existing content monitor
             stopContentMonitor();
             
+            // Hide airport list during reinitialization
+            toggleAirportList(false);
+            
             cleanup();
             
             setTimeout(async () => {
@@ -356,7 +381,8 @@ if (window.datacomPluginWrapperLoaded) {
             isActive: () => isPluginActive,
             getCurrentParams: () => currentUrlParams,
             monitorUrlChanges,
-            checkEmptyPlugin
+            checkEmptyPlugin,
+            toggleAirportList // Expose airport list toggle function
         };
     };
 
