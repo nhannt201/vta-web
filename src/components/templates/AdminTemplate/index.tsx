@@ -415,6 +415,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
             {/* Main menu item with blue highlight when active */}
             <Link
               href={item.path}
+              prefetch
               className={`block py-2 px-3 text-sm group ${isActive
                 ? 'bg-blue-600 text-white'
                 : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
@@ -444,6 +445,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
 
                   return (
                     <Link
+                      prefetch
                       key={child.id}
                       href={child.path}
                       className={`block pl-5 pr-3 py-1.5 text-sm border-l-2 ${child.path === pathname
@@ -465,6 +467,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
       return (
         <Link
           key={item.id}
+          prefetch
           href={item.path}
           className={`block pl-8 pr-3 py-1.5 text-sm ${item.path === pathname
             ? 'bg-gray-700 text-white'
@@ -492,7 +495,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
         {/* Logo and toggle */}
         <div className="h-10 flex items-center justify-between px-3 border-b border-gray-700 bg-gray-800">
           {sidebarOpen && (
-            <Link href="/admin" className="flex items-center">
+            <Link href="/admin" className="flex items-center" prefetch>
               <Image
                 src="/images/vietnam-tickets-logo.png"
                 alt="Logo"
@@ -537,12 +540,14 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
             {/* Right side elements */}
             <div className="flex items-center space-x-4">
               <Link
+                prefetch
                 href="/"
                 className="text-xs text-gray-600 hover:text-gray-900 flex items-center"
               >
                 <Home size={16} className="mr-1" />
                 <span>Xem trang</span>
-              </Link>{' '}
+              </Link>
+
               {/* User dropdown */}
               <div className="relative">
                 <Popover>
@@ -571,7 +576,9 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                       <strong>
                         {user?.username || user?.name || 'Unknown'}
                       </strong>
-                    </div>                    <Link
+                    </div>
+                    <Link
+                      prefetch
                       href="/admin/profile"
                       className="block px-4 py-2 text-xs text-gray-700 hover:bg-gray-100"
                     >
