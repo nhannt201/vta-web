@@ -59,7 +59,7 @@ const MediaList: React.FC<MediaListProps> = ({
           </p>
         </div>
       ) : (
-        filteredMedia.map(item => (
+        filteredMedia.map((item, index) => (
           <SelectableMediaItem
             key={item.id}
             id={item.id}
@@ -68,17 +68,18 @@ const MediaList: React.FC<MediaListProps> = ({
             selectionMode={selectionMode}
             onClick={() => onSelect(item)}
           >
-            <div className="group flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white hover:shadow-md transition-shadow p-2">
+            <div className="group flex flex-wrap sm:flex-nowrap items-center border border-gray-200 rounded-lg overflow-hidden bg-white hover:shadow-md transition-shadow p-2">
               {/* Preview thumbnail */}
-              <div className="w-20 h-20 flex-shrink-0 flex items-center justify-center cursor-pointer relative mr-3">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center cursor-pointer relative mr-3">
                 {item.mime.startsWith('image/') ? (
                   <div className="relative w-full h-full">
                     <Image
                       src={item.url}
-                      alt={item.name}
+                      alt={item.name || 'Media image'}
                       className="object-contain"
                       fill
-                      sizes="(max-width: 768px) 80px, 80px"
+                      sizes="(max-width: 640px) 64px, 80px"
+                      priority={index < 2} // Add priority to the first few items
                     />
                   </div>
                 ) : item.mime.startsWith('video/') ? (
@@ -96,7 +97,7 @@ const MediaList: React.FC<MediaListProps> = ({
               </div>
 
               {/* Info section */}
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-0 mt-2 sm:mt-0 w-full sm:w-auto">
                 <div className="flex items-center">
                   {getFileIcon(item.mime)}
                   <p

@@ -53,7 +53,7 @@ const FolderTree: React.FC<FolderTreeProps> = ({
 
       setExpandedFolders(newExpandedState);
     }
-  }, [setExpandedFolders, selectedFolderId, folders]);
+  }, [setExpandedFolders, selectedFolderId, folders, expandedFolders]);
 
   const toggleFolder = (folderId: number, event: React.MouseEvent) => {
     event.stopPropagation();
@@ -82,8 +82,19 @@ const FolderTree: React.FC<FolderTreeProps> = ({
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-      <h2 className="font-semibold text-gray-800 mb-4">Thư mục</h2>
-      <div className="overflow-y-auto max-h-[calc(100vh-220px)]">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="font-semibold text-gray-800">Thư mục</h2>
+        <Button
+          variant="outline"
+          size="small"
+          onClick={() => setIsCreateRootModalOpen(true)}
+          className="text-xs"
+        >
+          <PlusIcon className="h-4 w-4 mr-1" />
+          Thêm
+        </Button>
+      </div>
+      <div className="overflow-y-auto max-h-[350px] md:max-h-[calc(100vh-220px)]">
         <>
           {/* Root level item - all files */}
           <div
@@ -91,8 +102,8 @@ const FolderTree: React.FC<FolderTreeProps> = ({
                         ${selectedFolderId === null ? 'bg-blue-100 text-blue-800' : 'hover:bg-gray-100'}`}
             onClick={() => onSelectFolder(null)}
           >
-            <FolderIcon className="h-5 w-5 text-gray-500 mr-2" />
-            <span className="text-sm font-medium">Tất cả file</span>
+            <FolderIcon className="h-5 w-5 text-gray-500 mr-2 flex-shrink-0" />
+            <span className="text-sm font-medium truncate">Tất cả file</span>
           </div>
 
           {/* Root folders */}
@@ -114,17 +125,6 @@ const FolderTree: React.FC<FolderTreeProps> = ({
                 onMoveFolder={onMoveFolder}
               />
             ))}
-
-          {/* Create root folder button */}
-          <Button
-            size="sm"
-            variant="secondary"
-            className="w-full mt-2"
-            onClick={() => setIsCreateRootModalOpen(true)}
-          >
-            <PlusIcon className="h-4 w-4 mr-1" />
-            Thêm thư mục gốc
-          </Button>
         </>
       </div>
 

@@ -103,15 +103,16 @@ const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
 
   const modalContent = (
     <div className="flex flex-col h-full">
-      <div className="flex flex-col md:flex-row flex-grow p-6 overflow-y-auto">
+      <div className="flex flex-col md:flex-row flex-grow p-3 sm:p-6 overflow-y-auto">
         {/* Media preview */}
-        <div className="md:w-3/5 flex items-center justify-center bg-gray-50 rounded-xl p-4">
+        <div className="md:w-3/5 flex items-center justify-center bg-gray-50 rounded-xl p-2 sm:p-4">
           {mediaType === 'image' ? (
-            <div className="relative w-full h-80">
+            <div className="relative w-full h-64 sm:h-80">
               <Image
                 src={getMediaUrl(media.hash, media.ext)}
-                alt={media.name}
+                alt={media.name || 'Media preview'}
                 fill
+                priority
                 sizes="(max-width: 768px) 100vw, 60vw"
                 className="object-contain"
               />
@@ -120,7 +121,7 @@ const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
             <video
               src={getMediaUrl(media.hash, media.ext)}
               controls
-              className="max-w-full max-h-80"
+              className="max-w-full max-h-64 sm:max-h-80"
             >
               Your browser does not support the video tag.
             </video>
@@ -132,8 +133,8 @@ const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
         </div>
 
         {/* Media details */}
-        <div className="md:w-2/5 md:pl-6 mt-6 md:mt-0">
-          <div className="bg-gray-50 rounded-xl p-5">
+        <div className="md:w-2/5 md:pl-6 mt-4 md:mt-0">
+          <div className="bg-gray-50 rounded-xl p-3 sm:p-5">
             <div className="mb-5">
               <h4 className="font-semibold text-gray-800 mb-4">
                 Thông tin file
@@ -164,11 +165,13 @@ const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
       </div>
 
       {/* Footer with buttons anchored at the bottom */}
-      <div className="border-t border-gray-200 p-4 flex flex-wrap justify-end gap-2 mt-auto">
+      <div className="border-t border-gray-200 p-3 sm:p-4 flex flex-wrap justify-end gap-2 mt-auto">
         <Button
           variant="secondary"
           onClick={handleDownload}
           disabled={isUpdating}
+          size="small"
+          className="w-full sm:w-auto"
         >
           <Download className="w-4 h-4 mr-2" />
           Tải xuống
@@ -180,6 +183,8 @@ const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
           isLoading={isUpdating}
           loadingText="Đang lưu..."
           disabled={isUpdating}
+          size="small"
+          className="w-full sm:w-auto"
         >
           {saveSuccess ? (
             <>
@@ -217,7 +222,7 @@ const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
       title={media.name}
       width="xlarge"
       showCloseButton={true}
-      contentClassName="p-0 flex flex-col h-[85vh]"
+      contentClassName="p-0 flex flex-col h-[80vh] md:h-[85vh]"
       preventBackdropClose={false}
     >
       {modalContent}

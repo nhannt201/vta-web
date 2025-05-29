@@ -34,6 +34,7 @@ const LinkToolbar: React.FC<LinkToolbarProps> = ({ editor }) => {
       setRelAttribute('');
     }
   }, [editor.isActive('link'), editor]);
+
   const addLink = () => {
     if (linkUrl) {
       // Check if link has http or https prefix
@@ -100,7 +101,7 @@ const LinkToolbar: React.FC<LinkToolbarProps> = ({ editor }) => {
                 type="text"
                 onKeyDown={e => e.key === 'Enter' && addLink()}
                 value={linkUrl}
-                onChange={() => {}}
+                onChange={() => { }}
               />
             </div>
           </div>

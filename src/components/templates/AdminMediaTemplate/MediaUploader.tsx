@@ -253,11 +253,11 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
       {/* Dropzone area */}
       <div
         {...getRootProps()}
-        className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors
+        className={`border-2 border-dashed rounded-lg p-4 sm:p-6 text-center cursor-pointer transition-colors
                 ${isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'}`}
       >
         <input {...getInputProps()} />
-        <Upload className="mx-auto h-12 w-12 text-gray-400" />
+        <Upload className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-gray-400" />
         <p className="mt-2 text-sm text-gray-600">
           {isDragActive
             ? 'Thả tệp ở đây...'
@@ -297,17 +297,19 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
               const error = uploadErrors[fileId];
 
               return (
-                <li key={index} className="px-4 py-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center overflow-hidden">
+                <li key={index} className="px-3 sm:px-4 py-3">
+                  <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between mb-2 gap-2">
+                    <div className="flex items-center overflow-hidden w-full sm:w-auto">
                       {getFileIcon(file.type)}
-                      <span className="truncate max-w-xs">{file.name}</span>
-                      <span className="ml-2 text-xs text-gray-500">
+                      <span className="truncate max-w-[150px] sm:max-w-xs text-sm">
+                        {file.name}
+                      </span>
+                      <span className="ml-2 text-xs text-gray-500 hidden sm:inline">
                         ({(file.size / (1024 * 1024)).toFixed(2)} MB)
                       </span>
                     </div>
 
-                    <div className="flex items-center">
+                    <div className="flex items-center ml-auto">
                       {status === 'idle' && (
                         <button
                           onClick={e => {
@@ -331,10 +333,10 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
 
                       {status === 'error' && (
                         <div className="flex items-center">
-                          <span className="text-xs text-red-600 mr-2">
+                          <span className="text-xs text-red-600 mr-2 truncate max-w-[100px] sm:max-w-xs">
                             {error}
                           </span>
-                          <X className="h-5 w-5 text-red-600" />
+                          <X className="h-5 w-5 text-red-600 flex-shrink-0" />
                         </div>
                       )}
                     </div>
@@ -360,9 +362,14 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
       )}
 
       {/* Action buttons */}
-      <div className="mt-6 flex justify-end space-x-3">
+      <div className="mt-6 flex flex-col sm:flex-row sm:justify-end space-y-2 sm:space-y-0 sm:space-x-3">
         {onClose && (
-          <Button variant="outline" onClick={onClose} disabled={uploading}>
+          <Button
+            variant="outline"
+            onClick={onClose}
+            disabled={uploading}
+            className="w-full sm:w-auto"
+          >
             Hủy
           </Button>
         )}
@@ -371,6 +378,7 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
           variant="primary"
           onClick={uploadFiles}
           disabled={files.length === 0 || uploading}
+          className="w-full sm:w-auto"
         >
           {uploading ? (
             <>

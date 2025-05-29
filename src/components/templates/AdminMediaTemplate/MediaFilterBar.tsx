@@ -29,8 +29,8 @@ const MediaFilterBar: React.FC<MediaFilterBarProps> = ({
     onSearchChange(e.target.value);
   };
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="text-lg font-medium text-gray-700">Thư viện media</div>
 
         {/* Selection mode toggle */}
@@ -38,7 +38,6 @@ const MediaFilterBar: React.FC<MediaFilterBarProps> = ({
           variant={isSelectionMode ? 'primary' : 'outline'}
           size="small"
           onClick={onToggleSelectionMode}
-          className="ml-2"
         >
           <CheckSquare className="h-4 w-4 mr-1" />
           {isSelectionMode ? 'Đang chọn' : 'Chọn nhiều'}
@@ -52,9 +51,9 @@ const MediaFilterBar: React.FC<MediaFilterBarProps> = ({
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 w-full sm:w-auto">
         {/* Search input */}
-        <div className="relative w-full sm:w-64">
+        <div className="relative flex-1 sm:w-64">
           <Input
             id="media-search"
             name="media-search"
@@ -69,24 +68,22 @@ const MediaFilterBar: React.FC<MediaFilterBarProps> = ({
         </div>
 
         {/* View type toggle - moved after search and adjusted height */}
-        <div className="flex h-10 rounded-md border border-gray-200 overflow-hidden">
+        <div className="flex h-10 rounded-md border border-gray-200 overflow-hidden flex-shrink-0">
           <button
-            className={`flex items-center justify-center px-3 h-full ${
-              viewType === 'grid'
+            className={`flex items-center justify-center px-3 h-full ${viewType === 'grid'
                 ? 'bg-blue-50 text-blue-600'
                 : 'bg-white text-gray-600'
-            }`}
+              }`}
             onClick={() => onViewTypeChange('grid')}
             title="Xem dạng lưới"
           >
             <Grid size={18} />
           </button>
           <button
-            className={`flex items-center justify-center px-3 h-full ${
-              viewType === 'list'
+            className={`flex items-center justify-center px-3 h-full ${viewType === 'list'
                 ? 'bg-blue-50 text-blue-600'
                 : 'bg-white text-gray-600'
-            }`}
+              }`}
             onClick={() => onViewTypeChange('list')}
             title="Xem dạng danh sách"
           >

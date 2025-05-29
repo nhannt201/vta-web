@@ -73,8 +73,8 @@ const MediaGrid: React.FC<MediaGridProps> = ({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {filteredMedia.map(item => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {filteredMedia.map((item, index) => (
               <SelectableMediaItem
                 key={item.id}
                 id={item.id}
@@ -90,10 +90,11 @@ const MediaGrid: React.FC<MediaGridProps> = ({
                       <div className="relative w-full h-full">
                         <Image
                           src={item.url}
-                          alt={item.name}
+                          alt={item.name || 'Media image'}
                           className="object-contain"
                           fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                          sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                          priority={index < 4} // Add priority to the first 4 images (above the fold)
                         />
                       </div>
                     ) : item.mime.startsWith('video/') ? (
@@ -155,7 +156,7 @@ const MediaGrid: React.FC<MediaGridProps> = ({
           {/* Pagination */}
           {pagination && pagination.pageCount > 1 && (
             <div className="mt-6 flex justify-center">
-              <div className="flex space-x-1">
+              <div className="flex flex-wrap justify-center gap-1">
                 <Button
                   variant="outline"
                   size="small"

@@ -237,11 +237,11 @@ function AdminMediaTemplate() {
         <AdminPageHeader title="Quản lý Media" actionButtons={actionButtons} />
       </div>
 
-      <div className="flex flex-col md:flex-row gap-6">
+      <div className="flex flex-col lg:flex-row gap-6">
         {/* Sidebar với cây thư mục */}
-        <div className="w-full md:w-1/4">
+        <div className="w-full lg:w-1/4 mb-6 lg:mb-0">
           {loading && folders.length === 0 ? (
-            <div className="flex justify-center py-20 bg-white rounded-lg border border-gray-100">
+            <div className="flex justify-center py-10 bg-white rounded-lg border border-gray-100">
               <Loader className="w-6 h-6 text-blue-600 animate-spin" />
             </div>
           ) : (
@@ -256,8 +256,8 @@ function AdminMediaTemplate() {
             />
           )}
         </div>
-        {/* Khu vực hiển thị media */}{' '}
-        <div className="w-full md:w-3/4 bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+        {/* Khu vực hiển thị media */}
+        <div className="w-full lg:w-3/4 bg-white rounded-lg shadow-sm border border-gray-100 p-4 sm:p-6">
           <MediaFilterBar
             search={search}
             onSearchChange={handleSearchChange}
@@ -271,8 +271,8 @@ function AdminMediaTemplate() {
 
           {/* Hiển thị đường dẫn hiện tại */}
           <div className="flex items-center text-sm text-gray-600 mb-4 bg-gray-50 p-2 rounded">
-            <FolderIcon size={16} className="mr-2" />
-            <span className="font-medium">
+            <FolderIcon size={16} className="mr-2 flex-shrink-0" />
+            <span className="font-medium truncate">
               {selectedFolderId === null
                 ? 'Tất cả file (không thuộc thư mục nào)'
                 : `Thư mục: ${currentFolderName}`}
@@ -352,7 +352,7 @@ function AdminMediaTemplate() {
                     {/* Pagination - shown below list view */}
                     {pagination && pagination.pageCount > 1 && (
                       <div className="mt-6 flex justify-center">
-                        <div className="flex space-x-1">
+                        <div className="flex flex-wrap justify-center gap-1">
                           <Button
                             variant="outline"
                             size="small"
