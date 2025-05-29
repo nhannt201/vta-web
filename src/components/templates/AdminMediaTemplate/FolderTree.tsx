@@ -53,7 +53,7 @@ const FolderTree: React.FC<FolderTreeProps> = ({
 
       setExpandedFolders(newExpandedState);
     }
-  }, [selectedFolderId, folders]);
+  }, [setExpandedFolders, selectedFolderId, folders]);
 
   const toggleFolder = (folderId: number, event: React.MouseEvent) => {
     event.stopPropagation();

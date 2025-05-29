@@ -82,12 +82,12 @@ const MobileAirportInput: React.FC<MobileAirportInputProps> = ({
         return allAirports;
     }, []);
     // Create debounced search function using lodash
-    const debouncedSearch = useCallback(
-        debounce((term: string) => {
+    const debouncedSearch = useMemo(
+        () => debounce((term: string) => {
             setDebouncedSearchTerm(term);
             setIsSearching(false);
         }, 200),
-        []
+        [/* No dependencies needed here as the debounce callback only uses state setters */]
     );
 
     // Handle search input change with immediate debouncing

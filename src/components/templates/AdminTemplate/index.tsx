@@ -77,7 +77,9 @@ const useSidebarState = () => {
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []); const toggleSidebar = () => {
+  }, [sidebarOpen]);
+
+  const toggleSidebar = () => {
     const newState = !sidebarOpen;
     setSidebarOpen(newState);
 

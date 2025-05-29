@@ -35,7 +35,7 @@ const DefaultFlightSearch: React.FC<DefaultFlightSearchProps> = ({ content }) =>
 
     useEffect(() => {
         setButtonsPosition('bottom');
-    }, []);
+    }, [setButtonsPosition]);
 
     const handleTripTypeChange = (newTripType: 'roundtrip' | 'oneway') => {
         setTripType(newTripType);
