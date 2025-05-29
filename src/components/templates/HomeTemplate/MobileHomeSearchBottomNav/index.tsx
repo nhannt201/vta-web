@@ -105,34 +105,30 @@ const MobileHomeSearchBottomNav: React.FC = () => {
       >
         <button
           onClick={() => setActiveModal('flight')}
-          className="flex-1 flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+          className="flex-1 flex items-center justify-center hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
           <PaperAirplaneIcon className="h-6 w-6 text-gray-700" />
-          {!isExtremelySmallScreen && <span className="ml-2">Vé máy bay</span>}
         </button>
 
         {/* <button
           onClick={() => setActiveModal('hotel')}
-          className="flex-1 flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+          className="flex-1 flex items-center justify-center hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
           <BuildingOfficeIcon className="h-6 w-6 text-gray-700" />
-          {!isExtremelySmallScreen && <span className="ml-2">Khách sạn</span>}
         </button>
 
         <button
           onClick={() => setActiveModal('tour')}
-          className="flex-1 flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+          className="flex-1 flex items-center justify-center hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
           <GlobeAsiaAustraliaIcon className="h-6 w-6 text-gray-700" />
-          {!isExtremelySmallScreen && <span className="ml-2">Tour du lịch</span>}
         </button> */}
 
         <button
           onClick={handleContactClick}
-          className="flex-1 flex items-center justify-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+          className="flex-1 flex items-center justify-center hover:text-blue-600 hover:bg-gray-100 transition-colors"
         >
           <PhoneIcon className="h-6 w-6 text-gray-700" />
-          {!isExtremelySmallScreen && <span className="ml-2">Liên hệ</span>}
         </button>
       </motion.div>
 
