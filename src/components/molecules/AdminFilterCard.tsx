@@ -12,8 +12,8 @@ const AdminFilterCard: React.FC<AdminFilterCardProps> = ({
   className = '',
 }) => {
   return (
-    <AdminCard title="Bộ lọc" className={`bg-white ${className}`}>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">{children}</div>
+    <AdminCard title="Bộ lọc" className={`bg-white w-full ${className}`}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full">{children}</div>
     </AdminCard>
   );
 };

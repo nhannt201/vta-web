@@ -9,13 +9,13 @@ interface AdminPageHeaderProps {
     icon?: ReactNode;
     href?: string;
     onClick?:
-      | (() => void)
-      | ((
-          e?:
-            | React.MouseEvent<HTMLButtonElement>
-            | React.FormEvent<HTMLFormElement>
-            | undefined,
-        ) => void);
+    | (() => void)
+    | ((
+      e?:
+        | React.MouseEvent<HTMLButtonElement>
+        | React.FormEvent<HTMLFormElement>
+        | undefined,
+    ) => void);
     variant?: 'primary' | 'secondary' | 'outline' | 'text' | 'danger';
     loading?: boolean;
     disabled?: boolean; // Control whether button is enabled or disabled
@@ -27,14 +27,14 @@ const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({
   actionButtons = [],
 }) => {
   return (
-    <div className="flex justify-between items-center">
-      <h1 className="text-2xl font-bold text-gray-800">{title}</h1>
-      <div className="flex space-x-2">
+    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+      <h1 className="text-xl md:text-2xl font-bold text-gray-800">{title}</h1>
+      <div className="flex flex-col sm:flex-row gap-2">
         {actionButtons.map((button, index) => (
           <Button
             key={index}
             variant={button.variant || 'primary'}
-            className="inline-flex items-center"
+            className="inline-flex items-center justify-center w-full sm:w-auto"
             href={button.href}
             onClick={() => {
               if (button.onClick) {
@@ -46,7 +46,7 @@ const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({
           >
             <div className="flex items-center">
               {button.icon && <div className="mr-2">{button.icon}</div>}
-              <span>{button.label}</span>
+              <span className="text-sm md:text-base">{button.label}</span>
             </div>
           </Button>
         ))}

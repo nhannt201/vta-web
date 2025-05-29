@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useMemo, ReactNode } from 'react';
+import Link from 'next/link';
 import AdminPageHeader from '@/components/molecules/AdminPageHeader';
 import AdminFilterCard from '@/components/molecules/AdminFilterCard';
 import AdminCard from '@/components/molecules/AdminCard';
@@ -229,14 +230,11 @@ function AdminListTemplate<T extends DataItem>({
   return (
     <div className="space-y-6">
       {/* Header section */}
-      <AdminPageHeader title={title} actionButtons={headerActions} />
-
-      {/* Filters */}
-      {(filterOptions.length > 0 || sortOptions.length > 0) && (
+      <AdminPageHeader title={title} actionButtons={headerActions} />      {/* Filters */}      {(filterOptions.length > 0 || sortOptions.length > 0) && (
         <AdminFilterCard>
           {/* Render search and filter options */}
           {filterOptions.map(option => (
-            <div key={option.id}>
+            <div key={option.id} className="w-full">
               {option.type === 'search' ? (
                 <>
                   <label
@@ -272,7 +270,7 @@ function AdminListTemplate<T extends DataItem>({
 
           {/* Sort options */}
           {sortOptions.length > 0 && (
-            <div>
+            <div className="w-full">
               <Select
                 id="sortBy"
                 name="sortBy"
@@ -284,10 +282,8 @@ function AdminListTemplate<T extends DataItem>({
             </div>
           )}
         </AdminFilterCard>
-      )}
-
-      {/* Data table */}
-      <AdminCard noPadding>
+      )}{/* Data table */}
+      <AdminCard noPadding>        {/* Table view with horizontal scrolling for all devices */}
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
@@ -296,9 +292,8 @@ function AdminListTemplate<T extends DataItem>({
                   <th
                     key={column.key}
                     scope="col"
-                    className={`px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider ${
-                      column.key === 'actions' ? 'text-right' : ''
-                    }`}
+                    className={`px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider ${column.key === 'actions' ? 'text-right' : ''
+                      }`}
                     style={column.width ? { width: column.width } : undefined}
                   >
                     {column.header}
@@ -316,9 +311,8 @@ function AdminListTemplate<T extends DataItem>({
                     {effectiveColumns.map(column => (
                       <td
                         key={`${String(item[idField] || index)}-${column.key}`}
-                        className={`px-6 py-4 whitespace-nowrap ${
-                          column.key === 'actions' ? 'text-right' : ''
-                        }`}
+                        className={`px-6 py-4 whitespace-nowrap ${column.key === 'actions' ? 'text-right' : ''
+                          }`}
                       >
                         {column.renderCell ? (
                           column.renderCell(item, index)
@@ -343,6 +337,17 @@ function AdminListTemplate<T extends DataItem>({
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile hint for horizontal scroll - only visible on small screens */}
+        <div className="md:hidden flex justify-center items-center py-2 bg-blue-50 text-blue-600 text-xs border-t border-blue-100">
+          <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Vuốt ngang để xem thêm</span>
+          <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
         </div>
       </AdminCard>
     </div>

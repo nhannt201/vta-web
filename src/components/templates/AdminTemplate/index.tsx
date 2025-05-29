@@ -22,48 +22,76 @@ import {
   Image as ImageIcon,
   Copy,
   MessageSquare,
-  User,
   LogOut,
+  User,
   Ticket,
   Compass,
   Building,
   Tag,
-  UserPen,
+  UserPen
 } from 'lucide-react';
 
 // Create a custom hook for sidebar state
 const useSidebarState = () => {
-  // Default to true, but we'll initialize from localStorage in useLayoutEffect
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Default to false on mobile, true on desktop
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [initialized, setInitialized] = useState(false);
+  const [isMobile, setIsMobile] = useState(true);
 
   // Use useLayoutEffect to prevent flickering
   // This runs synchronously before browser paint
   useLayoutEffect(() => {
+    const checkMobile = () => {
+      return window.innerWidth < 768;
+    };
+
     try {
+      const mobile = checkMobile();
+      setIsMobile(mobile);
+
       const savedState = localStorage.getItem('adminSidebarOpen');
-      if (savedState !== null) {
+      if (savedState !== null && !mobile) {
+        // Only use saved state on desktop
         setSidebarOpen(savedState === 'true');
+      } else {
+        // Default: closed on mobile, open on desktop
+        setSidebarOpen(!mobile);
       }
     } catch (error) {
       // Ignore any localStorage errors
       console.warn('Failed to access localStorage:', error);
     }
-    setInitialized(true);
-  }, []);
 
-  const toggleSidebar = () => {
+    setInitialized(true);
+
+    // Listen for resize events
+    const handleResize = () => {
+      const mobile = checkMobile();
+      setIsMobile(mobile);
+
+      // Close sidebar automatically on mobile
+      if (mobile && sidebarOpen) {
+        setSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []); const toggleSidebar = () => {
     const newState = !sidebarOpen;
     setSidebarOpen(newState);
 
     try {
-      localStorage.setItem('adminSidebarOpen', String(newState));
+      // Only save to localStorage on desktop
+      if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+        localStorage.setItem('adminSidebarOpen', String(newState));
+      }
     } catch (error) {
       console.warn('Failed to save to localStorage:', error);
     }
   };
 
-  return { sidebarOpen, toggleSidebar, initialized };
+  return { sidebarOpen, toggleSidebar, initialized, isMobile };
 };
 
 // Define admin menu items with Lucide icon names
@@ -252,7 +280,8 @@ const getIconComponent = (iconName: string | undefined) => {
     case 'document-duplicate':
       return <Copy size={18} />;
     case 'chat':
-      return <MessageSquare size={18} />; case 'tag':
+      return <MessageSquare size={18} />;
+    case 'tag':
       return <Tag size={18} />;
     case 'compass':
       return <Compass size={18} />;
@@ -412,11 +441,10 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
       if (level === 0) {
         return (
           <div key={item.id} className="mb-0.5">
-            {/* Main menu item with blue highlight when active */}
-            <Link
+            {/* Main menu item with blue highlight when active */}            <Link
               href={item.path}
               prefetch
-              className={`block py-2 px-3 text-sm group ${isActive
+              className={`block py-3 md:py-2 px-3 text-sm group transition-colors ${isActive
                 ? 'bg-blue-600 text-white'
                 : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
                 }`}
@@ -425,7 +453,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                 <div className="w-5 h-5 flex items-center justify-center">
                   {getIconComponent(item.icon)}
                 </div>
-                {sidebarOpen && <span className="ml-2">{item.title}</span>}
+                {sidebarOpen && <span className="ml-2 truncate">{item.title}</span>}
               </div>
             </Link>{' '}
             {/* Show children only if the item is active or a child is active */}
@@ -443,18 +471,17 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                     return null;
                   }
 
-                  return (
-                    <Link
-                      prefetch
-                      key={child.id}
-                      href={child.path}
-                      className={`block pl-5 pr-3 py-1.5 text-sm border-l-2 ${child.path === pathname
-                        ? 'border-blue-500 bg-gray-700 text-white'
-                        : 'border-transparent text-gray-300 hover:border-gray-400 hover:bg-gray-700 hover:text-white'
-                        }`}
-                    >
-                      {child.title}
-                    </Link>
+                  return (<Link
+                    prefetch
+                    key={child.id}
+                    href={child.path}
+                    className={`block pl-5 pr-3 py-2 md:py-1.5 text-sm border-l-2 transition-colors ${child.path === pathname
+                      ? 'border-blue-500 bg-gray-700 text-white'
+                      : 'border-transparent text-gray-300 hover:border-gray-400 hover:bg-gray-700 hover:text-white'
+                      }`}
+                  >
+                    <span className="truncate">{child.title}</span>
+                  </Link>
                   );
                 })}
               </div>
@@ -484,16 +511,23 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
   // This prevents layout shifts between server and client render
   if (!initialized) {
     return <div className="bg-gray-100 min-h-screen"></div>;
-  }
-
-  return (
+  } return (
     <div className="min-h-screen bg-gray-50">
-      {/* Fixed sidebar - removed transition class */}
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-opacity-40 backdrop-blur-sm z-40 md:hidden"
+          onClick={toggleSidebar}
+        />
+      )}
+
+      {/* Fixed sidebar - responsive design */}
       <div
-        className={`fixed top-0 left-0 h-screen bg-gray-800 z-30 ${sidebarOpen ? 'w-48' : 'w-12'}`}
-      >
-        {/* Logo and toggle */}
-        <div className="h-10 flex items-center justify-between px-3 border-b border-gray-700 bg-gray-800">
+        className={`fixed top-0 left-0 h-screen bg-gray-800 z-50 transition-transform duration-300 ease-in-out
+          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+          ${sidebarOpen ? 'w-64 md:w-48' : 'w-64 md:w-12'}`}
+      >{/* Logo and toggle */}
+        <div className="h-12 md:h-10 flex items-center justify-between px-3 border-b border-gray-700 bg-gray-800">
           {sidebarOpen && (
             <Link href="/admin" className="flex items-center" prefetch>
               <Image
@@ -501,7 +535,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
                 alt="Logo"
                 width={120}
                 height={30}
-                className="h-7 w-auto"
+                className="h-8 md:h-7 w-auto"
               />
             </Link>
           )}
@@ -518,59 +552,64 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
         </div>
 
         {/* Menu items */}
-        <div className="overflow-y-auto h-[calc(100vh-2.5rem)]">
+        <div className="overflow-y-auto h-[calc(100vh-3rem)] md:h-[calc(100vh-2.5rem)]">
           <nav>{renderMenuItems(menuItems)}</nav>
         </div>
       </div>
 
-      {/* Main content with left margin to account for sidebar - removed transition class */}
-      <div className={`${sidebarOpen ? 'ml-48' : 'ml-12'}`}>
-        {/* Fixed top navbar - removed transition class */}
+      {/* Main content with responsive margin */}
+      <div className={`transition-all duration-300 ease-in-out
+        ${sidebarOpen ? 'md:ml-48' : 'md:ml-12'}`}>        {/* Fixed top navbar - responsive design */}
         <header
-          className={`fixed top-0 right-0 left-0 ${sidebarOpen ? 'pl-48' : 'pl-12'} z-20 
+          className={`fixed top-0 right-0 left-0 z-30 transition-all duration-300 ease-in-out
+                    ${sidebarOpen ? 'md:pl-48' : 'md:pl-12'}
                     ${isScrolled ? 'shadow-md' : ''}`}
-        >
-          <div className="h-10 bg-white border-b border-gray-200 flex items-center justify-between px-4">
+        >          <div className="h-12 md:h-10 bg-white border-b border-gray-200 flex items-center justify-between px-4">
             <div className="flex items-center">
-              <h1 className="text-base font-medium text-gray-800">
+              {/* Mobile hamburger menu */}
+              <button
+                onClick={toggleSidebar}
+                className="mr-3 p-1 text-gray-600 hover:text-gray-900 md:hidden flex items-center justify-center"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+              <h1 className="text-sm md:text-base font-medium text-gray-800">
                 Vietnam Tickets Admin
               </h1>
             </div>
-
             {/* Right side elements */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 md:space-x-4">
               <Link
                 prefetch
                 href="/"
-                className="text-xs text-gray-600 hover:text-gray-900 flex items-center"
+                className="flex items-center text-xs text-gray-600 hover:text-gray-900"
               >
                 <Home size={16} className="mr-1" />
-                <span>Xem trang</span>
-              </Link>
-
-              {/* User dropdown */}
+                <span className="hidden sm:inline">Xem trang</span>
+              </Link>              {/* User dropdown */}
               <div className="relative">
                 <Popover>
                   <PopoverTrigger>
-                    <div className="flex items-center space-x-2 cursor-pointer">
-                      <div className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs">
+                    <button className="flex items-center text-xs text-gray-600 hover:text-gray-900">
+                      <div className="w-6 h-6 md:w-7 md:h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs sm:text-sm">
                         {(
                           user?.fullName ||
                           user?.username ||
                           user?.name ||
                           'A'
                         ).charAt(0)}
-                      </div>
-                      <span className="hidden md:block text-xs text-gray-600">
+                      </div>                      <span className="hidden lg:block text-xs text-gray-600 max-w-[100px] truncate ml-1 md:ml-2">
                         {user?.fullName ||
                           user?.username ||
                           user?.name ||
                           'Unknown'}
                       </span>
-                      <ChevronDown size={12} className="text-gray-500" />
-                    </div>
+                      <ChevronDown size={12} className="ml-1" />
+                    </button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-56 p-0" align="end">
+                  <PopoverContent className="w-56 p-0" align="end" sideOffset={5}>
                     <div className="px-4 py-3 text-xs text-gray-700 border-b border-gray-100">
                       Đã đăng nhập với{' '}
                       <strong>
@@ -599,8 +638,8 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
           </div>
         </header>
 
-        {/* Page content with padding for header */}
-        <main className="pt-16 px-6 pb-6 bg-gray-50 min-h-screen">
+        {/* Page content with responsive padding */}
+        <main className="pt-14 md:pt-16 px-4 md:px-6 pb-6 bg-gray-50 min-h-screen">
           {children}
         </main>
       </div>
