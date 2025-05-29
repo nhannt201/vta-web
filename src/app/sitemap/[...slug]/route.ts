@@ -134,7 +134,7 @@ async function generateNewsSitemap(page: number) {
     <loc>${articleUrl}</loc>
     <lastmod>${formatSitemapDate(article.updatedAt || article.publishedAt)}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>`;
+    <priority>1.0</priority>`;
       
       // Add image data if available - use BASE_URL for image URL if it's a relative path
       if (article.image) {
