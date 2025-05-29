@@ -403,8 +403,6 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
             },
             loading: isSaving && currentAction === 'draft',
             disabled: !isFormValid || isSaving,
-            responsive: true, // Only show icon on small screens
-            mobileLabel: 'Nháp',
           },
           // Only show publish button for admins and editors
           ...(canPublish
@@ -417,8 +415,6 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
                 },
                 loading: isSaving && currentAction === 'publish',
                 disabled: !isFormValid || isSaving,
-                responsive: true, // Only show icon on small screens
-                mobileLabel: 'Xuất bản',
               },
             ]
             : []),
