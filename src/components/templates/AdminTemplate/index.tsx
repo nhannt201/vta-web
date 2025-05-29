@@ -37,19 +37,19 @@ const useSidebarState = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [initialized, setInitialized] = useState(false);
   const [isMobile, setIsMobile] = useState(true);
-
   // Use useLayoutEffect to prevent flickering
   // This runs synchronously before browser paint
   useLayoutEffect(() => {
+    // Only run initialization once
+    if (initialized) return;
+
     const checkMobile = () => {
       return window.innerWidth < 768;
     };
 
     try {
       const mobile = checkMobile();
-      setIsMobile(mobile);
-
-      const savedState = localStorage.getItem('adminSidebarOpen');
+      setIsMobile(mobile); const savedState = localStorage.getItem('adminSidebarOpen');
       if (savedState !== null && !mobile) {
         // Only use saved state on desktop
         setSidebarOpen(savedState === 'true');
@@ -62,22 +62,17 @@ const useSidebarState = () => {
       console.warn('Failed to access localStorage:', error);
     }
 
-    setInitialized(true);
-
-    // Listen for resize events
+    setInitialized(true);    // Listen for resize events
     const handleResize = () => {
       const mobile = checkMobile();
       setIsMobile(mobile);
 
-      // Close sidebar automatically on mobile
-      if (mobile && sidebarOpen) {
-        setSidebarOpen(false);
-      }
+      // Don't automatically close sidebar on mobile resize
+      // Let user manually control it
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [sidebarOpen]);
+    window.addEventListener('resize', handleResize); return () => window.removeEventListener('resize', handleResize);
+  }, []); // Remove sidebarOpen dependency to prevent re-initialization
 
   const toggleSidebar = () => {
     const newState = !sidebarOpen;
@@ -514,8 +509,7 @@ const AdminTemplate: React.FC<AdminTemplateProps> = ({ children }) => {
   if (!initialized) {
     return <div className="bg-gray-100 min-h-screen"></div>;
   } return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Mobile overlay */}
+    <div className="min-h-screen bg-gray-50">      {/* Mobile overlay */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-opacity-40 backdrop-blur-sm z-40 md:hidden"
