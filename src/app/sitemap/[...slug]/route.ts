@@ -78,6 +78,8 @@ async function generateMainSitemap() {
   
   const staticPages = [
     { loc: `${BASE_URL}`, priority: '1.0', changefreq: 'daily' },
+    { loc: `${BASE_URL}/ve-may-bay`, priority: '0.7', changefreq: 'monthly' },
+    { loc: `${BASE_URL}/tin-tuc`, priority: '0.9', changefreq: 'daily' },
     { loc: `${BASE_URL}/chinh-sach-quyen-rieng-tu`, priority: '0.5', changefreq: 'monthly' },
     { loc: `${BASE_URL}/dieu-khoan-dich-vu`, priority: '0.5', changefreq: 'monthly' },
     // Add more static pages as needed
