@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { getNewsArticles } from '@/actions/newsActions';
+import { getStaticPages } from '@/actions/staticPageActions';
 
 // Time in seconds for sitemap to be cached
 const SITEMAP_CACHE_TIME = 3600; // 1 hour for dynamic content (news)
@@ -76,14 +77,25 @@ export async function GET(
 async function generateMainSitemap() {
   const currentDate = formatSitemapDate(null);
   
+  // Get static pages configuration to check indexFollow status
+  const staticPagesConfig = await getStaticPages();
+  const config = staticPagesConfig.data;
+  
   const staticPages = [
     { loc: `${BASE_URL}`, priority: '1.0', changefreq: 'daily' },
-    { loc: `${BASE_URL}/ve-may-bay`, priority: '0.7', changefreq: 'monthly' },
-    { loc: `${BASE_URL}/tin-tuc`, priority: '0.9', changefreq: 'daily' },
     { loc: `${BASE_URL}/chinh-sach-quyen-rieng-tu`, priority: '0.5', changefreq: 'monthly' },
     { loc: `${BASE_URL}/dieu-khoan-dich-vu`, priority: '0.5', changefreq: 'monthly' },
-    // Add more static pages as needed
   ];
+
+  // Add flight page if indexFollow is enabled
+  if (config?.flightPage?.indexFollow) {
+    staticPages.push({ loc: `${BASE_URL}/ve-may-bay`, priority: '0.7', changefreq: 'monthly' });
+  }
+
+  // Add news page if indexFollow is enabled  
+  if (config?.newsPage?.indexFollow) {
+    staticPages.push({ loc: `${BASE_URL}/tin-tuc`, priority: '0.9', changefreq: 'daily' });
+  }
 
   let urlEntries = '';
   staticPages.forEach(page => {
