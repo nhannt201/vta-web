@@ -213,7 +213,11 @@ const NewsListTemplate: React.FC<NewsListTemplateProps> = ({
       key: 'title',
       header: 'Bài viết',
       renderCell: (news: NewsItemWithIndex) => (
-        <div className="flex items-center">
+        <div
+          className="flex items-center cursor-pointer hover:bg-gray-50 -mx-6 px-6 py-2 rounded-md transition-colors"
+          onClick={() => handleOpenPreview(news.documentId)}
+          title="Click để xem trước bài viết"
+        >
           <div className="flex-shrink-0 h-10 w-10 mr-4">
             {news.image && (
               <div className="h-10 w-10 rounded-md overflow-hidden relative">
@@ -227,18 +231,21 @@ const NewsListTemplate: React.FC<NewsListTemplateProps> = ({
               </div>
             )}
           </div>
-          <div className="max-w-md">
+          <div className="max-w-md min-w-0 flex-1">
             <div className="flex items-center">
-              <div className="text-sm font-medium text-gray-900">
+              <div
+                className="text-sm font-medium text-gray-900 truncate pr-2"
+                title={news.title}
+              >
                 {news.title}
               </div>
               {news.isHot && (
-                <span className="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                <span className="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 flex-shrink-0">
                   Hot
                 </span>
               )}
               {!news.publishedAt && (
-                <span className="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                <span className="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 flex-shrink-0">
                   Nháp
                 </span>
               )}
@@ -246,6 +253,7 @@ const NewsListTemplate: React.FC<NewsListTemplateProps> = ({
             <div
               className="text-sm text-gray-500 truncate"
               style={{ maxWidth: '300px' }}
+              title={news.excerpt}
             >
               {news.excerpt}
             </div>
