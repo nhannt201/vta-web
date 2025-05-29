@@ -297,7 +297,7 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 px-1">
       {isLoading ? (
         <div className="py-4 text-center">Đang tải dữ liệu...</div>
       ) : (
@@ -333,13 +333,12 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
               onChange={handleSlugChange}
               required
               maxLength={SLUG_MAX_LENGTH}
-              className={
-                slugErrorMessage
+              className={`text-sm ${slugErrorMessage
                   ? 'border-red-500'
                   : !newsData.slug
                     ? 'border-red-300'
                     : ''
-              }
+                }`}
               placeholder="Slug URL sẽ được tạo tự động từ tiêu đề"
               error={
                 slugErrorMessage
@@ -350,7 +349,7 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
               }
             />
             {!slugErrorMessage && newsData.slug && (
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-gray-500 break-words">
                 URL thân thiện cho bài viết.{' '}
                 {isSlugManuallyEdited
                   ? 'Đã chỉnh sửa thủ công.'
@@ -359,7 +358,7 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
                     : 'Tự động tạo từ tiêu đề.'}
               </p>
             )}
-          </div>{' '}
+          </div>
           {/* Excerpt */}
           <div>
             <TextArea
@@ -406,47 +405,56 @@ const NewsMetadataForm: React.FC<NewsMetadataFormProps> = ({
             onChange={handleTagsChange}
             label="Tags"
             helpText="Thêm các từ khóa liên quan đến bài viết. Nhập để tìm kiếm hoặc tạo tag mới."
-          />{' '}
-          {/* Hot News Toggle */}
-          <Checkbox
-            id="isHot"
-            name="isHot"
-            checked={newsData.isHot}
-            onChange={onChange}
-            label={
-              <span className="flex items-center">
-                <FireIcon className="h-4 w-4 text-red-500 mr-1" />
-                Đánh dấu là tin nổi bật
-              </span>
-            }
           />
-          {/* Hide Author Toggle */}
-          <Checkbox
-            id="hideAuthor"
-            name="hideAuthor"
-            checked={newsData.hideAuthor || false}
-            onChange={onChange}
-            label="Ẩn thông tin tác giả bài viết"
-          />
-          {/* Hide Image Toggle */}
-          <Checkbox
-            id="hideImage"
-            name="hideImage"
-            checked={newsData.hideImage || false}
-            onChange={onChange}
-            label="Ẩn ảnh đại diện trên bài viết"
-          />
+
+          {/* Toggle options with better mobile spacing */}
+          <div className="space-y-3 pt-1">
+            {/* Hot News Toggle */}
+            <Checkbox
+              id="isHot"
+              name="isHot"
+              checked={newsData.isHot}
+              onChange={onChange}
+              label={
+                <span className="flex items-center">
+                  <FireIcon className="h-4 w-4 text-red-500 mr-1 flex-shrink-0" />
+                  <span className="text-sm">Đánh dấu là tin nổi bật</span>
+                </span>
+              }
+            />
+
+            {/* Hide Author Toggle */}
+            <Checkbox
+              id="hideAuthor"
+              name="hideAuthor"
+              checked={newsData.hideAuthor || false}
+              onChange={onChange}
+              label={<span className="text-sm">Ẩn thông tin tác giả bài viết</span>}
+            />
+
+            {/* Hide Image Toggle */}
+            <Checkbox
+              id="hideImage"
+              name="hideImage"
+              checked={newsData.hideImage || false}
+              onChange={onChange}
+              label={<span className="text-sm">Ẩn ảnh đại diện trên bài viết</span>}
+            />
+          </div>
+
           {/* Featured Image - Using updated ImageSelector */}
-          <ImageSelector
-            imageUrl={newsData.image}
-            imageId={newsData.imageId}
-            onImageSelect={handleImageSelect}
-            required={true}
-            label="Ảnh đại diện"
-            errorMessage={
-              !newsData.imageId ? 'Vui lòng chọn ảnh đại diện' : undefined
-            }
-          />
+          <div className="pt-2">
+            <ImageSelector
+              imageUrl={newsData.image}
+              imageId={newsData.imageId}
+              onImageSelect={handleImageSelect}
+              required={true}
+              label="Ảnh đại diện"
+              errorMessage={
+                !newsData.imageId ? 'Vui lòng chọn ảnh đại diện' : undefined
+              }
+            />
+          </div>
         </>
       )}
     </div>

@@ -385,7 +385,8 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
             ) : (
               <EyeIcon className="h-4 w-4" />
             ),
-            variant: 'outline', onClick: () => {
+            variant: 'outline',
+            onClick: () => {
               setPreviewMode(!previewMode);
               // Only force re-render when switching FROM preview TO edit mode
               // This helps preserve content when going back to edit mode
@@ -402,6 +403,8 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
             },
             loading: isSaving && currentAction === 'draft',
             disabled: !isFormValid || isSaving,
+            responsive: true, // Only show icon on small screens
+            mobileLabel: 'Nháp',
           },
           // Only show publish button for admins and editors
           ...(canPublish
@@ -414,16 +417,18 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
                 },
                 loading: isSaving && currentAction === 'publish',
                 disabled: !isFormValid || isSaving,
+                responsive: true, // Only show icon on small screens
+                mobileLabel: 'Xuất bản',
               },
             ]
             : []),
         ]}
       />
 
-      {/* Main content area with editor and metadata */}
-      <div className="flex gap-6">
-        {/* Main editor area */}
-        <div className={`${previewMode ? 'w-full' : 'w-3/4'}`}>
+      {/* Main content area with editor and metadata - responsive layout */}
+      <div className={`flex flex-col lg:flex-row gap-4 lg:gap-6`}>
+        {/* Main editor area - full width on mobile, 3/4 on desktop when not in preview */}
+        <div className={`${previewMode ? 'w-full' : 'w-full lg:w-3/4'} order-2 lg:order-1`}>
           <AdminCard noPadding={true} className="bg-white">
             <TipTapEditor
               key={editorKey}
@@ -440,10 +445,10 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
           </AdminCard>
         </div>
 
-        {/* Right sidebar - metadata form */}
+        {/* Right sidebar - metadata form - full width on mobile, 1/4 on desktop */}
         {!previewMode && (
-          <div className="w-1/4">
-            <AdminCard title="Thông tin bài viết" className="bg-white h-[calc(100vh-180px)] overflow-y-auto">
+          <div className="w-full lg:w-1/4 order-1 lg:order-2">
+            <AdminCard title="Thông tin bài viết" className="bg-white lg:h-[calc(100vh-180px)] overflow-y-auto">
               <NewsMetadataForm
                 newsData={newsData}
                 onChange={handleMetadataChange}
@@ -454,19 +459,19 @@ const NewsFormTemplate: React.FC<NewsFormTemplateProps> = ({
         )}
       </div>
 
-      {/* Simple validation error message */}
+      {/* Simple validation error message - positioned better for mobile */}
       {!isFormValid && !previewMode && (
-        <div className="fixed bottom-4 right-4 bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded-md shadow-md">
+        <div className="fixed bottom-4 right-4 left-4 md:left-auto bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded-md shadow-md z-50 max-w-sm mx-auto md:mx-0">
           <p className="text-sm font-medium">
             Vui lòng điền đầy đủ thông tin trước khi lưu bài viết
           </p>
         </div>
       )}
 
-      {/* Unsaved changes indicator */}
+      {/* Unsaved changes indicator - positioned better for mobile */}
       {hasUnsavedChanges && isFormValid && (
         <div
-          className="fixed bottom-4 right-4 bg-amber-100 border border-amber-300 text-amber-700 px-4 py-2 rounded-md shadow-md cursor-pointer"
+          className="fixed bottom-4 right-4 left-4 md:left-auto bg-amber-100 border border-amber-300 text-amber-700 px-4 py-2 rounded-md shadow-md cursor-pointer z-50 max-w-sm mx-auto md:mx-0"
           onClick={() =>
             toast.success(
               'Hãy nhấn "Lưu nháp" hoặc "Xuất bản" để lưu thay đổi của bạn',

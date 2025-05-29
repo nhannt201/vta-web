@@ -16,7 +16,6 @@ const MobileHomeSearchBottomNav: React.FC = () => {
     'flight' | 'hotel' | 'tour' | null
   >(null);
   const [isVisible, setIsVisible] = useState(false);
-  const [isExtremelySmallScreen, setIsExtremelySmallScreen] = useState(false);
   // Add state for trip type
   const [tripType, setTripType] = useState<'roundtrip' | 'oneway'>('roundtrip');
 
@@ -29,9 +28,6 @@ const MobileHomeSearchBottomNav: React.FC = () => {
     const checkVisibility = () => {
       const shouldBeVisible = window.innerWidth < 1024;
       setIsVisible(shouldBeVisible);
-
-      // Check for extremely small screens (< 320px)
-      setIsExtremelySmallScreen(window.innerWidth < 320);
 
       // Set buttons position to top when visible on mobile
       if (shouldBeVisible) {

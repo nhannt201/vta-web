@@ -232,20 +232,20 @@ const TagSelector: React.FC<TagSelectorProps> = ({
         </label>
       )}
 
-      {/* Selected tags display */}
+      {/* Selected tags display - improved for mobile */}
       <div className="flex flex-wrap gap-2 mb-2 min-h-[32px] border-b border-gray-200 pb-3">
         {selectedTagEntities.length > 0 ? (
           selectedTagEntities.map(tag => (
             <span
               key={tag.value}
-              className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 transition-colors hover:bg-blue-200"
+              className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 transition-colors hover:bg-blue-200"
             >
-              <TagIcon className="h-3 w-3 mr-1" />
-              {tag.label}
+              <TagIcon className="h-3 w-3 mr-1 flex-shrink-0" />
+              <span className="truncate max-w-[120px]">{tag.label}</span>
               <button
                 type="button"
                 onClick={() => handleTagRemove(tag.value)}
-                className="ml-1.5 inline-flex items-center justify-center h-4 w-4 rounded-full hover:bg-blue-300 hover:text-blue-900"
+                className="ml-1 inline-flex items-center justify-center h-5 w-5 rounded-full hover:bg-blue-300 hover:text-blue-900 flex-shrink-0"
                 aria-label={`Remove tag ${tag.label}`}
               >
                 <XCircleIcon className="h-3 w-3" />
@@ -259,7 +259,7 @@ const TagSelector: React.FC<TagSelectorProps> = ({
         )}
       </div>
 
-      {/* Search input and add button */}
+      {/* Search input and add button - mobile optimized */}
       <div className="relative">
         <div className="flex flex-col gap-2">
           <div className="relative w-full">
@@ -272,10 +272,10 @@ const TagSelector: React.FC<TagSelectorProps> = ({
               onKeyDown={handleKeyDown}
               onFocus={() => searchInput.length >= 2 && setDropdownOpen(true)}
               placeholder="Tìm kiếm hoặc thêm tag mới..."
-              className={`w-full h-10 px-3 py-2 border ${inputError ? 'border-red-500' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:z-10`}
+              className={`w-full h-10 px-3 py-2 text-sm border ${inputError ? 'border-red-500' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:z-10`}
             />
             {inputError && (
-              <p className="mt-1 text-sm text-red-500">{inputError}</p>
+              <p className="mt-1 text-xs text-red-500">{inputError}</p>
             )}
           </div>
 
@@ -284,14 +284,14 @@ const TagSelector: React.FC<TagSelectorProps> = ({
             onClick={handleCreateTag}
             disabled={isCreatingTag || !searchInput.trim()}
             className={`
-                            inline-flex items-center justify-center px-4 py-2 h-10
-                            border border-gray-300 rounded-md text-xs
-                            ${isCreatingTag || !searchInput.trim()
+              inline-flex items-center justify-center px-3 py-2 h-9
+              border border-gray-300 rounded-md text-xs
+              ${isCreatingTag || !searchInput.trim()
                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                 : 'bg-blue-600 text-white hover:bg-blue-700'
               }
-                            transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500
-                        `}
+              transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500
+            `}
           >
             {isCreatingTag ? (
               <div className="flex items-center">
@@ -326,11 +326,11 @@ const TagSelector: React.FC<TagSelectorProps> = ({
           </button>
         </div>
 
-        {/* Search results dropdown */}
+        {/* Search results dropdown - better positioned for mobile */}
         {dropdownOpen && (
-          <div className="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base overflow-auto focus:outline-none sm:text-sm border border-gray-200">
+          <div className="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-48 rounded-md py-1 text-sm overflow-auto focus:outline-none border border-gray-200">
             {isLoading ? (
-              <div className="px-4 py-3 text-sm text-gray-500 flex items-center">
+              <div className="px-3 py-2 text-sm text-gray-500 flex items-center">
                 <svg
                   className="animate-spin h-4 w-4 mr-2 text-blue-500"
                   xmlns="http://www.w3.org/2000/svg"
@@ -366,13 +366,13 @@ const TagSelector: React.FC<TagSelectorProps> = ({
                     }`}
                 >
                   <div className="flex items-center">
-                    <TagIcon className="h-4 w-4 mr-2 text-gray-400" />
+                    <TagIcon className="h-3 w-3 mr-2 text-gray-400 flex-shrink-0" />
                     <span className="block truncate">{tag.label}</span>
                   </div>
                   {selectedTags.includes(tag.value) && (
-                    <span className="absolute inset-y-0 right-0 flex items-center pr-4 text-blue-600">
+                    <span className="absolute inset-y-0 right-0 flex items-center pr-3 text-blue-600">
                       <svg
-                        className="h-5 w-5"
+                        className="h-4 w-4"
                         viewBox="0 0 20 20"
                         fill="currentColor"
                       >
@@ -387,7 +387,7 @@ const TagSelector: React.FC<TagSelectorProps> = ({
                 </div>
               ))
             ) : searchInput.length >= 2 ? (
-              <div className="px-4 py-3 text-sm text-gray-500 flex items-center">
+              <div className="px-3 py-2 text-sm text-gray-500 flex items-center">
                 <span className="mr-2">🔍</span>
                 Không tìm thấy tag. Nhấn &lsquo;Thêm tag&rsquo; để tạo mới.
               </div>
