@@ -5,10 +5,10 @@ services:
       context: .
       dockerfile: Dockerfile
     image: vta-web:latest
-    env_file:
-      - .env.production
+    # env_file sẽ được mount từ host khi chạy container
+    # hoặc truyền trực tiếp qua environment variables
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
     networks:
       - vta-app-internal
     restart: unless-stopped

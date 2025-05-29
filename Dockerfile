@@ -22,7 +22,6 @@ COPY --from=deps-prod /app/node_modules ./node_modules
 COPY ./.next-prod ./.next-prod
 COPY ./public ./public
 COPY package.json next.config.ts ./
-COPY .env.production ./
 
 RUN chown -R nextuser:nextgroup /app
 
